@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ProcessIncomingWhatsAppMessage;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\WhatsappMessage;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 class WhatsAppWebhookController extends Controller
 {
     /**
-     * Webhook Verification (Evolution API does not strictly require Meta's hub challenge, 
+     * Webhook Verification (Evolution API does not strictly require Meta's hub challenge,
      * but we can keep it returning 200 OK just in case).
      */
     public function verify(Request $request)
@@ -46,13 +47,13 @@ class WhatsAppWebhookController extends Controller
         $instance = $payload['instance'] ?? null;
         $data = $payload['data'] ?? [];
         $key = $data['key'] ?? [];
-        
+
         // Ignore messages sent by the bot itself
         if (isset($key['fromMe']) && $key['fromMe'] === true) {
             return;
         }
 
-        if (!$instance || empty($key['remoteJid'])) {
+        if (! $instance || empty($key['remoteJid'])) {
             return;
         }
 
@@ -61,8 +62,9 @@ class WhatsAppWebhookController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (!$doctor) {
+        if (! $doctor) {
             Log::channel('whatsapp')->warning('Received message for unknown or inactive doctor instance', ['instance' => $instance]);
+
             return;
         }
 
@@ -82,16 +84,17 @@ class WhatsAppWebhookController extends Controller
 
         if (empty($content)) {
             Log::channel('whatsapp')->info('Received non-text message, ignoring.', ['type' => $messageType]);
+
             return;
         }
 
         // Find patient by phone
-        $localPhone = str_starts_with($from, '20') ? '0' . substr($from, 2) : $from;
-        
+        $localPhone = str_starts_with($from, '20') ? '0'.substr($from, 2) : $from;
+
         $patient = Patient::where('doctor_id', $doctor->id)
-            ->where(function($query) use ($from, $localPhone) {
+            ->where(function ($query) use ($from, $localPhone) {
                 $query->where('phone', $from)
-                      ->orWhere('phone', $localPhone);
+                    ->orWhere('phone', $localPhone);
             })
             ->first();
 
@@ -107,6 +110,6 @@ class WhatsAppWebhookController extends Controller
         ]);
 
         // Dispatch job to process the message via AI
-        \App\Jobs\ProcessIncomingWhatsAppMessage::dispatch($dbMessage, $doctor, $patient);
+        ProcessIncomingWhatsAppMessage::dispatch($dbMessage, $doctor, $patient);
     }
 }

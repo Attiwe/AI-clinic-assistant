@@ -11,7 +11,5 @@ class PatientFlagged
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Patient $patient)
-    {
-    }
+    public function __construct(public Patient $patient) {}
 }

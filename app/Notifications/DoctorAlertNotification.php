@@ -2,10 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Channels\DoctorDatabaseChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
-
-use App\Notifications\Channels\DoctorDatabaseChannel;
 
 class DoctorAlertNotification extends Notification
 {

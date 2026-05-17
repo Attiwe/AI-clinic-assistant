@@ -29,7 +29,7 @@ class StoreAppointmentRequest extends FormRequest
         $validator->after(function ($validator) {
             $date = $this->input('appointment_date');
             $time = $this->input('appointment_time');
-            
+
             if ($date && $time) {
                 if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id)) {
                     $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل، اختر وقتاً آخر.');

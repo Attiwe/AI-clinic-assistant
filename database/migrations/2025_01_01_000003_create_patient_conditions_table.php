@@ -21,8 +21,10 @@ return new class extends Migration
             $table->index(['patient_id', 'type']);
         });
 
-        // Add full-text index for searching conditions
-        DB::statement('ALTER TABLE patient_conditions ADD FULLTEXT INDEX patient_conditions_value_fulltext (value)');
+        // Add full-text index for searching conditions (MySQL only)
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE patient_conditions ADD FULLTEXT INDEX patient_conditions_value_fulltext (value)');
+        }
     }
 
     /**

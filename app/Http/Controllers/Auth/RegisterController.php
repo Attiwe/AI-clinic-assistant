@@ -44,7 +44,7 @@ class RegisterController extends Controller
                 'wednesday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
                 'thursday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
                 'friday' => ['open' => null, 'close' => null, 'is_open' => false], // Closed on Fridays
-            ]
+            ],
         ]);
 
         Auth::login($doctor);

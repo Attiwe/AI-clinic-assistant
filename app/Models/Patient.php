@@ -5,17 +5,16 @@ namespace App\Models;
 use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Model;
-
 use Illuminate\Notifications\Notifiable;
 
 class Patient extends Model
 {
-    use BelongsToDoctor, HasFactory, SoftDeletes, Notifiable;
+    use BelongsToDoctor, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'doctor_id',
@@ -104,7 +103,11 @@ class Patient extends Model
             $q->where('name', 'LIKE', "%{$term}%")
                 ->orWhere('phone', 'LIKE', "%{$term}%")
                 ->orWhereHas('conditions', function (Builder $cq) use ($term) {
-                    $cq->whereRaw('MATCH(value) AGAINST(? IN BOOLEAN MODE)', [$term . '*']);
+                    if ($cq->getConnection()->getDriverName() === 'mysql') {
+                        $cq->whereRaw('MATCH(value) AGAINST(? IN BOOLEAN MODE)', [$term.'*']);
+                    } else {
+                        $cq->where('value', 'LIKE', "%{$term}%");
+                    }
                 });
         });
     }

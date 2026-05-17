@@ -23,7 +23,7 @@ class SettingsController extends Controller
             'openai_api_key' => 'nullable|string',
             'working_hours' => 'nullable|array',
         ]);
-        
+
         if ($request->input('whatsapp_access_token') === '********') {
             unset($validated['whatsapp_access_token']);
         }

@@ -3,7 +3,7 @@
 namespace App\Listeners;
 
 use App\Events\PatientFlagged;
-use App\Models\DoctorNotification;
+use App\Notifications\DoctorAlertNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
@@ -16,7 +16,7 @@ class NotifyDoctorOfFlaggedPatient implements ShouldQueue
         $patient = $event->patient;
         $doctor = $patient->doctor;
 
-        $doctor->notify(new \App\Notifications\DoctorAlertNotification(
+        $doctor->notify(new DoctorAlertNotification(
             'مريض يحتاج متابعة حذرة',
             "تم وضع علامة على المريض {$patient->name}. السبب: {$patient->flag_reason}",
             'high',

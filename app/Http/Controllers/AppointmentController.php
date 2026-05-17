@@ -6,6 +6,7 @@ use App\Contracts\Repositories\AppointmentRepositoryInterface;
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\DTOs\AppointmentDTO;
 use App\Http\Requests\StoreAppointmentRequest;
+use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Services\AppointmentService;
 use Illuminate\Http\Request;
@@ -64,7 +65,7 @@ class AppointmentController extends Controller
         return view('appointments.edit', compact('appointment', 'patients'));
     }
 
-    public function update(StoreAppointmentRequest $request, Appointment $appointment)
+    public function update(UpdateAppointmentRequest $request, Appointment $appointment)
     {
         Gate::authorize('update', $appointment);
 
@@ -89,7 +90,7 @@ class AppointmentController extends Controller
         Gate::authorize('complete', $appointment);
         $request->validate([
             'diagnosis' => 'required|string',
-            'notes' => 'nullable|string'
+            'notes' => 'nullable|string',
         ]);
 
         $this->appointmentService->markCompleted($appointment, $request->diagnosis, $request->notes ?? '');

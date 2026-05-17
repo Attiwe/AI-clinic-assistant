@@ -19,11 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // 1. Arabic locale
         \Illuminate\Support\Facades\App::setLocale('ar');
         \Carbon\Carbon::setLocale('ar');
-
-        // 2. Doctor model alias (maps to User auth guard)
-        class_alias(\App\Models\Doctor::class, 'App\Models\User');
     }
 }

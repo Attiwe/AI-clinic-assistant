@@ -5,9 +5,17 @@
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <x-stat-card title="مواعيد اليوم" :value="$stats['today_count']" icon="📅" color="blue" />
-        <x-stat-card title="المواعيد القادمة" :value="$stats['upcoming_count']" icon="⏳" color="green" />
+        <x-stat-card title="المرضى المسجلين" :value="$stats['total_patients']" icon="👥" color="green" />
         <x-stat-card title="متابعات قيد الانتظار" :value="$stats['followup_count']" icon="💬" color="yellow" />
         <x-stat-card title="متابعات تحتاج مراجعة" :value="$stats['review_count']" icon="⚠️" color="red" trend="{{ $stats['review_count'] > 0 ? 'عاجل' : '' }}" />
+    </div>
+
+    <!-- Stats Row 2 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <x-stat-card title="مواعيد القادمة" :value="$stats['upcoming_count']" icon="⏳" color="blue" />
+        <x-stat-card title="مواعيد مستوفاة" :value="$stats['completed_this_month']" icon="✅" color="green" />
+        <x-stat-card title="حالات حرجة" :value="$stats['flagged_count']" icon="🚩" color="red" />
+        <x-stat-card title="نسبة الاستجابة" :value="$stats['follow_up_response_rate'] . '%'" icon="📊" color="blue" />
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -21,7 +29,7 @@
                     </h3>
                     <a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm">حجز موعد</a>
                 </div>
-                
+
                 @if($todayAppointments->isEmpty())
                     <div class="p-8 text-center text-gray-500">
                         <div class="text-4xl mb-3">📭</div>
@@ -45,7 +53,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                                     <a href="{{ route('appointments.show', $apt) }}" class="btn btn-secondary btn-sm">تفاصيل</a>
                                 </div>
@@ -83,7 +91,7 @@
                                     <span class="text-xs text-gray-400">{{ $followup->reply_received_at?->diffForHumans() }}</span>
                                 </div>
                                 <p class="text-sm text-gray-600 line-clamp-2 mb-3 bg-white p-2 rounded border border-gray-100 italic">"{{ $followup->patient_reply }}"</p>
-                                <a href="{{ route('follow-ups.show', $followup) }}" class="text-sm text-blue-600 font-medium hover:underline flex items-center gap-1">
+                                <a href="{{ route('follow-ups.index') }}" class="text-sm text-blue-600 font-medium hover:underline flex items-center gap-1">
                                     مراجعة الرد
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
                                 </a>
@@ -96,6 +104,17 @@
                         </div>
                     @endif
                 @endif
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card p-4">
+                <h3 class="font-bold text-gray-900 text-sm mb-3">إجراءات سريعة</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{{ route('patients.create') }}" class="btn btn-secondary btn-sm text-center">+ إضافة مريض</a>
+                    <a href="{{ route('appointments.create') }}" class="btn btn-secondary btn-sm text-center">+ حجز موعد</a>
+                    <a href="{{ route('subscription.index') }}" class="btn btn-secondary btn-sm text-center">الاشتراك</a>
+                    <a href="{{ route('settings.edit') }}" class="btn btn-secondary btn-sm text-center">الإعدادات</a>
+                </div>
             </div>
         </div>
     </div>

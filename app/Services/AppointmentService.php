@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Contracts\Repositories\AppointmentRepositoryInterface;
 use App\DTOs\AppointmentDTO;
 use App\Events\AppointmentCancelled;
+use App\Events\AppointmentCompleted;
 use App\Events\AppointmentCreated;
 use App\Models\Appointment;
 use Carbon\Carbon;
@@ -69,7 +70,7 @@ class AppointmentService
                 'last_visit_date' => now(),
             ]);
 
-            // Will trigger FollowUp creation via an event/listener (added in phase 2.8)
+            event(new AppointmentCompleted($appointment));
         });
     }
 

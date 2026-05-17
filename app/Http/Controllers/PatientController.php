@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\DTOs\PatientDTO;
 use App\Http\Requests\StorePatientRequest;
+use App\Jobs\GenerateAISummaryJob;
 use App\Models\Patient;
 use App\Services\PatientService;
+use App\Services\WhatsApp\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class PatientController extends Controller
 {
@@ -53,7 +56,7 @@ class PatientController extends Controller
     public function show(Patient $patient)
     {
         Gate::authorize('view', $patient);
-        $patient->load(['conditions', 'medicalInfo', 'prescriptions', 'appointments' => function($q) {
+        $patient->load(['conditions', 'medicalInfo', 'prescriptions', 'appointments' => function ($q) {
             $q->orderBy('appointment_date', 'desc')->take(5);
         }]);
 
@@ -111,9 +114,9 @@ class PatientController extends Controller
     public function refreshAiSummary(Patient $patient)
     {
         Gate::authorize('update', $patient);
-        
+
         // Dispatch the job
-        \App\Jobs\GenerateAISummaryJob::dispatch($patient);
+        GenerateAISummaryJob::dispatch($patient);
 
         return back()->with('success', 'جاري تحديث الملخص الذكي في الخلفية...');
     }
@@ -121,46 +124,47 @@ class PatientController extends Controller
     public function sendSummaryToWhatsapp(Patient $patient)
     {
         Gate::authorize('view', $patient);
-        
+
         $summary = $patient->aiSummaries()->latest()->first();
-        
-        if (!$summary) {
+
+        if (! $summary) {
             return back()->with('error', 'لا يوجد ملخص متاح لإرساله حالياً. يرجى إنشاء ملخص أولاً.');
         }
 
         $doctor = auth()->user();
-        
+
         $instance = $doctor->whatsapp_phone_number_id ?: config('services.evolution.instance');
         $apiKey = $doctor->whatsapp_access_token ?: config('services.evolution.api_key');
-        
-        if (!$instance || !$apiKey) {
+
+        if (! $instance || ! $apiKey) {
             return back()->with('error', 'يرجى ضبط إعدادات WhatsApp في صفحة الإعدادات أو ملف التكوين أولاً.');
         }
 
         try {
-            $whatsAppService = \App\Services\WhatsApp\WhatsAppService::forDoctor($instance, $apiKey);
+            $whatsAppService = WhatsAppService::forDoctor($instance, $apiKey);
 
             $message = "📄 *ملخص طبي ذكي للمريض: {$patient->name}*\n\n";
             $message .= "✅ *الحالة:* {$summary->summary}\n\n";
-            
+
             if ($summary->risk_factors) {
-                $message .= "⚠️ *عوامل الخطورة:* " . implode(', ', (array) $summary->risk_factors) . "\n\n";
+                $message .= '⚠️ *عوامل الخطورة:* '.implode(', ', (array) $summary->risk_factors)."\n\n";
             }
-            
+
             $message .= "💡 *توصيات الذكاء الاصطناعي:* {$summary->recommendations}\n\n";
             $message .= "--- \nتم الإرسال عبر نظام العيادة الذكي.";
 
             $targetPhone = $doctor->doctor_phone ?: $patient->phone;
             $whatsAppService->sendText($targetPhone, $message);
 
-            $successMsg = $doctor->doctor_phone 
-                ? 'تم إرسال الملخص الطبي إلى رقم الدكتور عبر واتساب بنجاح (وضع التجربة).' 
+            $successMsg = $doctor->doctor_phone
+                ? 'تم إرسال الملخص الطبي إلى رقم الدكتور عبر واتساب بنجاح (وضع التجربة).'
                 : 'تم إرسال الملخص الطبي للمريض عبر واتساب بنجاح.';
 
             return back()->with('success', $successMsg);
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('WhatsApp Send Summary Error: ' . $e->getMessage());
-            return back()->with('error', 'فشل في إرسال الرسالة: ' . $e->getMessage());
+            Log::error('WhatsApp Send Summary Error: '.$e->getMessage());
+
+            return back()->with('error', 'فشل في إرسال الرسالة: '.$e->getMessage());
         }
     }
 }

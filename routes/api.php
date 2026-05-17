@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\PatientController;
+use App\Http\Controllers\SubscriptionController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth:sanctum', 'tenant', 'subscription'])->group(function () {
+    Route::get('/dashboard/stats', function () {
+        $doctor = auth()->user();
+
+        return response()->json([
+            'today_appointments' => $doctor->appointments()->whereDate('appointment_date', now())->count(),
+            'total_patients' => $doctor->patients()->count(),
+            'pending_follow_ups' => $doctor->followUps()->where('status', 'pending')->count(),
+            'needs_review' => $doctor->followUps()->where('requires_doctor_review', true)->whereNull('doctor_reviewed_at')->count(),
+            'flagged_patients' => $doctor->patients()->where('is_flagged', true)->count(),
+        ]);
+    })->name('api.dashboard.stats');
+
+    Route::get('patients', [PatientController::class, 'index'])->name('api.patients.index');
+    Route::get('patients/{patient}', [PatientController::class, 'show'])->name('api.patients.show');
+    Route::get('patients/search/{term}', function (string $term) {
+        return app(PatientController::class)->index(request()->merge(['search' => $term]));
+    })->name('api.patients.search');
+
+    Route::get('appointments', [AppointmentController::class, 'index'])->name('api.appointments.index');
+    Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('api.appointments.show');
+    Route::get('appointments/daily/{date}', function (string $date) {
+        $doctorId = auth()->id();
+        $appointments = \App\Models\Appointment::where('doctor_id', $doctorId)
+            ->whereDate('appointment_date', $date)
+            ->with('patient')
+            ->get();
+
+        return response()->json($appointments);
+    })->name('api.appointments.daily');
+
+    Route::get('follow-ups', [FollowUpController::class, 'index'])->name('api.follow-ups.index');
+    Route::get('follow-ups/pending', [FollowUpController::class, 'pending'])->name('api.follow-ups.pending');
+});

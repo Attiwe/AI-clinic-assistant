@@ -8,10 +8,16 @@ use Illuminate\Pagination\LengthAwarePaginator;
 interface PatientRepositoryInterface
 {
     public function findById(int $id): ?Patient;
+
     public function paginateForDoctor(int $doctorId, int $perPage = 15): LengthAwarePaginator;
+
     public function searchForDoctor(int $doctorId, string $term, int $perPage = 15): LengthAwarePaginator;
+
     public function getFlaggedForDoctor(int $doctorId): LengthAwarePaginator;
+
     public function create(array $data): Patient;
+
     public function update(Patient $patient, array $data): Patient;
+
     public function delete(Patient $patient): bool;
 }

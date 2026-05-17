@@ -23,12 +23,12 @@ class DispatchFollowUpMessageJob implements ShouldQueue
     {
         $doctor = $this->followUp->doctor;
 
-        if (!$doctor->is_active || !$doctor->hasActiveSubscription() || $this->followUp->status !== 'pending') {
+        if (! $doctor->is_active || ! $doctor->hasActiveSubscription() || $this->followUp->status !== 'pending') {
             return;
         }
 
         $waService = WhatsAppService::forDoctor($doctor->whatsapp_phone_number_id, $doctor->whatsapp_access_token);
-        
+
         $components = TemplateBuilder::followUpPrompt(
             $this->followUp->patient->name,
             $doctor->name

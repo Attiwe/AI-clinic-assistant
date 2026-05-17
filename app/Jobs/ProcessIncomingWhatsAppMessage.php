@@ -3,10 +3,11 @@
 namespace App\Jobs;
 
 use App\Contracts\Services\AIServiceInterface;
+use App\Events\PatientFlagged;
 use App\Models\Doctor;
+use App\Models\FollowUp;
 use App\Models\Patient;
 use App\Models\WhatsappMessage;
-use App\Models\FollowUp;
 use App\Services\WhatsApp\WhatsAppService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,8 +29,9 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
     public function handle(AIServiceInterface $aiService): void
     {
         // For non-patients, we just log for now or AI handles general queries.
-        if (!$this->patient) {
-            Log::info("Received message from unknown patient: " . $this->message->content);
+        if (! $this->patient) {
+            Log::info('Received message from unknown patient: '.$this->message->content);
+
             return;
         }
 
@@ -53,9 +55,9 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
             try {
                 // Fetch medical info for context
                 $medicalSummary = $this->patient->medicalInfo ? json_encode($this->patient->medicalInfo->toArray()) : 'لا يوجد تاريخ مرضي';
-                
+
                 $analysis = $aiService->analyzeFollowUp($this->message->content, $medicalSummary, $this->doctor);
-                
+
                 $activeFollowUp->update([
                     'ai_analysis' => json_encode($analysis),
                     'risk_level' => $analysis['risk_level'] ?? 'normal',
@@ -63,10 +65,10 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
 
                 // If critical, escalate to human via notification
                 if (($analysis['risk_level'] ?? 'normal') === 'critical') {
-                    event(new \App\Events\PatientFlagged($this->patient));
+                    event(new PatientFlagged($this->patient));
                 }
             } catch (\Exception $e) {
-                Log::error("AI Follow-up analysis failed: " . $e->getMessage());
+                Log::error('AI Follow-up analysis failed: '.$e->getMessage());
             }
 
             return; // Done processing follow-up reply
@@ -108,7 +110,7 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
                 ]);
 
             } catch (\Exception $e) {
-                Log::error("AI Chat failed: " . $e->getMessage());
+                Log::error('AI Chat failed: '.$e->getMessage());
             }
         }
     }

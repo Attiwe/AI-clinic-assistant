@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Contracts\Services\AIServiceInterface;
 use App\Models\AiSummary;
-use App\Models\Doctor;
 use App\Models\Patient;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -25,7 +24,7 @@ class GenerateAISummaryJob implements ShouldQueue
     {
         $doctor = $this->patient->doctor;
 
-        if (!$doctor->is_active) {
+        if (! $doctor->is_active) {
             return;
         }
 
@@ -42,7 +41,7 @@ class GenerateAISummaryJob implements ShouldQueue
 
             Log::info("AI Summary generated successfully for patient {$this->patient->name}");
         } catch (\Exception $e) {
-            Log::error("Failed to generate AI Summary for patient {$this->patient->name}: " . $e->getMessage());
+            Log::error("Failed to generate AI Summary for patient {$this->patient->name}: ".$e->getMessage());
         }
     }
 }

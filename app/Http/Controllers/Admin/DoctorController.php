@@ -11,20 +11,23 @@ class DoctorController extends Controller
     public function index()
     {
         $doctors = Doctor::withCount(['patients', 'appointments'])->latest()->paginate(20);
+
         return view('admin.doctors.index', compact('doctors'));
     }
 
     public function show(Doctor $doctor)
     {
         $doctor->loadCount(['patients', 'appointments', 'followUps', 'whatsappMessages']);
+
         return view('admin.doctors.show', compact('doctor'));
     }
 
     public function toggleActive(Doctor $doctor)
     {
-        $doctor->update(['is_active' => !$doctor->is_active]);
-        
+        $doctor->update(['is_active' => ! $doctor->is_active]);
+
         $status = $doctor->is_active ? 'تفعيل' : 'تعطيل';
+
         return back()->with('success', "تم {$status} حساب الدكتور {$doctor->name} بنجاح.");
     }
 
@@ -37,7 +40,7 @@ class DoctorController extends Controller
 
         $doctor->update([
             'subscription_ends_at' => $newEnd,
-            'subscription_plan' => $doctor->subscription_plan === 'trial' ? 'trial' : $doctor->subscription_plan
+            'subscription_plan' => $doctor->subscription_plan === 'trial' ? 'trial' : $doctor->subscription_plan,
         ]);
 
         return back()->with('success', "تم تمديد الفترة للدكتور {$doctor->name} لمدة {$request->days} يوم.");

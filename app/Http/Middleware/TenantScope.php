@@ -18,6 +18,7 @@ class TenantScope
 
         if (! $doctor->is_active) {
             auth()->logout();
+
             return redirect()->route('login')
                 ->with('error', 'تم تعطيل حسابك. تواصل مع الدعم الفني.');
         }
