@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\Doctor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
+
+class RegisterController extends Controller
+{
+    public function create()
+    {
+        return view('auth.register');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.Doctor::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'clinic_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
+            'specialty' => ['required', 'string', 'max:255'],
+        ]);
+
+        $doctor = Doctor::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'clinic_name' => $request->clinic_name,
+            'phone' => $request->phone,
+            'specialty' => $request->specialty,
+            'subscription_plan' => 'trial',
+            'subscription_ends_at' => now()->addDays(14),
+            'working_hours' => [
+                'saturday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'sunday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'monday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'tuesday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'wednesday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'thursday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+                'friday' => ['open' => null, 'close' => null, 'is_open' => false], // Closed on Fridays
+            ]
+        ]);
+
+        Auth::login($doctor);
+
+        return redirect(route('dashboard', absolute: false))
+            ->with('success', 'مرحباً بك في مساعد العيادة الذكي! لقد بدأت فترتك التجريبية المجانية.');
+    }
+}

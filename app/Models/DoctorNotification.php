@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\BelongsToDoctor;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class DoctorNotification extends Model
+{
+    use BelongsToDoctor;
+
+    protected $table = 'doctor_notifications';
+
+    protected $fillable = [
+        'doctor_id', 'type', 'title', 'body',
+        'data', 'priority', 'read_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'data' => 'array',
+            'read_at' => 'datetime',
+        ];
+    }
+
+    public function doctor(): BelongsTo
+    {
+        return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function scopeUnread($query)
+    {
+        return $query->whereNull('read_at');
+    }
+
+    public function scopeCritical($query)
+    {
+        return $query->where('priority', 'critical');
+    }
+}

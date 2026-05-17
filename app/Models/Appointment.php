@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\BelongsToDoctor;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Appointment extends Model
+{
+    use BelongsToDoctor, HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'doctor_id',
+        'patient_id',
+        'appointment_date',
+        'appointment_time',
+        'status',
+        'type',
+        'notes',
+        'doctor_notes',
+        'diagnosis',
+        'chief_complaint',
+        'reminder_sent_day_before',
+        'reminder_sent_hour_before',
+        'cancelled_at',
+        'cancellation_reason',
+        'rescheduled_from',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'appointment_date' => 'date',
+            'cancelled_at' => 'datetime',
+            'reminder_sent_day_before' => 'boolean',
+            'reminder_sent_hour_before' => 'boolean',
+        ];
+    }
+
+    // ──────────────────────────────────────────
+    // Relationships
+    // ──────────────────────────────────────────
+
+    public function doctor(): BelongsTo
+    {
+        return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class);
+    }
+
+    public function followUp(): HasOne
+    {
+        return $this->hasOne(FollowUp::class);
+    }
+
+    public function rescheduledFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'rescheduled_from');
+    }
+
+    // ──────────────────────────────────────────
+    // Scopes
+    // ──────────────────────────────────────────
+
+    public function scopeForDate(Builder $query, string $date): Builder
+    {
+        return $query->where('appointment_date', $date);
+    }
+
+    public function scopeUpcoming(Builder $query, int $days = 7): Builder
+    {
+        return $query->where('appointment_date', '>=', now()->toDateString())
+            ->where('appointment_date', '<=', now()->addDays($days)->toDateString())
+            ->whereIn('status', ['scheduled', 'confirmed'])
+            ->orderBy('appointment_date')
+            ->orderBy('appointment_time');
+    }
+
+    public function scopeMissed(Builder $query): Builder
+    {
+        return $query->where('status', 'missed');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', ['cancelled', 'missed']);
+    }
+
+    /**
+     * Check if a conflicting appointment exists.
+     */
+    public static function hasConflict(int $doctorId, string $date, string $time, ?int $excludeId = null): bool
+    {
+        $query = static::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->where('appointment_date', $date)
+            ->where('appointment_time', $time)
+            ->whereNotIn('status', ['cancelled', 'missed']);
+
+        if ($excludeId) {
+            $query->where('id', '!=', $excludeId);
+        }
+
+        return $query->exists();
+    }
+
+    // ──────────────────────────────────────────
+    // Helpers
+    // ──────────────────────────────────────────
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'scheduled' => 'مجدول',
+            'confirmed' => 'مؤكد',
+            'completed' => 'مكتمل',
+            'cancelled' => 'ملغي',
+            'missed' => 'فائت',
+            'rescheduled' => 'مُعاد جدولته',
+            default => $this->status,
+        };
+    }
+
+    public function getTypeLabelAttribute(): string
+    {
+        return match ($this->type) {
+            'first_visit' => 'زيارة أولى',
+            'follow_up' => 'متابعة',
+            'emergency' => 'طوارئ',
+            'routine_check' => 'كشف دوري',
+            default => $this->type,
+        };
+    }
+}

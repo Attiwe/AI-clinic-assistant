@@ -1,0 +1,41 @@
+<?php
+
+namespace App\DTOs;
+
+readonly class PatientDTO
+{
+    public function __construct(
+        public int $doctor_id,
+        public string $name,
+        public string $phone,
+        public ?int $age = null,
+        public ?string $gender = null,
+        public ?string $blood_type = null,
+        public ?string $national_id = null,
+        public ?string $address = null,
+        public ?string $emergency_contact_name = null,
+        public ?string $emergency_contact_phone = null,
+        public ?string $notes = null,
+        public array $conditions = [],
+        public ?array $medical_info = []
+    ) {}
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            name: $data['name'],
+            phone: $data['phone'],
+            age: $data['age'] ?? null,
+            gender: $data['gender'] ?? null,
+            blood_type: $data['blood_type'] ?? null,
+            national_id: $data['national_id'] ?? null,
+            address: $data['address'] ?? null,
+            emergency_contact_name: $data['emergency_contact_name'] ?? null,
+            emergency_contact_phone: $data['emergency_contact_phone'] ?? null,
+            notes: $data['notes'] ?? null,
+            conditions: $data['conditions'] ?? [],
+            medical_info: $data['medical_info'] ?? []
+        );
+    }
+}

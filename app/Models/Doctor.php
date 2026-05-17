@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Database\Factories\DoctorFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class Doctor extends Authenticatable
+{
+    /** @use HasFactory<DoctorFactory> */
+    use HasFactory, Notifiable, SoftDeletes;
+
+    protected $table = 'users';
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'phone',
+        'doctor_phone',
+        'clinic_name',
+        'clinic_address',
+        'clinic_logo',
+        'specialty',
+        'working_hours',
+        'subscription_plan',
+        'subscription_ends_at',
+        'whatsapp_phone_number_id',
+        'whatsapp_access_token',
+        'openai_api_key',
+        'is_active',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'whatsapp_access_token',
+        'openai_api_key',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'working_hours' => 'array',
+            'subscription_ends_at' => 'datetime',
+            'whatsapp_access_token' => 'encrypted',
+            'openai_api_key' => 'encrypted',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    // ──────────────────────────────────────────
+    // Relationships
+    // ──────────────────────────────────────────
+
+    public function patients(): HasMany
+    {
+        return $this->hasMany(Patient::class, 'doctor_id');
+    }
+
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'doctor_id');
+    }
+
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(FollowUp::class, 'doctor_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(DoctorNotification::class, 'doctor_id');
+    }
+
+    public function whatsappMessages(): HasMany
+    {
+        return $this->hasMany(WhatsappMessage::class, 'doctor_id');
+    }
+
+    public function aiSummaries(): HasMany
+    {
+        return $this->hasMany(AiSummary::class, 'doctor_id');
+    }
+
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AiConversation::class, 'doctor_id');
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class, 'doctor_id');
+    }
+
+    // ──────────────────────────────────────────
+    // Subscription Helpers
+    // ──────────────────────────────────────────
+
+    public function isOnTrial(): bool
+    {
+        return $this->subscription_plan === 'trial';
+    }
+
+    public function isSubscriptionActive(): bool
+    {
+        if ($this->isOnTrial()) {
+            return $this->created_at->addDays(14)->isFuture();
+        }
+
+        return $this->subscription_ends_at && $this->subscription_ends_at->isFuture();
+    }
+
+    public function hasActiveSubscription(): bool
+    {
+        return $this->is_active && $this->isSubscriptionActive();
+    }
+
+    public function trialDaysRemaining(): int
+    {
+        if (! $this->isOnTrial()) {
+            return 0;
+        }
+
+        $endsAt = $this->created_at->addDays(14);
+
+        return max(0, (int) now()->diffInDays($endsAt, false));
+    }
+
+    // ──────────────────────────────────────────
+    // Working Hours Helpers
+    // ──────────────────────────────────────────
+
+    /**
+     * Check if the clinic is currently open based on working_hours JSON.
+     */
+    public function isOpenNow(): bool
+    {
+        $todayHours = $this->getTodayHours();
+
+        if (! $todayHours || ! ($todayHours['is_open'] ?? false)) {
+            return false;
+        }
+
+        $now = Carbon::now();
+        $open = Carbon::parse($todayHours['open']);
+        $close = Carbon::parse($todayHours['close']);
+
+        return $now->between($open, $close);
+    }
+
+    /**
+     * Get today's working hours.
+     *
+     * @return array{open: string|null, close: string|null, is_open: bool}|null
+     */
+    public function getTodayHours(): ?array
+    {
+        if (! $this->working_hours) {
+            return null;
+        }
+
+        $dayName = strtolower(Carbon::now()->format('l'));
+
+        return $this->working_hours[$dayName] ?? null;
+    }
+
+    /**
+     * Get unread notifications count for topbar badge.
+     */
+    public function unreadNotificationsCount(): int
+    {
+        return $this->notifications()->whereNull('read_at')->count();
+    }
+}

@@ -1,0 +1,29 @@
+<?php
+
+namespace App\DTOs;
+
+readonly class AppointmentDTO
+{
+    public function __construct(
+        public int $doctor_id,
+        public int $patient_id,
+        public string $appointment_date,
+        public string $appointment_time,
+        public string $type = 'first_visit',
+        public ?string $notes = null,
+        public ?string $chief_complaint = null
+    ) {}
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            patient_id: $data['patient_id'],
+            appointment_date: $data['appointment_date'],
+            appointment_time: $data['appointment_time'],
+            type: $data['type'] ?? 'first_visit',
+            notes: $data['notes'] ?? null,
+            chief_complaint: $data['chief_complaint'] ?? null
+        );
+    }
+}
