@@ -18,6 +18,14 @@
         <x-stat-card title="نسبة الاستجابة" :value="$stats['follow_up_response_rate'] . '%'" icon="📊" color="blue" />
     </div>
 
+    <!-- Stats Row 3 — Business Insights -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <x-stat-card title="معدل الإلغاء" :value="$stats['cancellation_rate'] . '%'" icon="❌" color="red" :trend="$stats['cancellation_rate'] > 20 ? 'مرتفع' : ''" />
+        <x-stat-card title="مرضى جدد هذا الشهر" :value="$stats['new_patients_this_month']" icon="🆕" color="green" />
+        <x-stat-card title="رسائل AI هذا الشهر" :value="$stats['ai_messages_this_month']" icon="🤖" color="blue" />
+        <x-stat-card title="المواعيد الفائتة" :value="$stats['missed_count']" icon="⚠️" color="yellow" :trend="$stats['missed_count'] > 5 ? 'يحتاج متابعة' : ''" />
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Today's Schedule -->
         <div class="lg:col-span-2 space-y-6">

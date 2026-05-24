@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Appointment;
 use App\Services\WhatsApp\TemplateBuilder;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,7 +29,7 @@ class SendAppointmentReminderJob implements ShouldQueue
             return;
         }
 
-        $waService = WhatsAppService::forDoctor($doctor->whatsapp_phone_number_id, $doctor->whatsapp_access_token);
+        $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
         $components = TemplateBuilder::appointmentReminder(
             $this->appointment->patient->name,

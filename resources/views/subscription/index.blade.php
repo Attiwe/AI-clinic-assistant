@@ -22,6 +22,12 @@
             <div class="text-left">
                 @if(!$user->isSubscriptionActive())
                     <p class="text-red-600 font-bold mb-2">انتهى اشتراكك. يرجى التجديد لتتمكن من استخدام النظام.</p>
+                    @php
+                        $adminWhatsapp = '201150629726';
+                        $message = rawurlencode("مرحباً، أنا الدكتور " . $user->name . "، انتهى اشتراكي في نظام العيادة الذكي وأرغب في تجديده الآن.");
+                        $whatsappUrl = "https://wa.me/{$adminWhatsapp}?text={$message}";
+                    @endphp
+                    <a href="{{ $whatsappUrl }}" target="_blank" class="btn btn-primary text-sm px-4 py-2 inline-block text-center">تجديد الاشتراك الآن 📲</a>
                 @endif
             </div>
         </div>
@@ -63,9 +69,14 @@
                     @elseif($key === 'trial')
                         <div class="text-center text-sm text-gray-500">الخطة التجريبية نشطة</div>
                     @else
-                        <button class="btn {{ $key === 'pro' ? 'btn-primary' : 'btn-secondary' }} w-full">
+                        @php
+                            $adminWhatsapp = '201150629726';
+                            $message = rawurlencode("مرحباً، أنا الدكتور " . $user->name . "، أرغب في ترقية اشتراكي أو تجديد الاشتراك في باقة: " . $plan['name']);
+                            $whatsappUrl = "https://wa.me/{$adminWhatsapp}?text={$message}";
+                        @endphp
+                        <a href="{{ $whatsappUrl }}" target="_blank" class="btn {{ $key === 'pro' ? 'btn-primary' : 'btn-secondary' }} w-full text-center block">
                             @if($key === 'clinic') تواصل معنا @else الترقية إلى {{ $plan['name'] }} @endif
-                        </button>
+                        </a>
                     @endif
                 </div>
             @endforeach

@@ -32,6 +32,7 @@ class Doctor extends Authenticatable
         'subscription_ends_at',
         'whatsapp_phone_number_id',
         'whatsapp_access_token',
+        'whatsapp_driver',
         'openai_api_key',
         'is_active',
     ];

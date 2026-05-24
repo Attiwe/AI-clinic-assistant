@@ -67,9 +67,10 @@
                         <form action="{{ route('admin.doctors.update-plan', $doctor) }}" method="POST" class="mt-4 flex gap-2">
                             @csrf
                             <select name="plan" class="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none">
-                                <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>Trial</option>
-                                <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>Basic</option>
-                                <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>Pro</option>
+                                <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>تجريبي</option>
+                                <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>أساسي</option>
+                                <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>احترافي</option>
+                                <option value="clinic" {{ $doctor->subscription_plan === 'clinic' ? 'selected' : '' }}>عيادة متكاملة</option>
                             </select>
                             <button type="submit" class="bg-slate-800 text-white px-4 py-1.5 rounded-lg text-sm font-bold">تغيير</button>
                         </form>

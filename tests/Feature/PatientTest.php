@@ -113,3 +113,16 @@ it('searches patients by name', function () {
         ->assertSee('أحمد محمد')
         ->assertDontSee('علي حسن');
 });
+
+it('exports patients to CSV', function () {
+    Patient::factory()->count(2)->create(['doctor_id' => $this->doctor->id]);
+
+    $response = $this->get(route('patients.export-csv'))
+        ->assertSuccessful()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+    $content = $response->streamedContent();
+    expect($content)->toContain('الاسم')
+        ->toContain('الهاتف')
+        ->toContain(Patient::first()->name);
+});

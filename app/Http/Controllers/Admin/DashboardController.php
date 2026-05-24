@@ -3,26 +3,129 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\Patient;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    /**
+     * Plan prices in EGP (matching SubscriptionController).
+     *
+     * @var array<string, int>
+     */
+    private const PLAN_PRICES = [
+        'trial' => 0,
+        'basic' => 299,
+        'pro' => 599,
+        'clinic' => 1499,
+    ];
+
     public function index()
     {
+        // Subscription breakdown (single query)
+        $planCounts = Doctor::query()
+            ->select('subscription_plan', DB::raw('COUNT(*) as count'))
+            ->groupBy('subscription_plan')
+            ->pluck('count', 'subscription_plan')
+            ->toArray();
+
         $stats = [
-            'total_doctors' => Doctor::count(),
-            'trial_doctors' => Doctor::where('subscription_plan', 'trial')->count(),
-            'pro_doctors' => Doctor::where('subscription_plan', 'pro')->count(),
-            'expired_doctors' => Doctor::where('subscription_ends_at', '<', now())->count(),
+            'total_doctors' => array_sum($planCounts),
+            'trial_doctors' => $planCounts['trial'] ?? 0,
+            'basic_doctors' => $planCounts['basic'] ?? 0,
+            'pro_doctors' => $planCounts['pro'] ?? 0,
+            'clinic_doctors' => $planCounts['clinic'] ?? 0,
             'active_doctors' => Doctor::where('is_active', true)->count(),
+            'expired_doctors' => Doctor::where('subscription_ends_at', '<', now())
+                ->where('subscription_plan', '!=', 'trial')
+                ->count(),
+            'total_patients' => Patient::count(),
+            'total_appointments' => Appointment::count(),
+            'new_doctors_this_week' => Doctor::where('created_at', '>=', now()->startOfWeek())->count(),
+            'new_doctors_this_month' => Doctor::where('created_at', '>=', now()->startOfMonth())->count(),
         ];
 
-        // Estimated Revenue (simplified)
-        // Assume PRO is 500 EGP/month
-        $stats['estimated_monthly_revenue'] = $stats['pro_doctors'] * 500;
+        // Accurate monthly revenue calculation
+        $stats['estimated_monthly_revenue'] = collect(self::PLAN_PRICES)
+            ->map(fn ($price, $plan) => ($planCounts[$plan] ?? 0) * $price)
+            ->sum();
+
+        $dateFormatSql = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
+        // Growth chart data — registrations per month for last 6 months
+        $growthData = Doctor::query()
+            ->select(
+                DB::raw("{$dateFormatSql} as month"),
+                DB::raw('COUNT(*) as count')
+            )
+            ->where('created_at', '>=', now()->subMonths(6)->startOfMonth())
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Fill missing months with 0
+        $chartLabels = [];
+        $chartValues = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthKey = now()->subMonths($i)->format('Y-m');
+            $monthLabel = now()->subMonths($i)->translatedFormat('M Y');
+            $chartLabels[] = $monthLabel;
+            $chartValues[] = $growthData[$monthKey] ?? 0;
+        }
+
+        // System health alerts
+        $systemAlerts = [];
+
+        $doctorsWithoutWhatsApp = Doctor::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('whatsapp_phone_number_id')
+                    ->orWhere('whatsapp_phone_number_id', '');
+            })
+            ->count();
+
+        if ($doctorsWithoutWhatsApp > 0) {
+            $systemAlerts[] = [
+                'type' => 'warning',
+                'icon' => '📱',
+                'message' => "{$doctorsWithoutWhatsApp} طبيب بدون إعدادات واتساب",
+            ];
+        }
+
+        $expiringTrials = Doctor::where('subscription_plan', 'trial')
+            ->where('created_at', '<=', now()->subDays(11))
+            ->where('created_at', '>', now()->subDays(14))
+            ->count();
+
+        if ($expiringTrials > 0) {
+            $systemAlerts[] = [
+                'type' => 'danger',
+                'icon' => '⏰',
+                'message' => "{$expiringTrials} طبيب بفترة تجريبية تنتهي خلال 3 أيام",
+            ];
+        }
+
+        $inactiveDoctors = $stats['total_doctors'] - $stats['active_doctors'];
+        if ($inactiveDoctors > 0) {
+            $systemAlerts[] = [
+                'type' => 'info',
+                'icon' => '🔒',
+                'message' => "{$inactiveDoctors} حساب معطل حالياً",
+            ];
+        }
 
         $recentDoctors = Doctor::latest()->take(5)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentDoctors'));
+        return view('admin.dashboard', compact(
+            'stats',
+            'recentDoctors',
+            'chartLabels',
+            'chartValues',
+            'systemAlerts'
+        ));
     }
 }

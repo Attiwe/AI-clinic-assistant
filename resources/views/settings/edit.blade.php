@@ -85,31 +85,50 @@
                     <div class="bg-green-50 p-4 rounded-lg border border-green-100">
                         <h4 class="font-bold text-green-800 mb-2 flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-                            إعدادات WhatsApp (Evolution API)
+                            إعدادات تطبيق واتساب (WhatsApp Settings)
                         </h4>
-                        <p class="text-xs text-green-700 mb-3">اترك الحقول فارغة لاستخدام الإعدادات الافتراضية للسيرفر المحلي (clinic_instance).</p>
+                        
+                        <div class="mb-4">
+                            <label for="whatsapp_driver" class="form-label text-green-900 font-bold">نوع اتصال واتساب</label>
+                            <select id="whatsapp_driver" name="whatsapp_driver" class="form-input bg-white" onchange="toggleWhatsappFields()">
+                                <option value="evolution" {{ old('whatsapp_driver', $user->whatsapp_driver) === 'evolution' ? 'selected' : '' }}>Evolution API (غير رسمي - سيرفر محلي)</option>
+                                <option value="cloud_api" {{ old('whatsapp_driver', $user->whatsapp_driver) === 'cloud_api' ? 'selected' : '' }}>WhatsApp Cloud API (الرسمي من Meta)</option>
+                            </select>
+                        </div>
+
                         <div class="grid grid-cols-1 gap-4">
                             <div>
-                                <label class="form-label text-green-900">اسم الجلسة (Instance Name)</label>
+                                <label id="label_phone_id" class="form-label text-green-900">اسم الجلسة (Instance Name)</label>
                                 <input type="text" name="whatsapp_phone_number_id" value="{{ old('whatsapp_phone_number_id', $user->whatsapp_phone_number_id) }}" placeholder="clinic_instance" class="form-input bg-white" dir="ltr">
+                                <p id="help_phone_id" class="text-xs text-green-700 mt-1">اترك الحقول فارغة لاستخدام الإعدادات الافتراضية للسيرفر المحلي (clinic_instance).</p>
                             </div>
                             <div>
-                                <label class="form-label text-green-900">مفتاح API الخاص بالجلسة (API Key)</label>
+                                <label id="label_access_token" class="form-label text-green-900">مفتاح API الخاص بالجلسة (API Key)</label>
                                 <input type="password" name="whatsapp_access_token" value="{{ old('whatsapp_access_token', $user->whatsapp_access_token ? '********' : '') }}" class="form-input bg-white" dir="ltr">
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-100 mt-4">
-                        <h4 class="font-bold text-purple-800 mb-3 flex items-center gap-2">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                            إعدادات OpenAI
-                        </h4>
-                        <div>
-                            <label class="form-label text-purple-900">API Key</label>
-                            <input type="password" name="openai_api_key" value="{{ old('openai_api_key', $user->openai_api_key ? '********' : '') }}" class="form-input bg-white" dir="ltr">
-                        </div>
-                    </div>
+                    <script>
+                        function toggleWhatsappFields() {
+                            const driver = document.getElementById('whatsapp_driver').value;
+                            const labelPhoneId = document.getElementById('label_phone_id');
+                            const helpPhoneId = document.getElementById('help_phone_id');
+                            const labelAccessToken = document.getElementById('label_access_token');
+                            
+                            if (driver === 'cloud_api') {
+                                labelPhoneId.innerText = 'معرّف رقم الهاتف (Meta Phone Number ID)';
+                                helpPhoneId.innerText = 'أدخل معرّف رقم الهاتف الموفر من Meta Business Suite.';
+                                labelAccessToken.innerText = 'رمز الوصول الدائم (Meta System User Access Token)';
+                            } else {
+                                labelPhoneId.innerText = 'اسم الجلسة (Instance Name)';
+                                helpPhoneId.innerText = 'اترك الحقول فارغة لاستخدام الإعدادات الافتراضية للسيرفر المحلي (clinic_instance).';
+                                labelAccessToken.innerText = 'مفتاح API الخاص بالجلسة (API Key)';
+                            }
+                        }
+                        // Run on load
+                        document.addEventListener('DOMContentLoaded', toggleWhatsappFields);
+                    </script>
                 </div>
             </div>
 

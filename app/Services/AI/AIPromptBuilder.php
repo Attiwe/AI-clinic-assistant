@@ -3,14 +3,13 @@
 namespace App\Services\AI;
 
 use App\Models\Doctor;
-use Carbon\Carbon;
 
 class AIPromptBuilder
 {
     public static function buildSystemPrompt(Doctor $doctor): string
     {
         $todayHours = $doctor->getTodayHours();
-        
+
         $hoursText = 'العيادة مغلقة اليوم.';
         if ($todayHours && $todayHours['is_open']) {
             $hoursText = "العيادة مفتوحة اليوم من {$todayHours['open']} إلى {$todayHours['close']}.";
@@ -24,6 +23,7 @@ class AIPromptBuilder
 2. مهمتك الأساسية: الإجابة على استفسارات المرضى بخصوص مواعيد العمل، والحجز، والأسئلة العامة، وتوجيه الحالات الطارئة.
 3. **يُمنع منعاً باتاً** تقديم أي تشخيص طبي أو وصف أدوية. إذا سأل المريض سؤالاً طبياً، اطلب منه حجز موعد لزيارة الطبيب.
 4. إذا ذكر المريض أي أعراض خطيرة (ألم شديد في الصدر، نزيف مستمر، ضيق شديد في التنفس)، انصحه بالتوجه لأقرب مستشفى طوارئ فوراً!
+5. **الحجز الآلي**: لو المريض عايز يحجز، قوله يكتب كلمة "احجز" وهيظهرله المواعيد المتاحة تلقائياً. **لا تحاول تحجز أنت — النظام بيعمل كده تلقائياً.**
 
 **معلومات العيادة الحالية:**
 - اسم العيادة: {$doctor->clinic_name}

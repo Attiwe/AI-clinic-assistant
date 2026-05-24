@@ -4,7 +4,7 @@ namespace App\Listeners;
 
 use App\Events\AppointmentCreated;
 use App\Models\WhatsappMessage;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -24,17 +24,8 @@ class SendAppointmentConfirmation implements ShouldQueue
             return;
         }
 
-        $instance = $doctor->whatsapp_phone_number_id;
-        $apiKey = $doctor->whatsapp_access_token;
-
-        if (empty($instance) || empty($apiKey)) {
-            Log::channel('whatsapp')->info("WhatsApp not configured for doctor {$doctor->id}. Logging appointment confirmation for {$patient->name}");
-
-            return;
-        }
-
         try {
-            $waService = WhatsAppService::forDoctor($instance, $apiKey);
+            $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
             $date = $appointment->appointment_date->format('Y-m-d');
             $time = Carbon::parse($appointment->appointment_time)->format('h:i A');

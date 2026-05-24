@@ -167,4 +167,67 @@ class PatientController extends Controller
             return back()->with('error', 'فشل في إرسال الرسالة: '.$e->getMessage());
         }
     }
+
+    /**
+     * Export patients list as CSV file.
+     */
+    public function exportCsv()
+    {
+        Gate::authorize('viewAny', Patient::class);
+
+        $doctor = auth()->user();
+        $patients = $doctor->patients()
+            ->with(['conditions', 'medicalInfo'])
+            ->orderBy('name')
+            ->get();
+
+        $filename = 'patients_'.date('Y-m-d').'.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($patients) {
+            $file = fopen('php://output', 'w');
+
+            // BOM for Excel Arabic support
+            fwrite($file, "\xEF\xBB\xBF");
+
+            // CSV Headers
+            fputcsv($file, [
+                'الاسم',
+                'رقم الهاتف',
+                'العمر',
+                'الجنس',
+                'فصيلة الدم',
+                'الرقم القومي',
+                'العنوان',
+                'حالة خاصة',
+                'سبب التنبيه',
+                'آخر زيارة',
+                'تاريخ التسجيل',
+            ]);
+
+            foreach ($patients as $patient) {
+                fputcsv($file, [
+                    $patient->name,
+                    $patient->phone,
+                    $patient->age,
+                    $patient->gender === 'male' ? 'ذكر' : ($patient->gender === 'female' ? 'أنثى' : $patient->gender),
+                    $patient->blood_type,
+                    $patient->national_id,
+                    $patient->address,
+                    $patient->is_flagged ? 'نعم' : 'لا',
+                    $patient->flag_reason,
+                    $patient->last_visit_date?->format('Y-m-d'),
+                    $patient->created_at->format('Y-m-d'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

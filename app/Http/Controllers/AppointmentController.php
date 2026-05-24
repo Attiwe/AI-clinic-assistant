@@ -69,7 +69,6 @@ class AppointmentController extends Controller
     {
         Gate::authorize('update', $appointment);
 
-        $dto = AppointmentDTO::fromArray($request->validated());
         $this->appointmentRepository->update($appointment, $request->validated());
 
         return redirect()->route('appointments.show', $appointment)->with('success', 'تم تحديث بيانات الموعد بنجاح.');

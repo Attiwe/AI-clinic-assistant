@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Log;
 class WhatsAppService implements WhatsAppServiceInterface
 {
     protected string $apiUrl;
+
     protected string $instance;
+
     protected string $apiKey;
 
     public function __construct()
@@ -27,10 +29,17 @@ class WhatsAppService implements WhatsAppServiceInterface
      */
     public static function forDoctor(string $instance, string $apiKey): self
     {
-        $service = new self();
-        $service->instance = $instance;
-        $service->apiKey = $apiKey;
-        
+        $service = new self;
+
+        // Only override config defaults when doctor has credentials set
+        if (! empty($instance)) {
+            $service->instance = $instance;
+        }
+
+        if (! empty($apiKey)) {
+            $service->apiKey = $apiKey;
+        }
+
         return $service;
     }
 
@@ -39,6 +48,7 @@ class WhatsAppService implements WhatsAppServiceInterface
         // Evolution API does not use Meta's strict templates.
         // We can just construct a basic text message if a template was requested.
         $message = "Template: $templateName\n";
+
         return $this->sendText($to, $message);
     }
 
@@ -56,9 +66,9 @@ class WhatsAppService implements WhatsAppServiceInterface
     {
         // Evolution API handles interactive buttons differently or standard text with options.
         // Basic fallback to text since some WhatsApp versions don't support Baileys buttons well.
-        $message = $body . "\n\nالخيارات المتاحة:\n";
+        $message = $body."\n\nالخيارات المتاحة:\n";
         foreach ($buttons as $index => $button) {
-            $message .= ($index + 1) . ". " . $button['title'] . "\n";
+            $message .= ($index + 1).'. '.$button['title']."\n";
         }
 
         return $this->sendText($to, $message);
@@ -67,7 +77,7 @@ class WhatsAppService implements WhatsAppServiceInterface
     public function markAsRead(string $messageId): void
     {
         // Evolution API automatically marks as read based on instance settings,
-        // or uses a different endpoint (/chat/markMessageAsRead). 
+        // or uses a different endpoint (/chat/markMessageAsRead).
         // We will leave this as a no-op or implement it if needed later.
     }
 
@@ -79,11 +89,11 @@ class WhatsAppService implements WhatsAppServiceInterface
         }
 
         // Format URL: https://api.example.com/message/sendText/my_instance
-        $url = rtrim($this->apiUrl, '/') . $endpoint . '/' . $this->instance;
+        $url = rtrim($this->apiUrl, '/').$endpoint.'/'.$this->instance;
 
         $response = Http::withHeaders([
             'apikey' => $this->apiKey,
-            'Content-Type' => 'application/json'
+            'Content-Type' => 'application/json',
         ])
             ->timeout(10)
             ->post($url, $payload);
@@ -110,10 +120,10 @@ class WhatsAppService implements WhatsAppServiceInterface
     protected function formatPhone(string $phone): string
     {
         $phone = preg_replace('/[^0-9]/', '', $phone);
-        
+
         // Handle Egyptian local numbers starting with 01
         if (str_starts_with($phone, '01') && strlen($phone) === 11) {
-            return '2' . $phone;
+            return '2'.$phone;
         }
 
         return $phone;

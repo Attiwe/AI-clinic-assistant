@@ -20,8 +20,15 @@ class AIConversationManager
 
     private array $escalationTriggers = [
         'مش عارف', 'مش قادر', 'مش عاجبني', 'عايز الدكتور',
-        'كلم الدكتور', 'احجز لي', 'دكتور محدد', 'شكوى',
+        'كلم الدكتور', 'دكتور محدد', 'شكوى',
         'مش راضي', 'زعلان', 'غضبان',
+    ];
+
+    private array $bookingTriggers = [
+        'احجز لي', 'عايز احجز', 'حجز', 'ميعاد', 'عايز اتابع',
+        'عايز كشف', 'عاوز احجز', 'عايزة احجز', 'محتاج موعد',
+        'محتاجة موعد', 'حجزلي', 'ابغى موعد', 'أبغى موعد',
+        'موعد جديد', 'بوك', 'booking', 'book',
     ];
 
     public function detectEmergency(string $message): bool
@@ -42,6 +49,22 @@ class AIConversationManager
         $message = mb_strtolower(trim($message));
 
         foreach ($this->escalationTriggers as $trigger) {
+            if (mb_strpos($message, mb_strtolower($trigger)) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if the message is a booking/appointment request.
+     */
+    public function needsBooking(string $message): bool
+    {
+        $message = mb_strtolower(trim($message));
+
+        foreach ($this->bookingTriggers as $trigger) {
             if (mb_strpos($message, mb_strtolower($trigger)) !== false) {
                 return true;
             }
@@ -109,7 +132,7 @@ class AIConversationManager
         return collect($messages)
             ->sortBy('timestamp')
             ->take(-$limit)
-            ->map(fn($msg) => [
+            ->map(fn ($msg) => [
                 'role' => $msg['role'],
                 'content' => $msg['content'],
             ])

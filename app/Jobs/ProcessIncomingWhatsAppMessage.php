@@ -8,7 +8,8 @@ use App\Models\Doctor;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use App\Models\WhatsappMessage;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppBookingService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -74,6 +75,30 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
             return; // Done processing follow-up reply
         }
 
+        // Check for booking flow (Pro plan and above)
+        if ($this->doctor->subscription_plan !== 'basic') {
+            $bookingService = app(WhatsAppBookingService::class);
+
+            // Check if there's an active booking session
+            if ($bookingService->hasActiveSession($this->doctor->id, $this->patient->id)) {
+                $reply = $bookingService->handleBookingResponse($this->doctor, $this->patient, $this->message->content);
+
+                if (! empty($reply)) {
+                    $this->sendWhatsAppReply($reply);
+
+                    return;
+                }
+            }
+
+            // Check if it's a new booking request
+            if ($bookingService->isBookingRequest($this->message->content)) {
+                $reply = $bookingService->startBookingFlow($this->doctor, $this->patient);
+                $this->sendWhatsAppReply($reply);
+
+                return;
+            }
+        }
+
         // It's a general message, pass to AI Assistant (Phase 4)
         if ($this->doctor->subscription_plan !== 'basic') {
             try {
@@ -93,25 +118,35 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
 
                 $aiReply = $aiService->chat($recentMessages, $this->doctor);
 
-                // Send reply via WhatsApp
-                $waService = WhatsAppService::forDoctor($this->doctor->whatsapp_phone_number_id, $this->doctor->whatsapp_access_token);
-                $waService->sendText($this->patient->phone, $aiReply);
-
-                // Log outbound AI message
-                WhatsappMessage::create([
-                    'doctor_id' => $this->doctor->id,
-                    'patient_id' => $this->patient->id,
-                    'direction' => 'outbound',
-                    'message_type' => 'text',
-                    'content' => $aiReply,
-                    'status' => 'sent',
-                    'is_ai_reply' => true,
-                    'ai_model_used' => config('services.ai.model'),
-                ]);
+                $this->sendWhatsAppReply($aiReply, true);
 
             } catch (\Exception $e) {
                 Log::error('AI Chat failed: '.$e->getMessage());
             }
         }
+    }
+
+    /**
+     * Send a WhatsApp reply and log it.
+     */
+    protected function sendWhatsAppReply(string $content, bool $isAiReply = false): void
+    {
+        try {
+            $waService = WhatsAppDriverFactory::forDoctor($this->doctor);
+            $waService->sendText($this->patient->phone, $content);
+        } catch (\Exception $e) {
+            Log::channel('whatsapp')->warning('WhatsApp send skipped/failed (possibly Simulator or unconfigured): '.$e->getMessage());
+        }
+
+        WhatsappMessage::create([
+            'doctor_id' => $this->doctor->id,
+            'patient_id' => $this->patient->id,
+            'direction' => 'outbound',
+            'message_type' => 'text',
+            'content' => $content,
+            'status' => 'sent',
+            'is_ai_reply' => $isAiReply,
+            'ai_model_used' => $isAiReply ? config('services.ai.model') : null,
+        ]);
     }
 }

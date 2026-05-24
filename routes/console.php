@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Schedule;
-use App\Models\Appointment;
-use App\Models\FollowUp;
-use App\Jobs\SendAppointmentReminderJob;
 use App\Jobs\DispatchFollowUpMessageJob;
+use App\Jobs\SendAppointmentReminderJob;
+use App\Jobs\SendWeeklyDoctorReportJob;
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\FollowUp;
+use Illuminate\Support\Facades\Schedule;
 
 // Send Day-Before Reminders (runs daily at 10 AM)
 Schedule::call(function () {
@@ -42,3 +44,16 @@ Schedule::call(function () {
         DispatchFollowUpMessageJob::dispatch($followUp);
     }
 })->everyFiveMinutes();
+
+// Send Weekly AI Report to doctors (every Sunday at 9 AM Cairo time)
+Schedule::call(function () {
+    Doctor::where('is_active', true)
+        ->whereNotNull('doctor_phone')
+        ->chunk(50, function ($doctors) {
+            foreach ($doctors as $doctor) {
+                if ($doctor->hasActiveSubscription()) {
+                    SendWeeklyDoctorReportJob::dispatch($doctor);
+                }
+            }
+        });
+})->weeklyOn(0, '09:00');

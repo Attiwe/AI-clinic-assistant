@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Models\FollowUp;
 use App\Services\WhatsApp\TemplateBuilder;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -27,7 +27,7 @@ class DispatchFollowUpMessageJob implements ShouldQueue
             return;
         }
 
-        $waService = WhatsAppService::forDoctor($doctor->whatsapp_phone_number_id, $doctor->whatsapp_access_token);
+        $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
         $components = TemplateBuilder::followUpPrompt(
             $this->followUp->patient->name,

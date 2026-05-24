@@ -2,6 +2,9 @@
 
 use App\Exceptions\AIServiceException;
 use App\Exceptions\WhatsAppApiException;
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\SubscriptionCheck;
+use App\Http\Middleware\TenantScope;
 use App\Models\DoctorNotification;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -19,13 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'webhook/whatsapp',
+            'webhook/whatsapp/cloud',
             'whatsapp/webhook',
         ]);
-        
+
         $middleware->alias([
-            'tenant' => \App\Http\Middleware\TenantScope::class,
-            'subscription' => \App\Http\Middleware\SubscriptionCheck::class,
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'tenant' => TenantScope::class,
+            'subscription' => SubscriptionCheck::class,
+            'admin' => AdminMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

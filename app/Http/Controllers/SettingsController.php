@@ -18,17 +18,14 @@ class SettingsController extends Controller
             'clinic_address' => 'nullable|string|max:255',
             'phone' => 'required|string|max:20',
             'doctor_phone' => 'nullable|string|max:20',
+            'whatsapp_driver' => 'required|string|in:evolution,cloud_api',
             'whatsapp_phone_number_id' => 'nullable|string',
             'whatsapp_access_token' => 'nullable|string',
-            'openai_api_key' => 'nullable|string',
             'working_hours' => 'nullable|array',
         ]);
 
         if ($request->input('whatsapp_access_token') === '********') {
             unset($validated['whatsapp_access_token']);
-        }
-        if ($request->input('openai_api_key') === '********') {
-            unset($validated['openai_api_key']);
         }
 
         // Transform working_hours array checkboxes to bools

@@ -20,6 +20,7 @@ class Patient extends Model
         'doctor_id',
         'name',
         'phone',
+        'whatsapp_lid',
         'age',
         'gender',
         'blood_type',

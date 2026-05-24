@@ -19,6 +19,8 @@ class DashboardController extends Controller
         $doctorId = auth()->id();
         $doctor = auth()->user();
         $today = Carbon::today();
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
 
         $todayAppointments = $this->appointmentRepository->getDailySchedule($doctorId, $today);
         $upcomingAppointments = $this->appointmentRepository->getUpcoming($doctorId, 7);
@@ -28,28 +30,53 @@ class DashboardController extends Controller
         $totalPatients = $doctor->patients()->count();
         $flaggedPatients = $doctor->patients()->where('is_flagged', true)->count();
         $missedAppointments = $doctor->appointments()->where('status', 'missed')->count();
-        $monthlyAppointments = $doctor->appointments()
-            ->whereMonth('appointment_date', now()->month)
-            ->whereYear('appointment_date', now()->year)
-            ->count();
-        $completedThisMonth = $doctor->appointments()
-            ->where('status', 'completed')
-            ->whereMonth('appointment_date', now()->month)
-            ->whereYear('appointment_date', now()->year)
-            ->count();
-        $followUpResponseRate = $doctor->followUps()
-            ->where('status', 'replied')
-            ->whereMonth('created_at', now()->month)
-            ->count();
 
-        $totalFollowUpsSent = $doctor->followUps()
-            ->whereIn('status', ['sent', 'replied', 'escalated'])
-            ->whereMonth('created_at', now()->month)
-            ->count();
+        // Monthly appointment stats (single query with conditional aggregation)
+        $monthlyStats = $doctor->appointments()
+            ->whereMonth('appointment_date', $currentMonth)
+            ->whereYear('appointment_date', $currentYear)
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
+                SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
+                SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) as missed
+            ")
+            ->first();
 
-        $responseRate = $totalFollowUpsSent > 0
-            ? round(($followUpResponseRate / $totalFollowUpsSent) * 100)
+        $monthlyAppointments = $monthlyStats->total ?? 0;
+        $completedThisMonth = $monthlyStats->completed ?? 0;
+        $cancelledThisMonth = $monthlyStats->cancelled ?? 0;
+
+        // Cancellation rate
+        $cancellationRate = $monthlyAppointments > 0
+            ? round(($cancelledThisMonth / $monthlyAppointments) * 100)
             : 0;
+
+        // Follow-up response rate
+        $followUpStats = $doctor->followUps()
+            ->whereMonth('created_at', $currentMonth)
+            ->selectRaw("
+                SUM(CASE WHEN status = 'replied' THEN 1 ELSE 0 END) as replied,
+                SUM(CASE WHEN status IN ('sent', 'replied', 'escalated') THEN 1 ELSE 0 END) as total_sent
+            ")
+            ->first();
+
+        $responseRate = ($followUpStats->total_sent ?? 0) > 0
+            ? round(($followUpStats->replied / $followUpStats->total_sent) * 100)
+            : 0;
+
+        // New patients this month
+        $newPatientsThisMonth = $doctor->patients()
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->count();
+
+        // AI message count this month
+        $aiMessagesThisMonth = $doctor->whatsappMessages()
+            ->where('is_ai_reply', true)
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->count();
 
         return view('dashboard.index', [
             'todayAppointments' => $todayAppointments,
@@ -67,6 +94,9 @@ class DashboardController extends Controller
                 'monthly_appointments' => $monthlyAppointments,
                 'completed_this_month' => $completedThisMonth,
                 'follow_up_response_rate' => $responseRate,
+                'cancellation_rate' => $cancellationRate,
+                'new_patients_this_month' => $newPatientsThisMonth,
+                'ai_messages_this_month' => $aiMessagesThisMonth,
             ],
         ]);
     }

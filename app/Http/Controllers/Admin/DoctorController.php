@@ -48,10 +48,24 @@ class DoctorController extends Controller
 
     public function updatePlan(Request $request, Doctor $doctor)
     {
-        $request->validate(['plan' => 'required|in:trial,basic,pro']);
+        $request->validate(['plan' => 'required|in:trial,basic,pro,clinic']);
 
-        $doctor->update(['subscription_plan' => $request->plan]);
+        $planData = ['subscription_plan' => $request->plan];
 
-        return back()->with('success', "تم تغيير الباقة إلى {$request->plan}.");
+        // When upgrading from trial, set subscription end date if not set
+        if ($request->plan !== 'trial' && ! $doctor->subscription_ends_at) {
+            $planData['subscription_ends_at'] = now()->addMonth();
+        }
+
+        $doctor->update($planData);
+
+        $planLabels = [
+            'trial' => 'تجريبي',
+            'basic' => 'أساسي',
+            'pro' => 'احترافي',
+            'clinic' => 'عيادة متكاملة',
+        ];
+
+        return back()->with('success', "تم تغيير الباقة إلى {$planLabels[$request->plan]}.");
     }
 }

@@ -48,4 +48,9 @@ return [
         'max_tokens' => (int) env('CHAT_AI_MAX_TOKENS', 1000),
     ],
 
+    'whatsapp_cloud' => [
+        'base_url' => env('WHATSAPP_CLOUD_API_URL', 'https://graph.facebook.com/v21.0'),
+        'verify_token' => env('WHATSAPP_CLOUD_VERIFY_TOKEN', ''),
+    ],
+
 ];
