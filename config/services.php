@@ -35,12 +35,6 @@ return [
         ],
     ],
 
-    'evolution' => [
-        'api_url' => env('EVOLUTION_API_URL'),
-        'api_key' => env('EVOLUTION_API_KEY'),
-        'instance' => env('EVOLUTION_API_INSTANCE'),
-    ],
-
     'ai' => [
         'api_key' => env('CHAT_AI_KEY'),
         'base_url' => env('CHAT_AI_BASE_URL', 'https://api.openai.com/v1'),

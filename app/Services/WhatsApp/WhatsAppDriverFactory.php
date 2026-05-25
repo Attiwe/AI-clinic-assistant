@@ -8,16 +8,13 @@ use App\Models\Doctor;
 class WhatsAppDriverFactory
 {
     /**
-     * Resolve the correct WhatsApp service based on doctor's preferred driver.
+     * Resolve the WhatsApp service for a given doctor using Cloud API.
      */
     public static function forDoctor(Doctor $doctor): WhatsAppServiceInterface
     {
-        $instance = (string) ($doctor->whatsapp_phone_number_id ?? '');
-        $apiKey = (string) ($doctor->whatsapp_access_token ?? '');
+        $phoneNumberId = (string) ($doctor->whatsapp_phone_number_id ?? '');
+        $accessToken = (string) ($doctor->whatsapp_access_token ?? '');
 
-        return match ($doctor->whatsapp_driver) {
-            'cloud_api' => CloudApiWhatsAppService::forDoctor($instance, $apiKey),
-            default => WhatsAppService::forDoctor($instance, $apiKey),
-        };
+        return CloudApiWhatsAppService::forDoctor($phoneNumberId, $accessToken);
     }
 }

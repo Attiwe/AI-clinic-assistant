@@ -14,104 +14,19 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
-use App\Http\Controllers\WhatsAppWebhookController;
 use App\Jobs\ProcessIncomingWhatsAppMessage;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\WhatsappMessage;
-use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 // ──────────────────────────────────────────────────────────────────────────
 // Development/Debug Routes — Local environment only
 // ──────────────────────────────────────────────────────────────────────────
 if (App::isLocal()) {
-
-    Route::get('/test-wa', function () {
-        $doctor = Doctor::first();
-        $patient = Patient::where('phone', '01150629726')->first();
-
-        if (! $doctor || ! $doctor->whatsapp_phone_number_id || ! $doctor->whatsapp_access_token) {
-            return 'Credentials missing in DB.';
-        }
-
-        try {
-            $service = WhatsAppDriverFactory::forDoctor($doctor);
-            $result = $service->sendText($patient->phone, 'مرحباً بك في عيادة الشفاء! هذا اختبار لنظام الواتساب المربوط بالذكاء الاصطناعي. كيف يمكننا مساعدتك اليوم؟');
-
-            return $result;
-        } catch (Exception $e) {
-            return 'Error: '.$e->getMessage();
-        }
-    });
-
-    Route::get('/connect-whatsapp', function () {
-        $apiUrl = rtrim(config('services.evolution.api_url'), '/');
-        $instance = config('services.evolution.instance');
-        $apiKey = config('services.evolution.api_key');
-
-        // 1. Automatically configure Webhook in Evolution API so the user doesn't have to do it manually!
-        try {
-            // Use the LAN IP so Docker-based Evolution API can reach Laravel on the host
-            $hostIp = gethostbyname(gethostname());
-            $webhookUrl = "http://{$hostIp}:8000/webhook/whatsapp";
-
-            Http::withHeaders([
-                'apikey' => $apiKey,
-                'Content-Type' => 'application/json',
-            ])->post($apiUrl.'/webhook/set/'.$instance, [
-                'webhook' => [
-                    'enabled' => true,
-                    'url' => $webhookUrl,
-                    'byEvents' => false,
-                    'base64' => false,
-                    'events' => ['MESSAGES_UPSERT'],
-                ],
-            ]);
-        } catch (Exception $e) {
-            // Ignore if instance doesn't exist yet
-        }
-
-        // 2. Request QR Code from Evolution API
-        try {
-            $response = Http::withHeaders([
-                'apikey' => $apiKey,
-            ])->get($apiUrl.'/instance/connect/'.$instance);
-
-            $data = $response->json();
-
-            $isConnected = isset($data['instance']['state']) && $data['instance']['state'] === 'open';
-            $qrCodeBase64 = $data['base64'] ?? ($data['code'] ?? null);
-
-            if (! $qrCodeBase64 && ! $isConnected) {
-                // Let's try creating the instance first in case it's not created
-                Http::withHeaders([
-                    'apikey' => $apiKey,
-                    'Content-Type' => 'application/json',
-                ])->post($apiUrl.'/instance/create', [
-                    'instanceName' => $instance,
-                    'token' => $apiKey,
-                    'qrcode' => true,
-                ]);
-
-                // Try getting QR code again
-                sleep(1);
-                $response = Http::withHeaders(['apikey' => $apiKey])->get($apiUrl.'/instance/connect/'.$instance);
-                $data = $response->json();
-                $qrCodeBase64 = $data['base64'] ?? ($data['code'] ?? null);
-                $isConnected = isset($data['instance']['state']) && $data['instance']['state'] === 'open';
-            }
-
-            return view('connect_whatsapp', compact('qrCodeBase64', 'instance', 'isConnected'));
-
-        } catch (Exception $e) {
-            return 'تنبيه: لم نتمكن من الاتصال بسيرفر Evolution API المحلي المكتوب في .env على الرابط '.$apiUrl.'. تأكد من تشغيل سيرفر Evolution API لتتمكن من توليد الـ QR Code الخاص برقمك الحقيقي. الخطأ: '.$e->getMessage();
-        }
-    });
 
     // Interactive WhatsApp Booking Simulator (GET, POST, RESET)
     Route::get('/booking-simulator', function () {
@@ -181,10 +96,6 @@ if (App::isLocal()) {
 Route::get('/', function () {
     return redirect()->route('login');
 });
-
-// WhatsApp Webhooks — Evolution API
-Route::get('webhook/whatsapp', [WhatsAppWebhookController::class, 'verify']);
-Route::post('webhook/whatsapp', [WhatsAppWebhookController::class, 'handle']);
 
 // WhatsApp Webhooks — Cloud API (Official Meta)
 Route::get('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'verify']);

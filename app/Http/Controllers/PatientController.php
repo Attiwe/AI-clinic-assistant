@@ -8,7 +8,7 @@ use App\Http\Requests\StorePatientRequest;
 use App\Jobs\GenerateAISummaryJob;
 use App\Models\Patient;
 use App\Services\PatientService;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -133,15 +133,12 @@ class PatientController extends Controller
 
         $doctor = auth()->user();
 
-        $instance = $doctor->whatsapp_phone_number_id ?: config('services.evolution.instance');
-        $apiKey = $doctor->whatsapp_access_token ?: config('services.evolution.api_key');
-
-        if (! $instance || ! $apiKey) {
-            return back()->with('error', 'يرجى ضبط إعدادات WhatsApp في صفحة الإعدادات أو ملف التكوين أولاً.');
+        if (! $doctor->whatsapp_phone_number_id || ! $doctor->whatsapp_access_token) {
+            return back()->with('error', 'يرجى ضبط إعدادات WhatsApp Cloud API في صفحة الإعدادات أولاً.');
         }
 
         try {
-            $whatsAppService = WhatsAppService::forDoctor($instance, $apiKey);
+            $whatsAppService = WhatsAppDriverFactory::forDoctor($doctor);
 
             $message = "📄 *ملخص طبي ذكي للمريض: {$patient->name}*\n\n";
             $message .= "✅ *الحالة:* {$summary->summary}\n\n";

@@ -129,7 +129,7 @@ class CloudApiWebhookController extends Controller
             })
             ->first();
 
-        // Auto-create patient if not found (matching Evolution webhook behavior)
+        // Auto-create patient if not found
         if (! $patient) {
             // Try to get the display name from contacts metadata
             $pushName = '';

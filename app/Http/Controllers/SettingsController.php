@@ -18,7 +18,6 @@ class SettingsController extends Controller
             'clinic_address' => 'nullable|string|max:255',
             'phone' => 'required|string|max:20',
             'doctor_phone' => 'nullable|string|max:20',
-            'whatsapp_driver' => 'required|string|in:evolution,cloud_api',
             'whatsapp_phone_number_id' => 'nullable|string',
             'whatsapp_access_token' => 'nullable|string',
             'working_hours' => 'nullable|array',
