@@ -60,6 +60,7 @@
                         <th>موعد الإرسال</th>
                         <th>تاريخ الزيارة</th>
                         <th>الحالة</th>
+                        <th>الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,19 +69,25 @@
                             <td class="font-medium">
                                 <a href="<?php echo e(route('patients.show', $followup->patient)); ?>" class="text-gray-900 hover:text-blue-600"><?php echo e($followup->patient->name); ?></a>
                             </td>
-                            <td dir="ltr" class="text-right text-blue-600 font-medium"><?php echo e($followup->scheduled_at->format('Y-m-d h:i A')); ?></td>
+                            <td>
+                                <form action="<?php echo e(route('follow-ups.reschedule', $followup)); ?>" method="POST" class="flex items-center gap-2">
+                                    <?php echo csrf_field(); ?>
+                                    <input type="datetime-local" name="scheduled_at" value="<?php echo e($followup->scheduled_at->format('Y-m-d\TH:i')); ?>" class="form-input text-xs py-1 px-2 border rounded w-44" dir="ltr">
+                                    <button type="submit" class="btn btn-primary btn-sm py-1 px-2 text-xs">تحديث</button>
+                                </form>
+                            </td>
                             <td><?php echo e($followup->appointment->appointment_date->format('Y-m-d')); ?></td>
                             <td>
                                 <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $followup->status,'label' => $followup->status_label]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $followup->status,'label' => $followup_label ?? $followup->status_label]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('status-badge'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['status' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($followup->status),'label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($followup->status_label)]); ?>
+<?php $component->withAttributes(['status' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($followup->status),'label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($followup_label ?? $followup->status_label)]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
@@ -92,10 +99,19 @@
 <?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
 <?php endif; ?>
                             </td>
+                            <td>
+                                <form action="<?php echo e(route('follow-ups.destroy', $followup)); ?>" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء هذه المتابعة المجدولة؟');" class="inline">
+                                    <?php echo csrf_field(); ?>
+                                    <?php echo method_field('DELETE'); ?>
+                                    <button type="submit" class="text-red-600 hover:text-red-900 font-medium text-xs">
+                                        إلغاء المتابعة
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <tr>
-                            <td colspan="4" class="text-center py-8 text-gray-500">لا توجد رسائل متابعة مجدولة.</td>
+                            <td colspan="5" class="text-center py-8 text-gray-500">لا توجد رسائل متابعة مجدولة.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

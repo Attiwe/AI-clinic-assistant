@@ -6,33 +6,38 @@ use App\Jobs\SendWeeklyDoctorReportJob;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\FollowUp;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 
-// Send Day-Before Reminders (runs daily at 10 AM)
+// Send Custom Appointment Reminders (runs every 5 minutes)
 Schedule::call(function () {
-    $appointments = Appointment::whereDate('appointment_date', now()->addDay()->toDateString())
-        ->whereNotIn('status', ['cancelled', 'missed'])
-        ->where('reminder_sent_day_before', false)
+    $appointments = Appointment::whereIn('status', ['scheduled', 'confirmed'])
+        ->whereNull('reminder_sent_at')
+        ->whereBetween('appointment_date', [now()->toDateString(), now()->addDays(4)->toDateString()])
+        ->with('doctor')
         ->get();
 
     foreach ($appointments as $apt) {
-        SendAppointmentReminderJob::dispatch($apt, 'day_before');
-    }
-})->dailyAt('10:00');
+        $doctor = $apt->doctor;
+        if (! $doctor || ! $doctor->is_active || ! $doctor->hasActiveSubscription()) {
+            continue;
+        }
 
-// Send Hour-Before Reminders (runs every 15 minutes)
-Schedule::call(function () {
-    $appointments = Appointment::whereDate('appointment_date', now()->toDateString())
-        ->whereTime('appointment_time', '>=', now()->addHour()->toTimeString())
-        ->whereTime('appointment_time', '<', now()->addHours(1)->addMinutes(15)->toTimeString())
-        ->whereNotIn('status', ['cancelled', 'missed'])
-        ->where('reminder_sent_hour_before', false)
-        ->get();
+        $minutesBefore = $doctor->reminder_minutes_before ?? 120;
+        $appointmentTime = Carbon::parse($apt->appointment_date->format('Y-m-d').' '.$apt->appointment_time);
+        $triggerTime = $appointmentTime->copy()->subMinutes($minutesBefore);
 
-    foreach ($appointments as $apt) {
-        SendAppointmentReminderJob::dispatch($apt, 'hour_before');
+        // Send if we have reached or passed the trigger time
+        if (now()->greaterThanOrEqualTo($triggerTime)) {
+            try {
+                SendAppointmentReminderJob::dispatch($apt, 'custom');
+            } catch (Exception $e) {
+                Log::channel('whatsapp')->error("Failed dispatching appointment reminder for ID {$apt->id}: ".$e->getMessage());
+            }
+        }
     }
-})->everyFifteenMinutes();
+})->everyFiveMinutes();
 
 // Dispatch pending Follow-ups (runs every 5 minutes)
 Schedule::call(function () {
@@ -41,7 +46,11 @@ Schedule::call(function () {
         ->get();
 
     foreach ($followUps as $followUp) {
-        DispatchFollowUpMessageJob::dispatch($followUp);
+        try {
+            DispatchFollowUpMessageJob::dispatch($followUp);
+        } catch (Exception $e) {
+            Log::channel('whatsapp')->error("Failed dispatching follow-up for ID {$followUp->id}: ".$e->getMessage());
+        }
     }
 })->everyFiveMinutes();
 

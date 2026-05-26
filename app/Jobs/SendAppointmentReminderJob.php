@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class SendAppointmentReminderJob implements ShouldQueue
 {
@@ -29,24 +30,62 @@ class SendAppointmentReminderJob implements ShouldQueue
             return;
         }
 
-        $waService = WhatsAppDriverFactory::forDoctor($doctor);
+        try {
+            $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
-        $components = TemplateBuilder::appointmentReminder(
-            $this->appointment->patient->name,
-            Carbon::parse($this->appointment->appointment_time)->format('h:i A'),
-            $doctor->clinic_name
-        );
+            // Sandbox mode auto-fallback
+            if ($doctor->whatsapp_phone_number_id === '1088746080990893') {
+                $components = [
+                    [
+                        'type' => 'body',
+                        'parameters' => [
+                            ['type' => 'text', 'text' => $this->appointment->patient->name],
+                            ['type' => 'text', 'text' => Carbon::parse($this->appointment->appointment_time)->format('h:i A')],
+                            ['type' => 'text', 'text' => $doctor->clinic_name],
+                        ],
+                    ],
+                ];
 
-        $waService->sendTemplate(
-            $this->appointment->patient->phone,
-            'appointment_reminder_v1', // Should match Meta template name
-            $components
-        );
+                $waService->sendTemplate(
+                    $this->appointment->patient->phone,
+                    'jaspers_market_order_confirmation_v1',
+                    $components,
+                    'en_US'
+                );
+            } else {
+                $components = TemplateBuilder::appointmentReminder(
+                    $this->appointment->patient->name,
+                    Carbon::parse($this->appointment->appointment_time)->format('h:i A'),
+                    $doctor->clinic_name
+                );
 
-        if ($this->type === 'day_before') {
-            $this->appointment->update(['reminder_sent_day_before' => true]);
-        } else {
-            $this->appointment->update(['reminder_sent_hour_before' => true]);
+                $waService->sendTemplate(
+                    $this->appointment->patient->phone,
+                    'appointment_reminder_v1',
+                    $components
+                );
+            }
+
+            if ($this->type === 'day_before') {
+                $this->appointment->update([
+                    'reminder_sent_day_before' => true,
+                    'reminder_sent_at' => now(),
+                ]);
+            } else {
+                $this->appointment->update([
+                    'reminder_sent_hour_before' => true,
+                    'reminder_sent_at' => now(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::channel('whatsapp')->error('Failed to send appointment reminder ID '.$this->appointment->id.': '.$e->getMessage());
+
+            // Always update reminder_sent_at to prevent infinite retry loops in scheduler!
+            $this->appointment->update([
+                'reminder_sent_at' => now(),
+            ]);
+
+            throw $e;
         }
     }
 }

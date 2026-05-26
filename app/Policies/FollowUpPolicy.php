@@ -26,4 +26,14 @@ class FollowUpPolicy
     {
         return $followUp->doctor_id === $doctor->id;
     }
+
+    public function update(Doctor $doctor, FollowUp $followUp): bool
+    {
+        return $followUp->doctor_id === $doctor->id;
+    }
+
+    public function delete(Doctor $doctor, FollowUp $followUp): bool
+    {
+        return $followUp->doctor_id === $doctor->id;
+    }
 }

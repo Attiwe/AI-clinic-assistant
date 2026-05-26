@@ -26,6 +26,11 @@
                         <input type="text" id="doctor_phone" name="doctor_phone" value="{{ old('doctor_phone', $user->doctor_phone) }}" class="form-input text-right" dir="ltr" placeholder="مثال: 01205186859">
                         @error('doctor_phone')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
+                    <div>
+                        <label for="reminder_minutes_before" class="form-label">إرسال التنبيه قبل الموعد بـ (دقيقة)</label>
+                        <input type="number" id="reminder_minutes_before" name="reminder_minutes_before" value="{{ old('reminder_minutes_before', $user->reminder_minutes_before ?? 120) }}" min="1" max="4320" required class="form-input text-right" placeholder="مثال: 120">
+                        @error('reminder_minutes_before')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
                     <div class="md:col-span-2">
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address" value="{{ old('clinic_address', $user->clinic_address) }}" class="form-input">

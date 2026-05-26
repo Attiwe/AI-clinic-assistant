@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class DispatchFollowUpMessageJob implements ShouldQueue
 {
@@ -27,23 +28,55 @@ class DispatchFollowUpMessageJob implements ShouldQueue
             return;
         }
 
-        $waService = WhatsAppDriverFactory::forDoctor($doctor);
+        try {
+            $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
-        $components = TemplateBuilder::followUpPrompt(
-            $this->followUp->patient->name,
-            $doctor->name
-        );
+            // Sandbox mode auto-fallback
+            if ($doctor->whatsapp_phone_number_id === '1088746080990893') {
+                $components = [
+                    [
+                        'type' => 'body',
+                        'parameters' => [
+                            ['type' => 'text', 'text' => $this->followUp->patient->name],
+                            ['type' => 'text', 'text' => $doctor->name],
+                            ['type' => 'text', 'text' => 'متابعة دورية'],
+                        ],
+                    ],
+                ];
 
-        $waService->sendTemplate(
-            $this->followUp->patient->phone,
-            'clinic_followup_v1', // Should match Meta template name
-            $components
-        );
+                $waService->sendTemplate(
+                    $this->followUp->patient->phone,
+                    'jaspers_market_order_confirmation_v1',
+                    $components,
+                    'en_US'
+                );
+            } else {
+                $components = TemplateBuilder::followUpPrompt(
+                    $this->followUp->patient->name,
+                    $doctor->name
+                );
 
-        $this->followUp->update([
-            'status' => 'sent',
-            'sent_at' => now(),
-            'message_sent' => 'تم إرسال رسالة المتابعة التلقائية.',
-        ]);
+                $waService->sendTemplate(
+                    $this->followUp->patient->phone,
+                    'clinic_followup_v1',
+                    $components
+                );
+            }
+
+            $this->followUp->update([
+                'status' => 'sent',
+                'sent_at' => now(),
+                'message_sent' => 'تم إرسال رسالة المتابعة التلقائية بنجاح.',
+            ]);
+        } catch (\Exception $e) {
+            Log::channel('whatsapp')->error('Failed to send follow-up ID '.$this->followUp->id.': '.$e->getMessage());
+
+            $this->followUp->update([
+                'status' => 'missed',
+                'message_sent' => 'فشل الإرسال: '.$e->getMessage(),
+            ]);
+
+            throw $e;
+        }
     }
 }

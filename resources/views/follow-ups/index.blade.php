@@ -50,6 +50,7 @@
                         <th>موعد الإرسال</th>
                         <th>تاريخ الزيارة</th>
                         <th>الحالة</th>
+                        <th>الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,15 +59,30 @@
                             <td class="font-medium">
                                 <a href="{{ route('patients.show', $followup->patient) }}" class="text-gray-900 hover:text-blue-600">{{ $followup->patient->name }}</a>
                             </td>
-                            <td dir="ltr" class="text-right text-blue-600 font-medium">{{ $followup->scheduled_at->format('Y-m-d h:i A') }}</td>
+                            <td>
+                                <form action="{{ route('follow-ups.reschedule', $followup) }}" method="POST" class="flex items-center gap-2">
+                                    @csrf
+                                    <input type="datetime-local" name="scheduled_at" value="{{ $followup->scheduled_at->format('Y-m-d\TH:i') }}" class="form-input text-xs py-1 px-2 border rounded w-44" dir="ltr">
+                                    <button type="submit" class="btn btn-primary btn-sm py-1 px-2 text-xs">تحديث</button>
+                                </form>
+                            </td>
                             <td>{{ $followup->appointment->appointment_date->format('Y-m-d') }}</td>
                             <td>
-                                <x-status-badge :status="$followup->status" :label="$followup->status_label" />
+                                <x-status-badge :status="$followup->status" :label="$followup_label ?? $followup->status_label" />
+                            </td>
+                            <td>
+                                <form action="{{ route('follow-ups.destroy', $followup) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء هذه المتابعة المجدولة؟');" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-red-600 hover:text-red-900 font-medium text-xs">
+                                        إلغاء المتابعة
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center py-8 text-gray-500">لا توجد رسائل متابعة مجدولة.</td>
+                            <td colspan="5" class="text-center py-8 text-gray-500">لا توجد رسائل متابعة مجدولة.</td>
                         </tr>
                     @endforelse
                 </tbody>

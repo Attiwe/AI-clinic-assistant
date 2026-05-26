@@ -147,7 +147,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
         // Follow-ups
         Route::post('/follow-ups/{follow_up}/review', [FollowUpController::class, 'markReviewed'])->name('follow-ups.review');
-        Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show']);
+        Route::post('/follow-ups/{follow_up}/reschedule', [FollowUpController::class, 'reschedule'])->name('follow-ups.reschedule');
+        Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
+        Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
 
         // Notifications
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

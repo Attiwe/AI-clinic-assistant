@@ -35,6 +35,7 @@ class Doctor extends Authenticatable
         'whatsapp_driver',
         'openai_api_key',
         'is_active',
+        'reminder_minutes_before',
     ];
 
     protected $hidden = [
@@ -57,6 +58,7 @@ class Doctor extends Authenticatable
             'whatsapp_access_token' => 'encrypted',
             'openai_api_key' => 'encrypted',
             'is_active' => 'boolean',
+            'reminder_minutes_before' => 'integer',
         ];
     }
 

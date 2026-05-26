@@ -41,4 +41,28 @@ class FollowUpController extends Controller
 
         return back()->with('success', 'تم مراجعة رد المريض.');
     }
+
+    public function reschedule(Request $request, FollowUp $followUp)
+    {
+        Gate::authorize('update', $followUp);
+
+        $request->validate([
+            'scheduled_at' => 'required|date',
+        ]);
+
+        $this->followUpRepository->update($followUp, [
+            'scheduled_at' => $request->scheduled_at,
+        ]);
+
+        return back()->with('success', 'تم تعديل موعد إرسال المتابعة بنجاح.');
+    }
+
+    public function destroy(FollowUp $followUp)
+    {
+        Gate::authorize('delete', $followUp);
+
+        $followUp->delete();
+
+        return back()->with('success', 'تم إلغاء المتابعة المجدولة بنجاح.');
+    }
 }

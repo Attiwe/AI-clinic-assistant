@@ -56,6 +56,18 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
                     </div>
+                    <div>
+                        <label for="reminder_minutes_before" class="form-label">إرسال التنبيه قبل الموعد بـ (دقيقة)</label>
+                        <input type="number" id="reminder_minutes_before" name="reminder_minutes_before" value="<?php echo e(old('reminder_minutes_before', $user->reminder_minutes_before ?? 120)); ?>" min="1" max="4320" required class="form-input text-right" placeholder="مثال: 120">
+                        <?php $__errorArgs = ['reminder_minutes_before'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="form-error"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                    </div>
                     <div class="md:col-span-2">
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address" value="<?php echo e(old('clinic_address', $user->clinic_address)); ?>" class="form-input">

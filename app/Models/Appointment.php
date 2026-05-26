@@ -30,6 +30,7 @@ class Appointment extends Model
         'chief_complaint',
         'reminder_sent_day_before',
         'reminder_sent_hour_before',
+        'reminder_sent_at',
         'cancelled_at',
         'cancellation_reason',
         'rescheduled_from',
@@ -45,6 +46,7 @@ class Appointment extends Model
             'cancelled_at' => 'datetime',
             'reminder_sent_day_before' => 'boolean',
             'reminder_sent_hour_before' => 'boolean',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 
