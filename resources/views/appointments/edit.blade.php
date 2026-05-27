@@ -2,7 +2,7 @@
     <x-slot name="title">تعديل الموعد</x-slot>
     <x-slot name="header">تعديل بيانات الموعد</x-slot>
 
-    <div class="card max-w-3xl mx-auto">
+    <div class="card max-w-3xl mx-auto animate-fadeIn">
         <form method="POST" action="{{ route('appointments.update', $appointment) }}" class="space-y-6">
             @csrf
             @method('PUT')

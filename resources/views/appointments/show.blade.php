@@ -1,150 +1,819 @@
 <x-app-layout>
-    <x-slot name="title">تفاصيل الموعد</x-slot>
-    <x-slot name="header">تفاصيل الموعد</x-slot>
-
-    <div class="card max-w-4xl mx-auto">
-        <div class="flex justify-between items-start mb-6 border-b pb-4">
+    <x-slot name="title">تفاصيل الموعد - {{ $appointment->patient->name }}</x-slot>
+    
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-2">موعد لـ: <a href="{{ route('patients.show', $appointment->patient) }}" class="text-blue-600 hover:underline">{{ $appointment->patient->name }}</a></h2>
-                <div class="flex gap-3 text-sm text-gray-500">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                    موعد المريض: <a href="{{ route('patients.show', $appointment->patient) }}" class="text-blue-600 hover:underline">{{ $appointment->patient->name }}</a>
+                </h2>
+                <div class="flex gap-3 text-sm text-gray-500 mt-1">
                     <span dir="ltr">📅 {{ $appointment->appointment_date->format('Y-m-d') }}</span>
                     <span dir="ltr">⏰ {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') }}</span>
                 </div>
             </div>
-            <div>
+            
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="{{ route('patients.show', $appointment->patient) }}" class="btn btn-primary">👤 الملف الطبي للمريض</a>
+                
                 <x-status-badge :status="$appointment->status" :label="$appointment->status_label" />
+                
+                <a href="{{ route('appointments.index') }}" class="btn btn-secondary">العودة للجدول</a>
+                
+                <a href="{{ route('appointments.edit', $appointment) }}" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">تعديل الموعد</a>
+
+                @if($appointment->status === 'scheduled')
+                    <button onclick="document.getElementById('reschedule-form').classList.toggle('hidden')" class="btn btn-secondary text-blue-600 border-blue-200">إعادة جدولة</button>
+                    
+                    <form action="{{ route('appointments.cancel', $appointment) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الموعد؟');">
+                        @csrf
+                        <input type="hidden" name="reason" value="تم الإلغاء">
+                        <button type="submit" class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50">إلغاء الموعد</button>
+                    </form>
+                @endif
+
+                <form action="{{ route('appointments.destroy', $appointment) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من أرشفة هذا الموعد؟');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50">أرشفة الموعد</button>
+                </form>
             </div>
         </div>
+    </x-slot>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="space-y-4">
-                <h3 class="font-bold text-gray-900">تفاصيل الزيارة</h3>
-                <ul class="space-y-2 text-sm text-gray-700">
-                    <li><span class="font-medium text-gray-900 block mb-1">نوع الزيارة:</span> {{ $appointment->type_label }}</li>
-                    <li>
-                        <span class="font-medium text-gray-900 block mb-1">الشكوى الرئيسية:</span> 
-                        <span class="bg-gray-50 p-2 block rounded">{{ $appointment->chief_complaint ?? 'لم تسجل' }}</span>
+    <!-- Reschedule Panel (Toggles) -->
+    <div id="reschedule-form" class="hidden card mb-6 bg-blue-50/50 border-blue-100">
+        <h3 class="font-bold text-blue-900 border-b border-blue-200 pb-2 mb-4">اختيار ميعاد جديد</h3>
+        <form action="{{ route('appointments.reschedule', $appointment) }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @csrf
+            <input type="hidden" name="patient_id" value="{{ $appointment->patient_id }}">
+            <input type="hidden" name="type" value="{{ $appointment->type }}">
+            <input type="hidden" name="chief_complaint" value="{{ $appointment->chief_complaint }}">
+            
+            <div>
+                <label class="form-label text-xs font-bold">التاريخ الجديد</label>
+                <input type="date" name="appointment_date" required class="form-input py-2 text-sm" min="{{ date('Y-m-d') }}" dir="ltr">
+            </div>
+            <div>
+                <label class="form-label text-xs font-bold">الوقت الجديد</label>
+                <input type="time" name="appointment_time" required class="form-input py-2 text-sm" dir="ltr">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="btn btn-primary w-full py-2">تأكيد الميعاد الجديد</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main Grid Columns (System Aligned) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Right Sidebar Column: Patient info (lg:col-span-1) -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- Patient Personal Info -->
+            <div class="card">
+                <h3 class="font-bold text-gray-900 border-b pb-2 mb-4">المعلومات الشخصية للمريض</h3>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between"><span class="text-gray-500">الاسم الكامل:</span> <a href="{{ route('patients.show', $appointment->patient) }}" class="font-bold text-blue-600 hover:underline">{{ $appointment->patient->name }}</a></li>
+                    <li class="flex justify-between"><span class="text-gray-500">العمر:</span> <span class="font-medium text-gray-900">{{ $appointment->patient->age ?? '-' }} سنة</span></li>
+                    <li class="flex justify-between"><span class="text-gray-500">الجنس:</span> <span class="font-medium text-gray-900">{{ $appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى' }}</span></li>
+                    <li class="flex justify-between"><span class="text-gray-500">فصيلة الدم:</span> <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" dir="ltr">{{ $appointment->patient->blood_type ?? '-' }}</span></li>
+                    <li class="flex justify-between items-center"><span class="text-gray-500">رقم الهاتف:</span> 
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-medium text-gray-900 font-mono" dir="ltr">{{ $appointment->patient->phone }}</span>
+                            @if($appointment->patient->phone)
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $appointment->patient->phone) }}" target="_blank" class="text-emerald-600 hover:text-emerald-800" title="مراسلة واتساب">
+                                    <svg class="w-4 h-4 inline" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966a9.78 9.78 0 00-6.925-2.879c-5.443 0-9.866 4.372-9.87 9.802 0 1.714.452 3.393 1.312 4.869l-.98 3.58 3.663-.958zm13.016-8.228c-.31-.156-1.83-.901-2.112-1.004-.282-.103-.489-.156-.696.156-.206.312-.8.1.997-.37.282.804.834 1.102 1.134.3.3.155.602.079.804-.078.201-.156 1.004-.37 1.83-.901.826-.53 1.033-.679 1.102-.596.07.085.07.491-.103.834-.172.343-1.004.901-1.004.901a2.11 2.11 0 01-1.022.569c-.31.082-.628.082-.938-.004-.156-.041-1.393-.515-2.653-1.638-1.004-.897-1.687-2.007-1.887-2.348-.2-.343-.021-.53.15-.7.156-.156.31-.343.464-.515.156-.172.206-.292.31-.489.103-.201.051-.37-.026-.53-.078-.156-.696-1.678-.954-2.302-.25-.602-.505-.515-.696-.515h-.595c-.206 0-.543.078-.826.37-.282.31-1.077 1.051-1.077 2.562 0 1.514 1.102 2.981 1.25 3.19.15.206 2.17 3.31 5.258 4.638.734.31 1.312.502 1.761.643.734.232 1.4.201 1.93.124.59-.088 1.83-.748 2.086-1.472.257-.721.257-1.343.18-1.472-.076-.129-.283-.206-.593-.362z"/></svg>
+                                </a>
+                            @endif
+                        </div>
                     </li>
                 </ul>
+                <div class="mt-4 pt-3 border-t border-gray-100">
+                    <a href="{{ route('patients.show', $appointment->patient) }}" class="btn btn-primary w-full text-xs font-bold py-2 flex items-center justify-center gap-1.5 shadow-sm">
+                        👤 فتح الملف الطبي الكامل للمريض
+                    </a>
+                </div>
             </div>
 
-            <div class="space-y-4">
-                <h3 class="font-bold text-gray-900">التشخيص</h3>
-                @if($appointment->status === 'completed')
-                    <div class="bg-green-50/50 border border-green-100 rounded p-4">
-                        <p class="text-green-900 text-sm leading-relaxed">{{ $appointment->diagnosis ?? 'لم يسجل تشخيص.' }}</p>
-                    </div>
-                @else
-                    <div class="bg-yellow-50/50 border border-yellow-100 rounded p-4 text-sm text-yellow-800">
-                        هذا الموعد لم يكتمل بعد.
-                    </div>
+            <!-- Patient Medical History (Displaying chronic diseases and conditions) -->
+            <div class="card bg-blue-50/50 border-blue-100">
+                <h3 class="font-bold text-blue-900 border-b border-blue-200 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    التاريخ المرضي للمريض
+                </h3>
+                
+                <div class="space-y-4">
+                    @php
+                        $hasConditions = $appointment->patient->conditions && $appointment->patient->conditions->isNotEmpty();
+                        $hasChronicDiseases = $appointment->patient->medicalInfo && !empty($appointment->patient->medicalInfo->chronic_diseases);
+                    @endphp
+
+                    @if($hasConditions || $hasChronicDiseases)
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
+                            <div class="flex flex-wrap gap-2">
+                                @if($hasChronicDiseases)
+                                    @foreach($appointment->patient->medicalInfo->chronic_diseases as $disease)
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                            {{ $disease }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                                @if($hasConditions)
+                                    @foreach($appointment->patient->conditions as $condition)
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
+                                            {{ $condition->value }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($appointment->patient->medicalInfo && !empty($appointment->patient->medicalInfo->allergies))
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المعروفة</span>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($appointment->patient->medicalInfo->allergies as $allergy)
+                                    <span class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
+                                        {{ $allergy }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                     
-                    @if($appointment->status === 'scheduled')
-                        <div class="mt-4 pt-4 border-t border-gray-100">
-                            <form action="{{ route('appointments.complete', $appointment) }}" method="POST" class="space-y-3">
-                                @csrf
-                                <div>
-                                    <label class="form-label text-sm">أدخل التشخيص وملاحظات الزيارة:</label>
-                                    <textarea name="diagnosis" required class="form-input" rows="3"></textarea>
-                                </div>
-                                <button type="submit" class="btn btn-primary w-full">إكمال الموعد وحفظ التشخيص</button>
-                            </form>
-                        </div>
+                    @if(!$hasConditions && !$hasChronicDiseases && empty($appointment->patient->medicalInfo?->allergies))
+                        <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     @endif
-                @endif
+                </div>
             </div>
 
-            <!-- Prescriptions Section -->
-            <div class="space-y-4 pt-6 border-t border-gray-100">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-gray-900 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                        الروشتة (الأدوية)
+            <!-- Smart AI Alerts (Clean System Box style) -->
+            @if(count($appointment->patient->smart_alerts) > 0)
+                <div class="card">
+                    <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-1.5">
+                        <span>🤖</span> تنبيهات المساعد الذكي
                     </h3>
-                    @if($appointment->status !== 'cancelled')
-                        <button onclick="document.getElementById('prescription-form').classList.toggle('hidden')" class="text-blue-600 text-sm font-medium hover:underline">+ إضافة دواء</button>
-                    @endif
-                </div>
-
-                <div id="prescription-form" class="hidden bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <form action="{{ route('prescriptions.store', $appointment) }}" method="POST" class="space-y-3">
-                        @csrf
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="col-span-2">
-                                <label class="text-xs font-bold text-gray-500">اسم الدواء</label>
-                                <input type="text" name="medication_name" required class="form-input py-1.5 text-sm" placeholder="مثل: Panadol 500mg">
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-500">الجرعة</label>
-                                <input type="text" name="dosage" required class="form-input py-1.5 text-sm" placeholder="قرص واحد">
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-500">التكرار</label>
-                                <input type="text" name="frequency" required class="form-input py-1.5 text-sm" placeholder="3 مرات يومياً">
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-sm w-full">إضافة للدواء</button>
-                    </form>
-                </div>
-
-                @if($appointment->prescriptions->isEmpty())
-                    <p class="text-sm text-gray-500 italic">لا توجد أدوية مسجلة في هذه الروشتة.</p>
-                @else
-                    <div class="space-y-3">
-                        @foreach($appointment->prescriptions as $prescription)
-                            <div class="flex justify-between items-center p-3 bg-white border border-gray-100 rounded shadow-sm">
-                                <div>
-                                    <div class="font-bold text-gray-900 text-sm">{{ $prescription->medication_name }}</div>
-                                    <div class="text-xs text-gray-500">{{ $prescription->dosage }} - {{ $prescription->frequency }}</div>
-                                </div>
-                                <form action="{{ route('prescriptions.destroy', $prescription) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-400 hover:text-red-600">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                    </button>
-                                </form>
+                    <div class="space-y-2">
+                        @foreach($appointment->patient->smart_alerts as $alert)
+                            @php
+                                $alertClasses = [
+                                    'critical' => 'alert-error',
+                                    'warning' => 'alert-warning',
+                                    'info' => 'alert-info',
+                                ][$alert['level']] ?? 'alert-info';
+                            @endphp
+                            <div class="alert {{ $alertClasses }} rounded-lg text-xs leading-relaxed shadow-sm">
+                                <span>{{ $alert['icon'] }}</span>
+                                <span>{{ $alert['message'] }}</span>
                             </div>
                         @endforeach
                     </div>
-                @endif
-            </div>
-        </div>
-        
-        <div class="mt-8 flex gap-3">
-            <a href="{{ route('appointments.index') }}" class="btn btn-secondary">العودة للجدول</a>
-            
-            @if($appointment->status === 'scheduled')
-                <button onclick="document.getElementById('reschedule-form').classList.toggle('hidden')" class="btn btn-secondary text-blue-600 border-blue-200">إعادة جدولة</button>
-                
-                <form action="{{ route('appointments.cancel', $appointment) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الموعد؟');">
-                    @csrf
-                    <input type="hidden" name="reason" value="تم الإلغاء">
-                    <button type="submit" class="btn btn-secondary text-red-600 border-red-200">إلغاء الموعد</button>
-                </form>
+                </div>
             @endif
         </div>
 
-        <div id="reschedule-form" class="hidden mt-6 bg-blue-50 p-6 rounded-xl border border-blue-100">
-            <h4 class="font-bold text-blue-900 mb-4">اختيار ميعاد جديد</h4>
-            <form action="{{ route('appointments.reschedule', $appointment) }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                @csrf
-                <input type="hidden" name="patient_id" value="{{ $appointment->patient_id }}">
-                <input type="hidden" name="type" value="{{ $appointment->type }}">
-                <input type="hidden" name="chief_complaint" value="{{ $appointment->chief_complaint }}">
+        <!-- Left Column: Core clinical details (lg:col-span-2) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Visit & Clinical Details -->
+            <div class="card">
+                <h3 class="font-bold text-gray-900 border-b pb-2 mb-4">تفاصيل الزيارة الطبية</h3>
                 
-                <div>
-                    <label class="text-xs font-bold text-gray-500">التاريخ الجديد</label>
-                    <input type="date" name="appointment_date" required class="form-input py-1.5" min="{{ date('Y-m-d') }}" dir="ltr">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-xs text-gray-500 block mb-1">نوع الزيارة:</span>
+                            <span class="font-bold text-gray-800 text-sm bg-gray-50 border px-3 py-1.5 rounded-lg inline-block">{{ $appointment->type_label }}</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-500 block mb-1">الشكوى الرئيسية (Chief Complaint):</span>
+                            <span class="font-medium text-gray-950 text-sm bg-gray-50/50 p-2.5 block rounded-lg border border-dashed border-gray-200">{{ $appointment->chief_complaint ?? 'لم تسجل شكوى.' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-100">
+                        <span class="text-sm font-bold text-gray-900 block mb-2">التشخيص وملاحظات الطبيب:</span>
+                        
+                        @if($appointment->status === 'completed')
+                            <div class="bg-green-50/30 border border-green-100 rounded-lg p-4 space-y-3">
+                                <div>
+                                    <span class="text-xs font-bold text-green-800 block mb-0.5">التشخيص الطبي:</span>
+                                    <p class="text-sm font-semibold text-gray-900 leading-relaxed">{{ $appointment->diagnosis ?? 'لم يسجل تشخيص.' }}</p>
+                                </div>
+                                @if($appointment->doctor_notes)
+                                    <div class="pt-2 border-t border-green-100/50">
+                                        <span class="text-xs font-bold text-green-800 block mb-0.5">ملاحظات الزيارة:</span>
+                                        <p class="text-sm font-medium text-gray-700 leading-relaxed">{{ $appointment->doctor_notes }}</p>
+                                    </div>
+                                @endif
+                            </div>
+                        @else
+                            <div class="alert alert-warning text-xs font-bold leading-normal mb-4">
+                                <span>⏳</span> هذا الموعد لا يزال مجدولاً ولم يكتمل تسجيل بياناته الطبية بعد.
+                            </div>
+                            
+                            @if($appointment->status === 'scheduled')
+                                <form action="{{ route('appointments.complete', $appointment) }}" method="POST" class="space-y-4 pt-2">
+                                    @csrf
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="form-label text-xs font-bold">أدخل التشخيص الطبي *</label>
+                                            <textarea name="diagnosis" required class="form-input text-xs" rows="3" placeholder="التشخيص الطبي التفصيلي..."></textarea>
+                                        </div>
+                                        <div>
+                                            <label class="form-label text-xs font-bold">ملاحظات الطبيب (اختياري)</label>
+                                            <textarea name="notes" class="form-input text-xs" rows="3" placeholder="ملاحظات الزيارة أو تعليمات المريض..."></textarea>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-full py-2.5 font-bold shadow-sm">إكمال الموعد وحفظ التشخيص والملاحظات</button>
+                                </form>
+                            @endif
+                        @endif
+                    </div>
                 </div>
-                <div>
-                    <label class="text-xs font-bold text-gray-500">الوقت الجديد</label>
-                    <input type="time" name="appointment_time" required class="form-input py-1.5" dir="ltr">
+            </div>
+
+            <!-- E-Prescription & AI Safety Panel -->
+            <div class="card">
+                <div class="flex justify-between items-center border-b pb-2 mb-4">
+                    <h3 class="font-bold text-gray-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                        الروشتة الدوائية (Rx)
+                    </h3>
+                    @if($appointment->status !== 'cancelled')
+                        <button onclick="document.getElementById('prescription-form').classList.toggle('hidden'); setTimeout(() => document.getElementById('medication-name-input-0').focus(), 50);" class="btn btn-secondary btn-sm text-blue-700 bg-blue-50/80 border-blue-200 hover:bg-blue-100 flex items-center gap-1.5 font-bold shadow-sm py-1.5 px-3.5 text-xs rounded-lg">
+                            <span>➕</span> وصف دواء جديد
+                        </button>
+                    @endif
                 </div>
-                <div class="flex items-end">
-                    <button type="submit" class="btn btn-primary w-full py-1.5">تأكيد الميعاد الجديد</button>
+
+                <!-- Patient Medical Warning Banner (If allergies/chronic illnesses exist) -->
+                @if($appointment->patient->medicalInfo && (!empty($appointment->patient->medicalInfo->allergies) || !empty($appointment->patient->medicalInfo->chronic_diseases)))
+                    <div class="alert alert-error text-xs leading-normal mb-4 rounded-xl">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-base shrink-0">⚠️</span>
+                            <div>
+                                <span class="font-bold block mb-1">تنبيه طبي هام عند الوصف:</span>
+                                <div class="flex flex-wrap gap-1.5 mt-1">
+                                    @foreach($appointment->patient->medicalInfo->allergies ?? [] as $allergy)
+                                        <span class="bg-red-100/80 text-red-900 text-[9px] font-bold px-2 py-0.5 rounded border border-red-200/40">حساسية: {{ $allergy }}</span>
+                                    @endforeach
+                                    @foreach($appointment->patient->medicalInfo->chronic_diseases ?? [] as $disease)
+                                        <span class="bg-orange-100/80 text-orange-900 text-[9px] font-bold px-2 py-0.5 rounded border border-orange-200/40">{{ $disease }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Add Prescription Form (Collapsible) -->
+                <div id="prescription-form" class="hidden bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 shadow-inner">
+                    <form id="prescription-submit-form" action="{{ route('prescriptions.store', $appointment) }}" method="POST" class="space-y-4">
+                        @csrf
+                        
+                        <div id="medications-container" class="space-y-4">
+                            <!-- First Medication Row (Default) -->
+                            <div class="medication-row bg-white border border-gray-200 rounded-xl p-4 relative shadow-sm" data-index="0">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="sm:col-span-2">
+                                        <label class="text-xs font-bold text-gray-500 block mb-1">اسم الدواء</label>
+                                        <div class="flex gap-2">
+                                            <input type="text" name="medications[0][medication_name]" id="medication-name-input-0" required class="medication-name-input form-input py-2 text-xs flex-1" placeholder="مثل: Panadol 500mg, Augmentin 1g...">
+                                            <button type="button" onclick="checkMedicationSafetyRow(0)" id="check-safety-btn-0" class="check-safety-btn btn btn-secondary btn-sm text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 shadow-sm whitespace-nowrap flex items-center gap-1 font-bold shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                                                فحص الأمان
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-500 block mb-1">الجرعة</label>
+                                        <input type="text" name="medications[0][dosage]" required class="form-input py-2 text-xs" placeholder="قرص واحد">
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-500 block mb-1">التكرار والمدة</label>
+                                        <input type="text" name="medications[0][frequency]" required class="form-input py-2 text-xs" placeholder="3 مرات يومياً">
+                                    </div>
+                                </div>
+                                
+                                <!-- Dynamic Safety Check Results for this row -->
+                                <div id="safety-check-results-0" class="hidden mt-3"></div>
+                                
+                                <!-- Delete Row Button (Hidden for row 0) -->
+                                <button type="button" onclick="removeMedicationRow(this)" class="remove-btn absolute top-2 left-2 w-7 h-7 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors hidden" title="إزالة الدواء من القائمة">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-2">
+                            <button type="button" onclick="addMedicationRow()" class="btn btn-secondary btn-sm text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center justify-center gap-1 font-bold py-2">
+                                <span>➕</span> إضافة دواء إضافي للروشتة
+                            </button>
+                            <button type="submit" id="submit-prescription-btn" class="btn btn-primary btn-sm py-2 px-6 font-bold shadow-sm">
+                                💾 حفظ وإضافة الروشتة بالكامل
+                            </button>
+                        </div>
+                    </form>
                 </div>
-            </form>
+
+                <!-- Current Medication list -->
+                @if($appointment->prescriptions->isEmpty())
+                    <p class="text-sm text-gray-500 italic text-center p-4">لا توجد أدوية مسجلة في هذه الروشتة.</p>
+                @else
+                    <div x-data="{ 
+                        editingPrescription: null, 
+                        editMedicationName: '', 
+                        editDosage: '', 
+                        editFrequency: '', 
+                        editDuration: '', 
+                        editInstructions: '', 
+                        editUrl: '',
+                        deletingPrescription: null,
+                        deleteMedicationName: '',
+                        deleteUrl: ''
+                    }">
+                        <div class="space-y-3 font-sans">
+                            @foreach($appointment->prescriptions as $prescription)
+                                <div class="flex justify-between items-center p-3.5 bg-white border border-gray-100 rounded-xl shadow-sm hover:bg-gray-50/50 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-lg">💊</span>
+                                        <div>
+                                            <div class="font-bold text-gray-900 text-sm tracking-tight">{{ $prescription->medication_name }}</div>
+                                            <div class="text-xs text-gray-500 mt-0.5 font-semibold">{{ $prescription->dosage }} - {{ $prescription->frequency }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <!-- Edit Button -->
+                                        <button type="button" @click="
+                                            editingPrescription = {{ $prescription->id }};
+                                            editMedicationName = '{{ addslashes($prescription->medication_name) }}';
+                                            editDosage = '{{ addslashes($prescription->dosage) }}';
+                                            editFrequency = '{{ addslashes($prescription->frequency) }}';
+                                            editDuration = '{{ addslashes($prescription->duration ?? '') }}';
+                                            editInstructions = '{{ addslashes($prescription->instructions ?? '') }}';
+                                            editUrl = '{{ route('prescriptions.update', $prescription) }}';
+                                        " class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors" title="تعديل الدواء">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                        </button>
+                                        
+                                        <!-- Custom Delete Confirmation Trigger -->
+                                        <button type="button" @click="
+                                            deletingPrescription = {{ $prescription->id }};
+                                            deleteMedicationName = '{{ addslashes($prescription->medication_name) }}';
+                                            deleteUrl = '{{ route('prescriptions.destroy', $prescription) }}';
+                                        " class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors" title="حذف الدواء">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <!-- Edit Prescription Modal (AlpineJS) -->
+                        <div x-show="editingPrescription !== null" 
+                             class="fixed inset-0 z-50 overflow-y-auto" 
+                             x-transition:enter="transition ease-out duration-300"
+                             x-transition:enter-start="opacity-0"
+                             x-transition:enter-end="opacity-100"
+                             x-transition:leave="transition ease-in duration-200"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0"
+                             style="display: none;">
+                            
+                            <!-- Backdrop -->
+                            <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="editingPrescription = null"></div>
+
+                            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                                <div x-show="editingPrescription !== null"
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                                     x-transition:leave="transition ease-in duration-200"
+                                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                     class="relative transform overflow-hidden rounded-2xl bg-white text-right shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-gray-100">
+                                    
+                                    <div class="bg-white px-6 pt-6 pb-4">
+                                        <div class="flex items-center justify-between border-b pb-3 mb-4">
+                                            <div class="flex items-center gap-2.5">
+                                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                                                    💊
+                                                </div>
+                                                <h4 class="text-sm font-bold text-gray-900">تعديل الروشتة العلاجية</h4>
+                                            </div>
+                                            <button type="button" @click="editingPrescription = null" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 flex items-center justify-center transition-colors">
+                                                ✕
+                                            </button>
+                                        </div>
+
+                                        <form :action="editUrl" method="POST" class="space-y-4 text-right">
+                                            @csrf
+                                            @method('PUT')
+
+                                            <div>
+                                                <label class="text-xs font-bold text-gray-600 block mb-1">اسم الدواء *</label>
+                                                <input type="text" name="medication_name" x-model="editMedicationName" required class="form-input w-full py-2 text-xs rounded-lg animate-pulse-once" placeholder="مثال: Panadol 500mg">
+                                            </div>
+
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="text-xs font-bold text-gray-600 block mb-1">الجرعة *</label>
+                                                    <input type="text" name="dosage" x-model="editDosage" required class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: قرص واحد">
+                                                </div>
+                                                <div>
+                                                    <label class="text-xs font-bold text-gray-600 block mb-1">التكرار *</label>
+                                                    <input type="text" name="frequency" x-model="editFrequency" required class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: 3 مرات يومياً">
+                                                </div>
+                                            </div>
+
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="text-xs font-bold text-gray-600 block mb-1">المدة (اختياري)</label>
+                                                    <input type="text" name="duration" x-model="editDuration" class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: 5 أيام">
+                                                </div>
+                                                <div>
+                                                    <label class="text-xs font-bold text-gray-600 block mb-1">تعليمات إضافية (اختياري)</label>
+                                                    <input type="text" name="instructions" x-model="editInstructions" class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: بعد الأكل">
+                                                </div>
+                                            </div>
+
+                                            <div class="flex justify-end gap-3 pt-4 border-t mt-5">
+                                                <button type="button" @click="editingPrescription = null" class="btn btn-secondary py-1.5 px-4 text-xs font-bold rounded-lg">
+                                                    إلغاء
+                                                </button>
+                                                <button type="submit" class="btn btn-primary py-1.5 px-5 text-xs font-bold rounded-lg shadow-md">
+                                                    حفظ التعديلات
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delete Confirmation Modal (AlpineJS) -->
+                        <div x-show="deletingPrescription !== null" 
+                             class="fixed inset-0 z-50 overflow-y-auto" 
+                             x-transition:enter="transition ease-out duration-300"
+                             x-transition:enter-start="opacity-0"
+                             x-transition:enter-end="opacity-100"
+                             x-transition:leave="transition ease-in duration-200"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0"
+                             style="display: none;">
+                            
+                            <!-- Backdrop -->
+                            <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="deletingPrescription = null"></div>
+
+                            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                                <div x-show="deletingPrescription !== null"
+                                     x-transition:enter="transition ease-out duration-300"
+                                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                                     x-transition:leave="transition ease-in duration-200"
+                                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                                     class="relative transform overflow-hidden rounded-2xl bg-white text-right shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-gray-100">
+                                    
+                                    <div class="bg-white px-6 pt-6 pb-4">
+                                        <div class="flex flex-col items-center text-center">
+                                            <!-- Warning Badge -->
+                                            <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl mb-4 animate-pulse">
+                                                ⚠️
+                                            </div>
+                                            
+                                            <h4 class="text-base font-bold text-gray-900 mb-2">تأكيد حذف الدواء</h4>
+                                            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                                                هل أنت متأكد من رغبتك في إزالة الدواء <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" x-text="deleteMedicationName"></span> من هذه الروشتة؟ لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.
+                                            </p>
+                                        </div>
+
+                                        <form :action="deleteUrl" method="POST" class="flex justify-center gap-3 pt-4 border-t mt-4">
+                                            @csrf
+                                            @method('DELETE')
+                                            
+                                            <button type="button" @click="deletingPrescription = null" class="btn btn-secondary py-1.5 px-5 text-xs font-bold rounded-lg">
+                                                إلغاء
+                                            </button>
+                                            
+                                            <button type="submit" class="btn text-white bg-red-600 hover:bg-red-700 focus:ring-red-500 py-1.5 px-5 text-xs font-bold rounded-lg shadow-md transition-all">
+                                                نعم، حذف الدواء
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @php
+                    // Secure share link for patient digital prescription
+                    $shareUrl = route('prescriptions.share', [$appointment, $appointment->share_token]);
+
+                    $whatsappText = "🏥 *عيادة الرعاية الطبية الذكية*\n";
+                    $whatsappText .= "=============================\n\n";
+                    $whatsappText .= "👤 *بيانات المريض والزيارة:*\n";
+                    $whatsappText .= "▪️ *الاسم:* " . $appointment->patient->name . "\n";
+                    $whatsappText .= "▪️ *تاريخ الزيارة:* " . $appointment->appointment_date->format('Y-m-d') . "\n\n";
+                    
+                    if ($appointment->diagnosis) {
+                        $whatsappText .= "📋 *التشخيص الطبي للزيارة:*\n";
+                        $whatsappText .= "👈 " . $appointment->diagnosis . "\n\n";
+                    }
+                    
+                    $whatsappText .= "💊 *الروشتة العلاجية الموصوفة (Rx):*\n";
+                    $whatsappText .= "-----------------------------\n";
+                    if ($appointment->prescriptions->isEmpty()) {
+                        $whatsappText .= "  _لا توجد أدوية مسجلة حالياً._\n";
+                    } else {
+                        $numberEmojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+                        foreach ($appointment->prescriptions as $index => $presc) {
+                            $emoji = $numberEmojis[$index] ?? '💊';
+                            $whatsappText .= $emoji . " *" . $presc->medication_name . "*\n";
+                            $whatsappText .= "   🔹 *الجرعة:* " . $presc->dosage . "\n";
+                            $whatsappText .= "   🔹 *التكرار والمدة:* " . $presc->frequency . "\n";
+                            $whatsappText .= "-----------------------------\n";
+                        }
+                    }
+                    
+                    if ($appointment->doctor_notes) {
+                        $whatsappText .= "\n📝 *تعليمات وإرشادات الطبيب المعتمدة:*\n";
+                        $whatsappText .= "👈 " . $appointment->doctor_notes . "\n";
+                    }
+
+                    $whatsappText .= "\n💻 *لعرض الروشتة الرقمية الملونة والطباعة:*\n";
+                    $whatsappText .= "👈 " . $shareUrl . "\n";
+                    
+                    $whatsappText .= "\n✨ *مع تمنياتنا لك بالشفاء العاجل والدوام على الصحة!* ✨\n";
+                    $whatsappText .= "👨‍⚕️ *دكتور / " . auth()->user()->name . "*";
+                    
+                    $encodedWhatsappText = rawurlencode($whatsappText);
+                    $phone = preg_replace('/[^0-9]/', '', $appointment->patient->phone);
+                    if (strlen($phone) === 11 && str_starts_with($phone, '0')) {
+                        $phone = '2' . $phone;
+                    }
+                @endphp
+
+                <div class="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row gap-4">
+                    <a href="{{ route('prescriptions.share', [$appointment, $appointment->share_token]) }}?print=1" target="_blank" class="btn text-blue-700 bg-blue-50/80 hover:bg-blue-100/90 border border-blue-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer text-center">
+                        🖨️ طباعة الروشتة والتقرير الطبي
+                    </a>
+                    
+                    <a href="{{ route('prescriptions.share', [$appointment, $appointment->share_token]) }}" target="_blank" class="btn text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100/90 border border-indigo-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer text-center">
+                        👁️ معاينة الروشتة الملونة للمريض
+                    </a>
+                    
+                    @if($appointment->patient->phone)
+                        <a href="https://wa.me/{{ $phone }}?text={{ $encodedWhatsappText }}" target="_blank" class="btn text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100/90 border border-emerald-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer">
+                            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966a9.78 9.78 0 00-6.925-2.879c-5.443 0-9.866 4.372-9.87 9.802 0 1.714.452 3.393 1.312 4.869l-.98 3.58 3.663-.958zm13.016-8.228c-.31-.156-1.83-.901-2.112-1.004-.282-.103-.489-.156-.696.156-.206.312-.8.1.997-.37.282.804.834 1.102 1.134.3.3.155.602.079.804-.078.201-.156 1.004-.37 1.83-.901.826-.53 1.033-.679 1.102-.596.07.085.07.491-.103.834-.172.343-1.004.901-1.004.901a2.11 2.11 0 01-1.022.569c-.31.082-.628.082-.938-.004-.156-.041-1.393-.515-2.653-1.638-1.004-.897-1.687-2.007-1.887-2.348-.2-.343-.021-.53.15-.7.156-.156.31-.343.464-.515.156-.172.206-.292.31-.489.103-.201.051-.37-.026-.53-.078-.156-.696-1.678-.954-2.302-.25-.602-.505-.515-.696-.515h-.595c-.206 0-.543.078-.826.37-.282.31-1.077 1.051-1.077 2.562 0 1.514 1.102 2.981 1.25 3.19.15.206 2.17 3.31 5.258 4.638.734.31 1.312.502 1.761.643.734.232 1.4.201 1.93.124.59-.088 1.83-.748 2.086-1.472.257-.721.257-1.343.18-1.472-.076-.129-.283-.206-.593-.362z"/></svg>
+                            ارسال التقرير والروشتة بالواتساب
+                        </a>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
+
+
+<script>
+    let rowCount = 1;
+    let safetyCheckStates = { 0: false };
+
+    function addMedicationRow() {
+        const container = document.getElementById('medications-container');
+        const newIndex = rowCount++;
+        
+        const newRow = document.createElement('div');
+        newRow.className = 'medication-row bg-white border border-gray-200 rounded-xl p-4 relative shadow-sm mt-4 animate-fadeIn';
+        newRow.setAttribute('data-index', newIndex);
+        
+        newRow.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="text-xs font-bold text-gray-500 block mb-1">اسم الدواء</label>
+                    <div class="flex gap-2">
+                        <input type="text" name="medications[${newIndex}][medication_name]" id="medication-name-input-${newIndex}" required class="medication-name-input form-input py-2 text-xs flex-1" placeholder="مثل: Panadol 500mg, Augmentin 1g...">
+                        <button type="button" onclick="checkMedicationSafetyRow(${newIndex})" id="check-safety-btn-${newIndex}" class="check-safety-btn btn btn-secondary btn-sm text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 shadow-sm whitespace-nowrap flex items-center gap-1 font-bold shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                            فحص الأمان
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-500 block mb-1">الجرعة</label>
+                    <input type="text" name="medications[${newIndex}][dosage]" required class="form-input py-2 text-xs" placeholder="قرص واحد">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-500 block mb-1">التكرار والمدة</label>
+                    <input type="text" name="medications[${newIndex}][frequency]" required class="form-input py-2 text-xs" placeholder="3 مرات يومياً">
+                </div>
+            </div>
+            
+            <div id="safety-check-results-${newIndex}" class="hidden mt-3"></div>
+            
+            <button type="button" onclick="removeMedicationRow(this)" class="remove-btn absolute top-2 left-2 w-7 h-7 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors" title="إزالة الدواء من القائمة">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </button>
+        `;
+        
+        container.appendChild(newRow);
+        updateDeleteButtons();
+        safetyCheckStates[newIndex] = false;
+        document.getElementById(`medication-name-input-${newIndex}`).focus();
+    }
+
+    function removeMedicationRow(button) {
+        const row = button.closest('.medication-row');
+        const index = row.getAttribute('data-index');
+        row.remove();
+        delete safetyCheckStates[index];
+        updateDeleteButtons();
+    }
+
+    function updateDeleteButtons() {
+        const rows = document.querySelectorAll('.medication-row');
+        rows.forEach((row) => {
+            const btn = row.querySelector('.remove-btn');
+            if (btn) {
+                if (rows.length > 1) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            }
+        });
+    }
+
+    async function checkMedicationSafetyRow(index) {
+        const medicationName = document.getElementById(`medication-name-input-${index}`).value.trim();
+        const resultsDiv = document.getElementById(`safety-check-results-${index}`);
+        const checkBtn = document.getElementById(`check-safety-btn-${index}`);
+
+        if (!medicationName) {
+            alert('يرجى إدخال اسم الدواء أولاً');
+            return;
+        }
+
+        // Show loading state
+        checkBtn.disabled = true;
+        checkBtn.innerHTML = `
+            <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            جاري الفحص...
+        `;
+        resultsDiv.classList.remove('hidden');
+        resultsDiv.innerHTML = `
+            <div class="alert alert-info rounded-lg text-xs leading-normal animate-pulse shadow-sm">
+                <span>🤖</span>
+                <span class="font-semibold text-blue-900">جاري فحص سلامة وتداخلات الدواء عبر المساعد الذكي...</span>
+            </div>
+        `;
+
+        try {
+            const response = await fetch("{{ route('prescriptions.check-safety') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({
+                    medication_name: medicationName,
+                    patient_id: {{ $appointment->patient_id }},
+                }),
+            });
+
+            const data = await response.json();
+            renderSafetyResultsRow(data, medicationName, index);
+        } catch (error) {
+            resultsDiv.innerHTML = `
+                <div class="alert alert-warning text-xs font-bold leading-normal shadow-sm">
+                    ⚠️ فشل فحص الأمان بالذكاء الاصطناعي. يرجى مراجعة موانع الاستعمال يدوياً ومتابعة الوصف.
+                </div>
+            `;
+            safetyCheckStates[index] = true;
+        } finally {
+            checkBtn.disabled = false;
+            checkBtn.innerHTML = `
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                فحص الأمان
+            `;
+        }
+    }
+
+    function renderSafetyResultsRow(data, medicationName, index) {
+        const resultsDiv = document.getElementById(`safety-check-results-${index}`);
+
+        if (data.risk_level === 'safe') {
+            safetyCheckStates[index] = true;
+            resultsDiv.innerHTML = `
+                <div class="alert alert-success rounded-xl text-xs leading-normal shadow-sm border animate-fadeIn">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">✅</span>
+                        <div>
+                            <span class="font-bold block text-green-900 mb-0.5">الدواء آمن وملائم للمريض</span>
+                            ${data.notes ? `<p class="text-xs text-green-800 leading-relaxed font-medium">${data.notes}</p>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // Warning or Critical
+        const isCritical = data.risk_level === 'critical';
+        const alertClass = isCritical ? 'alert-error' : 'alert-warning';
+        const titleColor = isCritical ? 'text-red-900' : 'text-amber-900';
+        const isCriticalLabel = isCritical ? '⛔ تعارض خطير! هذا الدواء ممنوع للمريض' : '⚠️ تحذير طبي هام — يرجى مراجعة تداخلات الدواء';
+        
+        safetyCheckStates[index] = false;
+
+        let alertsHtml = '';
+        if (data.alerts && data.alerts.length > 0) {
+            alertsHtml = data.alerts.map(alert => {
+                const badgeBg = alert.severity === 'critical' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white';
+                const containerStyle = alert.severity === 'critical' ? 'border-red-100 bg-red-50/50 text-red-900' : 'border-amber-100 bg-amber-50/50 text-amber-900';
+                
+                const typeLabel = {
+                    allergy: '🚫 حساسية',
+                    disease_interaction: '🏥 تعارض مرضى',
+                    drug_interaction: '💊 تفاعل دوائي',
+                }[alert.type] || '⚠️ تحذير';
+
+                return `
+                    <div class="flex items-start gap-2 p-2 rounded-lg border border-dashed text-[11px] leading-relaxed font-semibold ${containerStyle}">
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${badgeBg} whitespace-nowrap shrink-0 mt-0.5">${typeLabel}</span>
+                        <span>${alert.message}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let alternativesHtml = '';
+        if (data.alternatives && data.alternatives.length > 0) {
+            alternativesHtml = `
+                <div class="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <div class="text-[11px] font-bold text-blue-900 mb-1.5">💡 بدائل علاجية آمنة مقترحة (اضغط لاختيار البديل):</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${data.alternatives.map(alt => `<button type="button" onclick="selectAlternativeRow('${alt.replace(/'/g, "\\'")}', ${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-200/50 shadow-sm cursor-pointer transition-colors" title="نقرة واحدة لاختيار البديل">${alt}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        resultsDiv.innerHTML = `
+            <div class="alert ${alertClass} rounded-xl text-xs leading-normal border shadow-sm space-y-3 p-4 animate-fadeIn">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-base shrink-0">${isCritical ? '⛔' : '⚠️'}</span>
+                    <div class="flex-1">
+                        <span class="font-bold block ${titleColor} mb-2">${isCriticalLabel}</span>
+                        <div class="space-y-2 mb-2">${alertsHtml}</div>
+                        ${data.notes ? `<p class="text-xs text-gray-700 bg-white/40 p-2.5 rounded-lg border border-white/50 mb-2">📝 ${data.notes}</p>` : ''}
+                        ${alternativesHtml}
+                        <div class="mt-3 pt-3 border-t border-dashed border-gray-300 flex items-center justify-between">
+                            <button type="button" onclick="overrideSafetyCheckRow(${index})" class="text-[11px] font-bold underline text-gray-800 hover:text-gray-900 transition-colors">
+                                ${isCritical ? '⚠️ أتفهم المخاطر بالكامل وأريد تجاوز التحذير' : '✓ تم فهم التحذير ومتابعة الوصف'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function selectAlternativeRow(medName, index) {
+        const input = document.getElementById(`medication-name-input-${index}`);
+        if (input) {
+            input.value = medName;
+            input.focus();
+            checkMedicationSafetyRow(index);
+        }
+    }
+
+    function selectAlternative(medName) {
+        selectAlternativeRow(medName, 0);
+    }
+
+    function overrideSafetyCheckRow(index) {
+        safetyCheckStates[index] = true;
+        const resultsDiv = document.getElementById(`safety-check-results-${index}`);
+        resultsDiv.innerHTML = `
+            <div class="alert alert-warning rounded-xl text-xs leading-normal border shadow-sm p-3 bg-amber-50 text-amber-900 border-amber-200 animate-fadeIn">
+                <span>⚠️</span>
+                <span class="font-bold">تم تجاوز التحذير بناءً على مسؤولية الطبيب.</span>
+            </div>
+        `;
+    }
+
+</script>
 </x-app-layout>

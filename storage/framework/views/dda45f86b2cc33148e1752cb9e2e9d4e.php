@@ -26,8 +26,17 @@
                 <p class="text-gray-500 mt-1">رقم الملف: #<?php echo e($patient->id); ?> | آخر زيارة: <?php echo e($patient->last_visit_date?->format('Y-m-d') ?? 'جديد'); ?></p>
             </div>
             
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
                 <a href="<?php echo e(route('appointments.create', ['patient_id' => $patient->id])); ?>" class="btn btn-primary">حجز موعد جديد</a>
+                
+                <?php if($patient->appointments->isNotEmpty()): ?>
+                    <?php $latestApt = $patient->appointments->first(); ?>
+                    <a href="<?php echo e(route('appointments.show', $latestApt)); ?>" class="btn btn-secondary text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center gap-1">
+                        📅 الموعد الحالي والروشتة
+                    </a>
+                <?php endif; ?>
+
+                <a href="<?php echo e(route('patients.edit', $patient)); ?>" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">تعديل البيانات</a>
                 
                 <?php if($patient->is_flagged): ?>
                     <form action="<?php echo e(route('patients.unflag', $patient)); ?>" method="POST">
@@ -35,12 +44,18 @@
                         <button type="submit" class="btn btn-secondary text-gray-600 hover:text-gray-900">إلغاء التنبيه</button>
                     </form>
                 <?php else: ?>
-                    <form action="<?php echo e(route('patients.flag', $patient)); ?>" method="POST" onsubmit="return prompt('سبب المتابعة الحرجة:') ? true : false;">
+                    <form action="<?php echo e(route('patients.flag', $patient)); ?>" method="POST" onsubmit="return (reason = prompt('سبب المتابعة الحرجة:')) ? (this.querySelector('input[name=reason]').value = reason) : false;">
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="reason" value="متابعة دقيقة">
-                        <button type="submit" class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50">تحديد كحالة حرجة</button>
+                        <button type="submit" class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200">تحديد كحالة حرجة</button>
                     </form>
                 <?php endif; ?>
+
+                <form action="<?php echo e(route('patients.destroy', $patient)); ?>" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من أرشفة هذا المريض؟');">
+                    <?php echo csrf_field(); ?>
+                    <?php echo method_field('DELETE'); ?>
+                    <button type="submit" class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50">أرشفة المريض</button>
+                </form>
             </div>
         </div>
      <?php $__env->endSlot(); ?>
@@ -59,6 +74,15 @@
                     <li class="flex justify-between"><span class="text-gray-500">فصيلة الدم:</span> <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" dir="ltr"><?php echo e($patient->blood_type ?? '-'); ?></span></li>
                     <li class="flex justify-between"><span class="text-gray-500">رقم الهاتف:</span> <span class="font-medium text-gray-900" dir="ltr"><?php echo e($patient->phone); ?></span></li>
                 </ul>
+
+                <?php if($patient->appointments->isNotEmpty()): ?>
+                    <?php $latestApt = $patient->appointments->first(); ?>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <a href="<?php echo e(route('appointments.show', $latestApt)); ?>" class="btn btn-primary w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 shadow-sm">
+                            📅 الذهاب للموعد الحالي والروشتة
+                        </a>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Medical Summary (AI/Conditions) -->
@@ -69,21 +93,36 @@
                 </h3>
                 
                 <div class="space-y-4">
-                    <?php if($patient->conditions->isNotEmpty()): ?>
+                    <?php
+                        $hasConditions = $patient->conditions && $patient->conditions->isNotEmpty();
+                        $hasChronicDiseases = $patient->medicalInfo && !empty($patient->medicalInfo->chronic_diseases);
+                    ?>
+
+                    <?php if($hasConditions || $hasChronicDiseases): ?>
                         <div>
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
-                                <?php $__currentLoopData = $patient->conditions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $condition): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
-                                        <?php echo e($condition->value); ?>
+                                <?php if($hasChronicDiseases): ?>
+                                    <?php $__currentLoopData = $patient->medicalInfo->chronic_diseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                            <?php echo e($disease); ?>
 
-                                    </span>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        </span>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                <?php endif; ?>
+                                <?php if($hasConditions): ?>
+                                    <?php $__currentLoopData = $patient->conditions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $condition): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
+                                            <?php echo e($condition->value); ?>
+
+                                        </span>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endif; ?>
 
-                    <?php if(!empty($patient->medicalInfo->allergies)): ?>
+                    <?php if($patient->medicalInfo && !empty($patient->medicalInfo->allergies)): ?>
                         <div>
                             <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المفرطة</span>
                             <div class="flex flex-wrap gap-2">
@@ -97,7 +136,7 @@
                         </div>
                     <?php endif; ?>
                     
-                    <?php if($patient->conditions->isEmpty() && empty($patient->medicalInfo?->allergies)): ?>
+                    <?php if(!$hasConditions && !$hasChronicDiseases && empty($patient->medicalInfo?->allergies)): ?>
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     <?php endif; ?>
                 </div>
@@ -162,6 +201,8 @@
                                 <?php echo nl2br(e($aiSummary->summary)); ?>
 
                             </p>
+
+                            
                             <?php if(!empty($aiSummary->risk_factors)): ?>
                                 <div class="mt-4 flex flex-wrap gap-2">
                                     <?php $__currentLoopData = $aiSummary->risk_factors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $risk): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -169,6 +210,64 @@
                                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                 </div>
                             <?php endif; ?>
+
+                            
+                            <?php if(!empty($aiSummary->contraindicated_medications)): ?>
+                                <div class="mt-5 bg-red-900/30 border border-red-500/40 rounded-xl p-4">
+                                    <h4 class="text-red-400 font-bold text-sm flex items-center gap-2 mb-3">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
+                                        ⛔ أدوية ممنوعة / خطرة على هذا المريض
+                                    </h4>
+                                    <div class="space-y-2">
+                                        <?php $__currentLoopData = $aiSummary->contraindicated_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <div class="flex items-start gap-3 p-2.5 rounded-lg <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30'); ?>">
+                                                <span class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white'); ?>">
+                                                    <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير'); ?>
+
+                                                </span>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="font-bold text-white text-sm"><?php echo e($med['medication'] ?? 'غير محدد'); ?></div>
+                                                    <div class="text-xs text-slate-300 mt-0.5"><?php echo e($med['reason'] ?? ''); ?></div>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
+                            
+                            <?php if(!empty($aiSummary->warnings)): ?>
+                                <div class="mt-4 bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-4">
+                                    <h4 class="text-yellow-400 font-bold text-sm flex items-center gap-2 mb-3">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        ⚠️ تحذيرات مهمة
+                                    </h4>
+                                    <ul class="space-y-1.5">
+                                        <?php $__currentLoopData = $aiSummary->warnings; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $warning): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <li class="text-xs text-yellow-200 flex items-start gap-2">
+                                                <span class="text-yellow-500 mt-0.5">•</span>
+                                                <?php echo e($warning); ?>
+
+                                            </li>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+
+                            
+                            <?php if(!empty($aiSummary->recommendations)): ?>
+                                <div class="mt-4 bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+                                    <h4 class="text-blue-400 font-bold text-sm flex items-center gap-2 mb-2">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                                        💡 توصيات AI
+                                    </h4>
+                                    <p class="text-xs text-blue-200 leading-relaxed">
+                                        <?php echo nl2br(e($aiSummary->recommendations)); ?>
+
+                                    </p>
+                                </div>
+                            <?php endif; ?>
+
                         <?php else: ?>
                             <div class="flex flex-col items-center justify-center py-4 text-slate-500">
                                 <svg class="w-12 h-12 mb-2 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
@@ -191,7 +290,10 @@
                         <div class="p-4 hover:bg-gray-50 transition-colors">
                             <div class="flex justify-between items-start mb-2">
                                 <div class="flex items-center gap-3">
-                                    <span class="font-bold text-gray-900" dir="ltr"><?php echo e($apt->appointment_date->format('M d, Y')); ?></span>
+                                    <a href="<?php echo e(route('appointments.show', $apt)); ?>" class="font-bold text-blue-600 hover:underline hover:text-blue-800 flex items-center gap-1.5" dir="ltr">
+                                        <span>📅</span> <?php echo e($apt->appointment_date->format('Y-m-d')); ?>
+
+                                    </a>
                                     <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $apt->status,'label' => $apt->status_label]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -213,7 +315,12 @@
 <?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
 <?php endif; ?>
                                 </div>
-                                <span class="text-sm text-gray-500"><?php echo e($apt->type_label); ?></span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500"><?php echo e($apt->type_label); ?></span>
+                                    <a href="<?php echo e(route('appointments.show', $apt)); ?>" class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline shrink-0 flex items-center gap-0.5">
+                                        <span>🔍</span> تفاصيل الزيارة
+                                    </a>
+                                </div>
                             </div>
                             
                             <?php if($apt->chief_complaint): ?>
@@ -227,8 +334,11 @@
                                 </div>
                             <?php endif; ?>
                             
-                            <?php if($apt->status === 'scheduled'): ?>
-                                <div class="mt-3 flex gap-2">
+                            <div class="mt-3 flex gap-2 flex-wrap">
+                                <a href="<?php echo e(route('appointments.show', $apt)); ?>" class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50/50 flex items-center gap-1 font-bold">
+                                    👁️ تفاصيل الموعد والروشتة
+                                </a>
+                                <?php if($apt->status === 'scheduled'): ?>
                                     <form action="<?php echo e(route('appointments.complete', $apt)); ?>" method="POST" class="inline">
                                         <?php echo csrf_field(); ?>
                                         <input type="hidden" name="diagnosis" value="تم الفحص بنجاح">
@@ -239,8 +349,8 @@
                                         <input type="hidden" name="reason" value="تم الإلغاء بناء على طلب المريض">
                                         <button class="btn btn-secondary btn-sm text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200">إلغاء الموعد</button>
                                     </form>
-                                </div>
-                            <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <div class="p-8 text-center text-gray-500">

@@ -61,7 +61,7 @@ class Appointment extends Model
 
     public function patient(): BelongsTo
     {
-        return $this->belongsTo(Patient::class);
+        return $this->belongsTo(Patient::class)->withTrashed();
     }
 
     public function prescriptions(): HasMany
@@ -151,5 +151,13 @@ class Appointment extends Model
             'routine_check' => 'كشف دوري',
             default => $this->type,
         };
+    }
+
+    /**
+     * Get a secure, tamper-proof share token for the digital prescription.
+     */
+    public function getShareTokenAttribute(): string
+    {
+        return hash_hmac('sha256', (string) $this->id, config('app.key'));
     }
 }

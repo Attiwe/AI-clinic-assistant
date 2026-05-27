@@ -101,6 +101,9 @@ Route::get('/', function () {
 Route::get('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'verify']);
 Route::post('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'handle']);
 
+// Public digital prescription share route (accessible by patients without auth)
+Route::get('/prescription/share/{appointment}/{token}', [PrescriptionController::class, 'share'])->name('prescriptions.share');
+
 // Authentication Routes
 Route::middleware(['guest'])->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
@@ -128,6 +131,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         // Patients
+        Route::post('/patients/{id}/restore', [PatientController::class, 'restore'])->name('patients.restore');
+        Route::delete('/patients/{id}/force-delete', [PatientController::class, 'forceDelete'])->name('patients.force-delete');
         Route::post('/patients/{patient}/flag', [PatientController::class, 'flag'])->name('patients.flag');
         Route::post('/patients/{patient}/unflag', [PatientController::class, 'unflag'])->name('patients.unflag');
         Route::post('/patients/{patient}/ai-summary/refresh', [PatientController::class, 'refreshAiSummary'])->name('patients.ai-summary.refresh');
@@ -136,6 +141,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::resource('patients', PatientController::class);
 
         // Appointments
+        Route::post('/appointments/{id}/restore', [AppointmentController::class, 'restore'])->name('appointments.restore');
+        Route::delete('/appointments/{id}/force-delete', [AppointmentController::class, 'forceDelete'])->name('appointments.force-delete');
         Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
         Route::post('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('appointments.complete');
         Route::post('/appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('appointments.reschedule');
@@ -144,6 +151,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         // Prescriptions
         Route::post('/appointments/{appointment}/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
         Route::delete('/prescriptions/{prescription}', [PrescriptionController::class, 'destroy'])->name('prescriptions.destroy');
+        Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('prescriptions.update');
+        Route::post('/prescriptions/check-safety', [PrescriptionController::class, 'checkSafety'])->name('prescriptions.check-safety');
 
         // Follow-ups
         Route::post('/follow-ups/{follow_up}/review', [FollowUpController::class, 'markReviewed'])->name('follow-ups.review');

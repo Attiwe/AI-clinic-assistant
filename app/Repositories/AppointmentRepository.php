@@ -42,9 +42,15 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             ->get();
     }
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active'): LengthAwarePaginator
     {
-        return Appointment::with('patient')
+        $query = match ($filter) {
+            'archived' => Appointment::onlyTrashed(),
+            'all' => Appointment::withTrashed(),
+            default => Appointment::query(),
+        };
+
+        return $query->with('patient')
             ->where('doctor_id', $doctorId)
             ->orderBy('appointment_date', 'desc')
             ->orderBy('appointment_time', 'desc')
@@ -59,11 +65,30 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function update(Appointment $appointment, array $data): Appointment
     {
         $appointment->update($data);
+
         return $appointment->fresh();
     }
 
     public function delete(Appointment $appointment): bool
     {
         return $appointment->delete();
+    }
+
+    public function restore(int $id, int $doctorId): bool
+    {
+        $appointment = Appointment::onlyTrashed()
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($id);
+
+        return $appointment->restore();
+    }
+
+    public function forceDelete(int $id, int $doctorId): bool
+    {
+        $appointment = Appointment::onlyTrashed()
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($id);
+
+        return $appointment->forceDelete();
     }
 }

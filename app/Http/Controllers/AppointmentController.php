@@ -24,9 +24,18 @@ class AppointmentController extends Controller
     {
         Gate::authorize('viewAny', Appointment::class);
 
-        $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id());
+        $filter = $request->query('filter', 'active');
+        if (! in_array($filter, ['active', 'archived', 'all'])) {
+            $filter = 'active';
+        }
 
-        return view('appointments.index', compact('appointments'));
+        $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id(), 15, $filter);
+
+        if ($request->ajax()) {
+            return view('appointments.partials.table', compact('appointments', 'filter'))->render();
+        }
+
+        return view('appointments.index', compact('appointments', 'filter'));
     }
 
     public function create(Request $request)
@@ -52,7 +61,7 @@ class AppointmentController extends Controller
     public function show(Appointment $appointment)
     {
         Gate::authorize('view', $appointment);
-        $appointment->load(['patient', 'prescriptions']);
+        $appointment->load(['patient.medicalInfo', 'patient.conditions', 'prescriptions']);
 
         return view('appointments.show', compact('appointment'));
     }
@@ -105,5 +114,40 @@ class AppointmentController extends Controller
         $newAppointment = $this->appointmentService->rescheduleAppointment($appointment, $dto);
 
         return redirect()->route('appointments.show', $newAppointment)->with('success', 'تم إعادة جدولة الموعد بنجاح.');
+    }
+
+    public function destroy(Appointment $appointment)
+    {
+        Gate::authorize('delete', $appointment);
+
+        $this->appointmentRepository->delete($appointment);
+
+        return redirect()->route('appointments.index')->with('success', 'تم نقل الموعد إلى الأرشيف بنجاح.');
+    }
+
+    public function restore(Request $request, $id)
+    {
+        // First retrieve the soft deleted appointment
+        $appointment = Appointment::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+
+        // Authorize using the update policy since it represents editing/restoring the appointment
+        Gate::authorize('update', $appointment);
+
+        $this->appointmentRepository->restore($id, auth()->id());
+
+        return redirect()->route('appointments.index', ['filter' => 'archived'])->with('success', 'تم استعادة الموعد بنجاح.');
+    }
+
+    public function forceDelete(Request $request, $id)
+    {
+        // First retrieve the soft deleted appointment
+        $appointment = Appointment::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+
+        // Authorize using the delete policy
+        Gate::authorize('delete', $appointment);
+
+        $this->appointmentRepository->forceDelete($id, auth()->id());
+
+        return redirect()->route('appointments.index', ['filter' => 'archived'])->with('success', 'تم حذف الموعد نهائياً.');
     }
 }

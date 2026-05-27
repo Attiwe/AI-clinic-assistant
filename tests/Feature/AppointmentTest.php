@@ -110,3 +110,63 @@ it('prevents accessing another doctors appointment', function () {
 
     $this->get(route('appointments.show', $appointment))->assertNotFound();
 });
+
+it('archives an appointment', function () {
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+
+    $this->delete(route('appointments.destroy', $appointment))
+        ->assertRedirect(route('appointments.index'));
+
+    expect(Appointment::find($appointment->id))->toBeNull();
+});
+
+it('restores an archived appointment', function () {
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+    $appointment->delete();
+
+    $this->post(route('appointments.restore', $appointment->id))
+        ->assertRedirect(route('appointments.index', ['filter' => 'archived']));
+
+    expect(Appointment::find($appointment->id))->not->toBeNull();
+});
+
+it('force deletes an archived appointment', function () {
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+    $appointment->delete();
+
+    $this->delete(route('appointments.force-delete', $appointment->id))
+        ->assertRedirect(route('appointments.index', ['filter' => 'archived']));
+
+    expect(Appointment::withTrashed()->find($appointment->id))->toBeNull();
+});
+
+it('filters appointments list by archived status', function () {
+    $activeApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+    $archivedApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+    $archivedApt->delete();
+
+    // Default active filter
+    $this->get(route('appointments.index'))
+        ->assertSuccessful()
+        ->assertSee($activeApt->patient->name);
+
+    // Archived filter
+    $this->get(route('appointments.index', ['filter' => 'archived']))
+        ->assertSuccessful()
+        ->assertSee($archivedApt->patient->name);
+});

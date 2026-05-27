@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Log;
 class OpenAIService implements AIServiceInterface
 {
     protected string $baseUrl;
+
     protected string $model;
+
     protected int $maxTokens;
 
     public function __construct()
@@ -34,7 +36,7 @@ class OpenAIService implements AIServiceInterface
         $systemPrompt = AIPromptBuilder::buildSystemPrompt($doctor);
         array_unshift($messages, [
             'role' => 'system',
-            'content' => $systemPrompt
+            'content' => $systemPrompt,
         ]);
 
         $payload = [
@@ -56,18 +58,19 @@ class OpenAIService implements AIServiceInterface
         $payload = [
             'model' => $this->model,
             'messages' => [
-                ['role' => 'system', 'content' => 'أنت مساعد طبي ذكي متخصص في تحليل ردود المرضى. يجب أن ترد دائماً بتنسيق JSON صالح يحتوي على مفتاحين: risk_level (يجب أن يكون normal أو warning أو critical) و analysis (نص قصير يحلل حالة المريض).'],
-                ['role' => 'user', 'content' => $prompt]
+                ['role' => 'system', 'content' => 'You are a medical AI assistant. Always respond in valid JSON with keys: risk_level (normal|warning|critical) and analysis (brief text). Match the language of the patient data. Return ONLY valid JSON, no markdown.'],
+                ['role' => 'user', 'content' => $prompt],
             ],
-            'response_format' => ['type' => 'json_object'],
             'temperature' => 0.2,
         ];
 
         try {
             $response = $this->sendRequest($apiKey, $payload);
-            return json_decode($response, true) ?? ['risk_level' => 'normal', 'analysis' => 'فشل التحليل'];
+
+            return $this->extractJson($response) ?? ['risk_level' => 'normal', 'analysis' => 'فشل التحليل'];
         } catch (\Exception $e) {
-            Log::error('AI FollowUp Analysis failed: ' . $e->getMessage());
+            Log::error('AI FollowUp Analysis failed: '.$e->getMessage());
+
             return [
                 'risk_level' => 'warning',
                 'analysis' => 'يحتاج لمراجعة الطبيب (فشل التحليل الآلي)',
@@ -78,39 +81,108 @@ class OpenAIService implements AIServiceInterface
     public function generatePatientSummary(Patient $patient, Doctor $doctor): string
     {
         $apiKey = $doctor->openai_api_key ?? config('services.ai.api_key');
-        
-        // Fetch historical data
-        $patient->load(['medicalInfo', 'conditions', 'prescriptions']);
-        $history = json_encode([
-            'demographics' => $patient->only(['age', 'gender', 'blood_type']),
-            'conditions' => $patient->conditions->pluck('value', 'type'),
-            'medical_info' => $patient->medicalInfo?->toArray() ?? [],
-        ], JSON_UNESCAPED_UNICODE);
 
-        $prompt = "قم بإنشاء ملخص طبي احترافي وموجز لحالة هذا المريض بناءً على البيانات التالية. يجب أن يكون الملخص باللغة العربية وموجهاً للطبيب المعالج ليقرأه قبل دخول المريض للعيادة:\n\n" . $history;
+        // Fetch comprehensive data
+        $patient->load(['medicalInfo', 'conditions', 'prescriptions']);
+        $patientData = $this->buildPatientData($patient);
+
+        $prompt = AIPromptBuilder::buildDoctorReviewPrompt($patientData);
 
         $payload = [
             'model' => $this->model,
             'messages' => [
-                ['role' => 'system', 'content' => 'أنت طبيب استشاري تقوم بإعداد ملخص حالة سريع للطبيب المعالج.'],
-                ['role' => 'user', 'content' => $prompt]
+                ['role' => 'system', 'content' => 'You are a senior consultant physician. Always respond in valid JSON with keys: summary, risk_factors, contraindicated_medications, warnings, recommendations. Match the language of the patient data. Return ONLY valid JSON, no markdown.'],
+                ['role' => 'user', 'content' => $prompt],
             ],
-            'temperature' => 0.3,
+            'temperature' => 0.2,
         ];
 
         return $this->sendRequest($apiKey, $payload);
     }
 
+    /**
+     * @return array{is_safe: bool, risk_level: string, alerts: array<int, array{type: string, message: string, severity: string}>, alternatives: array<int, string>, notes: string}
+     */
+    public function checkPrescriptionSafety(string $medicationName, Patient $patient, Doctor $doctor): array
+    {
+        $apiKey = $doctor->openai_api_key ?? config('services.ai.api_key');
+
+        $patient->load(['medicalInfo', 'conditions', 'prescriptions']);
+        $patientData = $this->buildPatientData($patient);
+
+        $prompt = AIPromptBuilder::buildPrescriptionCheckPrompt($medicationName, $patientData);
+
+        $payload = [
+            'model' => $this->model,
+            'messages' => [
+                ['role' => 'system', 'content' => 'You are a clinical pharmacist. Always respond in valid JSON with keys: is_safe (bool), risk_level (safe|warning|critical), alerts (array), alternatives (array), notes (string). Match the language of the patient data. Return ONLY valid JSON, no markdown.'],
+                ['role' => 'user', 'content' => $prompt],
+            ],
+            'temperature' => 0.1,
+        ];
+
+        try {
+            $response = $this->sendRequest($apiKey, $payload);
+
+            return $this->extractJson($response) ?? [
+                'is_safe' => true,
+                'risk_level' => 'safe',
+                'alerts' => [],
+                'alternatives' => [],
+                'notes' => 'فشل تحليل الاستجابة',
+            ];
+        } catch (\Exception $e) {
+            Log::error('AI Prescription Safety Check failed: '.$e->getMessage());
+
+            return [
+                'is_safe' => true,
+                'risk_level' => 'safe',
+                'alerts' => [],
+                'alternatives' => [],
+                'notes' => 'فشل الفحص الآلي — يرجى المراجعة يدوياً',
+            ];
+        }
+    }
+
+    /**
+     * Build comprehensive patient data array for AI prompts.
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildPatientData(Patient $patient): array
+    {
+        $medicalInfo = $patient->medicalInfo;
+
+        return [
+            'name' => $patient->name,
+            'age' => $patient->age,
+            'gender' => $patient->gender,
+            'blood_type' => $patient->blood_type,
+            'chronic_diseases' => $medicalInfo?->chronic_diseases ?? [],
+            'allergies' => $medicalInfo?->allergies ?? [],
+            'current_medications' => $medicalInfo?->current_medications ?? [],
+            'previous_surgeries' => $medicalInfo?->previous_surgeries ?? [],
+            'medical_conditions' => $medicalInfo?->medical_conditions ?? [],
+            'family_medical_history' => $medicalInfo?->family_medical_history ?? '',
+            'conditions' => $patient->conditions->pluck('value', 'type')->toArray(),
+            'recent_prescriptions' => $patient->prescriptions()
+                ->latest()
+                ->take(20)
+                ->get(['medication_name', 'dosage', 'frequency', 'prescription_date'])
+                ->toArray(),
+        ];
+    }
+
     protected function sendRequest(string $apiKey, array $payload): string
     {
-        $url = rtrim($this->baseUrl, '/') . '/chat/completions';
+        $url = rtrim($this->baseUrl, '/').'/chat/completions';
 
         $response = Http::withToken($apiKey)
             ->withHeaders([
                 'HTTP-Referer' => config('app.url', 'http://localhost'),
                 'X-Title' => config('app.name', 'AI Clinic Assistant'),
             ])
-            ->timeout(60)
+            ->timeout(45)
             ->post($url, $payload);
 
         if ($response->failed()) {
@@ -118,11 +190,44 @@ class OpenAIService implements AIServiceInterface
                 'status' => $response->status(),
                 'response' => $response->json(),
             ]);
+
             throw new AIServiceException('فشل الاتصال بخدمة الذكاء الاصطناعي.');
         }
 
         $data = $response->json();
-        
+
         return $data['choices'][0]['message']['content'] ?? '';
+    }
+
+    /**
+     * Extract JSON from AI response, handling markdown code blocks.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function extractJson(string $response): ?array
+    {
+        // Try direct JSON parse first
+        $decoded = json_decode($response, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+
+        // Handle markdown code blocks (```json ... ```)
+        if (preg_match('/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/', $response, $matches)) {
+            $decoded = json_decode(trim($matches[1]), true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+        }
+
+        // Try to find JSON object in the response
+        if (preg_match('/\{[\s\S]*\}/', $response, $matches)) {
+            $decoded = json_decode($matches[0], true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+        }
+
+        return null;
     }
 }

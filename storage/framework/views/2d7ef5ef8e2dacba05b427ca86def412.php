@@ -28,8 +28,8 @@ foreach ($attributes->all() as $__key => $__value) {
 
 unset($__defined_vars, $__key, $__value); ?>
 
-<div class="stat-card">
-    <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-<?php echo e($color); ?>-100 text-<?php echo e($color); ?>-600">
+<div class="stat-card-<?php echo e($color); ?>">
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-<?php echo e($color); ?>-100/80 text-<?php echo e($color); ?>-600 shadow-sm border border-<?php echo e($color); ?>-200/30">
         <?php echo e($icon); ?>
 
     </div>

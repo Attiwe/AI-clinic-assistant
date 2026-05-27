@@ -25,15 +25,29 @@ class PatientController extends Controller
         Gate::authorize('viewAny', Patient::class);
 
         $searchTerm = $request->query('search');
+        $filter = $request->query('filter', 'active');
+        if (! in_array($filter, ['active', 'archived', 'all'])) {
+            $filter = 'active';
+        }
+
+        $appointmentStatus = $request->query('status');
+        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
+            $appointmentStatus = null;
+        }
+
         $doctorId = auth()->id();
 
         if ($searchTerm) {
-            $patients = $this->patientRepository->searchForDoctor($doctorId, $searchTerm);
+            $patients = $this->patientRepository->searchForDoctor($doctorId, $searchTerm, 15, $filter, $appointmentStatus);
         } else {
-            $patients = $this->patientRepository->paginateForDoctor($doctorId);
+            $patients = $this->patientRepository->paginateForDoctor($doctorId, 15, $filter, $appointmentStatus);
         }
 
-        return view('patients.index', compact('patients', 'searchTerm'));
+        if ($request->ajax()) {
+            return view('patients.partials.table', compact('patients', 'searchTerm', 'filter', 'appointmentStatus'))->render();
+        }
+
+        return view('patients.index', compact('patients', 'searchTerm', 'filter', 'appointmentStatus'));
     }
 
     public function create()
@@ -83,13 +97,49 @@ class PatientController extends Controller
         return redirect()->route('patients.show', $patient)->with('success', 'تم تحديث بيانات المريض بنجاح.');
     }
 
-    public function destroy(Patient $patient)
+    public function destroy(Request $request, Patient $patient)
     {
         Gate::authorize('delete', $patient);
 
+        $reason = $request->input('archive_reason', 'أرشفة روتينية بواسطة الطبيب');
+        $patient->update(['archive_reason' => $reason]);
+
         $this->patientRepository->delete($patient);
 
-        return redirect()->route('patients.index')->with('success', 'تم حذف المريض بنجاح.');
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'تم نقل المريض إلى الأرشيف بنجاح.',
+            ]);
+        }
+
+        return redirect()->route('patients.index')->with('success', 'تم نقل المريض إلى الأرشيف بنجاح.');
+    }
+
+    public function restore(Request $request, $id)
+    {
+        // First retrieve the soft deleted patient
+        $patient = Patient::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+
+        // Authorize using the update policy since it represents editing/restoring the patient
+        Gate::authorize('update', $patient);
+
+        $this->patientRepository->restore($id, auth()->id());
+
+        return redirect()->route('patients.index', ['filter' => 'archived'])->with('success', 'تم استعادة المريض بنجاح.');
+    }
+
+    public function forceDelete(Request $request, $id)
+    {
+        // First retrieve the soft deleted patient
+        $patient = Patient::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+
+        // Authorize using the delete policy
+        Gate::authorize('delete', $patient);
+
+        $this->patientRepository->forceDelete($id, auth()->id());
+
+        return redirect()->route('patients.index', ['filter' => 'archived'])->with('success', 'تم حذف المريض نهائياً.');
     }
 
     public function flag(Request $request, Patient $patient)

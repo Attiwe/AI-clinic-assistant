@@ -1,7 +1,7 @@
 @props(['title', 'value', 'icon', 'color' => 'blue', 'trend' => null])
 
-<div class="stat-card">
-    <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-{{ $color }}-100 text-{{ $color }}-600">
+<div class="stat-card-{{ $color }}">
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-{{ $color }}-100/80 text-{{ $color }}-600 shadow-sm border border-{{ $color }}-200/30">
         {{ $icon }}
     </div>
     <div class="flex-1">

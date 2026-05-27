@@ -17,11 +17,15 @@ interface AppointmentRepositoryInterface
 
     public function getMissed(int $doctorId): Collection;
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15): LengthAwarePaginator;
+    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active'): LengthAwarePaginator;
 
     public function create(array $data): Appointment;
 
     public function update(Appointment $appointment, array $data): Appointment;
 
     public function delete(Appointment $appointment): bool;
+
+    public function restore(int $id, int $doctorId): bool;
+
+    public function forceDelete(int $id, int $doctorId): bool;
 }

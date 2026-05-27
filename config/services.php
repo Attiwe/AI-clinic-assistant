@@ -36,10 +36,13 @@ return [
     ],
 
     'ai' => [
+        'driver' => env('CHAT_AI_DRIVER', 'claude'),
         'api_key' => env('CHAT_AI_KEY'),
         'base_url' => env('CHAT_AI_BASE_URL', 'https://api.openai.com/v1'),
         'model' => env('CHAT_AI_MODEL', 'gpt-4o'),
         'max_tokens' => (int) env('CHAT_AI_MAX_TOKENS', 1000),
+        'anthropic_key' => env('ANTHROPIC_API_KEY'),
+        'anthropic_model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514'),
     ],
 
     'whatsapp_cloud' => [

@@ -13,17 +13,49 @@ class PatientRepository implements PatientRepositoryInterface
         return Patient::with(['medicalInfo', 'conditions'])->find($id);
     }
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
-        return Patient::with('conditions')
+        $query = match ($filter) {
+            'archived' => Patient::onlyTrashed(),
+            'all' => Patient::withTrashed(),
+            default => Patient::query(),
+        };
+
+        if ($appointmentStatus) {
+            $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
+                if ($appointmentStatus === 'scheduled') {
+                    $q->whereIn('status', ['scheduled', 'confirmed']);
+                } else {
+                    $q->where('status', $appointmentStatus);
+                }
+            });
+        }
+
+        return $query->with(['conditions', 'appointments'])
             ->where('doctor_id', $doctorId)
             ->latest()
             ->paginate($perPage);
     }
 
-    public function searchForDoctor(int $doctorId, string $term, int $perPage = 15): LengthAwarePaginator
+    public function searchForDoctor(int $doctorId, string $term, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
-        return Patient::with('conditions')
+        $query = match ($filter) {
+            'archived' => Patient::onlyTrashed(),
+            'all' => Patient::withTrashed(),
+            default => Patient::query(),
+        };
+
+        if ($appointmentStatus) {
+            $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
+                if ($appointmentStatus === 'scheduled') {
+                    $q->whereIn('status', ['scheduled', 'confirmed']);
+                } else {
+                    $q->where('status', $appointmentStatus);
+                }
+            });
+        }
+
+        return $query->with(['conditions', 'appointments'])
             ->where('doctor_id', $doctorId)
             ->search($term)
             ->latest()
@@ -47,11 +79,30 @@ class PatientRepository implements PatientRepositoryInterface
     public function update(Patient $patient, array $data): Patient
     {
         $patient->update($data);
+
         return $patient->fresh();
     }
 
     public function delete(Patient $patient): bool
     {
         return $patient->delete();
+    }
+
+    public function restore(int $id, int $doctorId): bool
+    {
+        $patient = Patient::onlyTrashed()
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($id);
+
+        return $patient->restore();
+    }
+
+    public function forceDelete(int $id, int $doctorId): bool
+    {
+        $patient = Patient::onlyTrashed()
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($id);
+
+        return $patient->forceDelete();
     }
 }

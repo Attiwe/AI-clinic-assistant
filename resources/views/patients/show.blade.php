@@ -16,8 +16,17 @@
                 <p class="text-gray-500 mt-1">رقم الملف: #{{ $patient->id }} | آخر زيارة: {{ $patient->last_visit_date?->format('Y-m-d') ?? 'جديد' }}</p>
             </div>
             
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
                 <a href="{{ route('appointments.create', ['patient_id' => $patient->id]) }}" class="btn btn-primary">حجز موعد جديد</a>
+                
+                @if($patient->appointments->isNotEmpty())
+                    @php $latestApt = $patient->appointments->first(); @endphp
+                    <a href="{{ route('appointments.show', $latestApt) }}" class="btn btn-secondary text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center gap-1">
+                        📅 الموعد الحالي والروشتة
+                    </a>
+                @endif
+
+                <a href="{{ route('patients.edit', $patient) }}" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">تعديل البيانات</a>
                 
                 @if($patient->is_flagged)
                     <form action="{{ route('patients.unflag', $patient) }}" method="POST">
@@ -25,12 +34,18 @@
                         <button type="submit" class="btn btn-secondary text-gray-600 hover:text-gray-900">إلغاء التنبيه</button>
                     </form>
                 @else
-                    <form action="{{ route('patients.flag', $patient) }}" method="POST" onsubmit="return prompt('سبب المتابعة الحرجة:') ? true : false;">
+                    <form action="{{ route('patients.flag', $patient) }}" method="POST" onsubmit="return (reason = prompt('سبب المتابعة الحرجة:')) ? (this.querySelector('input[name=reason]').value = reason) : false;">
                         @csrf
                         <input type="hidden" name="reason" value="متابعة دقيقة">
-                        <button type="submit" class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50">تحديد كحالة حرجة</button>
+                        <button type="submit" class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200">تحديد كحالة حرجة</button>
                     </form>
                 @endif
+
+                <form action="{{ route('patients.destroy', $patient) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من أرشفة هذا المريض؟');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50">أرشفة المريض</button>
+                </form>
             </div>
         </div>
     </x-slot>
@@ -49,6 +64,15 @@
                     <li class="flex justify-between"><span class="text-gray-500">فصيلة الدم:</span> <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" dir="ltr">{{ $patient->blood_type ?? '-' }}</span></li>
                     <li class="flex justify-between"><span class="text-gray-500">رقم الهاتف:</span> <span class="font-medium text-gray-900" dir="ltr">{{ $patient->phone }}</span></li>
                 </ul>
+
+                @if($patient->appointments->isNotEmpty())
+                    @php $latestApt = $patient->appointments->first(); @endphp
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <a href="{{ route('appointments.show', $latestApt) }}" class="btn btn-primary w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 shadow-sm">
+                            📅 الذهاب للموعد الحالي والروشتة
+                        </a>
+                    </div>
+                @endif
             </div>
 
             <!-- Medical Summary (AI/Conditions) -->
@@ -59,20 +83,34 @@
                 </h3>
                 
                 <div class="space-y-4">
-                    @if($patient->conditions->isNotEmpty())
+                    @php
+                        $hasConditions = $patient->conditions && $patient->conditions->isNotEmpty();
+                        $hasChronicDiseases = $patient->medicalInfo && !empty($patient->medicalInfo->chronic_diseases);
+                    @endphp
+
+                    @if($hasConditions || $hasChronicDiseases)
                         <div>
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
-                                @foreach($patient->conditions as $condition)
-                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
-                                        {{ $condition->value }}
-                                    </span>
-                                @endforeach
+                                @if($hasChronicDiseases)
+                                    @foreach($patient->medicalInfo->chronic_diseases as $disease)
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                            {{ $disease }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                                @if($hasConditions)
+                                    @foreach($patient->conditions as $condition)
+                                        <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
+                                            {{ $condition->value }}
+                                        </span>
+                                    @endforeach
+                                @endif
                             </div>
                         </div>
                     @endif
 
-                    @if(!empty($patient->medicalInfo->allergies))
+                    @if($patient->medicalInfo && !empty($patient->medicalInfo->allergies))
                         <div>
                             <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المفرطة</span>
                             <div class="flex flex-wrap gap-2">
@@ -85,7 +123,7 @@
                         </div>
                     @endif
                     
-                    @if($patient->conditions->isEmpty() && empty($patient->medicalInfo?->allergies))
+                    @if(!$hasConditions && !$hasChronicDiseases && empty($patient->medicalInfo?->allergies))
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     @endif
                 </div>
@@ -149,6 +187,8 @@
                             <p class="text-slate-200 leading-relaxed text-sm">
                                 {!! nl2br(e($aiSummary->summary)) !!}
                             </p>
+
+                            {{-- Risk Factors --}}
                             @if(!empty($aiSummary->risk_factors))
                                 <div class="mt-4 flex flex-wrap gap-2">
                                     @foreach($aiSummary->risk_factors as $risk)
@@ -156,6 +196,61 @@
                                     @endforeach
                                 </div>
                             @endif
+
+                            {{-- ⛔ Contraindicated Medications --}}
+                            @if(!empty($aiSummary->contraindicated_medications))
+                                <div class="mt-5 bg-red-900/30 border border-red-500/40 rounded-xl p-4">
+                                    <h4 class="text-red-400 font-bold text-sm flex items-center gap-2 mb-3">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
+                                        ⛔ أدوية ممنوعة / خطرة على هذا المريض
+                                    </h4>
+                                    <div class="space-y-2">
+                                        @foreach($aiSummary->contraindicated_medications as $med)
+                                            <div class="flex items-start gap-3 p-2.5 rounded-lg {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30' }}">
+                                                <span class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white' }}">
+                                                    {{ ($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير' }}
+                                                </span>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="font-bold text-white text-sm">{{ $med['medication'] ?? 'غير محدد' }}</div>
+                                                    <div class="text-xs text-slate-300 mt-0.5">{{ $med['reason'] ?? '' }}</div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- ⚠️ General Warnings --}}
+                            @if(!empty($aiSummary->warnings))
+                                <div class="mt-4 bg-yellow-900/20 border border-yellow-500/30 rounded-xl p-4">
+                                    <h4 class="text-yellow-400 font-bold text-sm flex items-center gap-2 mb-3">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        ⚠️ تحذيرات مهمة
+                                    </h4>
+                                    <ul class="space-y-1.5">
+                                        @foreach($aiSummary->warnings as $warning)
+                                            <li class="text-xs text-yellow-200 flex items-start gap-2">
+                                                <span class="text-yellow-500 mt-0.5">•</span>
+                                                {{ $warning }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            {{-- 💡 Recommendations --}}
+                            @if(!empty($aiSummary->recommendations))
+                                <div class="mt-4 bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+                                    <h4 class="text-blue-400 font-bold text-sm flex items-center gap-2 mb-2">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                                        💡 توصيات AI
+                                    </h4>
+                                    <p class="text-xs text-blue-200 leading-relaxed">
+                                        {!! nl2br(e($aiSummary->recommendations)) !!}
+                                    </p>
+                                </div>
+                            @endif
+
                         @else
                             <div class="flex flex-col items-center justify-center py-4 text-slate-500">
                                 <svg class="w-12 h-12 mb-2 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
@@ -178,10 +273,17 @@
                         <div class="p-4 hover:bg-gray-50 transition-colors">
                             <div class="flex justify-between items-start mb-2">
                                 <div class="flex items-center gap-3">
-                                    <span class="font-bold text-gray-900" dir="ltr">{{ $apt->appointment_date->format('M d, Y') }}</span>
+                                    <a href="{{ route('appointments.show', $apt) }}" class="font-bold text-blue-600 hover:underline hover:text-blue-800 flex items-center gap-1.5" dir="ltr">
+                                        <span>📅</span> {{ $apt->appointment_date->format('Y-m-d') }}
+                                    </a>
                                     <x-status-badge :status="$apt->status" :label="$apt->status_label" />
                                 </div>
-                                <span class="text-sm text-gray-500">{{ $apt->type_label }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500">{{ $apt->type_label }}</span>
+                                    <a href="{{ route('appointments.show', $apt) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline shrink-0 flex items-center gap-0.5">
+                                        <span>🔍</span> تفاصيل الزيارة
+                                    </a>
+                                </div>
                             </div>
                             
                             @if($apt->chief_complaint)
@@ -195,8 +297,11 @@
                                 </div>
                             @endif
                             
-                            @if($apt->status === 'scheduled')
-                                <div class="mt-3 flex gap-2">
+                            <div class="mt-3 flex gap-2 flex-wrap">
+                                <a href="{{ route('appointments.show', $apt) }}" class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50/50 flex items-center gap-1 font-bold">
+                                    👁️ تفاصيل الموعد والروشتة
+                                </a>
+                                @if($apt->status === 'scheduled')
                                     <form action="{{ route('appointments.complete', $apt) }}" method="POST" class="inline">
                                         @csrf
                                         <input type="hidden" name="diagnosis" value="تم الفحص بنجاح">
@@ -207,8 +312,8 @@
                                         <input type="hidden" name="reason" value="تم الإلغاء بناء على طلب المريض">
                                         <button class="btn btn-secondary btn-sm text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200">إلغاء الموعد</button>
                                     </form>
-                                </div>
-                            @endif
+                                @endif
+                            </div>
                         </div>
                     @empty
                         <div class="p-8 text-center text-gray-500">

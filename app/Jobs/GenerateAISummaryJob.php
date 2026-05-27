@@ -29,15 +29,42 @@ class GenerateAISummaryJob implements ShouldQueue
         }
 
         try {
-            $summaryText = $aiService->generatePatientSummary($this->patient, $doctor);
+            $responseText = $aiService->generatePatientSummary($this->patient, $doctor);
 
-            AiSummary::create([
-                'patient_id' => $this->patient->id,
-                'doctor_id' => $doctor->id,
-                'summary' => $summaryText,
-                'generated_at' => now(),
-                'model_used' => config('services.ai.model'),
-            ]);
+            // Parse the structured JSON response (handles raw JSON + markdown-wrapped JSON)
+            $parsed = json_decode($responseText, true);
+
+            if (! is_array($parsed)) {
+                // Claude may wrap JSON in ```json ... ``` blocks
+                if (preg_match('/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/', $responseText, $matches)) {
+                    $parsed = json_decode(trim($matches[1]), true);
+                } elseif (preg_match('/\{[\s\S]*\}/', $responseText, $matches)) {
+                    $parsed = json_decode($matches[0], true);
+                }
+            }
+
+            if (is_array($parsed) && isset($parsed['summary'])) {
+                AiSummary::create([
+                    'patient_id' => $this->patient->id,
+                    'doctor_id' => $doctor->id,
+                    'summary' => $parsed['summary'],
+                    'risk_factors' => $parsed['risk_factors'] ?? [],
+                    'contraindicated_medications' => $parsed['contraindicated_medications'] ?? [],
+                    'warnings' => $parsed['warnings'] ?? [],
+                    'recommendations' => $parsed['recommendations'] ?? null,
+                    'generated_at' => now(),
+                    'model_used' => config('services.ai.model'),
+                ]);
+            } else {
+                // Fallback: store raw text if JSON parsing fails
+                AiSummary::create([
+                    'patient_id' => $this->patient->id,
+                    'doctor_id' => $doctor->id,
+                    'summary' => $responseText,
+                    'generated_at' => now(),
+                    'model_used' => config('services.ai.model'),
+                ]);
+            }
 
             Log::info("AI Summary generated successfully for patient {$this->patient->name}");
         } catch (\Exception $e) {

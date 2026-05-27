@@ -32,6 +32,7 @@ class Patient extends Model
         'last_visit_date',
         'is_flagged',
         'flag_reason',
+        'archive_reason',
     ];
 
     /**

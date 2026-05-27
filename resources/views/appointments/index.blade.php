@@ -1,57 +1,357 @@
 <x-app-layout>
-    <x-slot name="title">المواعيد</x-slot>
-    <x-slot name="header">إدارة المواعيد</x-slot>
+    <x-slot name="title">إدارة المواعيد والحجوزات</x-slot>
+    <x-slot name="header">المواعيد والحجوزات</x-slot>
 
-    <div class="card p-0 overflow-hidden">
-        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-            <h3 class="font-bold text-gray-900">كل المواعيد</h3>
-            <a href="{{ route('appointments.create') }}" class="btn btn-primary">
-                <svg class="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-                حجز موعد جديد
-            </a>
-        </div>
+    {{-- Main State Container for Modals & Actions --}}
+    <div x-data="{
+        {{-- 1. Cancel Appointment Modal State --}}
+        cancelOpen: false,
+        cancelAction: '',
+        cancelPatientName: '',
+        cancelReason: 'بناءً على طلب المريض المسبق',
 
-        <div class="overflow-x-auto">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>المريض</th>
-                        <th>التاريخ</th>
-                        <th>الوقت</th>
-                        <th>النوع</th>
-                        <th>الحالة</th>
-                        <th>إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($appointments as $apt)
-                        <tr>
-                            <td class="font-medium">
-                                <a href="{{ route('patients.show', $apt->patient) }}" class="text-gray-900 hover:text-blue-600">{{ $apt->patient->name }}</a>
-                            </td>
-                            <td dir="ltr" class="text-right">{{ $apt->appointment_date->format('Y-m-d') }}</td>
-                            <td dir="ltr" class="text-right">{{ \Carbon\Carbon::parse($apt->appointment_time)->format('h:i A') }}</td>
-                            <td>{{ $apt->type_label }}</td>
-                            <td>
-                                <x-status-badge :status="$apt->status" :label="$apt->status_label" />
-                            </td>
-                            <td>
-                                <a href="{{ route('appointments.show', $apt) }}" class="text-blue-600 hover:underline text-sm">التفاصيل</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-8 text-gray-500">لا توجد مواعيد حالياً.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        
-        @if($appointments->hasPages())
-            <div class="p-4 border-t border-gray-100">
-                {{ $appointments->links() }}
+        openCancelModal(data) {
+            this.cancelAction = data.action;
+            this.cancelPatientName = data.patient_name;
+            this.cancelReason = 'بناءً على طلب المريض المسبق';
+            this.cancelOpen = true;
+        },
+
+        {{-- 2. Archive Appointment Modal State --}}
+        archiveOpen: false,
+        archiveAction: '',
+        archivePatientName: '',
+        archiveDate: '',
+
+        openArchiveModal(data) {
+            this.archiveAction = data.action;
+            this.archivePatientName = data.patient_name;
+            this.archiveDate = data.date;
+            this.archiveOpen = true;
+        },
+
+        {{-- 3. Archived Appointment Info Modal State --}}
+        archivedInfoOpen: false,
+        archivedApt: {
+            id: '',
+            patient_name: '',
+            date: '',
+            time: '',
+            type: '',
+            status: '',
+            notes: '',
+            cancellation_reason: '',
+            restore_url: '',
+            force_delete_url: ''
+        },
+
+        openArchivedInfo(data) {
+            this.archivedApt = { ...data };
+            this.archivedInfoOpen = true;
+        }
+    }"
+    @open-cancel-apt-modal.window="openCancelModal($event.detail)"
+    @open-archive-apt-modal.window="openArchiveModal($event.detail)"
+    @open-archived-apt-info.window="openArchivedInfo($event.detail)"
+    class="relative min-h-[80vh] bg-gradient-to-br from-blue-50/40 via-white to-blue-50/20 p-1 md:p-4 rounded-[2rem] shadow-sm">
+
+        {{-- Top Statistics Cards --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-3xl p-6 border border-blue-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/5 hover:-translate-y-0.5">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-inner shrink-0">📅</div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-400">إجمالي المواعيد</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1">{{ \App\Models\Appointment::withTrashed()->where('doctor_id', auth()->id())->count() }}</p>
+                </div>
             </div>
-        @endif
+            <div class="bg-white rounded-3xl p-6 border border-emerald-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/5 hover:-translate-y-0.5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner shrink-0">✅</div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-400">المواعيد المكتملة</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1">{{ \App\Models\Appointment::where('doctor_id', auth()->id())->where('status', 'completed')->count() }}</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-amber-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/5 hover:-translate-y-0.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner shrink-0">⏳</div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-400">المواعيد القادمة</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1">{{ \App\Models\Appointment::where('doctor_id', auth()->id())->whereIn('status', ['scheduled', 'confirmed'])->count() }}</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- Core Controller Card --}}
+        <div class="bg-white rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100 overflow-hidden">
+            
+            {{-- Header panel --}}
+            <div class="p-6 md:p-8 border-b border-gray-100/60 bg-gray-50/20 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+                
+                {{-- Active/Archived pill switcher --}}
+                <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start sm:self-auto shrink-0 shadow-inner">
+                    <a href="{{ route('appointments.index', ['filter' => 'active']) }}" data-filter="active" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">النشطة</a>
+                    <a href="{{ route('appointments.index', ['filter' => 'archived']) }}" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">المؤرشفة</a>
+                    <a href="{{ route('appointments.index', ['filter' => 'all']) }}" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">الكل</a>
+                </div>
+
+                {{-- Action Button --}}
+                <a href="{{ route('appointments.create') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <svg class="w-5 h-5 ml-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    <span>حجز موعد جديد</span>
+                </a>
+
+            </div>
+
+            {{-- Table Container for AJAX swap --}}
+            <div id="appointments-table-container" class="p-6 md:p-8">
+                @include('appointments.partials.table')
+            </div>
+
+        </div>
+
+        {{-- ── 1. MODAL: CANCEL APPOINTMENT ── --}}
+        <div x-show="cancelOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
+             style="display: none;">
+             
+            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="cancelOpen = false"></div>
+
+            <div x-show="cancelOpen"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave="transition ease-in duration-200 transform"
+                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                 class="relative bg-white w-full max-w-md rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 
+                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl shadow-inner">⚠️</div>
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">إلغاء حجز الموعد</h2>
+                        <p class="text-xs text-gray-400">سيتم تغيير حالة الموعد إلى ملغي</p>
+                    </div>
+                </div>
+
+                <form :action="cancelAction" method="POST" class="space-y-4">
+                    @csrf
+
+                    <p class="text-sm text-gray-600">
+                        هل أنت متأكد من إلغاء حجز المريض: <strong class="text-gray-900" x-text="cancelPatientName"></strong>؟
+                    </p>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1.5">سبب إلغاء الحجز *</label>
+                        <input type="text" name="reason" x-model="cancelReason" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" placeholder="مثال: بناءً على طلب المريض...">
+                    </div>
+
+                    <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
+                        <button type="button" @click="cancelOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
+                            تراجع
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                            تأكيد الإلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- ── 2. MODAL: CONFIRM ARCHIVING APPOINTMENT ── --}}
+        <div x-show="archiveOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
+             style="display: none;">
+             
+            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="archiveOpen = false"></div>
+
+            <div x-show="archiveOpen"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave="transition ease-in duration-200 transform"
+                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                 class="relative bg-white w-full max-w-md rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 
+                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl shadow-inner">📦</div>
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">أرشفة الموعد</h2>
+                        <p class="text-xs text-gray-400">سيتم نقل حجز الموعد للأرشيف</p>
+                    </div>
+                </div>
+
+                <form :action="archiveAction" method="POST" class="space-y-4">
+                    @csrf
+                    @method('DELETE')
+
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        هل أنت متأكد من نقل حجز المريض <strong class="text-gray-900" x-text="archivePatientName"></strong> بتاريخ <strong class="text-blue-600" x-text="archiveDate"></strong> إلى الأرشيف؟
+                    </p>
+
+                    <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
+                        <button type="button" @click="archiveOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
+                            إلغاء
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                            تأكيد الأرشفة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- ── 3. MODAL: ARCHIVED APPOINTMENT DETAILS ── --}}
+        <div x-show="archivedInfoOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
+             style="display: none;">
+             
+            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="archivedInfoOpen = false"></div>
+
+            <div x-show="archivedInfoOpen"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave="transition ease-in duration-200 transform"
+                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                 class="relative bg-white w-full max-w-lg rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 
+                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-gray-100 text-gray-600 flex items-center justify-center text-xl shadow-inner">📦</div>
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">سجل موعد مؤرشف - تفاصيل البيانات</h2>
+                        <p class="text-xs text-gray-400">حجز مؤرشف خارج لوحة المواعيد النشطة</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400 font-bold">اسم المريض</span>
+                            <span class="text-gray-800 font-bold" x-text="archivedApt.patient_name"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400 font-bold">تاريخ الحجز</span>
+                            <span class="text-gray-800 font-bold" x-text="archivedApt.date"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400 font-bold">توقيت الحجز</span>
+                            <span class="text-gray-800 font-bold" x-text="archivedApt.time"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400 font-bold">نوع الكشف</span>
+                            <span class="text-gray-800 font-bold" x-text="archivedApt.type"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400 font-bold">الحالة عند الأرشفة</span>
+                            <span class="text-gray-800 font-bold" x-text="archivedApt.status"></span>
+                        </div>
+                        
+                        <div class="border-t border-gray-200/50 my-2 pt-2" x-show="archivedApt.cancellation_reason && archivedApt.cancellation_reason !== 'لا يوجد سبب محدد'">
+                            <span class="text-xs text-gray-400 font-bold block mb-1">سبب إلغاء الموعد المسبق</span>
+                            <p class="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-100 leading-relaxed font-semibold" x-text="archivedApt.cancellation_reason"></p>
+                        </div>
+                        
+                        <div class="border-t border-gray-200/50 my-2 pt-2">
+                            <span class="text-xs text-gray-400 font-bold block mb-1">ملاحظات الحجز</span>
+                            <p class="text-xs text-gray-600 bg-white p-2.5 rounded-xl border leading-relaxed" x-text="archivedApt.notes"></p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex justify-between items-center gap-2 border-t border-gray-100">
+                        {{-- Permanently delete --}}
+                        <form :action="archivedApt.force_delete_url" method="POST" class="inline" @submit="return confirm('هل أنت متأكد من حذف هذا الموعد نهائياً؟ لا يمكن التراجع عن هذا الإجراء.');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors cursor-pointer">
+                                حذف نهائي
+                            </button>
+                        </form>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="archivedInfoOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
+                                إغلاق
+                            </button>
+                            
+                            {{-- Restore --}}
+                            <form :action="archivedApt.restore_url" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                                    استعادة الحجز
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ── 4. FLOATING TOAST NOTIFICATION CONTAINER ── --}}
+        <div x-data="{
+            toasts: [],
+            addToast(message, type = 'success') {
+                const id = Date.now();
+                this.toasts.push({ id, message, type });
+                setTimeout(() => {
+                    this.toasts = this.toasts.filter(t => t.id !== id);
+                }, 4000);
+            }
+        }" x-init="
+            @if(session('success')) addToast('{{ session('success') }}', 'success'); @endif
+            @if(session('error')) addToast('{{ session('error') }}', 'error'); @endif
+            @if(session('warning')) addToast('{{ session('warning') }}', 'warning'); @endif
+        " class="fixed bottom-6 left-6 z-50 flex flex-col gap-3 max-w-sm pointer-events-none">
+            <template x-for="toast in toasts" :key="toast.id">
+                <div x-transition:enter="transition ease-out duration-300 transform"
+                     x-transition:enter-start="opacity-0 translate-y-4 scale-90"
+                     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                     x-transition:leave="transition ease-in duration-200 transform"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95"
+                     class="flex items-center gap-3.5 p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-gray-100 shadow-2xl min-w-[320px] pointer-events-auto">
+                     
+                     <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                          :class="{
+                              'bg-emerald-50 text-emerald-600': toast.type === 'success',
+                              'bg-rose-50 text-rose-600': toast.type === 'error',
+                              'bg-amber-50 text-amber-600': toast.type === 'warning'
+                          }">
+                          <template x-if="toast.type === 'success'">
+                              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                          </template>
+                          <template x-if="toast.type === 'error'">
+                              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                          </template>
+                          <template x-if="toast.type === 'warning'">
+                              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                          </template>
+                     </div>
+                     
+                     <div class="flex-1">
+                         <p class="text-sm font-bold text-gray-800" x-text="toast.message"></p>
+                     </div>
+                </div>
+            </template>
+        </div>
+
     </div>
+
 </x-app-layout>

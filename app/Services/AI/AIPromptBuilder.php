@@ -62,4 +62,71 @@ PROMPT;
 }
 PROMPT;
     }
+
+    /**
+     * Build a comprehensive doctor review prompt that includes drug contraindications.
+     *
+     * @param  array<string, mixed>  $patientData
+     */
+    public static function buildDoctorReviewPrompt(array $patientData): string
+    {
+        $data = json_encode($patientData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+
+        return <<<PROMPT
+Analyze this patient's data and generate a comprehensive medical review report.
+
+Patient Data:
+{$data}
+
+Return ONLY valid JSON with these keys:
+
+1. "summary" (string): Comprehensive patient status summary.
+2. "risk_factors" (string[]): Detected risk factors.
+3. "contraindicated_medications" (array of objects): Medications that are dangerous for this patient. Each: {"medication": "name", "reason": "why", "severity": "critical|warning"}
+4. "warnings" (string[]): Important warnings for the doctor.
+5. "recommendations" (string): Treatment and follow-up recommendations.
+
+IMPORTANT:
+- Be thorough in identifying ALL contraindicated medications based on allergies, chronic diseases, and current drug interactions.
+- "critical" = absolutely contraindicated, "warning" = use with caution.
+- Check current medications for drug-drug interactions.
+- Match the language of the patient data — if Arabic data, respond in Arabic; if English, respond in English.
+- Return ONLY valid JSON, no markdown.
+PROMPT;
+    }
+
+    /**
+     * Build a prompt to check if a specific medication is safe for a patient.
+     *
+     * @param  array<string, mixed>  $patientData
+     */
+    public static function buildPrescriptionCheckPrompt(string $medicationName, array $patientData): string
+    {
+        $data = json_encode($patientData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+
+        return <<<PROMPT
+Check if this medication is safe for the patient.
+
+Medication: {$medicationName}
+
+Patient Data:
+{$data}
+
+Return ONLY valid JSON:
+{
+  "is_safe": boolean,
+  "risk_level": "safe|warning|critical",
+  "alerts": [{"type": "allergy|disease_interaction|drug_interaction", "message": "description", "severity": "critical|warning"}],
+  "alternatives": ["safe alternative 1", "safe alternative 2"],
+  "notes": "additional notes"
+}
+
+Rules:
+- Allergy to this drug or its class → "critical"
+- Disease contraindication → explain precisely
+- Drug-drug interaction with current meds → mention it
+- Match the language of the patient data.
+- Return ONLY valid JSON, no markdown.
+PROMPT;
+    }
 }

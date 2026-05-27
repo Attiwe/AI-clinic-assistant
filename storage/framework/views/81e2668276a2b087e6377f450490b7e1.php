@@ -263,6 +263,31 @@
 <?php endif; ?>
     </div>
 
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Visits Trend Line Chart (Span 2) -->
+        <div class="lg:col-span-2 card p-6 flex flex-col justify-between">
+            <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                معدل حركة الزيارات الأسبوعية
+            </h3>
+            <div class="h-64 relative">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Appointments Status Donut Chart (Span 1) -->
+        <div class="card p-6 flex flex-col justify-between">
+            <h3 class="font-bold text-gray-900 text-base mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
+                إحصائيات المواعيد الشهرية
+            </h3>
+            <div class="h-64 relative flex items-center justify-center">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Today's Schedule -->
         <div class="lg:col-span-2 space-y-6">
@@ -382,6 +407,109 @@
             </div>
         </div>
     </div>
+
+    <!-- ChartJS Configurations -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Weekly Visits Line Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        const trendDays = <?php echo json_encode($trendData->pluck('day')); ?>;
+        const trendCounts = <?php echo json_encode($trendData->pluck('count')); ?>;
+        
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendDays,
+                datasets: [{
+                    label: 'عدد الزيارات',
+                    data: trendCounts,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.04)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#2563EB',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        rtl: true,
+                        titleFont: { family: 'Cairo', size: 12 },
+                        bodyFont: { family: 'Cairo', size: 12 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            font: { family: 'Cairo', size: 11 }
+                        },
+                        grid: { color: '#F1F5F9' }
+                    },
+                    x: {
+                        ticks: {
+                            font: { family: 'Cairo', size: 11 }
+                        },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 2. Status Distribution Donut Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        const distribution = <?php echo json_encode($distributionData); ?>;
+        
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['مكتملة', 'ملغاة', 'فائتة', 'مجدولة'],
+                datasets: [{
+                    data: [
+                        distribution.completed,
+                        distribution.cancelled,
+                        distribution.missed,
+                        distribution.scheduled
+                    ],
+                    backgroundColor: ['#10B981', '#EF4444', '#F59E0B', '#3B82F6'],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: 'Cairo', size: 11 },
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        rtl: true,
+                        titleFont: { family: 'Cairo', size: 12 },
+                        bodyFont: { family: 'Cairo', size: 12 }
+                    }
+                }
+            }
+        });
+    });
+    </script>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
@@ -392,4 +520,5 @@
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
 <?php endif; ?>
+
 <?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/dashboard/index.blade.php ENDPATH**/ ?>

@@ -7,6 +7,8 @@
     <meta name="description" content="مساعد العيادة الذكي — نظام إدارة العيادات بالذكاء الاصطناعي">
     <title><?php echo e($title ?? 'مساعد العيادة الذكي'); ?> — AI Clinic Assistant</title>
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 <body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
     <div class="flex min-h-screen" id="app-layout">
@@ -67,7 +69,11 @@
         
         <div class="flex-1 flex flex-col min-w-0">
             
-            <header class="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-gray-100">
+            <header class="sticky top-0 z-10 bg-white/70 backdrop-blur-md border-b border-gray-100/80">
+                
+                <div id="global-loader" class="hidden loading-bar">
+                    <div class="loading-bar-inner"></div>
+                </div>
                 <div class="flex items-center justify-between px-4 lg:px-8 py-3">
                     <div class="flex items-center gap-3">
                         <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-gray-100" id="menu-toggle">
@@ -148,6 +154,197 @@
             setTimeout(() => el.remove(), 500);
         });
     }, 5000);
+
+    // ── SaaS Filter Manager with AJAX, Debounce, Skeleton Loaders ──
+    class SaaSFilterManager {
+        constructor(config) {
+            this.containerId = config.containerId;
+            this.searchFormId = config.searchFormId;
+            this.searchInputId = config.searchInputId;
+            this.filterTabClass = config.filterTabClass;
+            this.filterInputId = config.filterInputId;
+            this.endpoint = config.endpoint;
+            
+            this.debounceTimer = null;
+            this.init();
+        }
+
+        init() {
+            const container = document.getElementById(this.containerId);
+            if (!container) return; // This page doesn't have this table
+            
+            const searchInput = document.getElementById(this.searchInputId);
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(this.debounceTimer);
+                    this.debounceTimer = setTimeout(() => this.fetchData(), 300);
+                });
+                // Disable default submit
+                const form = document.getElementById(this.searchFormId);
+                if (form) {
+                    form.addEventListener('submit', (e) => e.preventDefault());
+                }
+            }
+
+            // Tab click handlers
+            document.querySelectorAll(`.${this.filterTabClass}`).forEach(tab => {
+                // Only bind to elements that belong to this section/container
+                if (tab.getAttribute('href').includes(this.endpoint)) {
+                    tab.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        
+                        // Highlight active tab
+                        document.querySelectorAll(`.${this.filterTabClass}`).forEach(t => {
+                            if (t.getAttribute('href').includes(this.endpoint)) {
+                                t.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                                t.classList.add('text-gray-500', 'hover:text-gray-900');
+                            }
+                        });
+                        tab.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                        tab.classList.remove('text-gray-500', 'hover:text-gray-900');
+
+                        // Update filter hidden input if any
+                        const filterInput = document.getElementById(this.filterInputId);
+                        if (filterInput) {
+                            filterInput.value = tab.getAttribute('data-filter');
+                        }
+                        
+                        this.fetchData(tab.getAttribute('href'));
+                    });
+                }
+            });
+
+            // Event delegation for pagination links
+            document.addEventListener('click', (e) => {
+                const link = e.target.closest(`#${this.containerId} .pagination a`);
+                if (link) {
+                    e.preventDefault();
+                    this.fetchData(link.getAttribute('href'));
+                }
+            });
+            
+            // Handle AJAX form actions inside the table (restore, force delete, archive) without reload
+            document.addEventListener('submit', (e) => {
+                const form = e.target.closest(`#${this.containerId} .ajax-action-form`);
+                if (form) {
+                    e.preventDefault();
+                    this.submitActionForm(form);
+                }
+            });
+        }
+
+        showLoadingState() {
+            const globalLoader = document.getElementById('global-loader');
+            if (globalLoader) globalLoader.classList.remove('hidden');
+
+            const container = document.getElementById(this.containerId);
+            if (container) {
+                container.classList.add('table-fade-out');
+                
+                // Pulsing skeleton row loaders
+                const tbody = container.querySelector('tbody');
+                if (tbody) {
+                    const colCount = container.querySelectorAll('thead th').length || 6;
+                    let skeletonHtml = '';
+                    for (let i = 0; i < 3; i++) {
+                        skeletonHtml += `<tr class="border-b border-gray-50">`;
+                        for (let j = 0; j < colCount; j++) {
+                            skeletonHtml += `<td class="py-4 px-4"><div class="h-4 skeleton-pulse ${j === 0 ? 'w-32' : 'w-20'}"></div></td>`;
+                        }
+                        skeletonHtml += `</tr>`;
+                    }
+                    tbody.innerHTML = skeletonHtml;
+                }
+            }
+        }
+
+        hideLoadingState() {
+            const globalLoader = document.getElementById('global-loader');
+            if (globalLoader) globalLoader.classList.add('hidden');
+
+            const container = document.getElementById(this.containerId);
+            if (container) {
+                container.classList.remove('table-fade-out');
+            }
+        }
+
+        fetchData(customUrl = null) {
+            this.showLoadingState();
+
+            let url = customUrl;
+            if (!url) {
+                const filterInput = document.getElementById(this.filterInputId);
+                const filter = filterInput ? filterInput.value : 'active';
+                const searchInput = document.getElementById(this.searchInputId);
+                const search = searchInput ? encodeURIComponent(searchInput.value) : '';
+                url = `${this.endpoint}?filter=${filter}&search=${search}`;
+            }
+
+            // Sync browser URL history
+            window.history.pushState(null, '', url);
+
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.text();
+            })
+            .then(html => {
+                document.getElementById(this.containerId).innerHTML = html;
+            })
+            .catch(err => {
+                console.error('Fetch error:', err);
+            })
+            .finally(() => {
+                this.hideLoadingState();
+            });
+        }
+
+        submitActionForm(form) {
+            this.showLoadingState();
+            const action = form.getAttribute('action');
+            const formData = new FormData(form);
+
+            fetch(action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                this.fetchData();
+            })
+            .catch(err => {
+                console.error('Action submit error:', err);
+                this.hideLoadingState();
+            });
+        }
+    }
+
+    // Bind managers on load
+    document.addEventListener('DOMContentLoaded', () => {
+        new SaaSFilterManager({
+            containerId: 'patients-table-container',
+            searchFormId: 'patients-search-form',
+            searchInputId: 'patients-search-input',
+            filterTabClass: 'filter-tab',
+            filterInputId: 'patients-filter-input',
+            endpoint: '/patients'
+        });
+
+        new SaaSFilterManager({
+            containerId: 'appointments-table-container',
+            searchFormId: 'appointments-search-form', // none
+            searchInputId: 'appointments-search-input', // none
+            filterTabClass: 'filter-tab',
+            filterInputId: 'appointments-filter-input',
+            endpoint: '/appointments'
+        });
+    });
     </script>
 </body>
 </html>

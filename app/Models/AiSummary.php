@@ -12,6 +12,7 @@ class AiSummary extends Model
 
     protected $fillable = [
         'patient_id', 'doctor_id', 'summary', 'risk_factors',
+        'contraindicated_medications', 'warnings', 'recommendations',
         'generated_at', 'model_used', 'tokens_used',
     ];
 
@@ -20,6 +21,8 @@ class AiSummary extends Model
         return [
             'generated_at' => 'datetime',
             'risk_factors' => 'array',
+            'contraindicated_medications' => 'array',
+            'warnings' => 'array',
         ];
     }
 

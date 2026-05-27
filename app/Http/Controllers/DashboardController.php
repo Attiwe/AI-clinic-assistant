@@ -78,11 +78,33 @@ class DashboardController extends Controller
             ->whereYear('created_at', $currentYear)
             ->count();
 
+        // Get dynamic appointment trend for the last 7 days
+        $trendData = collect(range(6, 0))->map(function ($i) use ($doctor) {
+            $date = now()->subDays($i);
+
+            return [
+                'day' => $date->translatedFormat('l'), // Full day name in Arabic
+                'count' => $doctor->appointments()->whereDate('appointment_date', $date->toDateString())->count(),
+            ];
+        });
+
+        $missedThisMonth = (int) ($monthlyStats->missed ?? 0);
+        $scheduledThisMonth = (int) max(0, $monthlyAppointments - $completedThisMonth - $cancelledThisMonth - $missedThisMonth);
+
+        $distributionData = [
+            'completed' => (int) $completedThisMonth,
+            'cancelled' => (int) $cancelledThisMonth,
+            'missed' => (int) $missedThisMonth,
+            'scheduled' => (int) $scheduledThisMonth,
+        ];
+
         return view('dashboard.index', [
             'todayAppointments' => $todayAppointments,
             'upcomingAppointments' => $upcomingAppointments,
             'pendingFollowUps' => $pendingFollowUps,
             'needsReviewFollowUps' => $needsReviewFollowUps,
+            'trendData' => $trendData,
+            'distributionData' => $distributionData,
             'stats' => [
                 'today_count' => $todayAppointments->count(),
                 'upcoming_count' => $upcomingAppointments->count(),

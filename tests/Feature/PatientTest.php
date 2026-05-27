@@ -126,3 +126,47 @@ it('exports patients to CSV', function () {
         ->toContain('الهاتف')
         ->toContain(Patient::first()->name);
 });
+
+it('restores an archived patient', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $patient->delete();
+
+    $this->post(route('patients.restore', $patient->id))
+        ->assertRedirect(route('patients.index', ['filter' => 'archived']));
+
+    expect(Patient::find($patient->id))->not->toBeNull();
+});
+
+it('force deletes an archived patient', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $patient->delete();
+
+    $this->delete(route('patients.force-delete', $patient->id))
+        ->assertRedirect(route('patients.index', ['filter' => 'archived']));
+
+    expect(Patient::withTrashed()->find($patient->id))->toBeNull();
+});
+
+it('filters patients list by archived status', function () {
+    $activePatient = Patient::factory()->create(['doctor_id' => $this->doctor->id, 'name' => 'سليم النشط']);
+    $archivedPatient = Patient::factory()->create(['doctor_id' => $this->doctor->id, 'name' => 'خالد المحذوف']);
+    $archivedPatient->delete();
+
+    // Default active filter
+    $this->get(route('patients.index'))
+        ->assertSuccessful()
+        ->assertSee('سليم النشط')
+        ->assertDontSee('خالد المحذوف');
+
+    // Archived filter
+    $this->get(route('patients.index', ['filter' => 'archived']))
+        ->assertSuccessful()
+        ->assertSee('خالد المحذوف')
+        ->assertDontSee('سليم النشط');
+
+    // All filter
+    $this->get(route('patients.index', ['filter' => 'all']))
+        ->assertSuccessful()
+        ->assertSee('سليم النشط')
+        ->assertSee('خالد المحذوف');
+});
