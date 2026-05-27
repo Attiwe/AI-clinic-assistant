@@ -17,7 +17,7 @@ interface AppointmentRepositoryInterface
 
     public function getMissed(int $doctorId): Collection;
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active'): LengthAwarePaginator;
+    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $search = null): LengthAwarePaginator;
 
     public function create(array $data): Appointment;
 
@@ -28,4 +28,6 @@ interface AppointmentRepositoryInterface
     public function restore(int $id, int $doctorId): bool;
 
     public function forceDelete(int $id, int $doctorId): bool;
+
+    public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $search = null): Collection;
 }

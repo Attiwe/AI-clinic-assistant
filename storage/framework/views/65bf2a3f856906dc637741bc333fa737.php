@@ -409,7 +409,7 @@
 
                         <!-- Edit Prescription Modal (AlpineJS) -->
                         <div x-show="editingPrescription !== null" 
-                             class="fixed inset-0 z-50 overflow-y-auto" 
+                             class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" 
                              x-transition:enter="transition ease-out duration-300"
                              x-transition:enter-start="opacity-0"
                              x-transition:enter-end="opacity-100"
@@ -419,79 +419,80 @@
                              style="display: none;">
                             
                             <!-- Backdrop -->
-                            <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="editingPrescription = null"></div>
+                            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="editingPrescription = null"></div>
 
-                            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                                <div x-show="editingPrescription !== null"
-                                     x-transition:enter="transition ease-out duration-300"
-                                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                                     x-transition:leave="transition ease-in duration-200"
-                                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                     class="relative transform overflow-hidden rounded-2xl bg-white text-right shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-gray-100">
-                                    
-                                    <div class="bg-white px-6 pt-6 pb-4">
-                                        <div class="flex items-center justify-between border-b pb-3 mb-4">
-                                            <div class="flex items-center gap-2.5">
-                                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
-                                                    💊
-                                                </div>
-                                                <h4 class="text-sm font-bold text-gray-900">تعديل الروشتة العلاجية</h4>
-                                            </div>
-                                            <button type="button" @click="editingPrescription = null" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 flex items-center justify-center transition-colors">
-                                                ✕
-                                            </button>
-                                        </div>
+                            
+                            <div x-show="editingPrescription !== null"
+                                 x-transition:enter="transition ease-out duration-300 transform"
+                                 x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave="transition ease-in duration-200 transform"
+                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                                 class="relative bg-white w-full max-w-3xl rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                                
+                                
+                                <button type="button" @click="editingPrescription = null" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                </button>
 
-                                        <form :action="editUrl" method="POST" class="space-y-4 text-right">
-                                            <?php echo csrf_field(); ?>
-                                            <?php echo method_field('PUT'); ?>
-
-                                            <div>
-                                                <label class="text-xs font-bold text-gray-600 block mb-1">اسم الدواء *</label>
-                                                <input type="text" name="medication_name" x-model="editMedicationName" required class="form-input w-full py-2 text-xs rounded-lg animate-pulse-once" placeholder="مثال: Panadol 500mg">
-                                            </div>
-
-                                            <div class="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label class="text-xs font-bold text-gray-600 block mb-1">الجرعة *</label>
-                                                    <input type="text" name="dosage" x-model="editDosage" required class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: قرص واحد">
-                                                </div>
-                                                <div>
-                                                    <label class="text-xs font-bold text-gray-600 block mb-1">التكرار *</label>
-                                                    <input type="text" name="frequency" x-model="editFrequency" required class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: 3 مرات يومياً">
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label class="text-xs font-bold text-gray-600 block mb-1">المدة (اختياري)</label>
-                                                    <input type="text" name="duration" x-model="editDuration" class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: 5 أيام">
-                                                </div>
-                                                <div>
-                                                    <label class="text-xs font-bold text-gray-600 block mb-1">تعليمات إضافية (اختياري)</label>
-                                                    <input type="text" name="instructions" x-model="editInstructions" class="form-input w-full py-2 text-xs rounded-lg" placeholder="مثال: بعد الأكل">
-                                                </div>
-                                            </div>
-
-                                            <div class="flex justify-end gap-3 pt-4 border-t mt-5">
-                                                <button type="button" @click="editingPrescription = null" class="btn btn-secondary py-1.5 px-4 text-xs font-bold rounded-lg">
-                                                    إلغاء
-                                                </button>
-                                                <button type="submit" class="btn btn-primary py-1.5 px-5 text-xs font-bold rounded-lg shadow-md">
-                                                    حفظ التعديلات
-                                                </button>
-                                            </div>
-                                        </form>
+                                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-inner shrink-0">
+                                        💊
+                                    </div>
+                                    <div>
+                                        <h2 class="text-xl font-bold text-gray-900 font-sans">تعديل الروشتة العلاجية</h2>
+                                        <p class="text-xs text-gray-400 mt-1">تحديث اسم الدواء وجرعته وملاحظات الاستخدام بدقة</p>
                                     </div>
                                 </div>
+
+                                <form :action="editUrl" method="POST" class="space-y-4 text-right">
+                                    <?php echo csrf_field(); ?>
+                                    <?php echo method_field('PUT'); ?>
+
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-700 block mb-2">اسم الدواء *</label>
+                                        <input type="text" name="medication_name" x-model="editMedicationName" required class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: Panadol 500mg">
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="text-xs font-bold text-gray-700 block mb-2">الجرعة *</label>
+                                            <input type="text" name="dosage" x-model="editDosage" required class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: قرص واحد">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-bold text-gray-700 block mb-2">التكرار *</label>
+                                            <input type="text" name="frequency" x-model="editFrequency" required class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: 3 مرات يومياً">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="text-xs font-bold text-gray-700 block mb-2">المدة (اختياري)</label>
+                                            <input type="text" name="duration" x-model="editDuration" class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: 5 أيام">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-bold text-gray-700 block mb-2">تعليمات إضافية (اختياري)</label>
+                                            <input type="text" name="instructions" x-model="editInstructions" class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: بعد الأكل">
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+                                        <button type="button" @click="editingPrescription = null" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                            <span>إلغاء</span>
+                                        </button>
+                                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-indigo-600/15 hover:shadow-lg transition-all cursor-pointer">
+                                            <span>حفظ التعديلات</span>
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
 
                         <!-- Delete Confirmation Modal (AlpineJS) -->
                         <div x-show="deletingPrescription !== null" 
-                             class="fixed inset-0 z-50 overflow-y-auto" 
+                             class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" 
                              x-transition:enter="transition ease-out duration-300"
                              x-transition:enter-start="opacity-0"
                              x-transition:enter-end="opacity-100"
@@ -501,44 +502,48 @@
                              style="display: none;">
                             
                             <!-- Backdrop -->
-                            <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="deletingPrescription = null"></div>
+                            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="deletingPrescription = null"></div>
 
-                            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                                <div x-show="deletingPrescription !== null"
-                                     x-transition:enter="transition ease-out duration-300"
-                                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                                     x-transition:leave="transition ease-in duration-200"
-                                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                     class="relative transform overflow-hidden rounded-2xl bg-white text-right shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-gray-100">
-                                    
-                                    <div class="bg-white px-6 pt-6 pb-4">
-                                        <div class="flex flex-col items-center text-center">
-                                            <!-- Warning Badge -->
-                                            <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl mb-4 animate-pulse">
-                                                ⚠️
-                                            </div>
-                                            
-                                            <h4 class="text-base font-bold text-gray-900 mb-2">تأكيد حذف الدواء</h4>
-                                            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
-                                                هل أنت متأكد من رغبتك في إزالة الدواء <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" x-text="deleteMedicationName"></span> من هذه الروشتة؟ لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.
-                                            </p>
+                            
+                            <div x-show="deletingPrescription !== null"
+                                 x-transition:enter="transition ease-out duration-300 transform"
+                                 x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave="transition ease-in duration-200 transform"
+                                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                                 class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                                
+                                
+                                <button type="button" @click="deletingPrescription = null" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                </button>
+
+                                <div class="bg-white">
+                                    <div class="flex flex-col items-center text-center">
+                                        <!-- Warning Badge -->
+                                        <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl mb-4 animate-pulse shadow-inner shrink-0">
+                                            ⚠️
                                         </div>
-
-                                        <form :action="deleteUrl" method="POST" class="flex justify-center gap-3 pt-4 border-t mt-4">
-                                            <?php echo csrf_field(); ?>
-                                            <?php echo method_field('DELETE'); ?>
-                                            
-                                            <button type="button" @click="deletingPrescription = null" class="btn btn-secondary py-1.5 px-5 text-xs font-bold rounded-lg">
-                                                إلغاء
-                                            </button>
-                                            
-                                            <button type="submit" class="btn text-white bg-red-600 hover:bg-red-700 focus:ring-red-500 py-1.5 px-5 text-xs font-bold rounded-lg shadow-md transition-all">
-                                                نعم، حذف الدواء
-                                            </button>
-                                        </form>
+                                        
+                                        <h4 class="text-xl font-bold text-gray-900 mb-2">تأكيد حذف الدواء</h4>
+                                        <p class="text-xs text-gray-500 mb-4 leading-relaxed font-semibold">
+                                            هل أنت متأكد من رغبتك في إزالة الدواء <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded" x-text="deleteMedicationName"></span> من هذه الروشتة؟ لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.
+                                        </p>
                                     </div>
+
+                                    <form :action="deleteUrl" method="POST" class="flex justify-center gap-3 pt-6 border-t border-gray-100 mt-6">
+                                        <?php echo csrf_field(); ?>
+                                        <?php echo method_field('DELETE'); ?>
+                                        
+                                        <button type="button" @click="deletingPrescription = null" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                                            إلغاء
+                                        </button>
+                                        
+                                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-red-600/15 hover:shadow-lg transition-all cursor-pointer">
+                                            نعم، حذف الدواء
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>

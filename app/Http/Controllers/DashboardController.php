@@ -106,7 +106,7 @@ class DashboardController extends Controller
             'trendData' => $trendData,
             'distributionData' => $distributionData,
             'stats' => [
-                'today_count' => $todayAppointments->count(),
+                'today_count' => $todayAppointments->whereNotIn('status', ['cancelled', 'missed'])->count(),
                 'upcoming_count' => $upcomingAppointments->count(),
                 'followup_count' => $pendingFollowUps->count(),
                 'review_count' => $needsReviewFollowUps->count(),

@@ -127,6 +127,15 @@ it('exports patients to CSV', function () {
         ->toContain(Patient::first()->name);
 });
 
+it('exports patients to pdf view', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+
+    $this->get(route('patients.export-pdf'))
+        ->assertSuccessful()
+        ->assertViewIs('patients.export-pdf')
+        ->assertSee($patient->name);
+});
+
 it('restores an archived patient', function () {
     $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
     $patient->delete();
@@ -169,4 +178,31 @@ it('filters patients list by archived status', function () {
         ->assertSuccessful()
         ->assertSee('سليم النشط')
         ->assertSee('خالد المحذوف');
+});
+
+it('creates a new patient quickly via quick-store endpoint', function () {
+    $patientData = [
+        'name' => 'سليم السريع',
+        'phone' => '01299999999',
+        'age' => 45,
+        'gender' => 'male',
+    ];
+
+    $this->postJson(route('patients.quick-store'), $patientData)
+        ->assertSuccessful()
+        ->assertJson([
+            'success' => true,
+            'patient' => [
+                'name' => 'سليم السريع',
+                'phone' => '01299999999',
+            ],
+        ]);
+
+    $this->assertDatabaseHas('patients', [
+        'name' => 'سليم السريع',
+        'phone' => '01299999999',
+        'doctor_id' => $this->doctor->id,
+        'age' => 45,
+        'gender' => 'male',
+    ]);
 });

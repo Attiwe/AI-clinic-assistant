@@ -33,6 +33,8 @@ class Patient extends Model
         'is_flagged',
         'flag_reason',
         'archive_reason',
+        'birth_date',
+        'patient_import_id',
     ];
 
     /**
@@ -42,8 +44,21 @@ class Patient extends Model
     {
         return [
             'last_visit_date' => 'date',
+            'birth_date' => 'date',
             'is_flagged' => 'boolean',
         ];
+    }
+
+    /**
+     * Get computed age from birth_date, falling back to stored age column.
+     */
+    public function getComputedAgeAttribute(): ?int
+    {
+        if ($this->birth_date) {
+            return (int) $this->birth_date->diffInYears(now());
+        }
+
+        return $this->age;
     }
 
     // ──────────────────────────────────────────
@@ -53,6 +68,11 @@ class Patient extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function import(): BelongsTo
+    {
+        return $this->belongsTo(PatientImport::class, 'patient_import_id');
     }
 
     public function medicalInfo(): HasOne

@@ -3,6 +3,7 @@
 namespace App\Contracts\Repositories;
 
 use App\Models\Patient;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface PatientRepositoryInterface
@@ -24,4 +25,6 @@ interface PatientRepositoryInterface
     public function restore(int $id, int $doctorId): bool;
 
     public function forceDelete(int $id, int $doctorId): bool;
+
+    public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null, ?string $search = null): Collection;
 }

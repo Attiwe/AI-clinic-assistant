@@ -73,13 +73,13 @@
                         🏥
                     </div>
                     <div>
-                        <h1 class="text-xl md:text-2xl font-black text-slate-900">عيادة الرعاية الطبية الذكية</h1>
+                        <h1 class="text-xl md:text-2xl font-black text-slate-900">عيادة  الطبية </h1>
                         <p class="text-xs text-slate-500 font-bold mt-0.5">صحتكم ورعايتكم هي أولويتنا القصوى</p>
                     </div>
                 </div>
                 <div class="text-center sm:text-left">
                     <h2 class="text-lg font-extrabold text-blue-900">دكتور / <?php echo e($appointment->doctor->name); ?></h2>
-                    <p class="text-xs text-slate-500 font-semibold mt-0.5">أخصائي الطب الباطني والجراحة العامة</p>
+                    <p class="text-xs text-slate-500 font-semibold mt-0.5"> تخصص /<?php echo e($appointment->doctor->specialization); ?> </p>
                     <p class="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-2 border border-blue-100 font-bold font-mono" dir="ltr">Reg ID: #DOC-<?php echo e($appointment->doctor->id); ?></p>
                 </div>
             </div>

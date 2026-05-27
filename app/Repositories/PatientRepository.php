@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\Models\Patient;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class PatientRepository implements PatientRepositoryInterface
@@ -18,6 +19,7 @@ class PatientRepository implements PatientRepositoryInterface
         $query = match ($filter) {
             'archived' => Patient::onlyTrashed(),
             'all' => Patient::withTrashed(),
+            'imported' => Patient::whereNotNull('patient_import_id'),
             default => Patient::query(),
         };
 
@@ -42,6 +44,7 @@ class PatientRepository implements PatientRepositoryInterface
         $query = match ($filter) {
             'archived' => Patient::onlyTrashed(),
             'all' => Patient::withTrashed(),
+            'imported' => Patient::whereNotNull('patient_import_id'),
             default => Patient::query(),
         };
 
@@ -104,5 +107,33 @@ class PatientRepository implements PatientRepositoryInterface
             ->findOrFail($id);
 
         return $patient->forceDelete();
+    }
+
+    public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null, ?string $search = null): Collection
+    {
+        $query = match ($filter) {
+            'archived' => Patient::onlyTrashed(),
+            'all' => Patient::withTrashed(),
+            'imported' => Patient::whereNotNull('patient_import_id'),
+            default => Patient::query(),
+        };
+
+        if ($appointmentStatus) {
+            $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
+                if ($appointmentStatus === 'scheduled') {
+                    $q->whereIn('status', ['scheduled', 'confirmed']);
+                } else {
+                    $q->where('status', $appointmentStatus);
+                }
+            });
+        }
+
+        $query->where('doctor_id', $doctorId);
+
+        if ($search) {
+            $query->search($search);
+        }
+
+        return $query->with(['conditions', 'medicalInfo'])->latest()->get();
     }
 }

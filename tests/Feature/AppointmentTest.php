@@ -170,3 +170,154 @@ it('filters appointments list by archived status', function () {
         ->assertSuccessful()
         ->assertSee($archivedApt->patient->name);
 });
+
+it('detects scheduling conflicts via check-conflict endpoint', function () {
+    $date = now()->addDay()->format('Y-m-d');
+    $time = '11:00';
+
+    Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'status' => 'scheduled',
+    ]);
+
+    // Checking same slot should report a conflict
+    $this->postJson(route('appointments.check-conflict'), [
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+    ])->assertSuccessful()
+        ->assertJson(['conflict' => true]);
+
+    // Checking a different time should not report a conflict
+    $this->postJson(route('appointments.check-conflict'), [
+        'appointment_date' => $date,
+        'appointment_time' => '12:00',
+    ])->assertSuccessful()
+        ->assertJson(['conflict' => false]);
+});
+
+it('ignores conflict when excluding the current appointment id during check-conflict', function () {
+    $date = now()->addDay()->format('Y-m-d');
+    $time = '11:00';
+
+    $appointment = Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'status' => 'scheduled',
+    ]);
+
+    // Checking same slot with exclude_id should NOT report a conflict (useful for editing)
+    $this->postJson(route('appointments.check-conflict'), [
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'exclude_id' => $appointment->id,
+    ])->assertSuccessful()
+        ->assertJson(['conflict' => false]);
+});
+
+it('returns available slots with 25-minute intervals', function () {
+    // The doctor has Saturday as open in default factory
+    // Let's find the next Saturday
+    $date = Carbon\Carbon::parse('next Saturday')->format('Y-m-d');
+
+    $response = $this->getJson(route('appointments.available-slots', ['date' => $date]))
+        ->assertSuccessful()
+        ->assertJsonFragment(['closed' => false]);
+
+    $slots = $response->json('slots');
+    expect($slots)->not->toBeEmpty();
+
+    // Check that intervals are 25 minutes apart
+    $firstSlot = Carbon\Carbon::parse($slots[0]['time']);
+    $secondSlot = Carbon\Carbon::parse($slots[1]['time']);
+    expect((int) abs($secondSlot->diffInMinutes($firstSlot)))->toBe(25);
+});
+
+it('marks booked slots as unavailable in available-slots response', function () {
+    $date = Carbon\Carbon::parse('next Saturday')->format('Y-m-d');
+
+    // First, book a slot at 09:25
+    Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => '09:25',
+        'status' => 'scheduled',
+    ]);
+
+    $response = $this->getJson(route('appointments.available-slots', ['date' => $date]))
+        ->assertSuccessful();
+
+    $slots = $response->json('slots');
+    $bookedSlot = collect($slots)->firstWhere('time', '09:25');
+
+    expect($bookedSlot)->not->toBeNull();
+    expect($bookedSlot['is_available'])->toBeFalse();
+});
+
+it('marks booked slots as available when using exclude_id in available-slots', function () {
+    $date = Carbon\Carbon::parse('next Saturday')->format('Y-m-d');
+
+    $appointment = Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => '09:25',
+        'status' => 'scheduled',
+    ]);
+
+    $response = $this->getJson(route('appointments.available-slots', [
+        'date' => $date,
+        'exclude_id' => $appointment->id,
+    ]))->assertSuccessful();
+
+    $slots = $response->json('slots');
+    $bookedSlot = collect($slots)->firstWhere('time', '09:25');
+
+    expect($bookedSlot)->not->toBeNull();
+    expect($bookedSlot['is_available'])->toBeTrue();
+});
+
+it('reports closed clinic status on closed days', function () {
+    // Friday is closed in default factory
+    $date = Carbon\Carbon::parse('next Friday')->format('Y-m-d');
+
+    $this->getJson(route('appointments.available-slots', ['date' => $date]))
+        ->assertSuccessful()
+        ->assertJson([
+            'closed' => true,
+            'slots' => [],
+        ]);
+});
+
+it('exports appointments to excel', function () {
+    Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+
+    $response = $this->get(route('appointments.export.excel'))
+        ->assertSuccessful()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+    $content = $response->streamedContent();
+    expect($content)->toContain('المريض')
+        ->toContain('تاريخ الموعد')
+        ->toContain($this->patient->name);
+});
+
+it('exports appointments to pdf view', function () {
+    Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+    ]);
+
+    $this->get(route('appointments.export.pdf'))
+        ->assertSuccessful()
+        ->assertViewIs('appointments.export-pdf')
+        ->assertSee($this->patient->name);
+});

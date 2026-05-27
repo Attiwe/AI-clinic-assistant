@@ -22,6 +22,7 @@ class PatientService
                 'name' => $dto->name,
                 'phone' => $dto->phone,
                 'age' => $dto->age,
+                'birth_date' => $dto->birth_date,
                 'gender' => $dto->gender,
                 'blood_type' => $dto->blood_type,
                 'national_id' => $dto->national_id,
@@ -29,11 +30,12 @@ class PatientService
                 'emergency_contact_name' => $dto->emergency_contact_name,
                 'emergency_contact_phone' => $dto->emergency_contact_phone,
                 'notes' => $dto->notes,
+                'patient_import_id' => $dto->patient_import_id,
             ]);
 
             // Sync conditions
-            if (!empty($dto->conditions)) {
-                $conditionsData = array_map(fn($cond) => [
+            if (! empty($dto->conditions)) {
+                $conditionsData = array_map(fn ($cond) => [
                     'patient_id' => $patient->id,
                     'type' => $cond['type'],
                     'value' => $cond['value'],
@@ -44,7 +46,7 @@ class PatientService
             }
 
             // Sync medical info
-            if (!empty($dto->medical_info)) {
+            if (! empty($dto->medical_info)) {
                 $patient->medicalInfo()->create(array_merge($dto->medical_info, [
                     'last_updated_by' => $dto->doctor_id,
                 ]));
@@ -61,6 +63,7 @@ class PatientService
                 'name' => $dto->name,
                 'phone' => $dto->phone,
                 'age' => $dto->age,
+                'birth_date' => $dto->birth_date,
                 'gender' => $dto->gender,
                 'blood_type' => $dto->blood_type,
                 'national_id' => $dto->national_id,
@@ -68,12 +71,13 @@ class PatientService
                 'emergency_contact_name' => $dto->emergency_contact_name,
                 'emergency_contact_phone' => $dto->emergency_contact_phone,
                 'notes' => $dto->notes,
+                'patient_import_id' => $dto->patient_import_id,
             ]);
 
             // Sync conditions
             $patient->conditions()->delete();
-            if (!empty($dto->conditions)) {
-                $conditionsData = array_map(fn($cond) => [
+            if (! empty($dto->conditions)) {
+                $conditionsData = array_map(fn ($cond) => [
                     'patient_id' => $patient->id,
                     'type' => $cond['type'],
                     'value' => $cond['value'],
@@ -84,7 +88,7 @@ class PatientService
             }
 
             // Sync medical info
-            if (!empty($dto->medical_info)) {
+            if (! empty($dto->medical_info)) {
                 $patient->medicalInfo()->updateOrCreate(
                     ['patient_id' => $patient->id],
                     array_merge($dto->medical_info, ['last_updated_by' => $dto->doctor_id])

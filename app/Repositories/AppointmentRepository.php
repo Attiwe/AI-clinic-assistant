@@ -20,8 +20,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         return Appointment::with('patient')
             ->where('doctor_id', $doctorId)
             ->forDate($date->toDateString())
-            ->active()
-            ->orderBy('appointment_time')
+            ->orderBy('appointment_time', 'asc')
             ->get();
     }
 
@@ -42,19 +41,45 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             ->get();
     }
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active'): LengthAwarePaginator
+    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $search = null): LengthAwarePaginator
     {
         $query = match ($filter) {
             'archived' => Appointment::onlyTrashed(),
-            'all' => Appointment::withTrashed(),
+            'all', 'cancelled_missed' => Appointment::withTrashed(),
             default => Appointment::query(),
         };
 
-        return $query->with('patient')
-            ->where('doctor_id', $doctorId)
-            ->orderBy('appointment_date', 'desc')
-            ->orderBy('appointment_time', 'desc')
-            ->paginate($perPage);
+        $query->where('doctor_id', $doctorId);
+
+        // Apply specific filters
+        if ($filter === 'today_waiting') {
+            $query->whereDate('appointment_date', today()->toDateString())
+                ->whereIn('status', ['scheduled', 'confirmed']);
+        } elseif ($filter === 'today_completed') {
+            $query->whereDate('appointment_date', today()->toDateString())
+                ->where('status', 'completed');
+        } elseif ($filter === 'cancelled_missed') {
+            $query->whereIn('status', ['cancelled', 'missed']);
+        }
+
+        // Apply search if provided
+        if ($search) {
+            $query->whereHas('patient', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Order today's filters chronologically ASC, others DESC
+        if (in_array($filter, ['today_waiting', 'today_completed'])) {
+            $query->orderBy('appointment_date', 'asc')
+                ->orderBy('appointment_time', 'asc');
+        } else {
+            $query->orderBy('appointment_date', 'desc')
+                ->orderBy('appointment_time', 'desc');
+        }
+
+        return $query->with('patient')->paginate($perPage);
     }
 
     public function create(array $data): Appointment
@@ -90,5 +115,46 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             ->findOrFail($id);
 
         return $appointment->forceDelete();
+    }
+
+    public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $search = null): Collection
+    {
+        $query = match ($filter) {
+            'archived' => Appointment::onlyTrashed(),
+            'all', 'cancelled_missed' => Appointment::withTrashed(),
+            default => Appointment::query(),
+        };
+
+        $query->where('doctor_id', $doctorId);
+
+        // Apply specific filters
+        if ($filter === 'today_waiting') {
+            $query->whereDate('appointment_date', today()->toDateString())
+                ->whereIn('status', ['scheduled', 'confirmed']);
+        } elseif ($filter === 'today_completed') {
+            $query->whereDate('appointment_date', today()->toDateString())
+                ->where('status', 'completed');
+        } elseif ($filter === 'cancelled_missed') {
+            $query->whereIn('status', ['cancelled', 'missed']);
+        }
+
+        // Apply search if provided
+        if ($search) {
+            $query->whereHas('patient', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Order today's filters chronologically ASC, others DESC
+        if (in_array($filter, ['today_waiting', 'today_completed'])) {
+            $query->orderBy('appointment_date', 'asc')
+                ->orderBy('appointment_time', 'asc');
+        } else {
+            $query->orderBy('appointment_date', 'desc')
+                ->orderBy('appointment_time', 'desc');
+        }
+
+        return $query->with('patient')->get();
     }
 }

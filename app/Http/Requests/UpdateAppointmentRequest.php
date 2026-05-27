@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Appointment;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAppointmentRequest extends FormRequest
@@ -21,6 +22,20 @@ class UpdateAppointmentRequest extends FormRequest
             'chief_complaint' => ['nullable', 'string', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            $date = $this->input('appointment_date');
+            $time = $this->input('appointment_time');
+
+            if ($date && $time) {
+                if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id)) {
+                    $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل، اختر وقتاً آخر.');
+                }
+            }
+        });
     }
 
     public function messages(): array

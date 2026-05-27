@@ -291,13 +291,51 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Today's Schedule -->
         <div class="lg:col-span-2 space-y-6">
-            <div class="card p-0 overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+            <div class="card p-0 overflow-hidden" x-data="{
+                activeFilter: 'all',
+                searchQuery: '',
+                appointments: [
+                    <?php $__currentLoopData = $todayAppointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    {
+                        id: '<?php echo e($apt->id); ?>',
+                        patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                        patient_url: '<?php echo e(route('patients.show', $apt->patient)); ?>',
+                        time: '<?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i')); ?>',
+                        period: '<?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('A') === 'AM' ? 'ص' : 'م'); ?>',
+                        type_label: '<?php echo e($apt->type_label); ?>',
+                        status: '<?php echo e($apt->status); ?>',
+                        status_label: '<?php echo e($apt->status_label); ?>',
+                        show_url: '<?php echo e(route('appointments.show', $apt)); ?>'
+                    },
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                ],
+                getStatusBadgeClass(status) {
+                    const colors = {
+                        'scheduled': 'bg-blue-50 text-blue-700 border-blue-100',
+                        'confirmed': 'bg-green-50 text-green-700 border-green-100',
+                        'completed': 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                        'cancelled': 'bg-rose-50 text-rose-700 border-rose-100',
+                        'missed': 'bg-amber-50 text-amber-700 border-amber-100',
+                        'rescheduled': 'bg-purple-50 text-purple-700 border-purple-100',
+                    };
+                    return 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (colors[status] || 'bg-gray-50 text-gray-700 border-gray-100');
+                },
+                get filteredAppointments() {
+                    return this.appointments.filter(apt => {
+                        const matchesFilter = this.activeFilter === 'all' || 
+                                              (this.activeFilter === 'scheduled' && (apt.status === 'scheduled' || apt.status === 'confirmed')) ||
+                                              apt.status === this.activeFilter;
+                        const matchesSearch = apt.patient_name.toLowerCase().includes(this.searchQuery.toLowerCase());
+                        return matchesFilter && matchesSearch;
+                    });
+                }
+            }">
+                <div class="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/50">
                     <h3 class="font-bold text-gray-900 flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                         جدول اليوم
                     </h3>
-                    <a href="<?php echo e(route('appointments.create')); ?>" class="btn btn-primary btn-sm">حجز موعد</a>
+                    <button type="button" @click="$dispatch('open-booking-modal')" class="btn btn-primary btn-sm cursor-pointer shrink-0">حجز موعد</button>
                 </div>
 
                 <?php if($todayAppointments->isEmpty()): ?>
@@ -306,48 +344,54 @@
                         <p>لا توجد مواعيد مجدولة لهذا اليوم.</p>
                     </div>
                 <?php else: ?>
+                    
+                    <div class="px-6 py-3 border-b border-gray-100 bg-gray-50/10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                        
+                        <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-xl border border-gray-200/50 shadow-inner overflow-x-auto self-start sm:self-auto max-w-full">
+                            <button type="button" @click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-200/20' : 'text-gray-500 hover:text-gray-900'" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap cursor-pointer">الكل</button>
+                            <button type="button" @click="activeFilter = 'scheduled'" :class="activeFilter === 'scheduled' ? 'bg-white text-blue-600 shadow-sm border border-gray-200/20' : 'text-gray-500 hover:text-gray-900'" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap cursor-pointer">مجدول ⏳</button>
+                            <button type="button" @click="activeFilter = 'completed'" :class="activeFilter === 'completed' ? 'bg-white text-blue-600 shadow-sm border border-gray-200/20' : 'text-gray-500 hover:text-gray-900'" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap cursor-pointer">مكتمل ✅</button>
+                            <button type="button" @click="activeFilter = 'cancelled'" :class="activeFilter === 'cancelled' ? 'bg-white text-blue-600 shadow-sm border border-gray-200/20' : 'text-gray-500 hover:text-gray-900'" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap cursor-pointer">ملغي ❌</button>
+                            <button type="button" @click="activeFilter = 'missed'" :class="activeFilter === 'missed' ? 'bg-white text-blue-600 shadow-sm border border-gray-200/20' : 'text-gray-500 hover:text-gray-900'" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap cursor-pointer">فائت ⚠️</button>
+                        </div>
+                        
+                        
+                        <div class="relative flex items-center w-full sm:w-64 max-w-full">
+                            <input type="text" x-model="searchQuery" placeholder="البحث باسم المريض..." class="w-full rounded-xl border border-gray-200/80 pl-8 pr-4 py-1.5 text-xs focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold">
+                            <span class="absolute left-2.5 text-gray-400 pointer-events-none text-xs">🔍</span>
+                        </div>
+                    </div>
+
+                    
                     <div class="divide-y divide-gray-100">
-                        <?php $__currentLoopData = $todayAppointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <div class="p-4 hover:bg-blue-50/50 transition-colors flex items-center justify-between group">
+                        <template x-for="apt in filteredAppointments" :key="apt.id">
+                            <div class="p-4 hover:bg-blue-50/20 transition-colors flex items-center justify-between group">
                                 <div class="flex items-center gap-4">
-                                    <div class="w-16 text-center">
-                                        <div class="text-lg font-bold text-blue-600"><?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i')); ?></div>
-                                        <div class="text-xs text-gray-500"><?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('A') === 'AM' ? 'ص' : 'م'); ?></div>
+                                    <div class="w-16 text-center shrink-0">
+                                        <div class="text-lg font-bold text-blue-600" x-text="apt.time"></div>
+                                        <div class="text-xs text-gray-500" x-text="apt.period"></div>
                                     </div>
-                                    <div class="w-px h-10 bg-gray-200"></div>
+                                    <div class="w-px h-10 bg-gray-200 shrink-0"></div>
                                     <div>
-                                        <a href="<?php echo e(route('patients.show', $apt->patient)); ?>" class="font-semibold text-gray-900 hover:text-blue-600"><?php echo e($apt->patient->name); ?></a>
+                                        <a :href="apt.patient_url" class="font-bold text-gray-900 hover:text-blue-600 transition-colors" x-text="apt.patient_name"></a>
                                         <div class="flex items-center gap-3 mt-1 text-sm">
-                                            <span class="text-gray-500"><?php echo e($apt->type_label); ?></span>
-                                            <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $apt->status,'label' => $apt->status_label]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('status-badge'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['status' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($apt->status),'label' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($apt->status_label)]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $attributes = $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $component = $__componentOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
+                                            <span class="text-gray-500 text-xs font-semibold" x-text="apt.type_label"></span>
+                                            <span :class="getStatusBadgeClass(apt.status)" x-text="apt.status_label"></span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-                                    <a href="<?php echo e(route('appointments.show', $apt)); ?>" class="btn btn-secondary btn-sm">تفاصيل</a>
+                                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 shrink-0">
+                                    <a :href="apt.show_url" class="btn btn-secondary btn-sm px-3.5 py-1.5 text-xs font-bold rounded-xl shadow-sm hover:shadow transition-all cursor-pointer">تفاصيل</a>
                                 </div>
                             </div>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </template>
+
+                        
+                        <div x-show="filteredAppointments.length === 0" class="p-8 text-center text-gray-500 animate-fadeIn" style="display: none;">
+                            <div class="text-4xl mb-3">📭</div>
+                            <p class="text-sm font-semibold">لا توجد مواعيد مطابقة للتصفية الحالية.</p>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>
@@ -400,7 +444,7 @@
                 <h3 class="font-bold text-gray-900 text-sm mb-3">إجراءات سريعة</h3>
                 <div class="grid grid-cols-2 gap-2">
                     <a href="<?php echo e(route('patients.create')); ?>" class="btn btn-secondary btn-sm text-center">+ إضافة مريض</a>
-                    <a href="<?php echo e(route('appointments.create')); ?>" class="btn btn-secondary btn-sm text-center">+ حجز موعد</a>
+                    <button type="button" @click="$dispatch('open-booking-modal')" class="btn btn-secondary btn-sm text-center cursor-pointer">+ حجز موعد</button>
                     <a href="<?php echo e(route('subscription.index')); ?>" class="btn btn-secondary btn-sm text-center">الاشتراك</a>
                     <a href="<?php echo e(route('settings.edit')); ?>" class="btn btn-secondary btn-sm text-center">الإعدادات</a>
                 </div>

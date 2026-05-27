@@ -26,7 +26,7 @@ class PatientController extends Controller
 
         $searchTerm = $request->query('search');
         $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all'])) {
+        if (! in_array($filter, ['active', 'archived', 'all', 'imported'])) {
             $filter = 'active';
         }
 
@@ -218,15 +218,24 @@ class PatientController extends Controller
     /**
      * Export patients list as CSV file.
      */
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $doctor = auth()->user();
-        $patients = $doctor->patients()
-            ->with(['conditions', 'medicalInfo'])
-            ->orderBy('name')
-            ->get();
+        $filter = $request->query('filter', 'active');
+        if (! in_array($filter, ['active', 'archived', 'all'])) {
+            $filter = 'active';
+        }
+
+        $appointmentStatus = $request->query('status');
+        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
+            $appointmentStatus = null;
+        }
+
+        $searchTerm = $request->query('search');
+
+        $doctorId = auth()->id();
+        $patients = $this->patientRepository->getFilteredForDoctor($doctorId, $filter, $appointmentStatus, $searchTerm);
 
         $filename = 'patients_'.date('Y-m-d').'.csv';
 
@@ -252,11 +261,16 @@ class PatientController extends Controller
                 'العنوان',
                 'حالة خاصة',
                 'سبب التنبيه',
+                'الأمراض المزمنة',
+                'الحساسية المسبقة',
                 'آخر زيارة',
                 'تاريخ التسجيل',
             ]);
 
             foreach ($patients as $patient) {
+                $chronic = implode(', ', $patient->medicalInfo->chronic_diseases ?? []);
+                $allergies = implode(', ', $patient->medicalInfo->allergies ?? []);
+
                 fputcsv($file, [
                     $patient->name,
                     $patient->phone,
@@ -267,6 +281,8 @@ class PatientController extends Controller
                     $patient->address,
                     $patient->is_flagged ? 'نعم' : 'لا',
                     $patient->flag_reason,
+                    $chronic,
+                    $allergies,
                     $patient->last_visit_date?->format('Y-m-d'),
                     $patient->created_at->format('Y-m-d'),
                 ]);
@@ -276,5 +292,74 @@ class PatientController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export patients list as elegant PDF printable report.
+     */
+    public function exportPdf(Request $request)
+    {
+        Gate::authorize('viewAny', Patient::class);
+
+        $filter = $request->query('filter', 'active');
+        if (! in_array($filter, ['active', 'archived', 'all'])) {
+            $filter = 'active';
+        }
+
+        $appointmentStatus = $request->query('status');
+        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
+            $appointmentStatus = null;
+        }
+
+        $searchTerm = $request->query('search');
+
+        $doctorId = auth()->id();
+        $patients = $this->patientRepository->getFilteredForDoctor($doctorId, $filter, $appointmentStatus, $searchTerm);
+
+        $doctor = auth()->user();
+
+        return view('patients.export-pdf', compact('patients', 'filter', 'appointmentStatus', 'searchTerm', 'doctor'));
+    }
+
+    public function quickStore(Request $request)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'age' => 'nullable|integer|min:0|max:150',
+            'gender' => 'nullable|in:male,female',
+            'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+        ]);
+
+        $conditions = [];
+        if ($request->filled('chronic_diseases')) {
+            $diseases = array_filter(array_map('trim', explode(',', $request->input('chronic_diseases'))));
+            foreach ($diseases as $disease) {
+                $conditions[] = ['type' => 'chronic_disease', 'value' => $disease];
+            }
+        }
+        if ($request->filled('allergies')) {
+            $allergiesList = array_filter(array_map('trim', explode(',', $request->input('allergies'))));
+            foreach ($allergiesList as $allergy) {
+                $conditions[] = ['type' => 'allergy', 'value' => $allergy];
+            }
+        }
+
+        $validated['doctor_id'] = auth()->id();
+        $validated['conditions'] = $conditions;
+
+        $dto = PatientDTO::fromArray($validated);
+        $patient = $this->patientService->createPatient($dto);
+
+        return response()->json([
+            'success' => true,
+            'patient' => [
+                'id' => $patient->id,
+                'name' => $patient->name,
+                'phone' => $patient->phone,
+            ],
+        ]);
     }
 }

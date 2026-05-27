@@ -9,6 +9,7 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Services\AppointmentService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -25,17 +26,20 @@ class AppointmentController extends Controller
         Gate::authorize('viewAny', Appointment::class);
 
         $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all'])) {
+        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
+        if (! in_array($filter, $allowedFilters)) {
             $filter = 'active';
         }
 
-        $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id(), 15, $filter);
+        $search = $request->query('search');
+
+        $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id(), 15, $filter, $search);
 
         if ($request->ajax()) {
-            return view('appointments.partials.table', compact('appointments', 'filter'))->render();
+            return view('appointments.partials.table', compact('appointments', 'filter', 'search'))->render();
         }
 
-        return view('appointments.index', compact('appointments', 'filter'));
+        return view('appointments.index', compact('appointments', 'filter', 'search'));
     }
 
     public function create(Request $request)
@@ -149,5 +153,162 @@ class AppointmentController extends Controller
         $this->appointmentRepository->forceDelete($id, auth()->id());
 
         return redirect()->route('appointments.index', ['filter' => 'archived'])->with('success', 'تم حذف الموعد نهائياً.');
+    }
+
+    public function checkConflict(Request $request)
+    {
+        $date = $request->input('appointment_date');
+        $time = $request->input('appointment_time');
+        $excludeId = $request->input('exclude_id');
+
+        if (! $date || ! $time) {
+            return response()->json(['conflict' => false]);
+        }
+
+        $hasConflict = Appointment::hasConflict(auth()->id(), $date, $time, $excludeId);
+
+        return response()->json(['conflict' => $hasConflict]);
+    }
+
+    public function availableSlots(Request $request)
+    {
+        $date = $request->input('date');
+        $excludeId = $request->input('exclude_id');
+
+        if (! $date) {
+            return response()->json(['closed' => false, 'slots' => []]);
+        }
+
+        $doctor = auth()->user();
+        $workingHours = $doctor->working_hours;
+
+        if (! $workingHours) {
+            return response()->json([
+                'closed' => false,
+                'no_working_hours' => true,
+                'slots' => [],
+            ]);
+        }
+
+        $dayName = strtolower(date('l', strtotime($date)));
+        $dayConfig = $workingHours[$dayName] ?? null;
+
+        if (! $dayConfig || ! ($dayConfig['is_open'] ?? false)) {
+            return response()->json(['closed' => true, 'slots' => []]);
+        }
+
+        $openStr = $dayConfig['open'] ?? '09:00';
+        $closeStr = $dayConfig['close'] ?? '17:00';
+
+        $openTime = Carbon::parse($date.' '.$openStr);
+        $closeTime = Carbon::parse($date.' '.$closeStr);
+
+        $slots = [];
+        $current = $openTime->copy();
+
+        while ($current->lt($closeTime)) {
+            $timeStr = $current->format('H:i');
+            $hasConflict = Appointment::hasConflict($doctor->id, $date, $timeStr, $excludeId);
+
+            $timeFormatted = $current->format('h:i');
+            $ampm = $current->format('A') === 'AM' ? 'ص' : 'م';
+            $formattedTime = "{$timeFormatted} {$ampm}";
+
+            $slots[] = [
+                'time' => $timeStr,
+                'formatted_time' => $formattedTime,
+                'is_available' => ! $hasConflict,
+            ];
+
+            $current->addMinutes(25);
+        }
+
+        return response()->json([
+            'closed' => false,
+            'slots' => $slots,
+        ]);
+    }
+
+    /**
+     * Export appointments list as CSV file (for Excel).
+     */
+    public function exportExcel(Request $request)
+    {
+        Gate::authorize('viewAny', Appointment::class);
+
+        $filter = $request->query('filter', 'active');
+        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
+        if (! in_array($filter, $allowedFilters)) {
+            $filter = 'active';
+        }
+
+        $search = $request->query('search');
+
+        $doctorId = auth()->id();
+        $appointments = $this->appointmentRepository->getFilteredForDoctor($doctorId, $filter, $search);
+
+        $filename = 'appointments_'.date('Y-m-d').'.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($appointments) {
+            $file = fopen('php://output', 'w');
+
+            // BOM for Excel Arabic support
+            fwrite($file, "\xEF\xBB\xBF");
+
+            // CSV Headers
+            fputcsv($file, [
+                'المريض',
+                'رقم الهاتف',
+                'تاريخ الموعد',
+                'توقيت الموعد',
+                'نوع الزيارة',
+                'الحالة',
+                'ملاحظات',
+            ]);
+
+            foreach ($appointments as $apt) {
+                fputcsv($file, [
+                    $apt->patient->name,
+                    $apt->patient->phone,
+                    $apt->appointment_date->format('Y-m-d'),
+                    Carbon::parse($apt->appointment_time)->format('h:i A'),
+                    $apt->type_label,
+                    $apt->trashed() ? 'محذوف/مؤرشف' : $apt->status_label,
+                    $apt->notes,
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export appointments list as elegant PDF printable report.
+     */
+    public function exportPdf(Request $request)
+    {
+        Gate::authorize('viewAny', Appointment::class);
+
+        $filter = $request->query('filter', 'active');
+        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
+        if (! in_array($filter, $allowedFilters)) {
+            $filter = 'active';
+        }
+
+        $search = $request->query('search');
+
+        $doctorId = auth()->id();
+        $appointments = $this->appointmentRepository->getFilteredForDoctor($doctorId, $filter, $search);
+
+        $doctor = auth()->user();
+
+        return view('appointments.export-pdf', compact('appointments', 'filter', 'search', 'doctor'));
     }
 }

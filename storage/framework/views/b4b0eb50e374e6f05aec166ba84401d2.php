@@ -93,21 +93,79 @@
         <div class="bg-white rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100 overflow-hidden">
             
             
-            <div class="p-6 md:p-8 border-b border-gray-100/60 bg-gray-50/20 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-                
-                
-                <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start sm:self-auto shrink-0 shadow-inner">
-                    <a href="<?php echo e(route('appointments.index', ['filter' => 'active'])); ?>" data-filter="active" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 <?php echo e($filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">النشطة</a>
-                    <a href="<?php echo e(route('appointments.index', ['filter' => 'archived'])); ?>" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 <?php echo e($filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">المؤرشفة</a>
-                    <a href="<?php echo e(route('appointments.index', ['filter' => 'all'])); ?>" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 <?php echo e($filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">الكل</a>
+            <div class="p-6 md:p-8 border-b border-gray-100/60 bg-gray-50/20">
+                <div class="flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-6 w-full">
+                    
+                    
+                    <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center flex-1">
+                        
+                        
+                        <form action="<?php echo e(route('appointments.index')); ?>" method="GET" id="appointments-search-form" class="w-full lg:w-72 relative">
+                            <input type="hidden" name="filter" id="appointments-filter-input" value="<?php echo e($filter); ?>">
+                            <input type="text" name="search" id="appointments-search-input" value="<?php echo e($search ?? ''); ?>" placeholder="ابحث باسم المريض أو الهاتف..." class="w-full pl-4 pr-11 py-3 text-xs rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white font-semibold" autocomplete="off">
+                            <span class="absolute right-4 top-3.5 text-gray-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            </span>
+                        </form>
+                        
+                        
+                        <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start lg:self-auto shrink-0 shadow-inner overflow-x-auto max-w-full">
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'active', 'search' => $search ?? ''])); ?>" data-filter="active" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">النشطة</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'today_waiting', 'search' => $search ?? ''])); ?>" data-filter="today_waiting" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today_waiting' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">لم تدخل بعد ⏳</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'today_completed', 'search' => $search ?? ''])); ?>" data-filter="today_completed" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today_completed' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">دخلت للطبيب ✅</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'cancelled_missed', 'search' => $search ?? ''])); ?>" data-filter="cancelled_missed" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'cancelled_missed' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">لم يحضر / ملغي ❌</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'archived', 'search' => $search ?? ''])); ?>" data-filter="archived" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">المؤرشفة</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'all', 'search' => $search ?? ''])); ?>" data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">الكل</a>
+                        </div>
+                        
+                    </div>
+
+                    
+                    <div class="flex items-center gap-3 self-stretch xl:self-auto justify-end">
+                        
+                        
+                        <div x-data="{ open: false }" @click.away="open = false" class="relative">
+                            <button type="button" @click="open = !open" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200/85 font-bold text-sm shadow-sm hover:shadow transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus:ring-4 focus:ring-blue-50">
+                                <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                <span>تصدير المواعيد</span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            
+                            <div x-show="open" 
+                                 x-transition:enter="transition ease-out duration-100" 
+                                 x-transition:enter-start="transform opacity-0 scale-95" 
+                                 x-transition:enter-end="transform opacity-100 scale-100" 
+                                 x-transition:leave="transition ease-in duration-75" 
+                                 x-transition:leave-start="transform opacity-100 scale-100" 
+                                 x-transition:leave-end="transform opacity-0 scale-95" 
+                                 class="absolute left-0 mt-2 w-52 rounded-2xl bg-white border border-gray-100 shadow-xl py-2 z-50 text-right origin-top-left" 
+                                 style="display: none;">
+                                 
+                                <a :href="'<?php echo e(route('appointments.export.excel')); ?>?filter=' + '<?php echo e($filter); ?>' + '&search=' + encodeURIComponent(document.getElementById('appointments-search-input').value)" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 transition-colors">
+                                    <span class="text-base shrink-0">📊</span>
+                                    <span>تصدير إلى Excel (CSV)</span>
+                                </a>
+                                
+                                <a :href="'<?php echo e(route('appointments.export.pdf')); ?>?filter=' + '<?php echo e($filter); ?>' + '&search=' + encodeURIComponent(document.getElementById('appointments-search-input').value)" target="_blank" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 border-t border-gray-50/60 transition-colors">
+                                    <span class="text-base shrink-0">📄</span>
+                                    <span>تصدير تقرير (PDF)</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        
+                        <button type="button" @click="$dispatch('open-booking-modal')" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer shrink-0">
+                            <svg class="w-5 h-5 ml-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                            <span>حجز موعد جديد</span>
+                        </button>
+                    </div>
+
                 </div>
-
-                
-                <a href="<?php echo e(route('appointments.create')); ?>" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer">
-                    <svg class="w-5 h-5 ml-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-                    <span>حجز موعد جديد</span>
-                </a>
-
             </div>
 
             
@@ -137,13 +195,18 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                 class="relative bg-white w-full max-w-md rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
                  
-                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
-                    <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl shadow-inner">⚠️</div>
+                
+                <button type="button" @click="cancelOpen = false" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+
+                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center text-xl shadow-inner shrink-0">⚠️</div>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">إلغاء حجز الموعد</h2>
-                        <p class="text-xs text-gray-400">سيتم تغيير حالة الموعد إلى ملغي</p>
+                        <h2 class="text-xl font-bold text-gray-900">إلغاء حجز الموعد</h2>
+                        <p class="text-xs text-gray-400 mt-1">سيتم تغيير حالة الموعد إلى ملغي</p>
                     </div>
                 </div>
 
@@ -155,15 +218,16 @@
                     </p>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1.5">سبب إلغاء الحجز *</label>
-                        <input type="text" name="reason" x-model="cancelReason" required class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" placeholder="مثال: بناءً على طلب المريض...">
+                        <label class="block text-xs font-bold text-gray-700 mb-2">سبب إلغاء الحجز *</label>
+                        <input type="text" name="reason" x-model="cancelReason" required class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold" placeholder="مثال: بناءً على طلب المريض...">
                     </div>
 
-                    <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
-                        <button type="button" @click="cancelOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
-                            تراجع
+                    <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+                        <button type="button" @click="cancelOpen = false" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                            <span>تراجع</span>
                         </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-orange-600/15 hover:shadow-lg transition-all cursor-pointer">
                             تأكيد الإلغاء
                         </button>
                     </div>
@@ -191,13 +255,18 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                 class="relative bg-white w-full max-w-md rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
                  
-                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
-                    <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl shadow-inner">📦</div>
+                
+                <button type="button" @click="archiveOpen = false" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+
+                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-xl shadow-inner shrink-0">📦</div>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">أرشفة الموعد</h2>
-                        <p class="text-xs text-gray-400">سيتم نقل حجز الموعد للأرشيف</p>
+                        <h2 class="text-xl font-bold text-gray-900">أرشفة الموعد</h2>
+                        <p class="text-xs text-gray-400 mt-1">سيتم نقل حجز الموعد للأرشيف</p>
                     </div>
                 </div>
 
@@ -209,11 +278,12 @@
                         هل أنت متأكد من نقل حجز المريض <strong class="text-gray-900" x-text="archivePatientName"></strong> بتاريخ <strong class="text-blue-600" x-text="archiveDate"></strong> إلى الأرشيف؟
                     </p>
 
-                    <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
-                        <button type="button" @click="archiveOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
-                            إلغاء
+                    <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+                        <button type="button" @click="archiveOpen = false" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                            <span>إلغاء</span>
                         </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-rose-600/15 hover:shadow-lg transition-all cursor-pointer">
                             تأكيد الأرشفة
                         </button>
                     </div>
@@ -241,13 +311,18 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                 class="relative bg-white w-full max-w-lg rounded-3xl border border-gray-100 shadow-2xl p-6 text-right z-10">
+                 class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
                  
-                <div class="flex items-center gap-3 pb-3 border-b border-gray-100 mb-4">
-                    <div class="w-10 h-10 rounded-2xl bg-gray-100 text-gray-600 flex items-center justify-center text-xl shadow-inner">📦</div>
+                
+                <button type="button" @click="archivedInfoOpen = false" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+
+                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xl shadow-inner shrink-0">📦</div>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">سجل موعد مؤرشف - تفاصيل البيانات</h2>
-                        <p class="text-xs text-gray-400">حجز مؤرشف خارج لوحة المواعيد النشطة</p>
+                        <h2 class="text-xl font-bold text-gray-900">سجل موعد مؤرشف - تفاصيل البيانات</h2>
+                        <p class="text-xs text-gray-400 mt-1">حجز مؤرشف خارج لوحة المواعيد النشطة</p>
                     </div>
                 </div>
 
@@ -285,25 +360,25 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 flex justify-between items-center gap-2 border-t border-gray-100">
+                    <div class="pt-6 flex justify-between items-center gap-2 border-t border-gray-100 mt-6">
                         
                         <form :action="archivedApt.force_delete_url" method="POST" class="inline" @submit="return confirm('هل أنت متأكد من حذف هذا الموعد نهائياً؟ لا يمكن التراجع عن هذا الإجراء.');">
                             <?php echo csrf_field(); ?>
                             <?php echo method_field('DELETE'); ?>
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors cursor-pointer">
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors cursor-pointer">
                                 حذف نهائي
                             </button>
                         </form>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" @click="archivedInfoOpen = false" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors cursor-pointer">
+                            <button type="button" @click="archivedInfoOpen = false" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
                                 إغلاق
                             </button>
                             
                             
                             <form :action="archivedApt.restore_url" method="POST" class="inline">
                                 <?php echo csrf_field(); ?>
-                                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                                <button type="submit" class="px-7 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-emerald-600/15 hover:shadow-lg transition-all cursor-pointer">
                                     استعادة الحجز
                                 </button>
                             </form>

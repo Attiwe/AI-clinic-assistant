@@ -17,7 +17,7 @@
             </div>
             
             <div class="flex items-center gap-2 flex-wrap">
-                <a href="{{ route('appointments.create', ['patient_id' => $patient->id]) }}" class="btn btn-primary">حجز موعد جديد</a>
+                <button type="button" @click="$dispatch('open-booking-modal', { patientId: '{{ $patient->id }}' })" class="btn btn-primary cursor-pointer">حجز موعد جديد</button>
                 
                 @if($patient->appointments->isNotEmpty())
                     @php $latestApt = $patient->appointments->first(); @endphp

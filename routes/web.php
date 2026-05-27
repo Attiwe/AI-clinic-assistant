@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
@@ -138,9 +139,25 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/patients/{patient}/ai-summary/refresh', [PatientController::class, 'refreshAiSummary'])->name('patients.ai-summary.refresh');
         Route::post('/patients/{patient}/ai-summary/send', [PatientController::class, 'sendSummaryToWhatsapp'])->name('patients.ai-summary.send');
         Route::get('/patients/export/csv', [PatientController::class, 'exportCsv'])->name('patients.export-csv');
+        Route::get('/patients/export/pdf', [PatientController::class, 'exportPdf'])->name('patients.export-pdf');
+        Route::post('/patients/quick-store', [PatientController::class, 'quickStore'])->name('patients.quick-store');
+
+        // Patient Import
+        Route::get('/patients/import', [PatientImportController::class, 'index'])->name('patients.import');
+        Route::get('/patients/import/template', [PatientImportController::class, 'downloadTemplate'])->name('patients.import.template');
+        Route::post('/patients/import/upload', [PatientImportController::class, 'upload'])->name('patients.import.upload');
+        Route::post('/patients/import/preview', [PatientImportController::class, 'preview'])->name('patients.import.preview');
+        Route::post('/patients/import/confirm', [PatientImportController::class, 'confirm'])->name('patients.import.confirm');
+        Route::get('/patients/import/{uuid}/status', [PatientImportController::class, 'status'])->name('patients.import.status');
+        Route::get('/patients/import/{uuid}/failed-export', [PatientImportController::class, 'exportFailed'])->name('patients.import.failed-export');
+
         Route::resource('patients', PatientController::class);
 
         // Appointments
+        Route::get('/appointments/available-slots', [AppointmentController::class, 'availableSlots'])->name('appointments.available-slots');
+        Route::post('/appointments/check-conflict', [AppointmentController::class, 'checkConflict'])->name('appointments.check-conflict');
+        Route::get('/appointments/export/excel', [AppointmentController::class, 'exportExcel'])->name('appointments.export.excel');
+        Route::get('/appointments/export/pdf', [AppointmentController::class, 'exportPdf'])->name('appointments.export.pdf');
         Route::post('/appointments/{id}/restore', [AppointmentController::class, 'restore'])->name('appointments.restore');
         Route::delete('/appointments/{id}/force-delete', [AppointmentController::class, 'forceDelete'])->name('appointments.force-delete');
         Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');

@@ -1,0 +1,274 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Exports\FailedRowsExport;
+use App\Exports\PatientImportTemplateExport;
+use App\ImportEngine\DTOs\ImportConfigDTO;
+use App\ImportEngine\Jobs\ProcessPatientImportJob;
+use App\ImportEngine\Mappers\SmartColumnMapper;
+use App\ImportEngine\Parsers\SpreadsheetParser;
+use App\ImportEngine\Services\PatientImportService;
+use App\Models\Patient;
+use App\Models\PatientImport;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
+
+class PatientImportController extends Controller
+{
+    public function __construct(
+        protected PatientImportService $importService
+    ) {}
+
+    /**
+     * Show import landing page & history.
+     */
+    public function index()
+    {
+        Gate::authorize('create', Patient::class);
+
+        $imports = PatientImport::where('doctor_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('patients.import', compact('imports'));
+    }
+
+    /**
+     * Download the standard Excel template.
+     */
+    public function downloadTemplate()
+    {
+        Gate::authorize('create', Patient::class);
+
+        return Excel::download(new PatientImportTemplateExport, 'patients_import_template.xlsx');
+    }
+
+    /**
+     * Handle initial file upload and column detection.
+     */
+    public function upload(Request $request)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:5120', // Max 5MB
+        ], [
+            'file.required' => 'يرجى اختيار ملف لرفعه.',
+            'file.mimes' => 'يجب أن يكون الملف بصيغة Excel أو CSV (xlsx, xls, csv).',
+            'file.max' => 'حجم الملف لا يجب أن يتجاوز 5 ميجابايت.',
+        ]);
+
+        $file = $request->file('file');
+        $originalFilename = $file->getClientOriginalName();
+        $fileSize = $file->getSize();
+
+        // Create a unique filepath under local imports storage
+        $storedPath = $file->storeAs('imports', Str::uuid().'.'.$file->getClientOriginalExtension());
+
+        $batchUuid = (string) Str::uuid();
+
+        // Create audit record
+        $importRecord = PatientImport::create([
+            'batch_uuid' => $batchUuid,
+            'doctor_id' => auth()->id(),
+            'original_filename' => $originalFilename,
+            'stored_filepath' => $storedPath,
+            'file_size_bytes' => $fileSize,
+            'total_rows' => 0, // Will be updated during process
+            'status' => 'pending',
+        ]);
+
+        try {
+            $absolutePath = Storage::path($storedPath);
+            $headers = SpreadsheetParser::getHeaders($absolutePath);
+
+            // Detect columns automatically
+            $detectedMapping = SmartColumnMapper::detect($headers);
+
+            return response()->json([
+                'success' => true,
+                'batch_uuid' => $batchUuid,
+                'headers' => $headers,
+                'detected_mapping' => $detectedMapping,
+            ]);
+        } catch (\Exception $e) {
+            // Cleanup on error
+            Storage::delete($storedPath);
+            $importRecord->delete();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'فشل قراءة الملف المرفوع: '.$e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Preview mapped data and validation errors.
+     */
+    public function preview(Request $request)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $request->validate([
+            'batch_uuid' => 'required|exists:patient_imports,batch_uuid',
+            'mapping' => 'required|array',
+            'mapping.name' => 'required|string',
+            'mapping.phone' => 'required|string',
+        ], [
+            'mapping.name.required' => 'حقل الاسم مطلوب ويجب تعيينه للعمود المناسب.',
+            'mapping.phone.required' => 'حقل رقم الهاتف مطلوب ويجب تعيينه للعمود المناسب.',
+        ]);
+
+        $import = PatientImport::where('batch_uuid', $request->batch_uuid)->firstOrFail();
+
+        $config = new ImportConfigDTO(
+            doctorId: auth()->id(),
+            batchUuid: $import->batch_uuid,
+            filePath: $import->stored_filepath,
+            columnMapping: $request->mapping,
+            duplicateStrategy: $request->input('duplicate_strategy', 'skip'),
+            normalizePhones: (bool) $request->input('normalize_phones', true),
+            saveUnmappedToNotes: (bool) $request->input('save_unmapped_to_notes', true)
+        );
+
+        try {
+            $previewResult = $this->importService->preview($config, 50);
+
+            // Update total rows in audit trail
+            $import->update([
+                'total_rows' => $previewResult->totalRows,
+                'column_mapping' => $request->mapping,
+            ]);
+
+            // Format rows for preview display
+            $formattedValid = array_map(fn ($row) => $row->rawData, $previewResult->validRows);
+            $formattedDuplicate = array_map(fn ($row) => $row->rawData, $previewResult->duplicateRows);
+
+            return response()->json([
+                'success' => true,
+                'total_rows' => $previewResult->totalRows,
+                'valid_count' => count($previewResult->validRows),
+                'duplicate_count' => $previewResult->duplicateCount,
+                'failed_count' => $previewResult->failedCount,
+                'valid_rows' => $formattedValid,
+                'duplicate_rows' => $formattedDuplicate,
+                'failed_rows' => $previewResult->failedRows,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ أثناء معاينة البيانات: '.$e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Confirm and trigger actual import execution.
+     */
+    public function confirm(Request $request)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $request->validate([
+            'batch_uuid' => 'required|exists:patient_imports,batch_uuid',
+            'mapping' => 'required|array',
+            'duplicate_strategy' => 'required|in:skip,update',
+            'normalize_phones' => 'required|boolean',
+        ]);
+
+        $import = PatientImport::where('batch_uuid', $request->batch_uuid)->firstOrFail();
+
+        $config = new ImportConfigDTO(
+            doctorId: auth()->id(),
+            batchUuid: $import->batch_uuid,
+            filePath: $import->stored_filepath,
+            columnMapping: $request->mapping,
+            duplicateStrategy: $request->duplicate_strategy,
+            normalizePhones: $request->normalize_phones,
+            saveUnmappedToNotes: (bool) $request->input('save_unmapped_to_notes', true)
+        );
+
+        $totalRows = count(SpreadsheetParser::parse(Storage::path($import->stored_filepath), $request->mapping));
+        $import->update([
+            'total_rows' => $totalRows,
+            'column_mapping' => $request->mapping,
+        ]);
+
+        // If file is small, process synchronously for instant UX
+        if ($totalRows <= 100) {
+            try {
+                $result = $this->importService->import($config);
+
+                return response()->json([
+                    'success' => true,
+                    'async' => false,
+                    'summary' => $result->toSummary(),
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'فشل الاستيراد: '.$e->getMessage(),
+                ], 500);
+            }
+        }
+
+        // For larger files, dispatch to queue for background execution
+        ProcessPatientImportJob::dispatch($config);
+
+        return response()->json([
+            'success' => true,
+            'async' => true,
+            'message' => 'جاري استيراد البيانات في الخلفية...',
+        ]);
+    }
+
+    /**
+     * Poll import job status.
+     */
+    public function status($uuid)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $import = PatientImport::where('doctor_id', auth()->id())
+            ->where('batch_uuid', $uuid)
+            ->firstOrFail();
+
+        return response()->json([
+            'success' => true,
+            'status' => $import->status,
+            'total_rows' => $import->total_rows,
+            'imported_count' => $import->imported_count,
+            'skipped_count' => $import->skipped_count,
+            'failed_count' => $import->failed_count,
+            'duplicate_count' => $import->duplicate_count,
+            'success_rate' => $import->success_rate,
+            'completed_at' => $import->completed_at ? $import->completed_at->toDateTimeString() : null,
+        ]);
+    }
+
+    /**
+     * Export failed rows Excel file.
+     */
+    public function exportFailed($uuid)
+    {
+        Gate::authorize('create', Patient::class);
+
+        $import = PatientImport::where('doctor_id', auth()->id())
+            ->where('batch_uuid', $uuid)
+            ->firstOrFail();
+
+        if (empty($import->errors_log)) {
+            return redirect()->back()->with('error', 'لا توجد أخطاء للتصدير في هذا الاستيراد.');
+        }
+
+        return Excel::download(
+            new FailedRowsExport($import->errors_log),
+            'failed_patients_row_log_'.$import->id.'.xlsx'
+        );
+    }
+}

@@ -9,6 +9,7 @@ readonly class PatientDTO
         public string $name,
         public string $phone,
         public ?int $age = null,
+        public ?string $birth_date = null,
         public ?string $gender = null,
         public ?string $blood_type = null,
         public ?string $national_id = null,
@@ -17,7 +18,8 @@ readonly class PatientDTO
         public ?string $emergency_contact_phone = null,
         public ?string $notes = null,
         public array $conditions = [],
-        public ?array $medical_info = []
+        public ?array $medical_info = [],
+        public ?int $patient_import_id = null
     ) {}
 
     public static function fromArray(array $data): self
@@ -27,6 +29,7 @@ readonly class PatientDTO
             name: $data['name'],
             phone: $data['phone'],
             age: $data['age'] ?? null,
+            birth_date: $data['birth_date'] ?? null,
             gender: $data['gender'] ?? null,
             blood_type: $data['blood_type'] ?? null,
             national_id: $data['national_id'] ?? null,
@@ -35,7 +38,8 @@ readonly class PatientDTO
             emergency_contact_phone: $data['emergency_contact_phone'] ?? null,
             notes: $data['notes'] ?? null,
             conditions: $data['conditions'] ?? [],
-            medical_info: $data['medical_info'] ?? []
+            medical_info: $data['medical_info'] ?? [],
+            patient_import_id: $data['patient_import_id'] ?? null
         );
     }
 }
