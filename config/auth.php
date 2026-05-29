@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\Doctor;
+use App\Models\Pharmacy;
 
 return [
 
@@ -46,6 +48,10 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        'pharmacy' => [
+            'driver' => 'session',
+            'provider' => 'pharmacies',
+        ],
     ],
 
     /*
@@ -73,7 +79,12 @@ return [
 
         'admins' => [
             'driver' => 'eloquent',
-            'model' => \App\Models\Admin::class,
+            'model' => Admin::class,
+        ],
+
+        'pharmacies' => [
+            'driver' => 'eloquent',
+            'model' => Pharmacy::class,
         ],
 
         // 'users' => [

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Prescription extends Model
 {
@@ -45,5 +46,12 @@ class Prescription extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function pharmacies(): BelongsToMany
+    {
+        return $this->belongsToMany(Pharmacy::class, 'prescription_pharmacy')
+            ->withPivot('status')
+            ->withTimestamps();
     }
 }

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\Services\AIServiceInterface;
+use App\Events\PrescriptionSent;
 use App\Models\Appointment;
 use App\Models\Patient;
+use App\Models\PharmacyNotification;
 use App\Models\Prescription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,18 +26,40 @@ class PrescriptionController extends Controller
                 'medications.*.frequency' => 'required|string|max:255',
                 'medications.*.duration' => 'nullable|string|max:255',
                 'medications.*.instructions' => 'nullable|string',
+                'pharmacy_ids' => 'nullable|array',
+                'pharmacy_ids.*' => 'exists:pharmacies,id',
             ]);
 
+            $pharmacyIds = $request->input('pharmacy_ids', []);
+
             foreach ($validated['medications'] as $med) {
-                Prescription::create(array_merge($med, [
+                $prescription = Prescription::create(array_merge($med, [
                     'appointment_id' => $appointment->id,
                     'patient_id' => $appointment->patient_id,
                     'doctor_id' => auth()->id(),
                     'prescription_date' => now(),
                 ]));
+
+                if (! empty($pharmacyIds)) {
+                    $prescription->pharmacies()->attach($pharmacyIds, ['status' => 'sent']);
+                    foreach ($pharmacyIds as $pharmacyId) {
+                        event(new PrescriptionSent($prescription, (int) $pharmacyId));
+
+                        PharmacyNotification::create([
+                            'pharmacy_id' => $pharmacyId,
+                            'type' => 'new_prescription',
+                            'title' => 'روشتة طبية جديدة',
+                            'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
+                            'data' => [
+                                'prescription_id' => $prescription->id,
+                                'appointment_id' => $prescription->appointment_id,
+                            ],
+                        ]);
+                    }
+                }
             }
 
-            return back()->with('success', 'تمت إضافة الأدوية للروشتة بنجاح.');
+            return back()->with('success', 'تمت إضافة الأدوية للروشتة وإرسالها للصيدليات بنجاح.');
         }
 
         $validated = $request->validate([
@@ -44,16 +68,38 @@ class PrescriptionController extends Controller
             'frequency' => 'required|string|max:255',
             'duration' => 'nullable|string|max:255',
             'instructions' => 'nullable|string',
+            'pharmacy_ids' => 'nullable|array',
+            'pharmacy_ids.*' => 'exists:pharmacies,id',
         ]);
 
-        Prescription::create(array_merge($validated, [
+        $pharmacyIds = $request->input('pharmacy_ids', []);
+
+        $prescription = Prescription::create(array_merge($validated, [
             'appointment_id' => $appointment->id,
             'patient_id' => $appointment->patient_id,
             'doctor_id' => auth()->id(),
             'prescription_date' => now(),
         ]));
 
-        return back()->with('success', 'تمت إضافة الدواء للروشتة بنجاح.');
+        if (! empty($pharmacyIds)) {
+            $prescription->pharmacies()->attach($pharmacyIds, ['status' => 'sent']);
+            foreach ($pharmacyIds as $pharmacyId) {
+                event(new PrescriptionSent($prescription, (int) $pharmacyId));
+
+                PharmacyNotification::create([
+                    'pharmacy_id' => $pharmacyId,
+                    'type' => 'new_prescription',
+                    'title' => 'روشتة طبية جديدة',
+                    'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
+                    'data' => [
+                        'prescription_id' => $prescription->id,
+                        'appointment_id' => $prescription->appointment_id,
+                    ],
+                ]);
+            }
+        }
+
+        return back()->with('success', 'تمت إضافة الدواء للروشتة وإرسالها للصيدليات بنجاح.');
     }
 
     public function destroy(Prescription $prescription)
@@ -131,5 +177,56 @@ class PrescriptionController extends Controller
         $appointment->load(['prescriptions', 'patient', 'doctor']);
 
         return view('prescriptions.share', compact('appointment'));
+    }
+
+    /**
+     * Dispatch existing prescriptions to selected pharmacies.
+     */
+    public function dispatchPrescriptions(Request $request, Appointment $appointment)
+    {
+        Gate::authorize('update', $appointment);
+
+        $validated = $request->validate([
+            'pharmacy_ids' => 'required|array|min:1',
+            'pharmacy_ids.*' => 'exists:pharmacies,id',
+        ]);
+
+        $pharmacyIds = $validated['pharmacy_ids'];
+
+        $prescriptions = $appointment->prescriptions;
+
+        if ($prescriptions->isEmpty()) {
+            return back()->with('error', 'لا توجد أدوية مسجلة في هذه الروشتة لإرسالها.');
+        }
+
+        foreach ($prescriptions as $prescription) {
+            $prescription->pharmacies()->syncWithoutDetaching(
+                array_fill_keys($pharmacyIds, ['status' => 'sent'])
+            );
+
+            foreach ($pharmacyIds as $pharmacyId) {
+                event(new PrescriptionSent($prescription, (int) $pharmacyId));
+
+                $exists = PharmacyNotification::where('pharmacy_id', $pharmacyId)
+                    ->where('type', 'new_prescription')
+                    ->get()
+                    ->contains(fn ($n) => ($n->data['prescription_id'] ?? null) == $prescription->id);
+
+                if (! $exists) {
+                    PharmacyNotification::create([
+                        'pharmacy_id' => $pharmacyId,
+                        'type' => 'new_prescription',
+                        'title' => 'روشتة طبية جديدة',
+                        'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
+                        'data' => [
+                            'prescription_id' => $prescription->id,
+                            'appointment_id' => $prescription->appointment_id,
+                        ],
+                    ]);
+                }
+            }
+        }
+
+        return back()->with('success', 'تم إرسال الروشتة إلى الصيدليات المحددة بنجاح.');
     }
 }

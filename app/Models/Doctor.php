@@ -36,6 +36,7 @@ class Doctor extends Authenticatable
         'openai_api_key',
         'is_active',
         'reminder_minutes_before',
+        'default_pharmacy_ids',
     ];
 
     protected $hidden = [
@@ -59,6 +60,7 @@ class Doctor extends Authenticatable
             'openai_api_key' => 'encrypted',
             'is_active' => 'boolean',
             'reminder_minutes_before' => 'integer',
+            'default_pharmacy_ids' => 'array',
         ];
     }
 

@@ -71,6 +71,14 @@
                                 <x-status-badge :status="$followup->status" :label="$followup_label ?? $followup->status_label" />
                             </td>
                             <td>
+                                @if($followup->status === 'pending')
+                                    <form action="{{ route('follow-ups.send', $followup) }}" method="POST" class="inline mr-3">
+                                        @csrf
+                                        <button type="submit" class="text-green-600 hover:text-green-700 font-bold text-xs ml-2">
+                                            إرسال الآن
+                                        </button>
+                                    </form>
+                                @endif
                                 <form action="{{ route('follow-ups.destroy', $followup) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء هذه المتابعة المجدولة؟');" class="inline">
                                     @csrf
                                     @method('DELETE')

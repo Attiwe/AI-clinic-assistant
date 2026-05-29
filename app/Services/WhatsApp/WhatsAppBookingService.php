@@ -5,6 +5,7 @@ namespace App\Services\WhatsApp;
 use App\DTOs\AppointmentDTO;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\DoctorNotification;
 use App\Models\Patient;
 use App\Services\AppointmentService;
 use Carbon\Carbon;
@@ -167,11 +168,42 @@ class WhatsAppBookingService
                 type: 'first_visit',
             );
 
-            $this->appointmentService->createAppointment($dto);
+            $appointment = $this->appointmentService->createAppointment($dto);
 
             $date = Carbon::parse($session['selected_date']);
             $time = Carbon::parse($session['selected_time']);
             $dayName = $date->locale('ar')->dayName;
+
+            // 1. Create a dashboard notification for the doctor
+            DoctorNotification::create([
+                'doctor_id' => $doctor->id,
+                'type' => 'appointment_booked',
+                'title' => 'حجز جديد عبر واتساب 📅',
+                'body' => "قام المريض {$patient->name} بحجز موعد جديد يوم {$dayName} {$date->format('Y/m/d')} الساعة {$time->format('h:i A')}.",
+                'data' => [
+                    'appointment_id' => $appointment->id,
+                    'patient_id' => $patient->id,
+                    'patient_name' => $patient->name,
+                    'date' => $session['selected_date'],
+                    'time' => $session['selected_time'],
+                ],
+                'priority' => 'normal',
+            ]);
+
+            // 2. Send a WhatsApp alert to the doctor's phone if configured
+            if (! empty($doctor->doctor_phone)) {
+                try {
+                    $waService = WhatsAppDriverFactory::forDoctor($doctor);
+                    $doctorMessage = "📢 حجز جديد عبر واتساب!\n\n"
+                        ."المريض: {$patient->name}\n"
+                        ."📅 التاريخ: {$dayName} {$date->format('Y/m/d')}\n"
+                        ."⏰ الوقت: {$time->format('h:i A')}\n\n"
+                        .'تم تسجيل الحجز تلقائياً في لوحة التحكم الخاصة بك. 🏥';
+                    $waService->sendText($doctor->doctor_phone, $doctorMessage);
+                } catch (\Exception $ex) {
+                    Log::channel('whatsapp')->warning('Failed sending WhatsApp notification to doctor: '.$ex->getMessage());
+                }
+            }
 
             return "تم الحجز بنجاح! ✅🎉\n\n"
                 ."📅 {$dayName} {$date->format('Y/m/d')}\n"

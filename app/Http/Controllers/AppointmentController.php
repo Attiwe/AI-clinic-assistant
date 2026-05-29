@@ -8,6 +8,7 @@ use App\DTOs\AppointmentDTO;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
+use App\Models\Pharmacy;
 use App\Services\AppointmentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -67,7 +68,9 @@ class AppointmentController extends Controller
         Gate::authorize('view', $appointment);
         $appointment->load(['patient.medicalInfo', 'patient.conditions', 'prescriptions']);
 
-        return view('appointments.show', compact('appointment'));
+        $pharmacies = Pharmacy::orderBy('name', 'asc')->get();
+
+        return view('appointments.show', compact('appointment', 'pharmacies'));
     }
 
     public function edit(Appointment $appointment)

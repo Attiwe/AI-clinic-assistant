@@ -340,6 +340,28 @@
                             </div>
                         </div>
 
+                        <!-- Select Pharmacies Section -->
+                        <div class="border-t border-gray-200/60 pt-4 mt-4">
+                            <label class="text-xs font-bold text-gray-700 block mb-2">إرسال الروشتة إلى الصيدليات (اختياري)</label>
+                            <?php if($pharmacies->isEmpty()): ?>
+                                <p class="text-xs text-gray-400 italic">لا توجد صيدليات مضافة في النظام حالياً.</p>
+                            <?php else: ?>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-40 overflow-y-auto p-1">
+                                    <?php $__currentLoopData = $pharmacies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pharmacy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <label class="relative flex items-start p-3 rounded-xl border border-gray-200 hover:bg-gray-50/50 cursor-pointer transition-all duration-200">
+                                            <div class="flex items-center h-5">
+                                                <input type="checkbox" name="pharmacy_ids[]" value="<?php echo e($pharmacy->id); ?>" <?php echo e(in_array($pharmacy->id, auth()->user()->default_pharmacy_ids ?? []) ? 'checked' : ''); ?> class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600">
+                                            </div>
+                                            <div class="mr-3 text-xs">
+                                                <span class="font-bold text-gray-900 block"><?php echo e($pharmacy->name); ?></span>
+                                                <span class="text-gray-500 block mt-0.5"><?php echo e($pharmacy->address ?? 'بدون عنوان'); ?> - <?php echo e($pharmacy->phone ?? 'بدون هاتف'); ?></span>
+                                            </div>
+                                        </label>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
                         <!-- Action Buttons -->
                         <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-2">
                             <button type="button" onclick="addMedicationRow()" class="btn btn-secondary btn-sm text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center justify-center gap-1 font-bold py-2">
@@ -598,10 +620,74 @@
                     }
                 ?>
 
-                <div class="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row gap-4">
-                    <a href="<?php echo e(route('prescriptions.share', [$appointment, $appointment->share_token])); ?>?print=1" target="_blank" class="btn text-blue-700 bg-blue-50/80 hover:bg-blue-100/90 border border-blue-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer text-center">
-                        🖨️ طباعة الروشتة والتقرير الطبي
-                    </a>
+                <div x-data="{ sendingToPharmacies: false }" class="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row gap-4 relative">
+                    <button type="button" @click="sendingToPharmacies = true" class="btn text-blue-700 bg-blue-50/80 hover:bg-blue-100/90 border border-blue-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer text-center">
+                        🏥 إرسال الروشتة إلى الصيدلية
+                    </button>
+
+                    <!-- Dispatch to Pharmacies Modal -->
+                    <div x-show="sendingToPharmacies" 
+                         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" 
+                         x-transition:enter="transition ease-out duration-300"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         x-transition:leave="transition ease-in duration-200"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         style="display: none;">
+                        
+                        <!-- Backdrop -->
+                        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" @click="sendingToPharmacies = false"></div>
+
+                        <!-- Modal Body -->
+                        <div class="relative bg-white w-full max-w-lg rounded-[2rem] border border-gray-100 shadow-2xl p-6 text-right z-10">
+                            
+                            <button type="button" @click="sendingToPharmacies = false" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+
+                            <div class="flex items-center gap-3 pb-4 border-b border-gray-100 mb-4">
+                                <span class="text-xl">🏥</span>
+                                <div>
+                                    <h4 class="text-base font-bold text-gray-900">توجيه الروشتة إلى الصيدليات</h4>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">اختر الصيدليات المراد إرسال الروشتة الحالية إليها فوراً</p>
+                                </div>
+                            </div>
+
+                            <form action="<?php echo e(route('prescriptions.dispatch', $appointment)); ?>" method="POST" class="space-y-4 text-right">
+                                <?php echo csrf_field(); ?>
+                                
+                                <?php if($pharmacies->isEmpty()): ?>
+                                    <p class="text-xs text-gray-400 italic py-4 text-center">لا توجد صيدليات مضافة في النظام حالياً.</p>
+                                <?php else: ?>
+                                    <div class="space-y-2.5 max-h-60 overflow-y-auto p-1">
+                                        <?php $__currentLoopData = $pharmacies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $pharmacy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <label class="relative flex items-start p-3 rounded-xl border border-gray-150 hover:bg-gray-50/50 cursor-pointer transition-all duration-200">
+                                                <div class="flex items-center h-5">
+                                                    <input type="checkbox" name="pharmacy_ids[]" value="<?php echo e($pharmacy->id); ?>" <?php echo e(in_array($pharmacy->id, auth()->user()->default_pharmacy_ids ?? []) ? 'checked' : ''); ?> class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600">
+                                                </div>
+                                                <div class="mr-3 text-xs">
+                                                    <span class="font-bold text-gray-900 block"><?php echo e($pharmacy->name); ?></span>
+                                                    <span class="text-gray-400 block mt-0.5 text-[10px]"><?php echo e($pharmacy->address ?? 'بدون عنوان'); ?></span>
+                                                </div>
+                                            </label>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <div class="pt-4 border-t border-gray-100 flex justify-end gap-2.5 mt-4">
+                                    <button type="button" @click="sendingToPharmacies = false" class="px-4 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-1.5 font-bold text-xs transition-all cursor-pointer">
+                                        إلغاء
+                                    </button>
+                                    <?php if($pharmacies->isNotEmpty()): ?>
+                                        <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 font-bold text-xs shadow-md shadow-blue-600/10 transition-all cursor-pointer">
+                                            🚀 إرسال الروشتة الآن
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                     
                     <a href="<?php echo e(route('prescriptions.share', [$appointment, $appointment->share_token])); ?>" target="_blank" class="btn text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100/90 border border-indigo-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer text-center">
                         👁️ معاينة الروشتة الملونة للمريض

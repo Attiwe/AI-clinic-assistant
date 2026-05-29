@@ -100,6 +100,14 @@
 <?php endif; ?>
                             </td>
                             <td>
+                                <?php if($followup->status === 'pending'): ?>
+                                    <form action="<?php echo e(route('follow-ups.send', $followup)); ?>" method="POST" class="inline mr-3">
+                                        <?php echo csrf_field(); ?>
+                                        <button type="submit" class="text-green-600 hover:text-green-700 font-bold text-xs ml-2">
+                                            إرسال الآن
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                                 <form action="<?php echo e(route('follow-ups.destroy', $followup)); ?>" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء هذه المتابعة المجدولة؟');" class="inline">
                                     <?php echo csrf_field(); ?>
                                     <?php echo method_field('DELETE'); ?>

@@ -75,28 +75,26 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
             return; // Done processing follow-up reply
         }
 
-        // Check for booking flow (Pro plan and above)
-        if ($this->doctor->subscription_plan !== 'basic') {
-            $bookingService = app(WhatsAppBookingService::class);
+        // Check for booking flow
+        $bookingService = app(WhatsAppBookingService::class);
 
-            // Check if there's an active booking session
-            if ($bookingService->hasActiveSession($this->doctor->id, $this->patient->id)) {
-                $reply = $bookingService->handleBookingResponse($this->doctor, $this->patient, $this->message->content);
+        // Check if there's an active booking session
+        if ($bookingService->hasActiveSession($this->doctor->id, $this->patient->id)) {
+            $reply = $bookingService->handleBookingResponse($this->doctor, $this->patient, $this->message->content);
 
-                if (! empty($reply)) {
-                    $this->sendWhatsAppReply($reply);
-
-                    return;
-                }
-            }
-
-            // Check if it's a new booking request
-            if ($bookingService->isBookingRequest($this->message->content)) {
-                $reply = $bookingService->startBookingFlow($this->doctor, $this->patient);
+            if (! empty($reply)) {
                 $this->sendWhatsAppReply($reply);
 
                 return;
             }
+        }
+
+        // Check if it's a new booking request
+        if ($bookingService->isBookingRequest($this->message->content)) {
+            $reply = $bookingService->startBookingFlow($this->doctor, $this->patient);
+            $this->sendWhatsAppReply($reply);
+
+            return;
         }
 
         // It's a general message, pass to AI Assistant (Phase 4)

@@ -48,7 +48,11 @@
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
                         <span>المتابعات</span>
                     </a>
-                    <a href="{{ route('settings.edit') }}" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" id="nav-settings">
+                    <a href="{{ route('settings.pharmacies.index') }}" class="sidebar-link {{ request()->routeIs('settings.pharmacies.*') ? 'active' : '' }}" id="nav-pharmacies">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                        <span>الصيدليات المرتبطة</span>
+                    </a>
+                    <a href="{{ route('settings.edit') }}" class="sidebar-link {{ request()->routeIs('settings.edit') ? 'active' : '' }}" id="nav-settings">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                         <span>الإعدادات</span>
                     </a>
@@ -352,5 +356,95 @@
     @if(request()->routeIs('appointments.index') || request()->routeIs('patients.show') || request()->routeIs('dashboard'))
         @include('appointments.partials.booking-modal')
     @endif
+
+    <!-- Realtime Float Alert Container for Doctor -->
+    <div id="doctor-toast-container" class="fixed top-5 left-5 z-50 space-y-3 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let knownNotificationIds = new Set();
+            let isFirstLoad = true;
+
+            async function syncDoctorNotifications() {
+                try {
+                    const response = await fetch("{{ route('notifications.sync') }}");
+                    if (!response.ok) return;
+                    const data = await response.json();
+
+                    // Update bell count badge
+                    const badge = document.querySelector('#notification-bell span');
+                    const bellBtn = document.getElementById('notifications-btn');
+                    if (data.unread_count > 0) {
+                        if (badge) {
+                            badge.innerText = data.unread_count;
+                            badge.style.display = 'flex';
+                        } else if (bellBtn) {
+                            const span = document.createElement('span');
+                            span.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
+                            span.innerText = data.unread_count;
+                            bellBtn.appendChild(span);
+                        }
+                    } else if (badge) {
+                        badge.remove();
+                    }
+
+                    // Process notifications
+                    if (data.notifications && data.notifications.length > 0) {
+                        data.notifications.forEach(n => {
+                            if (!knownNotificationIds.has(n.id)) {
+                                knownNotificationIds.add(n.id);
+
+                                // Show toast alert if not first load and notification is unread
+                                if (!isFirstLoad && !n.is_read) {
+                                    // Play sound
+                                    try {
+                                        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
+                                        audio.play();
+                                    } catch(e) {}
+
+                                    // Create toast element
+                                    const toast = document.createElement('div');
+                                    toast.className = 'bg-white border border-gray-150 shadow-xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 hover:shadow-2xl';
+                                    toast.style.direction = 'rtl';
+                                    
+                                    toast.innerHTML = `
+                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-lg">🔔</div>
+                                        <div class="flex-1">
+                                            <h4 class="text-xs font-bold text-gray-900">${n.title}</h4>
+                                            <p class="text-[11px] text-gray-600 mt-1">${n.body}</p>
+                                        </div>
+                                        <button type="button" onclick="this.closest('.transition-all').remove()" class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                        </button>
+                                    `;
+                                    
+                                    document.getElementById('doctor-toast-container').appendChild(toast);
+                                    
+                                    // Animate in
+                                    setTimeout(() => {
+                                        toast.classList.remove('translate-y-2', 'opacity-0');
+                                    }, 50);
+
+                                    // Auto-dismiss after 6 seconds
+                                    setTimeout(() => {
+                                        toast.classList.add('opacity-0', 'translate-y-2');
+                                        setTimeout(() => toast.remove(), 300);
+                                    }, 6000);
+                                }
+                            }
+                        });
+                    }
+                    isFirstLoad = false;
+                } catch(e) {
+                    console.error("Doctor notifications sync error:", e);
+                }
+            }
+
+            // Start polling every 5 seconds
+            setInterval(syncDoctorNotifications, 5000);
+            // Run initial check
+            syncDoctorNotifications();
+        });
+    </script>
 </body>
 </html>

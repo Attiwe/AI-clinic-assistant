@@ -31,7 +31,7 @@
         <!-- Management & Stats -->
         <div class="lg:col-span-2 space-y-8">
             <!-- Stats Grid -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                 <div class="bg-white p-4 rounded-xl border border-gray-100 text-center">
                     <div class="text-2xl font-bold text-gray-900">{{ $doctor->patients_count }}</div>
                     <div class="text-[10px] text-gray-400 uppercase">مريض</div>
@@ -47,6 +47,10 @@
                 <div class="bg-white p-4 rounded-xl border border-gray-100 text-center">
                     <div class="text-2xl font-bold text-gray-900">{{ $doctor->whatsapp_messages_count }}</div>
                     <div class="text-[10px] text-gray-400 uppercase">رسالة WA</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-gray-100 text-center">
+                    <div class="text-2xl font-bold text-gray-900">{{ count($doctor->default_pharmacy_ids ?? []) }}</div>
+                    <div class="text-[10px] text-gray-400 uppercase">صيدلية مرتبطة</div>
                 </div>
             </div>
 
@@ -96,6 +100,33 @@
                         </button>
                     </form>
                 </div>
+            </div>
+
+            <!-- Linked Pharmacies Details Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                <h4 class="font-bold text-lg text-gray-900 mb-6 flex items-center gap-2">
+                    <span>🏥</span> الصيدليات المرتبطة الحالية
+                </h4>
+                @php
+                    $linkedPharmacies = \App\Models\Pharmacy::whereIn('id', $doctor->default_pharmacy_ids ?? [])->get();
+                @endphp
+                @if($linkedPharmacies->isEmpty())
+                    <p class="text-xs text-gray-400 italic">هذا الطبيب غير مرتبط بأي صيدليات حالياً.</p>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($linkedPharmacies as $pharmacy)
+                            <div class="p-4 bg-gray-50/50 rounded-2xl border border-gray-150 flex items-center justify-between">
+                                <div class="text-right">
+                                    <span class="font-bold text-gray-900 block text-sm">{{ $pharmacy->name }}</span>
+                                    <span class="text-[11px] text-gray-400 mt-1 block">{{ $pharmacy->address ?? 'بدون عنوان' }}</span>
+                                </div>
+                                <div class="text-left shrink-0">
+                                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg" dir="ltr">{{ $pharmacy->phone ?? '-' }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </div>

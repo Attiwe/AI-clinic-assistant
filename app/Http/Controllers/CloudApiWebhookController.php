@@ -73,7 +73,6 @@ class CloudApiWebhookController extends Controller
 
         // Identify the doctor by their Cloud API phone_number_id
         $doctor = Doctor::where('whatsapp_phone_number_id', $phoneNumberId)
-            ->where('whatsapp_driver', 'cloud_api')
             ->where('is_active', true)
             ->first();
 

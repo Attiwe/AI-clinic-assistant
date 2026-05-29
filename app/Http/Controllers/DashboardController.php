@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\AppointmentRepositoryInterface;
 use App\Contracts\Repositories\FollowUpRepositoryInterface;
+use App\Services\WhatsApp\WhatsAppQuotaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -11,7 +12,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         protected AppointmentRepositoryInterface $appointmentRepository,
-        protected FollowUpRepositoryInterface $followUpRepository
+        protected FollowUpRepositoryInterface $followUpRepository,
+        protected WhatsAppQuotaService $quotaService
     ) {}
 
     public function index(Request $request)
@@ -98,6 +100,9 @@ class DashboardController extends Controller
             'scheduled' => (int) $scheduledThisMonth,
         ];
 
+        // WhatsApp quota stats
+        $whatsappQuota = $this->quotaService->getUsageStats($doctor);
+
         return view('dashboard.index', [
             'todayAppointments' => $todayAppointments,
             'upcomingAppointments' => $upcomingAppointments,
@@ -105,6 +110,7 @@ class DashboardController extends Controller
             'needsReviewFollowUps' => $needsReviewFollowUps,
             'trendData' => $trendData,
             'distributionData' => $distributionData,
+            'whatsappQuota' => $whatsappQuota,
             'stats' => [
                 'today_count' => $todayAppointments->whereNotIn('status', ['cancelled', 'missed'])->count(),
                 'upcoming_count' => $upcomingAppointments->count(),

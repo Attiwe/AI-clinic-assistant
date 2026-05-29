@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\FollowUpRepositoryInterface;
+use App\Jobs\DispatchFollowUpMessageJob;
 use App\Models\FollowUp;
 use App\Services\FollowUpService;
 use Illuminate\Http\Request;
@@ -55,6 +56,23 @@ class FollowUpController extends Controller
         ]);
 
         return back()->with('success', 'تم تعديل موعد إرسال المتابعة بنجاح.');
+    }
+
+    public function sendNow(FollowUp $followUp)
+    {
+        Gate::authorize('update', $followUp);
+
+        if ($followUp->status !== 'pending') {
+            return back()->with('error', 'هذه المتابعة تم إرسالها بالفعل أو ليست قيد الانتظار.');
+        }
+
+        try {
+            DispatchFollowUpMessageJob::dispatchSync($followUp);
+
+            return back()->with('success', 'تم إرسال رسالة المتابعة إلى المريض بنجاح.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'فشل إرسال الرسالة: '.$e->getMessage());
+        }
     }
 
     public function destroy(FollowUp $followUp)

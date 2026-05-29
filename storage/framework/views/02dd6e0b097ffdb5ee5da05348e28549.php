@@ -54,6 +54,7 @@
                             <td class="px-6 py-4">
                                 <div class="text-xs text-gray-600">مرضى: <span class="font-bold text-gray-900"><?php echo e($doc->patients_count); ?></span></div>
                                 <div class="text-xs text-gray-600">مواعيد: <span class="font-bold text-gray-900"><?php echo e($doc->appointments_count); ?></span></div>
+                                <div class="text-xs text-gray-600">صيدليات: <span class="font-bold text-gray-900"><?php echo e(count($doc->default_pharmacy_ids ?? [])); ?></span></div>
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center gap-1.5 py-1 px-2 rounded-full text-xs font-medium <?php echo e($doc->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'); ?>">

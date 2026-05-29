@@ -5,6 +5,7 @@ use App\Models\Doctor;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -64,4 +65,64 @@ it('prevents accessing another doctors follow-up', function () {
     ]);
 
     $this->get(route('follow-ups.show', $followUp))->assertNotFound();
+});
+
+it('sends follow-up message successfully', function () {
+    $this->doctor->update([
+        'whatsapp_phone_number_id' => '1088746080990893', // sandbox
+        'whatsapp_access_token' => 'test_access_token',
+    ]);
+
+    Http::fake([
+        'graph.facebook.com/*' => Http::response([
+            'messaging_product' => 'whatsapp',
+            'contacts' => [['input' => '201150629726', 'wa_id' => '201150629726']],
+            'messages' => [['id' => 'wamid.HBgL...']],
+        ], 200),
+    ]);
+
+    $followUp = FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'status' => 'pending',
+        'scheduled_at' => now()->subMinutes(10),
+    ]);
+
+    $this->post(route('follow-ups.send', $followUp))
+        ->assertSessionHas('success');
+
+    $followUp->refresh();
+    expect($followUp->status)->toBe('sent');
+});
+
+it('handles whatsapp api failure when sending follow-up', function () {
+    $this->doctor->update([
+        'whatsapp_phone_number_id' => '1088746080990893', // sandbox
+        'whatsapp_access_token' => 'test_access_token',
+    ]);
+
+    Http::fake([
+        'graph.facebook.com/*' => Http::response([
+            'error' => [
+                'message' => 'Authentication Error',
+                'type' => 'OAuthException',
+                'code' => 190,
+            ],
+        ], 401),
+    ]);
+
+    $followUp = FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'status' => 'pending',
+        'scheduled_at' => now()->subMinutes(10),
+    ]);
+
+    $this->post(route('follow-ups.send', $followUp))
+        ->assertSessionHas('error');
+
+    $followUp->refresh();
+    expect($followUp->status)->toBe('missed');
 });

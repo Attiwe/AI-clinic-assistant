@@ -212,6 +212,37 @@
                     <a href="{{ route('settings.edit') }}" class="btn btn-secondary btn-sm text-center">الإعدادات</a>
                 </div>
             </div>
+
+            <!-- WhatsApp Quota -->
+            <div class="card p-4 {{ $whatsappQuota['is_exhausted'] ? 'border-red-200 bg-red-50/30' : ($whatsappQuota['is_near_limit'] ? 'border-yellow-200 bg-yellow-50/30' : '') }}">
+                <h3 class="font-bold text-gray-900 text-sm mb-3 flex items-center gap-2">
+                    <span class="text-lg">💬</span>
+                    رصيد رسائل واتساب
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">المرسلة</span>
+                        <span class="font-bold {{ $whatsappQuota['is_exhausted'] ? 'text-red-600' : ($whatsappQuota['is_near_limit'] ? 'text-yellow-600' : 'text-gray-900') }}">{{ $whatsappQuota['messages_sent'] }} / {{ $whatsappQuota['monthly_limit'] }}</span>
+                    </div>
+                    <!-- Progress bar -->
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                        <div class="h-2.5 rounded-full transition-all duration-500 {{ $whatsappQuota['is_exhausted'] ? 'bg-red-500' : ($whatsappQuota['is_near_limit'] ? 'bg-yellow-500' : 'bg-green-500') }}" style="width: {{ min($whatsappQuota['usage_percentage'], 100) }}%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-gray-500">المتبقي: <span class="font-bold {{ $whatsappQuota['is_exhausted'] ? 'text-red-600' : 'text-green-600' }}">{{ $whatsappQuota['remaining'] }}</span> رسالة</span>
+                        <span class="text-gray-400">{{ number_format($whatsappQuota['usage_percentage'], 0) }}%</span>
+                    </div>
+                    @if($whatsappQuota['is_exhausted'])
+                        <div class="text-xs text-red-600 font-bold bg-red-100 p-2 rounded-lg text-center">
+                            🔴 نفدت الحصة المجانية — تم إيقاف الإرسال التلقائي
+                        </div>
+                    @elseif($whatsappQuota['is_near_limit'])
+                        <div class="text-xs text-yellow-700 font-bold bg-yellow-100 p-2 rounded-lg text-center">
+                            ⚠️ الحصة المجانية على وشك النفاد
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 

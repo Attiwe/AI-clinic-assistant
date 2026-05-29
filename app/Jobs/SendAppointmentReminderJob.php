@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\Appointment;
 use App\Services\WhatsApp\TemplateBuilder;
 use App\Services\WhatsApp\WhatsAppDriverFactory;
+use App\Services\WhatsApp\WhatsAppQuotaService;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -22,11 +23,20 @@ class SendAppointmentReminderJob implements ShouldQueue
         public string $type // 'day_before' or 'hour_before'
     ) {}
 
-    public function handle(): void
+    public function handle(WhatsAppQuotaService $quotaService): void
     {
         $doctor = $this->appointment->doctor;
 
         if (! $doctor->is_active || ! $doctor->hasActiveSubscription()) {
+            return;
+        }
+
+        // Check quota before sending
+        if (! $quotaService->canSendMessage($doctor)) {
+            Log::channel('whatsapp')->warning("Reminder for appointment {$this->appointment->id} skipped — doctor {$doctor->id} quota exhausted.");
+
+            $this->appointment->update(['reminder_sent_at' => now()]);
+
             return;
         }
 
@@ -65,6 +75,9 @@ class SendAppointmentReminderJob implements ShouldQueue
                     $components
                 );
             }
+
+            // Record quota usage
+            $quotaService->recordMessageSent($doctor);
 
             if ($this->type === 'day_before') {
                 $this->appointment->update([

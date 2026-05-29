@@ -8,10 +8,12 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DoctorPharmacyController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientImportController;
+use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
@@ -131,6 +133,12 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
+        // Pharmacies Management
+        Route::get('/settings/pharmacies', [DoctorPharmacyController::class, 'index'])->name('settings.pharmacies.index');
+        Route::post('/settings/pharmacies', [DoctorPharmacyController::class, 'store'])->name('settings.pharmacies.store');
+        Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
+        Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
+
         // Patients
         Route::post('/patients/{id}/restore', [PatientController::class, 'restore'])->name('patients.restore');
         Route::delete('/patients/{id}/force-delete', [PatientController::class, 'forceDelete'])->name('patients.force-delete');
@@ -170,10 +178,12 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::delete('/prescriptions/{prescription}', [PrescriptionController::class, 'destroy'])->name('prescriptions.destroy');
         Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('prescriptions.update');
         Route::post('/prescriptions/check-safety', [PrescriptionController::class, 'checkSafety'])->name('prescriptions.check-safety');
+        Route::post('/appointments/{appointment}/prescriptions/dispatch', [PrescriptionController::class, 'dispatchPrescriptions'])->name('prescriptions.dispatch');
 
         // Follow-ups
         Route::post('/follow-ups/{follow_up}/review', [FollowUpController::class, 'markReviewed'])->name('follow-ups.review');
         Route::post('/follow-ups/{follow_up}/reschedule', [FollowUpController::class, 'reschedule'])->name('follow-ups.reschedule');
+        Route::post('/follow-ups/{follow_up}/send', [FollowUpController::class, 'sendNow'])->name('follow-ups.send');
         Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
         Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
 
@@ -181,6 +191,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
         Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+        Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
+        Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');
     });
 });
 
@@ -205,5 +218,29 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/doctors/{doctor}/toggle', [DoctorController::class, 'toggleActive'])->name('doctors.toggle');
         Route::post('/doctors/{doctor}/extend', [DoctorController::class, 'extendTrial'])->name('doctors.extend-trial');
         Route::post('/doctors/{doctor}/update-plan', [DoctorController::class, 'updatePlan'])->name('doctors.update-plan');
+    });
+});
+
+// ──────────────────────────────────────────────────────────────────────────
+// Pharmacy Panel Routes
+// ──────────────────────────────────────────────────────────────────────────
+Route::prefix('pharmacy')->name('pharmacy.')->group(function () {
+    // Guest Routes
+    Route::middleware('guest:pharmacy')->group(function () {
+        Route::get('/login', [\App\Http\Controllers\Pharmacy\AuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [\App\Http\Controllers\Pharmacy\AuthController::class, 'login'])->name('login.post');
+    });
+
+    // Protected Pharmacy Routes
+    Route::middleware('pharmacy')->group(function () {
+        Route::get('/dashboard', [PharmacyController::class, 'index'])->name('dashboard');
+        Route::post('/logout', [\App\Http\Controllers\Pharmacy\AuthController::class, 'logout'])->name('logout');
+        Route::get('/prescriptions/{id}', [PharmacyController::class, 'show'])->name('prescriptions.show');
+        Route::post('/prescriptions/{id}/complete', [PharmacyController::class, 'complete'])->name('prescriptions.complete');
+        Route::get('/notifications', [PharmacyController::class, 'notifications'])->name('notifications');
+        Route::post('/notifications/{id}/read', [PharmacyController::class, 'markNotificationAsRead'])->name('notifications.read');
+        Route::delete('/notifications/{id}', [PharmacyController::class, 'deleteNotification'])->name('notifications.destroy');
+        Route::post('/notifications/bulk-destroy', [PharmacyController::class, 'bulkDeleteNotifications'])->name('notifications.bulk-destroy');
+        Route::get('/prescriptions-sync', [PharmacyController::class, 'pollPrescriptions'])->name('prescriptions.sync');
     });
 });
