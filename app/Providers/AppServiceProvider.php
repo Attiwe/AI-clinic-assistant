@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\CurrentBranch;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(CurrentBranch::class);
     }
 
     /**
@@ -19,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\App::setLocale('ar');
-        \Carbon\Carbon::setLocale('ar');
+        App::setLocale('ar');
+        Carbon::setLocale('ar');
     }
 }

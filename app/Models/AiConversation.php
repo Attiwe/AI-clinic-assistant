@@ -11,7 +11,7 @@ class AiConversation extends Model
     use BelongsToDoctor;
 
     protected $fillable = [
-        'doctor_id', 'patient_id', 'session_id', 'context',
+        'doctor_id', 'branch_id', 'patient_id', 'session_id', 'context',
         'messages', 'resolved', 'escalated_to_human',
         'escalation_reason', 'started_at', 'ended_at',
     ];

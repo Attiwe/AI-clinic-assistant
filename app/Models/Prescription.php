@@ -15,6 +15,7 @@ class Prescription extends Model
         'appointment_id',
         'patient_id',
         'doctor_id',
+        'branch_id',
         'medication_name',
         'dosage',
         'frequency',

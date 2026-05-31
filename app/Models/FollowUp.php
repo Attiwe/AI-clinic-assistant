@@ -18,6 +18,7 @@ class FollowUp extends Model
         'appointment_id',
         'patient_id',
         'doctor_id',
+        'branch_id',
         'scheduled_at',
         'sent_at',
         'message_sent',

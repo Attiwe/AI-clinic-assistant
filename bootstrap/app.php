@@ -3,6 +3,7 @@
 use App\Exceptions\AIServiceException;
 use App\Exceptions\WhatsAppApiException;
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\EnsureBranchBelongsToDoctor;
 use App\Http\Middleware\PharmacyMiddleware;
 use App\Http\Middleware\SubscriptionCheck;
 use App\Http\Middleware\TenantScope;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'subscription' => SubscriptionCheck::class,
             'admin' => AdminMiddleware::class,
             'pharmacy' => PharmacyMiddleware::class,
+            'branch' => EnsureBranchBelongsToDoctor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

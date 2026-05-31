@@ -9,7 +9,12 @@
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
      <?php $__env->slot('title', null, []); ?> لوحة التحكم <?php $__env->endSlot(); ?>
-     <?php $__env->slot('header', null, []); ?> لوحة التحكم <?php $__env->endSlot(); ?>
+     <?php $__env->slot('header', null, []); ?> 
+        لوحة التحكم
+        <?php if(current_branch()): ?>
+            <span class="text-sm font-normal text-gray-500 mr-2">— <?php echo e(current_branch()->name); ?></span>
+        <?php endif; ?>
+     <?php $__env->endSlot(); ?>
 
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

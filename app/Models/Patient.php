@@ -18,6 +18,7 @@ class Patient extends Model
 
     protected $fillable = [
         'doctor_id',
+        'branch_id',
         'name',
         'phone',
         'whatsapp_lid',

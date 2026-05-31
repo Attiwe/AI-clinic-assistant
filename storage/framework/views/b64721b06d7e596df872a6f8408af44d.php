@@ -52,6 +52,10 @@
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                         <span>الصيدليات المرتبطة</span>
                     </a>
+                    <a href="<?php echo e(route('branches.index')); ?>" class="sidebar-link <?php echo e(request()->routeIs('branches.*') ? 'active' : ''); ?>" id="nav-branches">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>الفروع والعيادات</span>
+                    </a>
                     <a href="<?php echo e(route('settings.edit')); ?>" class="sidebar-link <?php echo e(request()->routeIs('settings.edit') ? 'active' : ''); ?>" id="nav-settings">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                         <span>الإعدادات</span>
@@ -89,7 +93,7 @@
                         </button>
                         <h2 class="text-lg font-semibold text-gray-800"><?php echo e($header ?? 'لوحة التحكم'); ?></h2>
                     </div>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
                         
                         <div class="relative" id="notification-bell">
                             <a href="<?php echo e(route('notifications.index')); ?>" class="p-2 rounded-lg hover:bg-gray-100 relative inline-flex items-center" id="notifications-btn">
@@ -99,6 +103,91 @@
                                 <?php endif; ?>
                             </a>
                         </div>
+
+                        
+                        <?php
+                            $allBranches   = auth()->user()->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
+                            $activeBranch  = current_branch();
+                        ?>
+                        <?php if($allBranches->count() > 0): ?>
+                        <div class="relative" x-data="{ open: false }" id="branch-switcher">
+                            <button @click="open = !open" @click.outside="open = false"
+                                    class="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
+                                    id="branch-switcher-btn">
+                                
+                                <?php if($activeBranch && $activeBranch->logo): ?>
+                                    <img src="<?php echo e(asset('storage/'.$activeBranch->logo)); ?>" alt="<?php echo e($activeBranch->name); ?>"
+                                         class="w-6 h-6 rounded-lg object-cover">
+                                <?php else: ?>
+                                    <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                                        <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    </div>
+                                <?php endif; ?>
+                                <span class="text-sm font-semibold text-gray-700 max-w-[120px] truncate hidden sm:block">
+                                    <?php echo e($activeBranch ? $activeBranch->name : 'اختر الفرع'); ?>
+
+                                </span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+
+                            
+                            <div x-show="open"
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-95"
+                                 class="absolute left-0 mt-2 w-64 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 overflow-hidden"
+                                 style="display:none;">
+
+                                <div class="px-4 pt-3 pb-2">
+                                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">الفروع والعيادات</p>
+                                </div>
+
+                                <div class="max-h-64 overflow-y-auto">
+                                    <?php $__currentLoopData = $allBranches; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $branchItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <form method="POST" action="<?php echo e(route('branches.switch', $branchItem)); ?>">
+                                            <?php echo csrf_field(); ?>
+                                            <button type="submit"
+                                                    class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right <?php echo e($activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : ''); ?>"
+                                                    id="switch-to-branch-<?php echo e($branchItem->id); ?>">
+                                                <?php if($branchItem->logo): ?>
+                                                    <img src="<?php echo e(asset('storage/'.$branchItem->logo)); ?>" class="w-8 h-8 rounded-lg object-cover shrink-0">
+                                                <?php else: ?>
+                                                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
+                                                        <span class="text-white text-xs font-bold"><?php echo e(mb_substr($branchItem->name, 0, 1)); ?></span>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <div class="flex-1 min-w-0 text-right">
+                                                    <p class="text-sm font-semibold text-gray-800 truncate"><?php echo e($branchItem->name); ?></p>
+                                                    <?php if($branchItem->specialty): ?>
+                                                        <p class="text-xs text-gray-400 truncate"><?php echo e($branchItem->specialty); ?></p>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <?php if($activeBranch && $activeBranch->id === $branchItem->id): ?>
+                                                    <svg class="w-4 h-4 text-blue-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                <?php endif; ?>
+                                                <?php if($branchItem->is_default): ?>
+                                                    <span class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold shrink-0">افتراضي</span>
+                                                <?php endif; ?>
+                                            </button>
+                                        </form>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </div>
+
+                                <div class="border-t border-gray-50 px-4 py-3">
+                                    <a href="<?php echo e(route('branches.index')); ?>"
+                                       class="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold"
+                                       id="manage-branches-link">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        إدارة الفروع
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
                         
                         <div class="flex items-center gap-2">
                             <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">

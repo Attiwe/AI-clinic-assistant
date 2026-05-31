@@ -68,6 +68,28 @@ class Doctor extends Authenticatable
     // Relationships
     // ──────────────────────────────────────────
 
+    public function branches(): HasMany
+    {
+        return $this->hasMany(Branch::class);
+    }
+
+    /**
+     * Get the currently active branch from the session.
+     */
+    public function currentBranch(): ?Branch
+    {
+        return current_branch() ?? $this->defaultBranch();
+    }
+
+    /**
+     * Get this doctor's default branch.
+     */
+    public function defaultBranch(): ?Branch
+    {
+        return $this->branches()->where('is_default', true)->first()
+            ?? $this->branches()->first();
+    }
+
     public function patients(): HasMany
     {
         return $this->hasMany(Patient::class, 'doctor_id');

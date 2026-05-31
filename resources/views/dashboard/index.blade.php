@@ -1,6 +1,11 @@
 <x-app-layout>
     <x-slot name="title">لوحة التحكم</x-slot>
-    <x-slot name="header">لوحة التحكم</x-slot>
+    <x-slot name="header">
+        لوحة التحكم
+        @if(current_branch())
+            <span class="text-sm font-normal text-gray-500 mr-2">— {{ current_branch()->name }}</span>
+        @endif
+    </x-slot>
 
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

@@ -11,7 +11,7 @@ class AiSummary extends Model
     use BelongsToDoctor;
 
     protected $fillable = [
-        'patient_id', 'doctor_id', 'summary', 'risk_factors',
+        'patient_id', 'doctor_id', 'branch_id', 'summary', 'risk_factors',
         'contraindicated_medications', 'warnings', 'recommendations',
         'generated_at', 'model_used', 'tokens_used',
     ];

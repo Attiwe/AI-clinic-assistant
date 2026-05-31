@@ -6,6 +6,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorPharmacyController;
@@ -128,6 +129,11 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     // Core application routes (require active subscription or trial)
     Route::middleware(['subscription'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Branches
+        Route::post('/branches/{branch}/switch', [BranchController::class, 'switch'])->name('branches.switch')->middleware('branch');
+        Route::post('/branches/{branch}/set-default', [BranchController::class, 'setDefault'])->name('branches.set-default')->middleware('branch');
+        Route::resource('branches', BranchController::class)->except(['show'])->middleware(['branch']);
 
         // Settings
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');

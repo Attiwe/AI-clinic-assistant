@@ -11,7 +11,7 @@ class WhatsappMessage extends Model
     use BelongsToDoctor;
 
     protected $fillable = [
-        'doctor_id', 'patient_id', 'direction', 'message_type',
+        'doctor_id', 'branch_id', 'patient_id', 'direction', 'message_type',
         'message_id', 'content', 'template_name', 'status',
         'is_ai_reply', 'ai_model_used', 'conversation_id',
     ];

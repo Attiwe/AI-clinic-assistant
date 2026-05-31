@@ -13,7 +13,7 @@ class DoctorNotification extends Model
     protected $table = 'doctor_notifications';
 
     protected $fillable = [
-        'doctor_id', 'type', 'title', 'body',
+        'doctor_id', 'branch_id', 'type', 'title', 'body',
         'data', 'priority', 'read_at',
     ];
 
