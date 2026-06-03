@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\DTOs\PatientDTO;
 use App\Http\Requests\StorePatientRequest;
+use App\Http\Requests\UpdatePatientRequest;
 use App\Jobs\GenerateAISummaryJob;
 use App\Models\Patient;
+use App\Services\CsvExportService;
 use App\Services\PatientService;
 use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Http\Request;
@@ -17,7 +19,8 @@ class PatientController extends Controller
 {
     public function __construct(
         protected PatientRepositoryInterface $patientRepository,
-        protected PatientService $patientService
+        protected PatientService $patientService,
+        protected CsvExportService $csvExportService
     ) {}
 
     public function index(Request $request)
@@ -25,15 +28,7 @@ class PatientController extends Controller
         Gate::authorize('viewAny', Patient::class);
 
         $searchTerm = $request->query('search');
-        $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all', 'imported'])) {
-            $filter = 'active';
-        }
-
-        $appointmentStatus = $request->query('status');
-        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
-            $appointmentStatus = null;
-        }
+        [$filter, $appointmentStatus] = $this->validateFilters($request);
 
         $doctorId = auth()->id();
 
@@ -87,7 +82,7 @@ class PatientController extends Controller
         return view('patients.edit', compact('patient'));
     }
 
-    public function update(StorePatientRequest $request, Patient $patient)
+    public function update(UpdatePatientRequest $request, Patient $patient)
     {
         Gate::authorize('update', $patient);
 
@@ -222,36 +217,15 @@ class PatientController extends Controller
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all'])) {
-            $filter = 'active';
-        }
-
-        $appointmentStatus = $request->query('status');
-        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
-            $appointmentStatus = null;
-        }
-
+        [$filter, $appointmentStatus] = $this->validateFilters($request);
         $searchTerm = $request->query('search');
 
         $doctorId = auth()->id();
         $patients = $this->patientRepository->getFilteredForDoctor($doctorId, $filter, $appointmentStatus, $searchTerm);
 
-        $filename = 'patients_'.date('Y-m-d').'.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
-
-        $callback = function () use ($patients) {
-            $file = fopen('php://output', 'w');
-
-            // BOM for Excel Arabic support
-            fwrite($file, "\xEF\xBB\xBF");
-
-            // CSV Headers
-            fputcsv($file, [
+        return $this->csvExportService->export(
+            $patients,
+            [
                 'الاسم',
                 'رقم الهاتف',
                 'العمر',
@@ -265,13 +239,12 @@ class PatientController extends Controller
                 'الحساسية المسبقة',
                 'آخر زيارة',
                 'تاريخ التسجيل',
-            ]);
-
-            foreach ($patients as $patient) {
+            ],
+            function ($patient) {
                 $chronic = implode(', ', $patient->medicalInfo->chronic_diseases ?? []);
                 $allergies = implode(', ', $patient->medicalInfo->allergies ?? []);
 
-                fputcsv($file, [
+                return [
                     $patient->name,
                     $patient->phone,
                     $patient->age,
@@ -285,13 +258,10 @@ class PatientController extends Controller
                     $allergies,
                     $patient->last_visit_date?->format('Y-m-d'),
                     $patient->created_at->format('Y-m-d'),
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+                ];
+            },
+            'patients_'.date('Y-m-d').'.csv'
+        );
     }
 
     /**
@@ -301,16 +271,7 @@ class PatientController extends Controller
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all'])) {
-            $filter = 'active';
-        }
-
-        $appointmentStatus = $request->query('status');
-        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
-            $appointmentStatus = null;
-        }
-
+        [$filter, $appointmentStatus] = $this->validateFilters($request);
         $searchTerm = $request->query('search');
 
         $doctorId = auth()->id();
@@ -319,6 +280,26 @@ class PatientController extends Controller
         $doctor = auth()->user();
 
         return view('patients.export-pdf', compact('patients', 'filter', 'appointmentStatus', 'searchTerm', 'doctor'));
+    }
+
+    /**
+     * Validate and retrieve filter parameters from request.
+     *
+     * @return array{0: string, 1: string|null}
+     */
+    private function validateFilters(Request $request): array
+    {
+        $filter = $request->query('filter', 'active');
+        if (! in_array($filter, ['active', 'archived', 'all', 'imported'])) {
+            $filter = 'active';
+        }
+
+        $appointmentStatus = $request->query('status');
+        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
+            $appointmentStatus = null;
+        }
+
+        return [$filter, $appointmentStatus];
     }
 
     public function quickStore(Request $request)

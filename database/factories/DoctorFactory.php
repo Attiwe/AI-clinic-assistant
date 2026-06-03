@@ -2,23 +2,25 @@
 
 namespace Database\Factories;
 
+use App\Enums\ApprovalStatus;
+use App\Models\Doctor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class DoctorFactory extends Factory
 {
-    protected $model = \App\Models\Doctor::class;
+    protected $model = Doctor::class;
 
     public function definition(): array
     {
         return [
-            'name' => 'د. ' . fake('ar_SA')->name(),
+            'name' => 'د. '.fake('ar_SA')->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => Hash::make('password'),
-            'phone' => '01' . fake()->numberBetween(0, 2) . fake()->numerify('########'),
-            'clinic_name' => 'عيادة ' . fake('ar_SA')->lastName() . ' الطبية',
+            'phone' => '01'.fake()->numberBetween(0, 2).fake()->numerify('########'),
+            'clinic_name' => 'عيادة '.fake('ar_SA')->lastName().' الطبية',
             'clinic_address' => fake('ar_SA')->address(),
             'specialty' => fake()->randomElement(['قلب', 'أسنان', 'باطنة', 'عظام', 'أطفال']),
             'subscription_plan' => 'pro',
@@ -33,7 +35,34 @@ class DoctorFactory extends Factory
                 'friday' => ['open' => null, 'close' => null, 'is_open' => false],
             ],
             'is_active' => true,
+            'approval_status' => ApprovalStatus::Approved,
+            'approved_at' => now(),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Indicate that the doctor is pending approval.
+     */
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status' => ApprovalStatus::Pending,
+            'approved_at' => null,
+            'is_active' => false,
+        ]);
+    }
+
+    /**
+     * Indicate that the doctor is rejected.
+     */
+    public function rejected(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status' => ApprovalStatus::Rejected,
+            'rejected_at' => now(),
+            'rejection_reason' => 'بيانات غير مكتملة',
+            'is_active' => false,
+        ]);
     }
 }

@@ -1,9 +1,17 @@
 <x-app-layout>
     <x-slot name="title">إدارة الصيدليات</x-slot>
-    <x-slot name="header">إدارة الصيدليات المرتبطة بالعيادة</x-slot>
+    <x-slot name="header">إدارة الصيدليات المرتبطة</x-slot>
 
-    <div class="max-w-6xl mx-auto space-y-6">
+    <div class="max-w-7xl mx-auto space-y-6">
         
+        {{-- Page Header --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">الصيدليات المرتبطة بالعيادة</h2>
+                <p class="text-sm text-gray-500 mt-1">تسجيل وتفويض الصيدليات المجاورة لاستقبال الروشتات الإلكترونية لمرضاك فورياً وبأمان</p>
+            </div>
+        </div>
+
         {{-- Prominent Credential Card when Pharmacy is created --}}
         @if(session('created_pharmacy'))
             @php
@@ -16,7 +24,7 @@
                 $encodedShareText = rawurlencode($shareText);
             @endphp
             
-            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-3xl p-6 shadow-md shadow-emerald-500/5 relative overflow-hidden animate-fadeIn">
+            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/70 border border-emerald-200 rounded-3xl p-6 shadow-sm relative overflow-hidden animate-fadeIn mb-6">
                 {{-- Decorative Circle --}}
                 <div class="absolute -top-12 -left-12 w-32 h-32 bg-emerald-500/5 rounded-full"></div>
                 
@@ -49,7 +57,7 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row md:flex-col gap-3 w-full md:w-auto shrink-0">
-                        <button onclick="copyCredentials()" class="btn bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 flex items-center justify-center gap-2 font-bold py-2.5 px-5 shadow-sm rounded-xl transition-all cursor-pointer">
+                        <button type="button" onclick="copyCredentials()" class="btn bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 flex items-center justify-center gap-2 font-bold py-2.5 px-5 shadow-sm rounded-xl transition-all cursor-pointer">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
                             <span id="copy-btn-text">نسخ البيانات بالكامل</span>
                         </button>
@@ -80,8 +88,8 @@
             
             {{-- Right Column: Register Form --}}
             <div class="lg:col-span-1">
-                <div class="bg-white border border-gray-150 rounded-2xl shadow-sm overflow-hidden sticky top-24">
-                    <div class="bg-gray-50 border-b border-gray-150 p-5">
+                <div class="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden sticky top-24">
+                    <div class="bg-gray-50 border-b border-gray-100/60 p-5">
                         <h3 class="font-bold text-gray-900 flex items-center gap-2 text-base">
                             <span>➕</span> تسجيل صيدلية جديدة
                         </h3>
@@ -90,36 +98,36 @@
                         @csrf
 
                         <div>
-                            <label for="name" class="block text-xs font-bold text-gray-500 mb-1">اسم الصيدلية *</label>
-                            <input type="text" id="name" name="name" required value="{{ old('name') }}" class="form-input text-sm py-2" placeholder="مثال: صيدلية الأمل">
-                            @error('name')<p class="form-error text-[10px] mt-1">{{ $message }}</p>@enderror
+                            <label for="name" class="block text-xs font-bold text-gray-500 mb-1.5">اسم الصيدلية *</label>
+                            <input type="text" id="name" name="name" required value="{{ old('name') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right" placeholder="مثال: صيدلية الأمل">
+                            @error('name')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <label for="email" class="block text-xs font-bold text-gray-500 mb-1">البريد الإلكتروني *</label>
-                            <input type="email" id="email" name="email" required value="{{ old('email') }}" class="form-input text-sm py-2" placeholder="example@mail.com" dir="ltr">
-                            @error('email')<p class="form-error text-[10px] mt-1">{{ $message }}</p>@enderror
+                            <label for="email" class="block text-xs font-bold text-gray-500 mb-1.5">البريد الإلكتروني *</label>
+                            <input type="email" id="email" name="email" required value="{{ old('email') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-medium" placeholder="example@mail.com" dir="ltr">
+                            @error('email')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <label for="password" class="block text-xs font-bold text-gray-500 mb-1">كلمة المرور *</label>
-                            <input type="text" id="password" name="password" required value="{{ old('password', Str::random(10)) }}" class="form-input text-sm py-2 font-mono" placeholder="كلمة المرور للدخول">
-                            @error('password')<p class="form-error text-[10px] mt-1">{{ $message }}</p>@enderror
+                            <label for="password" class="block text-xs font-bold text-gray-500 mb-1.5">كلمة المرور للدخول *</label>
+                            <input type="text" id="password" name="password" required value="{{ old('password', Str::random(10)) }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-mono" placeholder="كلمة المرور">
+                            @error('password')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <label for="phone" class="block text-xs font-bold text-gray-500 mb-1">رقم الهاتف (اختياري)</label>
-                            <input type="text" id="phone" name="phone" value="{{ old('phone') }}" class="form-input text-sm py-2" placeholder="01XXXXXXXXX" dir="ltr">
-                            @error('phone')<p class="form-error text-[10px] mt-1">{{ $message }}</p>@enderror
+                            <label for="phone" class="block text-xs font-bold text-gray-500 mb-1.5">رقم الهاتف (اختياري)</label>
+                            <input type="text" id="phone" name="phone" value="{{ old('phone') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-medium" placeholder="01XXXXXXXXX" dir="ltr">
+                            @error('phone')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <label for="address" class="block text-xs font-bold text-gray-500 mb-1">العنوان (اختياري)</label>
-                            <input type="text" id="address" name="address" value="{{ old('address') }}" class="form-input text-sm py-2" placeholder="عنوان الصيدلية">
-                            @error('address')<p class="form-error text-[10px] mt-1">{{ $message }}</p>@enderror
+                            <label for="address" class="block text-xs font-bold text-gray-500 mb-1.5">العنوان (اختياري)</label>
+                            <input type="text" id="address" name="address" value="{{ old('address') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right" placeholder="عنوان الصيدلية بالتفصيل">
+                            @error('address')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-full py-2.5 font-bold text-xs shadow-sm flex items-center justify-center gap-1">
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer">
                             💾 إنشاء الحساب وتوليد الرابط
                         </button>
                     </form>
@@ -128,51 +136,55 @@
 
             {{-- Left Column: Pharmacies List --}}
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-2xl border border-gray-150 shadow-sm overflow-hidden">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
                     <form method="POST" action="{{ route('settings.pharmacies.default') }}">
                         @csrf
                         <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                             <h3 class="text-base font-bold text-gray-900">الصيدليات المسجلة</h3>
                             @if($pharmacies->isNotEmpty())
-                                <button type="submit" class="btn btn-secondary btn-sm text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100/80 py-1.5 px-4 text-xs font-bold rounded-lg shadow-sm">
+                                <button type="submit" class="px-4 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-600 text-xs font-bold transition-all cursor-pointer shadow-sm">
                                     💾 حفظ الصيدليات الافتراضية
                                 </button>
                             @endif
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-right">
+                            <table class="w-full text-right border-collapse">
                                 <thead>
-                                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                        <th class="py-3.5 px-6 w-16 text-center">افتراضية</th>
-                                        <th class="py-3.5 px-6">الاسم</th>
-                                        <th class="py-3.5 px-6">بيانات الاتصال</th>
-                                        <th class="py-3.5 px-6">العنوان</th>
-                                        <th class="py-3.5 px-6">الإجراءات</th>
+                                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                        <th class="py-4 px-6 w-20 text-center">الافتراضية</th>
+                                        <th class="py-4 px-6">الاسم والبريد</th>
+                                        <th class="py-4 px-6">بيانات الاتصال</th>
+                                        <th class="py-4 px-6">العنوان</th>
+                                        <th class="py-4 px-6 text-center">الإجراءات</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-100 text-sm">
+                                <tbody class="divide-y divide-gray-50 text-sm">
                                     @forelse($pharmacies as $pharmacy)
-                                        <tr class="hover:bg-gray-50/50 transition-colors">
+                                        <tr class="hover:bg-blue-50/10 transition-colors">
                                             <td class="py-4 px-6 text-center">
-                                                <input type="checkbox" name="default_pharmacy_ids[]" value="{{ $pharmacy->id }}" {{ in_array($pharmacy->id, auth()->user()->default_pharmacy_ids ?? []) ? 'checked' : '' }} class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600">
+                                                <input type="checkbox" name="default_pharmacy_ids[]" value="{{ $pharmacy->id }}" {{ in_array($pharmacy->id, auth()->user()->default_pharmacy_ids ?? []) ? 'checked' : '' }} class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                                             </td>
                                             <td class="py-4 px-6">
-                                                <div class="font-bold text-gray-950">{{ $pharmacy->name }}</div>
-                                                <div class="text-[11px] text-gray-400 font-mono mt-0.5" dir="ltr">{{ $pharmacy->email }}</div>
+                                                <div class="font-bold text-gray-900">{{ $pharmacy->name }}</div>
+                                                <div class="text-xs text-gray-400 font-mono mt-0.5" dir="ltr">{{ $pharmacy->email }}</div>
                                             </td>
                                             <td class="py-4 px-6">
                                                 @if($pharmacy->phone)
-                                                    <span class="font-medium text-gray-700 font-mono" dir="ltr">{{ $pharmacy->phone }}</span>
+                                                    <span class="font-medium text-gray-700 font-mono text-xs" dir="ltr">{{ $pharmacy->phone }}</span>
                                                 @else
-                                                    <span class="text-gray-400 italic text-xs">بدون هاتف</span>
+                                                    <span class="text-gray-300 italic text-xs">-</span>
                                                 @endif
                                             </td>
-                                            <td class="py-4 px-6 text-gray-600 text-xs">
+                                            <td class="py-4 px-6 text-gray-500 text-xs max-w-[200px] truncate" title="{{ $pharmacy->address }}">
                                                 {{ $pharmacy->address ?? '-' }}
                                             </td>
-                                            <td class="py-4 px-6 text-left">
-                                                <button type="submit" form="delete-form-{{ $pharmacy->id }}" class="inline-flex w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 items-center justify-center transition-colors shadow-sm" title="حذف الصيدلية" onclick="return confirm('هل أنت متأكد من حذف هذه الصيدلية نهائياً؟');">
+                                            <td class="py-4 px-6 text-center">
+                                                {{-- Deletion button is type="button" to prevent outer form submittal --}}
+                                                <button type="button" 
+                                                        onclick="openDeleteModal(document.getElementById('delete-form-{{ $pharmacy->id }}'), 'حذف الصيدلية', 'هل أنت متأكد من حذف الصيدلية «{{ $pharmacy->name }}» نهائياً؟ لا يمكن التراجع عن هذا الإجراء وسيتم إلغاء وصولهم للروشتات.')"
+                                                        class="inline-flex w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white items-center justify-center transition-all shadow-sm cursor-pointer" 
+                                                        title="حذف الصيدلية">
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                 </button>
                                             </td>
@@ -180,10 +192,15 @@
                                     @empty
                                         <tr>
                                             <td colspan="5" class="py-12 text-center text-gray-400">
-                                                <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                                </svg>
-                                                لم تقم بإضافة صيدليات مسجلة بعد.
+                                                <div class="flex flex-col items-center justify-center gap-3">
+                                                    <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
+                                                        🏥
+                                                    </div>
+                                                    <div>
+                                                        <p class="font-bold text-gray-700 text-base">لم يتم إضافة صيدليات مسجلة بعد</p>
+                                                        <p class="text-xs text-gray-400 mt-1">سجل أول صيدلية على اليمين للمشاركة الفورية للروشتات</p>
+                                                    </div>
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -203,7 +220,7 @@
                     </div>
 
                     @if($pharmacies->hasPages())
-                        <div class="p-6 border-t border-gray-100">
+                        <div class="p-6 border-t border-gray-100 pagination">
                             {{ $pharmacies->links() }}
                         </div>
                     @endif

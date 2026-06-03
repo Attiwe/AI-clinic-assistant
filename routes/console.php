@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Schedule;
 
 // Send Custom Appointment Reminders (runs every 5 minutes)
 Schedule::call(function () {
-    $appointments = Appointment::whereIn('status', ['scheduled', 'confirmed'])
+    $appointments = Appointment::withoutGlobalScopes()
+        ->whereIn('status', ['scheduled', 'confirmed'])
         ->whereNull('reminder_sent_at')
         ->whereBetween('appointment_date', [now()->toDateString(), now()->addDays(4)->toDateString()])
         ->with('doctor')
@@ -41,7 +42,8 @@ Schedule::call(function () {
 
 // Dispatch pending Follow-ups (runs every 5 minutes)
 Schedule::call(function () {
-    $followUps = FollowUp::where('status', 'pending')
+    $followUps = FollowUp::withoutGlobalScopes()
+        ->where('status', 'pending')
         ->where('scheduled_at', '<=', now())
         ->get();
 

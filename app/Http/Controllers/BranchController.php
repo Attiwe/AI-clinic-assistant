@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Support\CurrentBranch;
+use App\Traits\HasWorkingHours;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -66,9 +67,7 @@ class BranchController extends Controller
 
         // Transform working_hours checkboxes to bools
         if (isset($validated['working_hours'])) {
-            foreach ($validated['working_hours'] as $day => &$hours) {
-                $hours['is_open'] = isset($hours['is_open']);
-            }
+            $validated['working_hours'] = HasWorkingHours::transformWorkingHours($validated['working_hours']);
         }
 
         $validated['doctor_id'] = auth()->id();
@@ -112,9 +111,7 @@ class BranchController extends Controller
         }
 
         if (isset($validated['working_hours'])) {
-            foreach ($validated['working_hours'] as $day => &$hours) {
-                $hours['is_open'] = isset($hours['is_open']);
-            }
+            $validated['working_hours'] = HasWorkingHours::transformWorkingHours($validated['working_hours']);
         }
 
         $branch->update($validated);

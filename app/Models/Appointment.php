@@ -75,6 +75,11 @@ class Appointment extends Model
         return $this->hasOne(FollowUp::class);
     }
 
+    public function radiologies(): HasMany
+    {
+        return $this->hasMany(Radiology::class);
+    }
+
     public function rescheduledFrom(): BelongsTo
     {
         return $this->belongsTo(self::class, 'rescheduled_from');

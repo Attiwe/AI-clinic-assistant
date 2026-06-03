@@ -1,79 +1,135 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل عيادة جديدة — مساعد العيادة الذكي</title>
     @vite(['resources/css/app.css'])
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
 </head>
-<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4 py-12">
-    <div class="w-full max-w-2xl">
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 mx-auto bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20">
-                <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+<body class="bg-gradient-to-br from-[#EBF0F6] via-[#F4FBF7] to-[#E6F4EA] antialiased min-h-screen flex items-center justify-center p-4 md:p-8">
+    <div class="w-full max-w-5xl flex flex-col items-center">
+        <!-- Top Title (Themed in clinical navy with Cairo font and custom indicator line) -->
+        <h1 class="text-[#1B5E20] text-4xl md:text-5xl font-extrabold mb-8 tracking-wide drop-shadow-sm select-none relative pb-3 text-center">
+            إنشاء حساب جديد
+            <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-1.5 bg-[#8FBC94] rounded-full shadow-sm"></span>
+        </h1>
+
+        <!-- Main Card Container -->
+        <div class="w-full bg-white rounded-[28px] shadow-lg overflow-hidden flex flex-col lg:flex-row min-h-[600px] transition-all duration-300">
+            
+            <!-- Left Side: Pastel Green Panel with Doctor Illustration (45% width on desktop) -->
+            <div class="hidden lg:flex lg:w-[45%] bg-[#EAF2EE] p-8 flex flex-col justify-center items-center relative overflow-hidden select-none border-l border-gray-100">
+                <!-- Circular background glow -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-[#D3E7DE] rounded-full blur-2xl opacity-50"></div>
+                
+                <!-- Doctor Illustration (Premium Generated Medical Artwork) -->
+                <div class="w-full flex justify-center py-6">
+                    <img src="{{ asset('images/medical_doctor.png') }}" alt="طبيب مساعد العيادة الذكي" class="w-full max-w-[340px] rounded-2xl shadow-sm object-contain animate-fadeIn">
+                </div>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">ابدأ مع مساعد العيادة الذكي</h1>
-            <p class="text-gray-500 mt-2">احصل على 14 يوم تجربة مجانية لعيادتك</p>
-        </div>
 
-        <div class="card">
-            <form method="POST" action="{{ route('register') }}" class="space-y-6">
-                @csrf
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <!-- Personal Info -->
-                    <div>
-                        <label for="name" class="form-label">اسم الطبيب <span class="text-red-500">*</span></label>
-                        <input type="text" id="name" name="name" value="{{ old('name') }}" required class="form-input">
-                        @error('name')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label for="phone" class="form-label">رقم هاتف التواصل <span class="text-red-500">*</span></label>
-                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required dir="ltr" class="form-input text-right">
-                        @error('phone')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <!-- Clinic Info -->
-                    <div>
-                        <label for="clinic_name" class="form-label">اسم العيادة <span class="text-red-500">*</span></label>
-                        <input type="text" id="clinic_name" name="clinic_name" value="{{ old('clinic_name') }}" required class="form-input">
-                        @error('clinic_name')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label for="specialty" class="form-label">التخصص الطبي <span class="text-red-500">*</span></label>
-                        <input type="text" id="specialty" name="specialty" value="{{ old('specialty') }}" required placeholder="مثال: قلب، أسنان، باطنة" class="form-input">
-                        @error('specialty')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <!-- Account Info -->
-                    <div class="md:col-span-2">
-                        <label for="email" class="form-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required dir="ltr" class="form-input text-right">
-                        @error('email')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label for="password" class="form-label">كلمة المرور <span class="text-red-500">*</span></label>
-                        <input type="password" id="password" name="password" required dir="ltr" class="form-input text-right">
-                        @error('password')<p class="form-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label for="password_confirmation" class="form-label">تأكيد كلمة المرور <span class="text-red-500">*</span></label>
-                        <input type="password" id="password_confirmation" name="password_confirmation" required dir="ltr" class="form-input text-right">
+            <!-- Right Side: White Form Panel (55% width on desktop) -->
+            <div class="w-full lg:w-[55%] p-8 md:p-10 flex flex-col justify-between bg-white relative">
+                
+                <!-- Main Header with Sage Green cross on top-right border -->
+                <div class="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
+                    <h2 class="text-2xl font-extrabold text-[#1B5E20]">تسجيل عيادة جديدة</h2>
+                    <!-- Sage Green medical cross badge (Matches image mockup top-left badge) -->
+                    <div class="w-10 h-10 rounded-xl bg-[#EAF2EE] border border-[#8FBC94] flex items-center justify-center shadow-sm select-none">
+                        <svg class="w-6 h-6 text-[#8FBC94]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m-8-8h16" />
+                        </svg>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-full py-3 mt-6 text-base">إنشاء الحساب وبدء التجربة المجانية</button>
-            </form>
-        </div>
+                <!-- Registration Form -->
+                <form method="POST" action="{{ route('register') }}" class="space-y-4">
+                    @csrf
 
-        <p class="text-center mt-6 text-sm text-gray-600">
-            لديك حساب بالفعل؟
-            <a href="{{ route('login') }}" class="text-blue-600 font-semibold hover:underline">تسجيل الدخول</a>
-        </p>
+                    <!-- Fields Grid (2-column layout on desktop) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Doctor Name -->
+                        <div class="text-right">
+                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-1.5">اسم الطبيب <span class="text-red-500">*</span></label>
+                            <input type="text" id="name" name="name" value="{{ old('name') }}" required 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                            @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        
+                        <!-- Contact Phone -->
+                        <div class="text-right">
+                            <label for="phone" class="block text-sm font-semibold text-gray-700 mb-1.5">رقم هاتف التواصل <span class="text-red-500">*</span></label>
+                            <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required dir="ltr"
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all text-right">
+                            @error('phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Clinic Name -->
+                        <div class="text-right">
+                            <label for="clinic_name" class="block text-sm font-semibold text-gray-700 mb-1.5">اسم العيادة <span class="text-red-500">*</span></label>
+                            <input type="text" id="clinic_name" name="clinic_name" value="{{ old('clinic_name') }}" required 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                            @error('clinic_name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Medical Specialty -->
+                        <div class="text-right">
+                            <label for="specialty" class="block text-sm font-semibold text-gray-700 mb-1.5">التخصص الطبي <span class="text-red-500">*</span></label>
+                            <input type="text" id="specialty" name="specialty" value="{{ old('specialty') }}" required placeholder="مثال: قلب، أسنان، باطنة" 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                            @error('specialty')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="md:col-span-2 text-right">
+                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-1.5">البريد الإلكتروني المهني <span class="text-red-500">*</span></label>
+                            <input type="email" id="email" name="email" value="{{ old('email') }}" required dir="ltr"
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all text-right" placeholder="doctor@clinic.com">
+                            @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Password -->
+                        <div class="text-right">
+                            <label for="password" class="block text-sm font-semibold text-gray-700 mb-1.5">كلمة المرور <span class="text-red-500">*</span></label>
+                            <input type="password" id="password" name="password" required dir="ltr"
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all text-right" placeholder="••••••••">
+                            @error('password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Password Confirmation -->
+                        <div class="text-right">
+                            <label for="password_confirmation" class="block text-sm font-semibold text-gray-700 mb-1.5">تأكيد كلمة المرور <span class="text-red-500">*</span></label>
+                            <input type="password" id="password_confirmation" name="password_confirmation" required dir="ltr"
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all text-right" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button (Sage Green - Matches image) -->
+                    <button type="submit" 
+                        class="w-full mt-4 py-3.5 px-4 bg-[#8FBC94] hover:bg-[#7FA884] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer text-center">
+                        إنشاء الحساب وبدء التجربة المجانية
+                    </button>
+                </form>
+
+                <!-- Footer (Matches Log in prompt in image) -->
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-500">
+                        لديك حساب بالفعل؟
+                        <a href="{{ route('login') }}" class="text-[#8FBC94] font-bold hover:text-[#7FA884] transition-colors hover:underline">تسجيل الدخول</a>
+                    </p>
+                </div>
+            </div>
+
+        </div>
     </div>
 </body>
 </html>

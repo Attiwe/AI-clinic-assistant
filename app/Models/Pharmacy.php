@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,9 +11,10 @@ use Illuminate\Notifications\Notifiable;
 
 class Pharmacy extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use BelongsToDoctor, HasFactory, Notifiable;
 
     protected $fillable = [
+        'doctor_id',
         'name',
         'email',
         'password',

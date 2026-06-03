@@ -46,6 +46,7 @@ class DashboardController extends Controller
             'total_appointments' => Appointment::count(),
             'new_doctors_this_week' => Doctor::where('created_at', '>=', now()->startOfWeek())->count(),
             'new_doctors_this_month' => Doctor::where('created_at', '>=', now()->startOfMonth())->count(),
+            'pending_doctors_count' => Doctor::pending()->count(),
         ];
 
         // Pharmacy Network & Prescription Flow Insights
@@ -159,6 +160,12 @@ class DashboardController extends Controller
 
         $recentDoctors = Doctor::latest()->take(5)->get();
 
+        // Pending approval doctors
+        $pendingDoctors = Doctor::pending()
+            ->select('id', 'name', 'email', 'specialty', 'clinic_name', 'phone', 'created_at')
+            ->latest()
+            ->get();
+
         // Calculate top active pharmacies
         $topPharmacies = Pharmacy::all()->map(function ($pharmacy) {
             $received = DB::table('prescription_pharmacy')->where('pharmacy_id', $pharmacy->id)->count();
@@ -184,6 +191,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', compact(
             'stats',
             'recentDoctors',
+            'pendingDoctors',
             'chartLabels',
             'chartValues',
             'systemAlerts',

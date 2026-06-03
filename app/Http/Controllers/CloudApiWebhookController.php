@@ -38,6 +38,30 @@ class CloudApiWebhookController extends Controller
      */
     public function handle(Request $request)
     {
+        $appSecret = config('services.whatsapp_cloud.app_secret');
+
+        if ($appSecret) {
+            $signature = $request->header('X-Hub-Signature-256');
+
+            if (! $signature) {
+                Log::channel('whatsapp')->warning('Cloud API Webhook: Missing X-Hub-Signature-256 header');
+
+                return response('Unauthorized', 401);
+            }
+
+            $rawBody = $request->getContent();
+            $expectedSignature = 'sha256='.hash_hmac('sha256', $rawBody, $appSecret);
+
+            if (! hash_equals($expectedSignature, $signature)) {
+                Log::channel('whatsapp')->warning('Cloud API Webhook: Signature verification failed', [
+                    'received' => $signature,
+                    'expected' => $expectedSignature,
+                ]);
+
+                return response('Forbidden', 403);
+            }
+        }
+
         $payload = $request->all();
 
         Log::channel('whatsapp')->info('Cloud API Webhook received', ['payload' => $payload]);

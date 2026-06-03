@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Doctor;
 use App\Models\Pharmacy;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -14,6 +15,7 @@ class PharmacyFactory extends Factory
     public function definition(): array
     {
         return [
+            'doctor_id' => Doctor::factory(),
             'name' => 'صيدلية '.fake('ar_SA')->company(),
             'email' => fake()->unique()->safeEmail(),
             'password' => Hash::make('password'),

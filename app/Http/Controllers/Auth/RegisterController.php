@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\ApprovalStatus;
+use App\Events\DoctorRegistered;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
@@ -36,6 +37,8 @@ class RegisterController extends Controller
             'specialty' => $request->specialty,
             'subscription_plan' => 'trial',
             'subscription_ends_at' => now()->addDays(14),
+            'approval_status' => ApprovalStatus::Pending,
+            'is_active' => false,
             'working_hours' => [
                 'saturday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
                 'sunday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
@@ -47,9 +50,9 @@ class RegisterController extends Controller
             ],
         ]);
 
-        Auth::login($doctor);
+        DoctorRegistered::dispatch($doctor);
 
-        return redirect(route('dashboard', absolute: false))
-            ->with('success', 'مرحباً بك في مساعد العيادة الذكي! لقد بدأت فترتك التجريبية المجانية.');
+        return redirect()->route('approval.pending')
+            ->with('success', 'تم إنشاء حسابك بنجاح! يرجى انتظار موافقة الإدارة.');
     }
 }

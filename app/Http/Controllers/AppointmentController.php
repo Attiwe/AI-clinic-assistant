@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Pharmacy;
 use App\Services\AppointmentService;
+use App\Services\CsvExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,19 +20,15 @@ class AppointmentController extends Controller
     public function __construct(
         protected AppointmentRepositoryInterface $appointmentRepository,
         protected AppointmentService $appointmentService,
-        protected PatientRepositoryInterface $patientRepository
+        protected PatientRepositoryInterface $patientRepository,
+        protected CsvExportService $csvExportService
     ) {}
 
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Appointment::class);
 
-        $filter = $request->query('filter', 'active');
-        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
-        if (! in_array($filter, $allowedFilters)) {
-            $filter = 'active';
-        }
-
+        $filter = $this->getFilter($request);
         $search = $request->query('search');
 
         $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id(), 15, $filter, $search);
@@ -160,27 +157,31 @@ class AppointmentController extends Controller
 
     public function checkConflict(Request $request)
     {
-        $date = $request->input('appointment_date');
-        $time = $request->input('appointment_time');
-        $excludeId = $request->input('exclude_id');
+        $validated = $request->validate([
+            'appointment_date' => 'required|date_format:Y-m-d',
+            'appointment_time' => 'required|date_format:H:i',
+            'exclude_id' => 'nullable|integer',
+        ]);
 
-        if (! $date || ! $time) {
-            return response()->json(['conflict' => false]);
-        }
-
-        $hasConflict = Appointment::hasConflict(auth()->id(), $date, $time, $excludeId);
+        $hasConflict = Appointment::hasConflict(
+            auth()->id(),
+            $validated['appointment_date'],
+            $validated['appointment_time'],
+            $validated['exclude_id'] ?? null
+        );
 
         return response()->json(['conflict' => $hasConflict]);
     }
 
     public function availableSlots(Request $request)
     {
-        $date = $request->input('date');
-        $excludeId = $request->input('exclude_id');
+        $validated = $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'exclude_id' => 'nullable|integer',
+        ]);
 
-        if (! $date) {
-            return response()->json(['closed' => false, 'slots' => []]);
-        }
+        $date = $validated['date'];
+        $excludeId = $validated['exclude_id'] ?? null;
 
         $doctor = auth()->user();
         $workingHours = $doctor->working_hours;
@@ -239,32 +240,15 @@ class AppointmentController extends Controller
     {
         Gate::authorize('viewAny', Appointment::class);
 
-        $filter = $request->query('filter', 'active');
-        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
-        if (! in_array($filter, $allowedFilters)) {
-            $filter = 'active';
-        }
-
+        $filter = $this->getFilter($request);
         $search = $request->query('search');
 
         $doctorId = auth()->id();
         $appointments = $this->appointmentRepository->getFilteredForDoctor($doctorId, $filter, $search);
 
-        $filename = 'appointments_'.date('Y-m-d').'.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
-
-        $callback = function () use ($appointments) {
-            $file = fopen('php://output', 'w');
-
-            // BOM for Excel Arabic support
-            fwrite($file, "\xEF\xBB\xBF");
-
-            // CSV Headers
-            fputcsv($file, [
+        return $this->csvExportService->export(
+            $appointments,
+            [
                 'المريض',
                 'رقم الهاتف',
                 'تاريخ الموعد',
@@ -272,10 +256,9 @@ class AppointmentController extends Controller
                 'نوع الزيارة',
                 'الحالة',
                 'ملاحظات',
-            ]);
-
-            foreach ($appointments as $apt) {
-                fputcsv($file, [
+            ],
+            function ($apt) {
+                return [
                     $apt->patient->name,
                     $apt->patient->phone,
                     $apt->appointment_date->format('Y-m-d'),
@@ -283,13 +266,10 @@ class AppointmentController extends Controller
                     $apt->type_label,
                     $apt->trashed() ? 'محذوف/مؤرشف' : $apt->status_label,
                     $apt->notes,
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+                ];
+            },
+            'appointments_'.date('Y-m-d').'.csv'
+        );
     }
 
     /**
@@ -299,12 +279,7 @@ class AppointmentController extends Controller
     {
         Gate::authorize('viewAny', Appointment::class);
 
-        $filter = $request->query('filter', 'active');
-        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
-        if (! in_array($filter, $allowedFilters)) {
-            $filter = 'active';
-        }
-
+        $filter = $this->getFilter($request);
         $search = $request->query('search');
 
         $doctorId = auth()->id();
@@ -313,5 +288,19 @@ class AppointmentController extends Controller
         $doctor = auth()->user();
 
         return view('appointments.export-pdf', compact('appointments', 'filter', 'search', 'doctor'));
+    }
+
+    /**
+     * Get validated filter from query parameters.
+     */
+    private function getFilter(Request $request): string
+    {
+        $filter = $request->query('filter', 'active');
+        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
+        if (! in_array($filter, $allowedFilters)) {
+            $filter = 'active';
+        }
+
+        return $filter;
     }
 }

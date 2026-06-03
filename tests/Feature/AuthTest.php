@@ -1,13 +1,15 @@
 <?php
 
+use App\Enums\ApprovalStatus;
 use App\Models\Doctor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->doctor = Doctor::factory()->create([
-        'password' => \Illuminate\Support\Facades\Hash::make('password'),
+        'password' => Hash::make('password'),
     ]);
 });
 
@@ -33,7 +35,7 @@ it('rejects invalid credentials', function () {
     ])->assertSessionHasErrors();
 });
 
-it('registers a new doctor with trial subscription', function () {
+it('registers a new doctor with trial subscription and pending status', function () {
     $this->post(route('register'), [
         'name' => 'د. محمد علي',
         'email' => 'doctor@test.com',
@@ -42,13 +44,14 @@ it('registers a new doctor with trial subscription', function () {
         'phone' => '01012345678',
         'clinic_name' => 'عيادة الاختبار',
         'specialty' => 'قلب',
-    ])->assertRedirect(route('dashboard'));
+    ])->assertRedirect(route('approval.pending'));
 
     $doctor = Doctor::where('email', 'doctor@test.com')->first();
 
     expect($doctor)->not->toBeNull();
     expect($doctor->subscription_plan)->toBe('trial');
     expect($doctor->subscription_ends_at->isFuture())->toBeTrue();
+    expect($doctor->approval_status)->toBe(ApprovalStatus::Pending);
 });
 
 it('redirects authenticated user to dashboard', function () {

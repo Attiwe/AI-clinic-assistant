@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\AppointmentRepositoryInterface;
 use App\Models\Appointment;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -43,43 +44,9 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $search = null): LengthAwarePaginator
     {
-        $query = match ($filter) {
-            'archived' => Appointment::onlyTrashed(),
-            'all', 'cancelled_missed' => Appointment::withTrashed(),
-            default => Appointment::query(),
-        };
-
-        $query->where('doctor_id', $doctorId);
-
-        // Apply specific filters
-        if ($filter === 'today_waiting') {
-            $query->whereDate('appointment_date', today()->toDateString())
-                ->whereIn('status', ['scheduled', 'confirmed']);
-        } elseif ($filter === 'today_completed') {
-            $query->whereDate('appointment_date', today()->toDateString())
-                ->where('status', 'completed');
-        } elseif ($filter === 'cancelled_missed') {
-            $query->whereIn('status', ['cancelled', 'missed']);
-        }
-
-        // Apply search if provided
-        if ($search) {
-            $query->whereHas('patient', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        // Order today's filters chronologically ASC, others DESC
-        if (in_array($filter, ['today_waiting', 'today_completed'])) {
-            $query->orderBy('appointment_date', 'asc')
-                ->orderBy('appointment_time', 'asc');
-        } else {
-            $query->orderBy('appointment_date', 'desc')
-                ->orderBy('appointment_time', 'desc');
-        }
-
-        return $query->with('patient')->paginate($perPage);
+        return $this->buildFilteredQuery($doctorId, $filter, $search)
+            ->with('patient')
+            ->paginate($perPage);
     }
 
     public function create(array $data): Appointment
@@ -119,6 +86,19 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $search = null): Collection
     {
+        return $this->buildFilteredQuery($doctorId, $filter, $search)
+            ->with('patient')
+            ->get();
+    }
+
+    /**
+     * Build the base filtered query for appointment listings.
+     *
+     * Centralizes the filter/search/ordering logic used by
+     * paginateForDoctor and getFilteredForDoctor.
+     */
+    private function buildFilteredQuery(int $doctorId, string $filter, ?string $search): Builder
+    {
         $query = match ($filter) {
             'archived' => Appointment::onlyTrashed(),
             'all', 'cancelled_missed' => Appointment::withTrashed(),
@@ -155,6 +135,6 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ->orderBy('appointment_time', 'desc');
         }
 
-        return $query->with('patient')->get();
+        return $query;
     }
 }

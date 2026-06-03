@@ -138,13 +138,13 @@
                                     <label for="day-{{ $key }}" class="text-sm font-bold text-gray-800 cursor-pointer select-none">{{ $label }}</label>
                                 </div>
 
-                                <div class="flex items-center gap-2" x-show="isOpen" x-transition>
+                                <div class="flex flex-wrap items-center gap-2" x-show="isOpen" x-transition>
                                     <span class="text-xs text-gray-400">من</span>
                                     <input type="time" name="working_hours[{{ $key }}][open]" value="{{ $dayConfig['open'] }}"
-                                           class="px-3 py-1.5 border border-gray-250 rounded-lg text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none">
+                                           class="w-28 px-3 py-1.5 border border-gray-250 rounded-lg text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none" dir="ltr">
                                     <span class="text-xs text-gray-400">إلى</span>
                                     <input type="time" name="working_hours[{{ $key }}][close]" value="{{ $dayConfig['close'] }}"
-                                           class="px-3 py-1.5 border border-gray-250 rounded-lg text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none">
+                                           class="w-28 px-3 py-1.5 border border-gray-250 rounded-lg text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none" dir="ltr">
                                 </div>
                                 <div class="text-xs text-gray-400 italic" x-show="!isOpen">مغلق 💤</div>
                             </div>

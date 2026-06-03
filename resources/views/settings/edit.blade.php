@@ -68,14 +68,14 @@
                                 <span class="font-medium text-gray-700">{{ $arDay }}</span>
                             </label>
                             
-                            <div class="flex items-center gap-3 flex-1">
+                            <div class="flex flex-wrap items-center gap-3 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span class="text-sm text-gray-500">من</span>
-                                    <input type="time" name="working_hours[{{ $key }}][open]" value="{{ $dayData['open'] }}" class="form-input py-1.5 w-32" dir="ltr">
+                                    <input type="time" name="working_hours[{{ $key }}][open]" value="{{ $dayData['open'] }}" class="form-input py-1.5 w-28" dir="ltr">
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-sm text-gray-500">إلى</span>
-                                    <input type="time" name="working_hours[{{ $key }}][close]" value="{{ $dayData['close'] }}" class="form-input py-1.5 w-32" dir="ltr">
+                                    <input type="time" name="working_hours[{{ $key }}][close]" value="{{ $dayData['close'] }}" class="form-input py-1.5 w-28" dir="ltr">
                                 </div>
                             </div>
                         </div>

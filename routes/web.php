@@ -16,6 +16,7 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Jobs\ProcessIncomingWhatsAppMessage;
@@ -120,7 +121,12 @@ Route::middleware(['guest'])->group(function () {
     Route::get('register', [RegisterController::class, 'create'])->name('register');
 });
 
-Route::middleware(['auth', 'tenant'])->group(function () {
+// Pending Approval Page (accessible without auth)
+Route::get('approval/pending', function () {
+    return view('auth.pending-approval');
+})->name('approval.pending');
+
+Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
     Route::post('logout', [LogoutController::class, 'destroy'])->name('logout');
 
     // Subscription routes (exempt from subscription check middleware)
@@ -193,6 +199,18 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
         Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
 
+        // Radiologies (Patient Radiology/Lab Reports)
+        Route::get('/radiologies', [RadiologyController::class, 'globalIndex'])->name('radiologies.global-index');
+        Route::get('/patients/{patient}/radiologies', [RadiologyController::class, 'index'])->name('radiologies.index');
+        Route::get('/patients/{patient}/radiologies/create', [RadiologyController::class, 'create'])->name('radiologies.create');
+        Route::post('/patients/{patient}/radiologies', [RadiologyController::class, 'store'])->name('radiologies.store');
+        Route::get('/radiologies/{radiology}', [RadiologyController::class, 'show'])->name('radiologies.show');
+        Route::get('/radiologies/{radiology}/edit', [RadiologyController::class, 'edit'])->name('radiologies.edit');
+        Route::put('/radiologies/{radiology}', [RadiologyController::class, 'update'])->name('radiologies.update');
+        Route::delete('/radiologies/{radiology}', [RadiologyController::class, 'destroy'])->name('radiologies.destroy');
+        Route::get('/radiology-files/{radiologyFile}/download', [RadiologyController::class, 'download'])->name('radiology-files.download');
+        Route::delete('/radiology-files/{radiologyFile}', [RadiologyController::class, 'deleteFile'])->name('radiology-files.destroy');
+
         // Notifications
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
@@ -222,6 +240,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
         Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->name('doctors.show');
         Route::post('/doctors/{doctor}/toggle', [DoctorController::class, 'toggleActive'])->name('doctors.toggle');
+        Route::post('/doctors/{doctor}/approve', [DoctorController::class, 'approve'])->name('doctors.approve');
+        Route::post('/doctors/{doctor}/reject', [DoctorController::class, 'reject'])->name('doctors.reject');
+        Route::get('/doctors/pending/poll', [DoctorController::class, 'pollPending'])->name('doctors.pending.poll');
         Route::post('/doctors/{doctor}/extend', [DoctorController::class, 'extendTrial'])->name('doctors.extend-trial');
         Route::post('/doctors/{doctor}/update-plan', [DoctorController::class, 'updatePlan'])->name('doctors.update-plan');
     });

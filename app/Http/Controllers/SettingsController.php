@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Traits\HasWorkingHours;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -30,9 +31,7 @@ class SettingsController extends Controller
 
         // Transform working_hours array checkboxes to bools
         if (isset($validated['working_hours'])) {
-            foreach ($validated['working_hours'] as $day => &$hours) {
-                $hours['is_open'] = isset($hours['is_open']);
-            }
+            $validated['working_hours'] = HasWorkingHours::transformWorkingHours($validated['working_hours']);
         }
 
         auth()->user()->update($validated);

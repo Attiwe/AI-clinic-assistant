@@ -18,10 +18,18 @@ return new class extends Migration
             $table->date('appointment_date');
             $table->time('appointment_time');
             $table->enum('status', [
-                'scheduled', 'confirmed', 'completed', 'cancelled', 'missed', 'rescheduled',
+                'scheduled',
+                'confirmed',
+                'completed',
+                'cancelled',
+                'missed',
+                'rescheduled',
             ])->default('scheduled');
             $table->enum('type', [
-                'first_visit', 'follow_up', 'emergency', 'routine_check',
+                'first_visit',
+                'follow_up',
+                'emergency',
+                'routine_check',
             ])->default('first_visit');
             $table->text('notes')->nullable();
             $table->text('doctor_notes')->nullable();

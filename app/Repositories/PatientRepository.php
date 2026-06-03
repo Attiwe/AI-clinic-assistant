@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\Models\Patient;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -16,50 +17,16 @@ class PatientRepository implements PatientRepositoryInterface
 
     public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
-        $query = match ($filter) {
-            'archived' => Patient::onlyTrashed(),
-            'all' => Patient::withTrashed(),
-            'imported' => Patient::whereNotNull('patient_import_id'),
-            default => Patient::query(),
-        };
-
-        if ($appointmentStatus) {
-            $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
-                if ($appointmentStatus === 'scheduled') {
-                    $q->whereIn('status', ['scheduled', 'confirmed']);
-                } else {
-                    $q->where('status', $appointmentStatus);
-                }
-            });
-        }
-
-        return $query->with(['conditions', 'appointments'])
-            ->where('doctor_id', $doctorId)
+        return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
+            ->with(['conditions', 'appointments', 'radiologies'])
             ->latest()
             ->paginate($perPage);
     }
 
     public function searchForDoctor(int $doctorId, string $term, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
-        $query = match ($filter) {
-            'archived' => Patient::onlyTrashed(),
-            'all' => Patient::withTrashed(),
-            'imported' => Patient::whereNotNull('patient_import_id'),
-            default => Patient::query(),
-        };
-
-        if ($appointmentStatus) {
-            $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
-                if ($appointmentStatus === 'scheduled') {
-                    $q->whereIn('status', ['scheduled', 'confirmed']);
-                } else {
-                    $q->where('status', $appointmentStatus);
-                }
-            });
-        }
-
-        return $query->with(['conditions', 'appointments'])
-            ->where('doctor_id', $doctorId)
+        return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
+            ->with(['conditions', 'appointments', 'radiologies'])
             ->search($term)
             ->latest()
             ->paginate($perPage);
@@ -111,12 +78,31 @@ class PatientRepository implements PatientRepositoryInterface
 
     public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null, ?string $search = null): Collection
     {
+        $query = $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus);
+
+        if ($search) {
+            $query->search($search);
+        }
+
+        return $query->with(['conditions', 'medicalInfo'])->latest()->get();
+    }
+
+    /**
+     * Build the base filtered query for patient listings.
+     *
+     * Centralizes the filter/appointment-status logic used by
+     * paginateForDoctor, searchForDoctor, and getFilteredForDoctor.
+     */
+    private function buildFilteredQuery(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null): Builder
+    {
         $query = match ($filter) {
             'archived' => Patient::onlyTrashed(),
             'all' => Patient::withTrashed(),
             'imported' => Patient::whereNotNull('patient_import_id'),
             default => Patient::query(),
         };
+
+        $query->where('doctor_id', $doctorId);
 
         if ($appointmentStatus) {
             $query->whereHas('appointments', function ($q) use ($appointmentStatus) {
@@ -128,12 +114,6 @@ class PatientRepository implements PatientRepositoryInterface
             });
         }
 
-        $query->where('doctor_id', $doctorId);
-
-        if ($search) {
-            $query->search($search);
-        }
-
-        return $query->with(['conditions', 'medicalInfo'])->latest()->get();
+        return $query;
     }
 }

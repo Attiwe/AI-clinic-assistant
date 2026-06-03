@@ -111,6 +111,11 @@ class Patient extends Model
         return $this->hasMany(WhatsappMessage::class);
     }
 
+    public function radiologies(): HasMany
+    {
+        return $this->hasMany(Radiology::class);
+    }
+
     // ──────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────

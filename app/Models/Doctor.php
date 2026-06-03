@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use App\Enums\ApprovalStatus;
+use App\Traits\HasWorkingHours;
 use Database\Factories\DoctorFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 class Doctor extends Authenticatable
 {
     /** @use HasFactory<DoctorFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, HasWorkingHours, Notifiable, SoftDeletes;
 
     protected $table = 'users';
 
@@ -32,9 +34,12 @@ class Doctor extends Authenticatable
         'subscription_ends_at',
         'whatsapp_phone_number_id',
         'whatsapp_access_token',
-        'whatsapp_driver',
         'openai_api_key',
         'is_active',
+        'approval_status',
+        'approved_at',
+        'rejected_at',
+        'rejection_reason',
         'reminder_minutes_before',
         'default_pharmacy_ids',
     ];
@@ -59,6 +64,9 @@ class Doctor extends Authenticatable
             'whatsapp_access_token' => 'encrypted',
             'openai_api_key' => 'encrypted',
             'is_active' => 'boolean',
+            'approval_status' => ApprovalStatus::class,
+            'approved_at' => 'datetime',
+            'rejected_at' => 'datetime',
             'reminder_minutes_before' => 'integer',
             'default_pharmacy_ids' => 'array',
         ];
@@ -150,7 +158,7 @@ class Doctor extends Authenticatable
 
     public function hasActiveSubscription(): bool
     {
-        return $this->is_active && $this->isSubscriptionActive();
+        return $this->is_active && $this->isApproved() && $this->isSubscriptionActive();
     }
 
     public function trialDaysRemaining(): int
@@ -165,42 +173,36 @@ class Doctor extends Authenticatable
     }
 
     // ──────────────────────────────────────────
-    // Working Hours Helpers
+    // Approval Helpers
     // ──────────────────────────────────────────
 
-    /**
-     * Check if the clinic is currently open based on working_hours JSON.
-     */
-    public function isOpenNow(): bool
+    public function isPending(): bool
     {
-        $todayHours = $this->getTodayHours();
+        return $this->approval_status === ApprovalStatus::Pending;
+    }
 
-        if (! $todayHours || ! ($todayHours['is_open'] ?? false)) {
-            return false;
-        }
+    public function isApproved(): bool
+    {
+        return $this->approval_status === ApprovalStatus::Approved;
+    }
 
-        $now = Carbon::now();
-        $open = Carbon::parse($todayHours['open']);
-        $close = Carbon::parse($todayHours['close']);
-
-        return $now->between($open, $close);
+    public function isRejected(): bool
+    {
+        return $this->approval_status === ApprovalStatus::Rejected;
     }
 
     /**
-     * Get today's working hours.
-     *
-     * @return array{open: string|null, close: string|null, is_open: bool}|null
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function getTodayHours(): ?array
+    public function scopePending($query)
     {
-        if (! $this->working_hours) {
-            return null;
-        }
-
-        $dayName = strtolower(Carbon::now()->format('l'));
-
-        return $this->working_hours[$dayName] ?? null;
+        return $query->where('approval_status', ApprovalStatus::Pending);
     }
+
+    // ──────────────────────────────────────────
+    // Notifications Helpers
+    // ──────────────────────────────────────────
 
     /**
      * Get unread notifications count for topbar badge.

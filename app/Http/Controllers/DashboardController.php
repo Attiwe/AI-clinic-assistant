@@ -80,13 +80,22 @@ class DashboardController extends Controller
             ->whereYear('created_at', $currentYear)
             ->count();
 
-        // Get dynamic appointment trend for the last 7 days
-        $trendData = collect(range(6, 0))->map(function ($i) use ($doctor) {
+        // Get dynamic appointment trend for the last 7 days (single query instead of 7)
+        $startDate = now()->subDays(6)->toDateString();
+        $endDate = now()->toDateString();
+
+        $trendCounts = $doctor->appointments()
+            ->whereBetween('appointment_date', [$startDate, $endDate])
+            ->selectRaw('DATE(appointment_date) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
+        $trendData = collect(range(6, 0))->map(function ($i) use ($trendCounts) {
             $date = now()->subDays($i);
 
             return [
                 'day' => $date->translatedFormat('l'), // Full day name in Arabic
-                'count' => $doctor->appointments()->whereDate('appointment_date', $date->toDateString())->count(),
+                'count' => $trendCounts[$date->toDateString()] ?? 0,
             ];
         });
 

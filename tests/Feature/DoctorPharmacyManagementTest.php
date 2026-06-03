@@ -50,7 +50,7 @@ it('allows doctors to register a new pharmacy and get sharing details', function
 });
 
 it('allows doctors to delete a pharmacy', function () {
-    $pharmacy = Pharmacy::factory()->create();
+    $pharmacy = Pharmacy::factory()->create(['doctor_id' => $this->doctor->id]);
 
     $response = $this->actingAs($this->doctor)
         ->delete(route('settings.pharmacies.destroy', $pharmacy));
@@ -62,9 +62,23 @@ it('allows doctors to delete a pharmacy', function () {
     ]);
 });
 
+it('does not allow a doctor to delete another doctor\'s pharmacy', function () {
+    $otherDoctor = Doctor::factory()->create();
+    $pharmacy = Pharmacy::factory()->create(['doctor_id' => $otherDoctor->id]);
+
+    $response = $this->actingAs($this->doctor)
+        ->delete(route('settings.pharmacies.destroy', $pharmacy));
+
+    $response->assertStatus(404);
+
+    $this->assertDatabaseHas('pharmacies', [
+        'id' => $pharmacy->id,
+    ]);
+});
+
 it('allows doctors to save default pharmacies', function () {
-    $pharmacy1 = Pharmacy::factory()->create();
-    $pharmacy2 = Pharmacy::factory()->create();
+    $pharmacy1 = Pharmacy::factory()->create(['doctor_id' => $this->doctor->id]);
+    $pharmacy2 = Pharmacy::factory()->create(['doctor_id' => $this->doctor->id]);
 
     $response = $this->actingAs($this->doctor)
         ->post(route('settings.pharmacies.default'), [

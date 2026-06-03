@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pharmacy;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 
 class DoctorPharmacyController extends Controller
@@ -13,6 +14,8 @@ class DoctorPharmacyController extends Controller
      */
     public function index()
     {
+        Gate::authorize('viewAny', Pharmacy::class);
+
         $pharmacies = Pharmacy::orderBy('name', 'asc')->paginate(10);
 
         return view('settings.pharmacies.index', compact('pharmacies'));
@@ -23,6 +26,8 @@ class DoctorPharmacyController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', Pharmacy::class);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:pharmacies,email',
@@ -58,6 +63,8 @@ class DoctorPharmacyController extends Controller
      */
     public function destroy(Pharmacy $pharmacy)
     {
+        Gate::authorize('delete', $pharmacy);
+
         $pharmacy->delete();
 
         return redirect()->route('settings.pharmacies.index')

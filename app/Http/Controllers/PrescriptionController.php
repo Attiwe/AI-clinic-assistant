@@ -6,14 +6,18 @@ use App\Contracts\Services\AIServiceInterface;
 use App\Events\PrescriptionSent;
 use App\Models\Appointment;
 use App\Models\Patient;
-use App\Models\PharmacyNotification;
 use App\Models\Prescription;
+use App\Services\PharmacyNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class PrescriptionController extends Controller
 {
+    public function __construct(
+        protected PharmacyNotificationService $pharmacyNotificationService
+    ) {}
+
     public function store(Request $request, Appointment $appointment)
     {
         Gate::authorize('update', $appointment);
@@ -33,30 +37,8 @@ class PrescriptionController extends Controller
             $pharmacyIds = $request->input('pharmacy_ids', []);
 
             foreach ($validated['medications'] as $med) {
-                $prescription = Prescription::create(array_merge($med, [
-                    'appointment_id' => $appointment->id,
-                    'patient_id' => $appointment->patient_id,
-                    'doctor_id' => auth()->id(),
-                    'prescription_date' => now(),
-                ]));
-
-                if (! empty($pharmacyIds)) {
-                    $prescription->pharmacies()->attach($pharmacyIds, ['status' => 'sent']);
-                    foreach ($pharmacyIds as $pharmacyId) {
-                        event(new PrescriptionSent($prescription, (int) $pharmacyId));
-
-                        PharmacyNotification::create([
-                            'pharmacy_id' => $pharmacyId,
-                            'type' => 'new_prescription',
-                            'title' => 'روشتة طبية جديدة',
-                            'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
-                            'data' => [
-                                'prescription_id' => $prescription->id,
-                                'appointment_id' => $prescription->appointment_id,
-                            ],
-                        ]);
-                    }
-                }
+                $prescription = $this->createPrescription($med, $appointment);
+                $this->attachToPharmacies($prescription, $pharmacyIds);
             }
 
             return back()->with('success', 'تمت إضافة الأدوية للروشتة وإرسالها للصيدليات بنجاح.');
@@ -74,30 +56,8 @@ class PrescriptionController extends Controller
 
         $pharmacyIds = $request->input('pharmacy_ids', []);
 
-        $prescription = Prescription::create(array_merge($validated, [
-            'appointment_id' => $appointment->id,
-            'patient_id' => $appointment->patient_id,
-            'doctor_id' => auth()->id(),
-            'prescription_date' => now(),
-        ]));
-
-        if (! empty($pharmacyIds)) {
-            $prescription->pharmacies()->attach($pharmacyIds, ['status' => 'sent']);
-            foreach ($pharmacyIds as $pharmacyId) {
-                event(new PrescriptionSent($prescription, (int) $pharmacyId));
-
-                PharmacyNotification::create([
-                    'pharmacy_id' => $pharmacyId,
-                    'type' => 'new_prescription',
-                    'title' => 'روشتة طبية جديدة',
-                    'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
-                    'data' => [
-                        'prescription_id' => $prescription->id,
-                        'appointment_id' => $prescription->appointment_id,
-                    ],
-                ]);
-            }
-        }
+        $prescription = $this->createPrescription($validated, $appointment);
+        $this->attachToPharmacies($prescription, $pharmacyIds);
 
         return back()->with('success', 'تمت إضافة الدواء للروشتة وإرسالها للصيدليات بنجاح.');
     }
@@ -204,29 +164,57 @@ class PrescriptionController extends Controller
                 array_fill_keys($pharmacyIds, ['status' => 'sent'])
             );
 
-            foreach ($pharmacyIds as $pharmacyId) {
-                event(new PrescriptionSent($prescription, (int) $pharmacyId));
-
-                $exists = PharmacyNotification::where('pharmacy_id', $pharmacyId)
-                    ->where('type', 'new_prescription')
-                    ->get()
-                    ->contains(fn ($n) => ($n->data['prescription_id'] ?? null) == $prescription->id);
-
-                if (! $exists) {
-                    PharmacyNotification::create([
-                        'pharmacy_id' => $pharmacyId,
-                        'type' => 'new_prescription',
-                        'title' => 'روشتة طبية جديدة',
-                        'body' => "تم إرسال روشتة جديدة للمريض ({$prescription->patient->name}) من الطبيب ({$prescription->doctor->name}).",
-                        'data' => [
-                            'prescription_id' => $prescription->id,
-                            'appointment_id' => $prescription->appointment_id,
-                        ],
-                    ]);
-                }
-            }
+            $this->notifyPharmacies($prescription, $pharmacyIds, checkDuplicate: true);
         }
 
         return back()->with('success', 'تم إرسال الروشتة إلى الصيدليات المحددة بنجاح.');
+    }
+
+    // ──────────────────────────────────────────
+    // Private Helpers
+    // ──────────────────────────────────────────
+
+    /**
+     * Create a prescription record for the given appointment.
+     *
+     * @param  array<string, mixed>  $medicationData
+     */
+    private function createPrescription(array $medicationData, Appointment $appointment): Prescription
+    {
+        return Prescription::create(array_merge($medicationData, [
+            'appointment_id' => $appointment->id,
+            'patient_id' => $appointment->patient_id,
+            'doctor_id' => auth()->id(),
+            'prescription_date' => now(),
+        ]));
+    }
+
+    /**
+     * Attach a prescription to pharmacies, fire events, and create notifications.
+     *
+     * @param  array<int, int>  $pharmacyIds
+     */
+    private function attachToPharmacies(Prescription $prescription, array $pharmacyIds): void
+    {
+        if (empty($pharmacyIds)) {
+            return;
+        }
+
+        $prescription->pharmacies()->attach($pharmacyIds, ['status' => 'sent']);
+        $this->notifyPharmacies($prescription, $pharmacyIds);
+    }
+
+    /**
+     * Fire PrescriptionSent events and create pharmacy notifications.
+     *
+     * @param  array<int, int>  $pharmacyIds
+     */
+    private function notifyPharmacies(Prescription $prescription, array $pharmacyIds, bool $checkDuplicate = false): void
+    {
+        foreach ($pharmacyIds as $pharmacyId) {
+            event(new PrescriptionSent($prescription, (int) $pharmacyId));
+
+            $this->pharmacyNotificationService->sendNewPrescriptionNotification($prescription, (int) $pharmacyId, $checkDuplicate);
+        }
     }
 }

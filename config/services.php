@@ -48,6 +48,7 @@ return [
     'whatsapp_cloud' => [
         'base_url' => env('WHATSAPP_CLOUD_API_URL', 'https://graph.facebook.com/v21.0'),
         'verify_token' => env('WHATSAPP_CLOUD_VERIFY_TOKEN', ''),
+        'app_secret' => env('WHATSAPP_CLOUD_APP_SECRET', ''),
     ],
 
 ];

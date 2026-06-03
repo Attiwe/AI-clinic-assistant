@@ -3,10 +3,10 @@
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\PatientController;
-use App\Http\Controllers\SubscriptionController;
+use App\Models\Appointment;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'tenant', 'subscription'])->group(function () {
+Route::middleware(['auth:sanctum', 'tenant', 'subscription', 'throttle:60,1'])->group(function () {
     Route::get('/dashboard/stats', function () {
         $doctor = auth()->user();
 
@@ -29,7 +29,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'subscription'])->group(function ()
     Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('api.appointments.show');
     Route::get('appointments/daily/{date}', function (string $date) {
         $doctorId = auth()->id();
-        $appointments = \App\Models\Appointment::where('doctor_id', $doctorId)
+        $appointments = Appointment::where('doctor_id', $doctorId)
             ->whereDate('appointment_date', $date)
             ->with('patient')
             ->get();

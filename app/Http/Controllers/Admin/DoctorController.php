@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ApprovalStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\DoctorApprovedMail;
+use App\Mail\DoctorRejectedMail;
 use App\Models\Doctor;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class DoctorController extends Controller
 {
@@ -29,6 +34,80 @@ class DoctorController extends Controller
         $status = $doctor->is_active ? 'تفعيل' : 'تعطيل';
 
         return back()->with('success', "تم {$status} حساب الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function approve(Doctor $doctor)
+    {
+        $doctor->update([
+            'approval_status' => ApprovalStatus::Approved,
+            'approved_at' => now(),
+            'is_active' => true,
+            'rejected_at' => null,
+            'rejection_reason' => null,
+        ]);
+
+        Mail::to($doctor->email)->send(new DoctorApprovedMail($doctor));
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => "تمت الموافقة على حساب الدكتور {$doctor->name} بنجاح.",
+            ]);
+        }
+
+        return back()->with('success', "تمت الموافقة على حساب الدكتور {$doctor->name} بنجاح وتم إرسال إيميل التفعيل.");
+    }
+
+    public function reject(Request $request, Doctor $doctor)
+    {
+        $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $doctor->update([
+            'approval_status' => ApprovalStatus::Rejected,
+            'rejected_at' => now(),
+            'rejection_reason' => $request->rejection_reason,
+            'is_active' => false,
+        ]);
+
+        Mail::to($doctor->email)->send(new DoctorRejectedMail($doctor, $request->rejection_reason));
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => "تم رفض حساب الدكتور {$doctor->name}.",
+            ]);
+        }
+
+        return back()->with('success', "تم رفض حساب الدكتور {$doctor->name} وتم إرسال إيميل الإشعار.");
+    }
+
+    /**
+     * Poll endpoint for real-time pending doctors count (used by Alpine.js).
+     *
+     * @return JsonResponse
+     */
+    public function pollPending()
+    {
+        $pendingDoctors = Doctor::pending()
+            ->select('id', 'name', 'email', 'specialty', 'clinic_name', 'created_at')
+            ->latest()
+            ->get()
+            ->map(fn (Doctor $doctor) => [
+                'id' => $doctor->id,
+                'name' => $doctor->name,
+                'email' => $doctor->email,
+                'specialty' => $doctor->specialty,
+                'clinic_name' => $doctor->clinic_name,
+                'registered_at' => $doctor->created_at->diffForHumans(),
+                'registered_at_formatted' => $doctor->created_at->format('Y-m-d h:i A'),
+            ]);
+
+        return response()->json([
+            'count' => $pendingDoctors->count(),
+            'doctors' => $pendingDoctors,
+        ]);
     }
 
     public function extendTrial(Request $request, Doctor $doctor)

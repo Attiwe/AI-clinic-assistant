@@ -6,6 +6,7 @@
                 <th class="px-6 py-4">معلومات الاتصال</th>
                 <th class="px-6 py-4">آخر حجز / موعد</th>
                 <th class="px-6 py-4">حالة الملف</th>
+                <th class="px-6 py-4">الأشعة والتحاليل</th>
                 <th class="px-6 py-4">التنبيهات الطبية</th>
                 <th class="px-6 py-4 text-center">الإجراءات</th>
             </tr>
@@ -105,6 +106,25 @@
                         </span>
                     </td>
 
+                    <!-- Radiology & Lab Tests -->
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if($patient->radiologies->count() > 0)
+                            <a href="{{ route('radiologies.index', $patient) }}" 
+                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-colors shadow-sm"
+                               title="عرض سجل الأشعة والتحاليل">
+                                <span>🩻</span>
+                                <span>{{ $patient->radiologies->count() }} فحص</span>
+                            </a>
+                        @else
+                            <a href="{{ route('radiologies.create', $patient) }}" 
+                               class="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-blue-600 transition-colors font-bold"
+                               title="إضافة أشعة أو تحليل جديد">
+                                <span class="text-sm font-black">+</span>
+                                <span>إضافة فحص</span>
+                            </a>
+                        @endif
+                    </td>
+
                     <!-- Smart Alerts -->
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex gap-1.5 flex-wrap">
@@ -125,14 +145,15 @@
                         @if($patient->trashed())
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" 
-                                        @click="$dispatch('open-archived-info', {
-                                            id: '{{ $patient->id }}',
-                                            name: '{{ addslashes($patient->name) }}',
-                                            deleted_at: '{{ $patient->deleted_at?->format('Y-m-d H:i') }}',
-                                            archive_reason: '{{ addslashes($patient->archive_reason ?? 'لا يوجد سبب محدد') }}',
-                                            restore_url: '{{ route('patients.restore', $patient->id) }}',
-                                            force_delete_url: '{{ route('patients.force-delete', $patient->id) }}'
-                                        })"
+                                        data-archived-patient="{{ json_encode([
+                                            'id' => $patient->id,
+                                            'name' => $patient->name,
+                                            'deleted_at' => $patient->deleted_at?->format('Y-m-d H:i'),
+                                            'archive_reason' => $patient->archive_reason ?? 'لا يوجد سبب محدد',
+                                            'restore_url' => route('patients.restore', $patient->id),
+                                            'force_delete_url' => route('patients.force-delete', $patient->id)
+                                        ]) }}"
+                                        @click="$dispatch('open-archived-info', JSON.parse($el.getAttribute('data-archived-patient')))"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors shadow-sm cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" /></svg>
                                     <span>عرض الأرشيف</span>
@@ -149,34 +170,20 @@
                                 </a>
 
                                 <!-- Edit -->
-                                <button type="button" 
-                                        @click="$dispatch('open-edit-modal', {
-                                            id: '{{ $patient->id }}',
-                                            name: '{{ addslashes($patient->name) }}',
-                                            phone: '{{ $patient->phone }}',
-                                            age: '{{ $patient->age }}',
-                                            gender: '{{ $patient->gender }}',
-                                            blood_type: '{{ $patient->blood_type }}',
-                                            national_id: '{{ $patient->national_id }}',
-                                            address: '{{ addslashes($patient->address) }}',
-                                            emergency_contact_name: '{{ addslashes($patient->emergency_contact_name) }}',
-                                            emergency_contact_phone: '{{ $patient->emergency_contact_phone }}',
-                                            notes: '{{ addslashes(preg_replace('/\s+/', ' ', $patient->notes ?? '')) }}',
-                                            chronic_disease: '{{ $patient->conditions->where('type', 'chronic_disease')->pluck('value')->implode('، ') }}',
-                                            allergies: '{{ is_array($patient->medicalInfo?->allergies) ? implode('، ', $patient->medicalInfo->allergies) : ($patient->medicalInfo?->allergies ?? '') }}'
-                                        })"
-                                        class="p-2 rounded-xl bg-amber-50/50 hover:bg-amber-100 border border-amber-100/50 text-amber-600 transition-colors shadow-sm cursor-pointer"
-                                        title="تعديل البيانات">
+                                <a href="{{ route('patients.edit', $patient) }}" 
+                                   class="p-2 rounded-xl bg-amber-50/50 hover:bg-amber-100 border border-amber-100/50 text-amber-600 transition-colors shadow-sm cursor-pointer"
+                                   title="تعديل البيانات">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                                </button>
+                                </a>
 
                                 <!-- Archive / Delete -->
                                 <button type="button"
-                                        @click="$dispatch('open-archive-modal', {
-                                            id: '{{ $patient->id }}',
-                                            name: '{{ addslashes($patient->name) }}',
-                                            action: '{{ route('patients.destroy', $patient) }}'
-                                        })"
+                                        data-archive-info="{{ json_encode([
+                                            'id' => $patient->id,
+                                            'name' => $patient->name,
+                                            'action' => route('patients.destroy', $patient)
+                                        ]) }}"
+                                        @click="$dispatch('open-archive-modal', JSON.parse($el.getAttribute('data-archive-info')))"
                                         class="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-100 border border-rose-100/50 text-rose-600 transition-colors shadow-sm cursor-pointer"
                                         title="نقل المريض للأرشيف">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -189,7 +196,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-gray-400 text-sm">
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
                             <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
                                 📂

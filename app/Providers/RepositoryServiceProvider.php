@@ -10,11 +10,9 @@ use App\Contracts\Services\WhatsAppServiceInterface;
 use App\Repositories\AppointmentRepository;
 use App\Repositories\FollowUpRepository;
 use App\Repositories\PatientRepository;
-// use App\Services\AI\OpenAIService;
-// use App\Services\WhatsApp\WhatsAppService;
 use App\Services\AI\ClaudeService;
 use App\Services\AI\OpenAIService;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\CloudApiWhatsAppService;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -29,7 +27,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(FollowUpRepositoryInterface::class, FollowUpRepository::class);
 
         // Bind AI and WhatsApp Services
-        $this->app->bind(WhatsAppServiceInterface::class, WhatsAppService::class);
+        $this->app->bind(WhatsAppServiceInterface::class, CloudApiWhatsAppService::class);
         $this->app->bind(AIServiceInterface::class, function () {
             $driver = config('services.ai.driver', 'claude');
 

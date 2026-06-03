@@ -22,10 +22,16 @@ return new class extends Migration
             $table->text('patient_reply')->nullable();
             $table->dateTime('reply_received_at')->nullable();
             $table->enum('status', [
-                'pending', 'sent', 'replied', 'escalated', 'missed',
+                'pending',
+                'sent',
+                'replied',
+                'escalated',
+                'missed',
             ])->default('pending');
             $table->enum('risk_level', [
-                'normal', 'warning', 'critical',
+                'normal',
+                'warning',
+                'critical',
             ])->default('normal');
             $table->text('ai_analysis')->nullable();
             $table->boolean('requires_doctor_review')->default(false);

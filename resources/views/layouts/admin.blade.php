@@ -7,15 +7,42 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
         body { font-family: 'Cairo', sans-serif; }
         [x-cloak] { display: none !important; }
+        .toast-enter { animation: toast-in 0.4s ease-out; }
+        @keyframes toast-in {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
     </style>
 </head>
 <body class="bg-gray-100 flex h-screen overflow-hidden">
 
+    {{-- Real-time Pending Doctors Polling --}}
+    <div x-data="pendingDoctorsPoller()" x-init="startPolling()" x-cloak>
+        {{-- Toast Notification --}}
+        <template x-if="showToast">
+            <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] toast-enter">
+                <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 min-w-[360px]">
+                    <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">طبيب جديد ينتظر الموافقة!</div>
+                        <div class="text-xs text-slate-300" x-text="toastDoctorName"></div>
+                    </div>
+                    <button @click="showToast = false" class="mr-auto text-slate-400 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+        </template>
+    </div>
+
     <!-- Sidebar -->
-    <aside class="w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col hidden md:flex">
+    <aside id="admin-sidebar" class="fixed inset-y-0 right-0 z-30 w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:static md:inset-auto translate-x-full">
         <div class="p-6 bg-slate-800 flex items-center gap-3">
             <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                 <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 00-2 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
@@ -31,6 +58,10 @@
             <a href="{{ route('admin.doctors.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('admin.doctors.*') ? 'bg-blue-600' : 'hover:bg-slate-800' }} transition-all">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                 <span>الأطباء</span>
+                {{-- Pending badge on sidebar --}}
+                <span x-data x-text="window._pendingCount || '{{ $pendingCount ?? 0 }}'"
+                      x-show="(window._pendingCount || {{ $pendingCount ?? 0 }}) > 0"
+                      class="mr-auto bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
             </a>
             <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-all opacity-50">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
@@ -49,12 +80,43 @@
         </div>
     </aside>
 
+    {{-- Overlay for mobile sidebar --}}
+    <div id="admin-sidebar-overlay" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden" onclick="toggleAdminSidebar()"></div>
+
     <!-- Main Content -->
     <main class="flex-1 flex flex-col overflow-hidden">
         <!-- Header -->
         <header class="bg-white border-b border-gray-200 p-4 flex justify-between items-center shadow-sm">
-            <h2 class="text-xl font-bold text-gray-800">{{ $title ?? 'لوحة التحكم' }}</h2>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAdminSidebar()" class="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600" id="admin-menu-toggle">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <h2 class="text-xl font-bold text-gray-800">{{ $title ?? 'لوحة التحكم' }}</h2>
+            </div>
             <div class="flex items-center gap-4">
+                {{-- Pending Doctors Notification Bell --}}
+                <div x-data="{ open: false }" class="relative">
+                    <button @click="open = !open" class="relative p-2 rounded-xl hover:bg-gray-100 transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        <span x-show="(window._pendingCount || {{ $pendingCount ?? 0 }}) > 0"
+                              x-text="window._pendingCount || '{{ $pendingCount ?? 0 }}'"
+                              class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center"></span>
+                    </button>
+
+                    <div x-show="open" @click.away="open = false" x-transition
+                         class="absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+                        <div class="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                            <span class="font-bold text-sm text-gray-800">طلبات تسجيل معلقة</span>
+                            <a href="{{ route('admin.dashboard') }}" class="text-blue-600 text-xs font-medium hover:underline">عرض الكل</a>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto divide-y divide-gray-50" id="pending-dropdown-list">
+                            <div class="p-4 text-center text-sm text-gray-400">
+                                يتم التحديث تلقائياً...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <span class="text-sm font-medium text-gray-500">مرحباً، {{ auth('admin')->user()->name }}</span>
                 <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center text-white font-bold">
                     A
@@ -74,5 +136,80 @@
             {{ $slot }}
         </div>
     </main>
+
+    {{-- Pending Doctors Polling Script --}}
+    <script>
+        window._pendingCount = {{ $pendingCount ?? 0 }};
+        window._previousPendingCount = window._pendingCount;
+
+        function pendingDoctorsPoller() {
+            return {
+                showToast: false,
+                toastDoctorName: '',
+                startPolling() {
+                    setInterval(() => this.fetchPending(), 15000);
+                },
+                async fetchPending() {
+                    try {
+                        const response = await fetch('{{ route("admin.doctors.pending.poll") }}', {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            }
+                        });
+                        const data = await response.json();
+
+                        // Update global count
+                        const oldCount = window._previousPendingCount;
+                        window._pendingCount = data.count;
+                        window._previousPendingCount = data.count;
+
+                        // Update all Alpine-reactive badge elements
+                        document.querySelectorAll('[x-text*="_pendingCount"]').forEach(el => {
+                            el.textContent = data.count;
+                            el.style.display = data.count > 0 ? '' : 'none';
+                        });
+                        document.querySelectorAll('[x-show*="_pendingCount"]').forEach(el => {
+                            el.style.display = data.count > 0 ? '' : 'none';
+                        });
+
+                        // Update dropdown list
+                        const dropdown = document.getElementById('pending-dropdown-list');
+                        if (dropdown && data.doctors.length > 0) {
+                            dropdown.innerHTML = data.doctors.slice(0, 5).map(doc => `
+                                <div class="p-3 hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center font-bold text-xs">${doc.name.charAt(0)}</div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="font-bold text-xs text-gray-900 truncate">${doc.name}</div>
+                                            <div class="text-[10px] text-gray-400">${doc.email} · ${doc.registered_at}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('');
+                        } else if (dropdown) {
+                            dropdown.innerHTML = '<div class="p-4 text-center text-sm text-gray-400">لا توجد طلبات معلقة</div>';
+                        }
+
+                        // Show toast if new doctor arrived
+                        if (data.count > oldCount && data.doctors.length > 0) {
+                            this.toastDoctorName = data.doctors[0].name + ' — ' + data.doctors[0].specialty;
+                            this.showToast = true;
+                            setTimeout(() => this.showToast = false, 6000);
+                        }
+                    } catch (e) {
+                        console.error('Polling error:', e);
+                    }
+                }
+            };
+        }
+
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('admin-sidebar');
+            const overlay = document.getElementById('admin-sidebar-overlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+    </script>
 </body>
 </html>

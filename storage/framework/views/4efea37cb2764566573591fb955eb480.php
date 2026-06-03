@@ -112,14 +112,14 @@ unset($__errorArgs, $__bag); ?>
                                 <span class="font-medium text-gray-700"><?php echo e($arDay); ?></span>
                             </label>
                             
-                            <div class="flex items-center gap-3 flex-1">
+                            <div class="flex flex-wrap items-center gap-3 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span class="text-sm text-gray-500">من</span>
-                                    <input type="time" name="working_hours[<?php echo e($key); ?>][open]" value="<?php echo e($dayData['open']); ?>" class="form-input py-1.5 w-32" dir="ltr">
+                                    <input type="time" name="working_hours[<?php echo e($key); ?>][open]" value="<?php echo e($dayData['open']); ?>" class="form-input py-1.5 w-28" dir="ltr">
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-sm text-gray-500">إلى</span>
-                                    <input type="time" name="working_hours[<?php echo e($key); ?>][close]" value="<?php echo e($dayData['close']); ?>" class="form-input py-1.5 w-32" dir="ltr">
+                                    <input type="time" name="working_hours[<?php echo e($key); ?>][close]" value="<?php echo e($dayData['close']); ?>" class="form-input py-1.5 w-28" dir="ltr">
                                 </div>
                             </div>
                         </div>

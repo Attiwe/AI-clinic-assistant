@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use App\Traits\HasWorkingHours;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Branch extends Model
 {
     /** @use HasFactory<BranchFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasWorkingHours, SoftDeletes;
 
     protected $fillable = [
         'doctor_id',
@@ -45,7 +45,7 @@ class Branch extends Model
 
     public function doctor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'doctor_id');
+        return $this->belongsTo(Doctor::class, 'doctor_id');
     }
 
     public function patients(): HasMany
@@ -76,43 +76,5 @@ class Branch extends Model
     public function aiSummaries(): HasMany
     {
         return $this->hasMany(AiSummary::class);
-    }
-
-    // ──────────────────────────────────────────
-    // Working Hours Helpers
-    // ──────────────────────────────────────────
-
-    /**
-     * Check if this branch is currently open.
-     */
-    public function isOpenNow(): bool
-    {
-        $todayHours = $this->getTodayHours();
-
-        if (! $todayHours || ! ($todayHours['is_open'] ?? false)) {
-            return false;
-        }
-
-        $now = Carbon::now();
-        $open = Carbon::parse($todayHours['open']);
-        $close = Carbon::parse($todayHours['close']);
-
-        return $now->between($open, $close);
-    }
-
-    /**
-     * Get today's working hours for this branch.
-     *
-     * @return array{open: string|null, close: string|null, is_open: bool}|null
-     */
-    public function getTodayHours(): ?array
-    {
-        if (! $this->working_hours) {
-            return null;
-        }
-
-        $dayName = strtolower(Carbon::now()->format('l'));
-
-        return $this->working_hours[$dayName] ?? null;
     }
 }
