@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\SpecialtyType;
 use App\Models\Branch;
 use App\Models\Doctor;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,7 +20,7 @@ class BranchFactory extends Factory
             'address' => fake()->address(),
             'phone' => '01'.fake()->numerify('#########'),
             'logo' => null,
-            'specialty' => fake()->randomElement(['طب الأسرة', 'طب الأطفال', 'قلب', 'عظام', 'جراحة']),
+            'specialty' => fake()->randomElement(array_column(SpecialtyType::cases(), 'value')),
             'working_hours' => null,
             'is_active' => true,
             'is_default' => false,
@@ -40,5 +41,21 @@ class BranchFactory extends Factory
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
+    }
+
+    /**
+     * Mark this branch as a dental specialty branch.
+     */
+    public function dental(): static
+    {
+        return $this->state(['specialty' => SpecialtyType::Dental->value]);
+    }
+
+    /**
+     * Mark this branch as a physiotherapy specialty branch.
+     */
+    public function physio(): static
+    {
+        return $this->state(['specialty' => SpecialtyType::Physiotherapy->value]);
     }
 }

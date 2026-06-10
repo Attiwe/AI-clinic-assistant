@@ -114,6 +114,12 @@ class CloudApiWhatsAppService implements WhatsAppServiceInterface
     protected function sendRequest(array $payload): array
     {
         if (empty($this->phoneNumberId) || empty($this->accessToken)) {
+            if (app()->isLocal()) {
+                Log::channel('whatsapp')->info('Local Mock: WhatsApp message skipped (missing credentials).', ['payload' => $payload]);
+
+                return ['mock' => true, 'message_id' => 'mock_'.time()];
+            }
+
             Log::channel('whatsapp')->error('Missing WhatsApp Cloud API credentials.', ['payload' => $payload]);
             throw new WhatsAppApiException('بيانات الاعتماد لخدمة واتساب Cloud API غير مكتملة.');
         }
@@ -146,6 +152,69 @@ class CloudApiWhatsAppService implements WhatsAppServiceInterface
         ]);
 
         return $response->json() ?? [];
+    }
+
+    public function sendImage(string $to, string $mediaIdOrUrl, bool $isId = true): array
+    {
+        $imagePayload = $isId
+            ? ['id' => $mediaIdOrUrl]
+            : ['link' => $mediaIdOrUrl];
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $this->formatPhone($to),
+            'type' => 'image',
+            'image' => $imagePayload,
+        ];
+
+        return $this->sendRequest($payload);
+    }
+
+    public function uploadMedia(string $filePath, string $mimeType): string
+    {
+        if (empty($this->phoneNumberId) || empty($this->accessToken)) {
+            if (app()->isLocal()) {
+                Log::channel('whatsapp')->info('Local Mock: WhatsApp media upload skipped (missing credentials).', ['file' => $filePath]);
+
+                return 'mock_media_id_'.time();
+            }
+
+            Log::channel('whatsapp')->error('Missing WhatsApp Cloud API credentials for media upload.');
+            throw new WhatsAppApiException('بيانات الاعتماد لخدمة واتساب Cloud API غير مكتملة.');
+        }
+
+        $url = rtrim($this->baseUrl, '/').'/'.$this->phoneNumberId.'/media';
+
+        $response = Http::withToken($this->accessToken)
+            ->timeout(30)
+            ->attach('file', file_get_contents($filePath), basename($filePath), [
+                'Content-Type' => $mimeType,
+            ])
+            ->post($url, [
+                'messaging_product' => 'whatsapp',
+                'type' => $mimeType,
+            ]);
+
+        if ($response->failed()) {
+            $errorData = $response->json() ?? ['body' => $response->body()];
+            Log::channel('whatsapp')->error('WhatsApp Cloud API media upload failed.', [
+                'url' => $url,
+                'response' => $errorData,
+                'status' => $response->status(),
+            ]);
+
+            throw new WhatsAppApiException(
+                'فشل رفع الصورة إلى خوادم واتساب عبر Cloud API.',
+                $response->status(),
+                null,
+                is_array($errorData) ? $errorData : []
+            );
+        }
+
+        $data = $response->json();
+
+        return $data['id'] ?? '';
     }
 
     protected function formatPhone(string $phone): string

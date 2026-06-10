@@ -6,7 +6,6 @@ use App\Contracts\Repositories\FollowUpRepositoryInterface;
 use App\Contracts\Services\AIServiceInterface;
 use App\DTOs\FollowUpDTO;
 use App\Models\FollowUp;
-use Illuminate\Support\Facades\DB;
 
 class FollowUpService
 {

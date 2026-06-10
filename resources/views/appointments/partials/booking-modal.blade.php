@@ -557,241 +557,251 @@ style="display: none;">
                     </div>
                 </form>
 
-            </div>   {{-- end modal body--}}         
-            <div class="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
-                {{-- Drawer Body - wider max-w-lg --}}
-                <div class="w-screen max-w-lg transform bg-white shadow-2xl transition-all duration-500 ease-in-out flex flex-col h-full rounded-r-none rounded-l-[2.5rem] border-l border-gray-100/80 overflow-hidden"
-                     x-show="showQuickAdd"
-                     x-transition:enter="transform transition ease-in-out duration-500"
-                     x-transition:enter-start="translate-x-full"
-                     x-transition:enter-end="translate-x-0"
-                     x-transition:leave="transform transition ease-in-out duration-500"
-                     x-transition:leave-start="translate-x-0"
-                     x-transition:leave-end="translate-x-full">
-                     
-                    {{-- Header with rich design --}}
-                    <div class="px-6 py-5 bg-gradient-to-l from-blue-50/60 via-blue-50/10 to-transparent border-b border-gray-100/60 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-lg shadow-blue-500/25 shrink-0">
-                                👤
-                            </div>
-                            <div>
-                                <h2 class="text-base font-bold text-gray-900" id="slide-over-title">تسجيل مريض جديد سريعاً</h2>
-                                <p class="text-[10px] text-gray-400 mt-1 font-semibold">إدخال البيانات الأساسية والسريرية بدقة لمزامنتها فورياً</p>
-                            </div>
-                        </div>
-                        <button type="button" @click="showQuickAdd = false" class="w-8 h-8 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                        </button>
-                    </div>
-
-                    {{-- Form Content - Scrollable --}}
-                    <div class="flex-1 overflow-y-auto px-6 py-6 space-y-6 text-right">
-                        
-                        {{-- 1. Name and Phone (Required) --}}
-                        <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-5 space-y-4 shadow-sm shadow-blue-900/[0.01]">
-                            <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
-                                <span class="text-base">📝</span>
-                                <span class="text-xs font-bold text-blue-900">البيانات الأساسية للمريض</span>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1.5">اسم المريض بالكامل *</label>
-                                <div class="relative flex items-center">
-                                    <input type="text" 
-                                           x-model="newPatientName" 
-                                           placeholder="اسم المريض بالكامل..." 
-                                           class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
-                                    <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">👤</span>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1.5">رقم الهاتف *</label>
-                                <div class="relative flex items-center">
-                                    <input type="text" 
-                                           x-model="newPatientPhone" 
-                                           placeholder="رقم الهاتف (مثل: 010...)..." 
-                                           class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm text-right"
-                                           dir="ltr">
-                                    <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">📞</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- 2. Age, Gender & Blood Type --}}
-                        <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-5 space-y-4 shadow-sm shadow-blue-900/[0.01]">
-                            <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
-                                <span class="text-base">🩺</span>
-                                <span class="text-xs font-bold text-blue-900">المعلومات الديموغرافية والطبية</span>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-gray-500 mb-1.5">العمر (سنوات)</label>
-                                    <div class="relative flex items-center">
-                                        <input type="number" 
-                                               x-model="newPatientAge" 
-                                               placeholder="مثال: 35..." 
-                                               class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
-                                        <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">📅</span>
-                                    </div>
-                                </div>
-                                
-                                <div>
-                                    <label class="block text-[10px] font-bold text-gray-500 mb-1.5">النوع *</label>
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <label class="relative flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-all duration-200 shadow-sm"
-                                               :class="newPatientGender === 'male' 
-                                                   ? 'border-blue-600 bg-blue-50/40 text-blue-900 shadow-md shadow-blue-600/5 ring-1 ring-blue-200' 
-                                                   : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'">
-                                            <input type="radio" x-model="newPatientGender" value="male" class="sr-only">
-                                            <span class="text-xs font-bold">ذكر 👨</span>
-                                        </label>
-                                        
-                                        <label class="relative flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-all duration-200 shadow-sm"
-                                               :class="newPatientGender === 'female' 
-                                                   ? 'border-blue-600 bg-blue-50/40 text-blue-900 shadow-md shadow-blue-600/5 ring-1 ring-blue-200' 
-                                                   : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'">
-                                            <input type="radio" x-model="newPatientGender" value="female" class="sr-only">
-                                            <span class="text-xs font-bold">أنثى 👩</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-2">
-                                <label class="block text-[10px] font-bold text-gray-500 mb-2">فصيلة الدم</label>
-                                <div class="grid grid-cols-4 gap-2">
-                                    <template x-for="bt in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']">
-                                        <button type="button" 
-                                                @click="newPatientBloodType = (newPatientBloodType === bt ? '' : bt)"
-                                                class="py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 shadow-sm active:scale-95"
-                                                :class="newPatientBloodType === bt 
-                                                    ? 'bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-500/20 scale-95 ring-2 ring-rose-100' 
-                                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'">
-                                            <span x-show="newPatientBloodType === bt" class="animate-pulse">🩸</span>
-                                            <span x-text="bt"></span>
-                                        </button>
-                                    </template>
-                                </div>
-                                <input type="hidden" x-model="newPatientBloodType">
-                            </div>
-                        </div>
-
-                        {{-- 3. Chronic Diseases & Allergies --}}
-                        <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-5 space-y-5 shadow-sm shadow-blue-900/[0.01]">
-                            <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
-                                <span class="text-base">📋</span>
-                                <span class="text-xs font-bold text-blue-900">الملف الصحي والتحذيرات الطبية</span>
-                            </div>
-
-                            <div class="space-y-4">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-gray-600 mb-1.5">الأمراض المزمنة (مفصولة بفاصلة ,)</label>
-                                    <textarea x-model="newPatientChronicDiseases" 
-                                              rows="2"
-                                              placeholder="مثال: ضغط الدم, السكري..." 
-                                              class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white placeholder-gray-400/80 text-right font-semibold text-gray-800 shadow-sm"></textarea>
-                                    
-                                    <div class="mt-2.5">
-                                        <span class="text-[9px] text-gray-400 block mb-1.5 font-bold">أمثلة شائعة (اضغط للإضافة / الإلغاء السريع):</span>
-                                        <div class="flex flex-wrap gap-1.5">
-                                            <template x-for="preset in [
-                                                { label: '🩺 ضغط الدم', value: 'ضغط الدم' },
-                                                { label: '🍬 السكري', value: 'السكري' },
-                                                { label: '🫁 الربو', value: 'الربو' },
-                                                { label: '🫀 القلب', value: 'أمراض القلب' },
-                                                { label: '🧠 الصرع', value: 'الصرع' },
-                                                { label: '📉 الغدة الدرقية', value: 'الغدة الدرقية' },
-                                                { label: '🧬 الكوليسترول', value: 'الكوليسترول' }
-                                            ]">
-                                                <button type="button" 
-                                                        @click="togglePreset('chronic', preset.value)"
-                                                        class="px-2.5 py-1.5 rounded-full text-[10px] font-semibold transition-all border cursor-pointer active:scale-95 flex items-center gap-1 shadow-sm"
-                                                        :class="isPresetSelected('chronic', preset.value)
-                                                            ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/10'
-                                                            : 'bg-blue-50/40 border-blue-100/40 text-blue-600 hover:bg-blue-100/60'">
-                                                    <span x-text="preset.label"></span>
-                                                </button>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="pt-2">
-                                    <label class="block text-[10px] font-bold text-gray-600 mb-1.5">الحساسية المسبقة (مفصولة بفاصلة ,)</label>
-                                    <textarea x-model="newPatientAllergies" 
-                                              rows="2"
-                                              placeholder="مثال: حساسية البنسلين, حساسية الألبان..." 
-                                              class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white placeholder-gray-400/80 text-right font-semibold text-gray-800 shadow-sm"></textarea>
-                                    
-                                    <div class="mt-2.5">
-                                        <span class="text-[9px] text-gray-400 block mb-1.5 font-bold">حساسية شائعة (اضغط للإضافة / الإلغاء السريع):</span>
-                                        <div class="flex flex-wrap gap-1.5">
-                                            <template x-for="preset in [
-                                                { label: '💊 البنسلين', value: 'حساسية البنسلين' },
-                                                { label: '🥜 الفول السوداني', value: 'حساسية الفول السوداني' },
-                                                { label: '🌾 الجلوتين', value: 'حساسية الجلوتين' },
-                                                { label: '🥚 البيض', value: 'حساسية البيض' },
-                                                { label: '🥛 الألبان', value: 'حساسية الألبان' },
-                                                { label: '🐝 الحشرات', value: 'حساسية لدغات الحشرات' },
-                                                { label: '🍊 الموالح', value: 'حساسية الفواكه الحمضية' }
-                                            ]">
-                                                <button type="button" 
-                                                        @click="togglePreset('allergy', preset.value)"
-                                                        class="px-2.5 py-1.5 rounded-full text-[10px] font-semibold transition-all border cursor-pointer active:scale-95 flex items-center gap-1 shadow-sm"
-                                                        :class="isPresetSelected('allergy', preset.value)
-                                                            ? 'bg-amber-600 border-amber-600 text-white shadow-md shadow-amber-600/10'
-                                                            : 'bg-amber-50/40 border-amber-100/40 text-amber-600 hover:bg-amber-100/60'">
-                                                    <span x-text="preset.label"></span>
-                                                </button>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Alert messages with slide animation --}}
-                        <div x-show="quickAddError" 
-                             x-text="quickAddError" 
-                             x-transition:enter="transition ease-out duration-300"
-                             x-transition:enter-start="opacity-0 -translate-y-2"
-                             x-transition:enter-end="opacity-100 translate-y-0"
-                             class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-100 rounded-2xl p-4 shadow-sm shadow-rose-900/[0.01]" 
-                             style="display: none;"></div>
-                        
-                        <div x-show="quickAddSuccessMsg" 
-                             x-text="quickAddSuccessMsg" 
-                             x-transition:enter="transition ease-out duration-300"
-                             x-transition:enter-start="opacity-0 -translate-y-2"
-                             x-transition:enter-end="opacity-100 translate-y-0"
-                             class="text-xs text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 rounded-2xl p-4 shadow-sm shadow-emerald-900/[0.01]" 
-                             style="display: none;"></div>
-
-                    </div>
-
-                    {{-- Footer / Actions with solid backdrop --}}
-                    <div class="px-6 py-4 bg-gray-50/80 backdrop-blur-md border-t border-gray-100 flex justify-end gap-2 shrink-0">
-                        <button type="button" 
-                                @click="showQuickAdd = false" 
-                                class="px-5 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-gray-600 border border-gray-200/60 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95">
-                            إلغاء
-                        </button>
-                        <button type="button" 
-                                @click="submitQuickPatient()" 
-                                :disabled="isSavingPatient"
-                                class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/15 hover:shadow-lg transition-all cursor-pointer flex items-center gap-2 active:scale-95">
-                            <template x-if="isSavingPatient">
-                                <span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            </template>
-                            <span>تسجيل المريض وحفظه 👤</span>
-                        </button>
-                    </div>
-
-                </div>
-            </div>
+            </div>   {{-- end modal body--}}
         </div>
+    </div>
+
+    {{-- Quick Add Patient Drawer (Moved outside the scrollable/flex wrapper to fix positioning & layout issues) --}}
+    <div class="fixed inset-y-0 right-0 flex max-w-full z-50"
+         x-show="showQuickAdd"
+         style="display: none;"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:leave="transition ease-in duration-200">
+         
+         {{-- Mobile Backdrop Overlay --}}
+         <div class="fixed inset-0 bg-black/30 backdrop-blur-xs lg:hidden" @click="showQuickAdd = false"></div>
+
+         {{-- Drawer Body - wider max-w-lg --}}
+         <div class="relative w-screen max-w-lg transform bg-white shadow-2xl transition-all duration-500 ease-in-out flex flex-col h-full rounded-r-none rounded-l-[2.5rem] border-l border-gray-100/80 overflow-hidden"
+              x-show="showQuickAdd"
+              x-transition:enter="transform transition ease-in-out duration-500"
+              x-transition:enter-start="translate-x-full"
+              x-transition:enter-end="translate-x-0"
+              x-transition:leave="transform transition ease-in-out duration-500"
+              x-transition:leave-start="translate-x-0"
+              x-transition:leave-end="translate-x-full">
+              
+             {{-- Header with rich design --}}
+             <div class="px-6 py-5 bg-gradient-to-l from-blue-50/60 via-blue-50/10 to-transparent border-b border-gray-100/60 flex items-center justify-between shrink-0">
+                 <div class="flex items-center gap-3">
+                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-lg shadow-blue-500/25 shrink-0">
+                         👤
+                     </div>
+                     <div>
+                         <h2 class="text-base font-bold text-gray-900" id="slide-over-title">تسجيل مريض جديد سريعاً</h2>
+                         <p class="text-[10px] text-gray-400 mt-1 font-semibold">إدخال البيانات الأساسية والسريرية بدقة لمزامنتها فورياً</p>
+                     </div>
+                 </div>
+                 <button type="button" @click="showQuickAdd = false" class="w-8 h-8 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 cursor-pointer">
+                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                 </button>
+             </div>
+
+             {{-- Form Content - Scrollable --}}
+             <div class="flex-1 overflow-y-auto px-4 py-6 sm:px-6 space-y-6 text-right">
+                 
+                 {{-- 1. Name and Phone (Required) --}}
+                 <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-4 sm:p-5 space-y-4 shadow-sm shadow-blue-900/[0.01]">
+                     <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
+                         <span class="text-base">📝</span>
+                         <span class="text-xs font-bold text-blue-900">البيانات الأساسية للمريض</span>
+                     </div>
+                     
+                     <div>
+                         <label class="block text-[10px] font-bold text-gray-500 mb-1.5">اسم المريض بالكامل *</label>
+                         <div class="relative flex items-center">
+                             <input type="text" 
+                                    x-model="newPatientName" 
+                                    placeholder="اسم المريض بالكامل..." 
+                                    class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
+                             <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">👤</span>
+                         </div>
+                     </div>
+
+                     <div>
+                         <label class="block text-[10px] font-bold text-gray-500 mb-1.5">رقم الهاتف *</label>
+                         <div class="relative flex items-center">
+                             <input type="text" 
+                                    x-model="newPatientPhone" 
+                                    placeholder="رقم الهاتف (مثل: 010...)..." 
+                                    class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm text-right"
+                                    dir="ltr">
+                             <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">📞</span>
+                         </div>
+                     </div>
+                 </div>
+
+                 {{-- 2. Age, Gender & Blood Type --}}
+                 <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-4 sm:p-5 space-y-4 shadow-sm shadow-blue-900/[0.01]">
+                     <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
+                         <span class="text-base">🩺</span>
+                         <span class="text-xs font-bold text-blue-900">المعلومات الديموغرافية والطبية</span>
+                     </div>
+
+                     <div class="grid grid-cols-2 gap-4">
+                         <div>
+                             <label class="block text-[10px] font-bold text-gray-500 mb-1.5">العمر (سنوات)</label>
+                             <div class="relative flex items-center">
+                                 <input type="number" 
+                                        x-model="newPatientAge" 
+                                        placeholder="مثال: 35..." 
+                                        class="w-full rounded-xl border border-gray-200/80 pr-10 pl-4 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
+                                 <span class="absolute right-3.5 text-gray-400 text-sm pointer-events-none">📅</span>
+                             </div>
+                         </div>
+                         
+                         <div>
+                             <label class="block text-[10px] font-bold text-gray-500 mb-1.5">النوع *</label>
+                             <div class="grid grid-cols-2 gap-2">
+                                 <label class="relative flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-all duration-200 shadow-sm"
+                                        :class="newPatientGender === 'male' 
+                                            ? 'border-blue-600 bg-blue-50/40 text-blue-900 shadow-md shadow-blue-600/5 ring-1 ring-blue-200' 
+                                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'">
+                                     <input type="radio" x-model="newPatientGender" value="male" class="sr-only">
+                                     <span class="text-xs font-bold">ذكر 👨</span>
+                                 </label>
+                                 
+                                 <label class="relative flex items-center justify-center gap-1.5 py-2.5 rounded-xl border cursor-pointer transition-all duration-200 shadow-sm"
+                                        :class="newPatientGender === 'female' 
+                                            ? 'border-blue-600 bg-blue-50/40 text-blue-900 shadow-md shadow-blue-600/5 ring-1 ring-blue-200' 
+                                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'">
+                                     <input type="radio" x-model="newPatientGender" value="female" class="sr-only">
+                                     <span class="text-xs font-bold">أنثى 👩</span>
+                                 </label>
+                             </div>
+                         </div>
+                     </div>
+
+                     <div class="pt-2">
+                         <label class="block text-[10px] font-bold text-gray-500 mb-2">فصيلة الدم</label>
+                         <div class="grid grid-cols-4 gap-2">
+                             <template x-for="bt in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']">
+                                 <button type="button" 
+                                         @click="newPatientBloodType = (newPatientBloodType === bt ? '' : bt)"
+                                         class="py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 shadow-sm active:scale-95"
+                                         :class="newPatientBloodType === bt 
+                                             ? 'bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-500/20 scale-95 ring-2 ring-rose-100' 
+                                             : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'">
+                                     <span x-show="newPatientBloodType === bt" class="animate-pulse">🩸</span>
+                                     <span x-text="bt"></span>
+                                 </button>
+                             </template>
+                         </div>
+                         <input type="hidden" x-model="newPatientBloodType">
+                     </div>
+                 </div>
+
+                 {{-- 3. Chronic Diseases & Allergies --}}
+                 <div class="bg-blue-50/10 border border-blue-100/25 rounded-3xl p-4 sm:p-5 space-y-5 shadow-sm shadow-blue-900/[0.01]">
+                     <div class="flex items-center gap-2 pb-2 border-b border-blue-100/30">
+                         <span class="text-base">📋</span>
+                         <span class="text-xs font-bold text-blue-900">الملف الصحي والتحذيرات الطبية</span>
+                     </div>
+
+                     <div class="space-y-4">
+                         <div>
+                             <label class="block text-[10px] font-bold text-gray-600 mb-1.5">الأمراض المزمنة (مفصولة بفاصلة ,)</label>
+                             <textarea x-model="newPatientChronicDiseases" 
+                                       rows="2"
+                                       placeholder="مثال: ضغط الدم, السكري..." 
+                                       class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white placeholder-gray-400/80 text-right font-semibold text-gray-800 shadow-sm"></textarea>
+                             
+                             <div class="mt-2.5">
+                                 <span class="text-[9px] text-gray-400 block mb-1.5 font-bold">أمثلة شائعة (اضغط للإضافة / الإلغاء السريع):</span>
+                                 <div class="flex flex-wrap gap-1.5">
+                                     <template x-for="preset in [
+                                         { label: '🩺 ضغط الدم', value: 'ضغط الدم' },
+                                         { label: '🍬 السكري', value: 'السكري' },
+                                         { label: '🫁 الربو', value: 'الربو' },
+                                         { label: '🫀 القلب', value: 'أمراض القلب' },
+                                         { label: '🧠 الصرع', value: 'الصرع' },
+                                         { label: '📉 الغدة الدرقية', value: 'الغدة الدرقية' },
+                                         { label: '🧬 الكوليسترول', value: 'الكوليسترول' }
+                                     ]">
+                                         <button type="button" 
+                                                 @click="togglePreset('chronic', preset.value)"
+                                                 class="px-2.5 py-1.5 rounded-full text-[10px] font-semibold transition-all border cursor-pointer active:scale-95 flex items-center gap-1 shadow-sm"
+                                                 :class="isPresetSelected('chronic', preset.value)
+                                                     ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/10'
+                                                     : 'bg-blue-50/40 border-blue-100/40 text-blue-600 hover:bg-blue-100/60'">
+                                             <span x-text="preset.label"></span>
+                                         </button>
+                                     </template>
+                                 </div>
+                             </div>
+                         </div>
+
+                         <div class="pt-2">
+                             <label class="block text-[10px] font-bold text-gray-600 mb-1.5">الحساسية المسبقة (مفصولة بفاصلة ,)</label>
+                             <textarea x-model="newPatientAllergies" 
+                                       rows="2"
+                                       placeholder="مثال: حساسية البنسلين, حساسية الألبان..." 
+                                       class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all bg-white placeholder-gray-400/80 text-right font-semibold text-gray-800 shadow-sm"></textarea>
+                             
+                             <div class="mt-2.5">
+                                 <span class="text-[9px] text-gray-400 block mb-1.5 font-bold">حساسية شائعة (اضغط للإضافة / الإلغاء السريع):</span>
+                                 <div class="flex flex-wrap gap-1.5">
+                                     <template x-for="preset in [
+                                         { label: '💊 البنسلين', value: 'حساسية البنسلين' },
+                                         { label: '🥜 الفول السوداني', value: 'حساسية الفول السوداني' },
+                                         { label: '🌾 الجلوتين', value: 'حساسية الجلوتين' },
+                                         { label: '🥚 البيض', value: 'حساسية البيض' },
+                                         { label: '🥛 الألبان', value: 'حساسية الألبان' },
+                                         { label: '🐝 الحشرات', value: 'حساسية لدغات الحشرات' },
+                                         { label: '🍊 الموالح', value: 'حساسية الفواكه الحمضية' }
+                                     ]">
+                                         <button type="button" 
+                                                 @click="togglePreset('allergy', preset.value)"
+                                                 class="px-2.5 py-1.5 rounded-full text-[10px] font-semibold transition-all border cursor-pointer active:scale-95 flex items-center gap-1 shadow-sm"
+                                                 :class="isPresetSelected('allergy', preset.value)
+                                                     ? 'bg-amber-600 border-amber-600 text-white shadow-md shadow-amber-600/10'
+                                                     : 'bg-amber-50/40 border-amber-100/40 text-amber-600 hover:bg-amber-100/60'">
+                                             <span x-text="preset.label"></span>
+                                         </button>
+                                     </template>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+
+                 {{-- Alert messages with slide animation --}}
+                 <div x-show="quickAddError" 
+                      x-text="quickAddError" 
+                      x-transition:enter="transition ease-out duration-300"
+                      x-transition:enter-start="opacity-0 -translate-y-2"
+                      x-transition:enter-end="opacity-100 translate-y-0"
+                      class="text-xs text-rose-600 font-bold bg-rose-50 border border-rose-100 rounded-2xl p-4 shadow-sm shadow-rose-900/[0.01]" 
+                      style="display: none;"></div>
+                 
+                 <div x-show="quickAddSuccessMsg" 
+                      x-text="quickAddSuccessMsg" 
+                      x-transition:enter="transition ease-out duration-300"
+                      x-transition:enter-start="opacity-0 -translate-y-2"
+                      x-transition:enter-end="opacity-100 translate-y-0"
+                      class="text-xs text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 rounded-2xl p-4 shadow-sm shadow-emerald-900/[0.01]" 
+                      style="display: none;"></div>
+
+             </div>
+
+             {{-- Footer / Actions with solid backdrop --}}
+             <div class="px-6 py-4 bg-gray-50/80 backdrop-blur-md border-t border-gray-100 flex justify-end gap-2 shrink-0">
+                 <button type="button" 
+                         @click="showQuickAdd = false" 
+                         class="px-5 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-gray-600 border border-gray-200/60 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95">
+                     إلغاء
+                 </button>
+                 <button type="button" 
+                         @click="submitQuickPatient()" 
+                         :disabled="isSavingPatient"
+                         class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/15 hover:shadow-lg transition-all cursor-pointer flex items-center gap-2 active:scale-95">
+                     <template x-if="isSavingPatient">
+                         <span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                     </template>
+                     <span>تسجيل المريض وحفظه 👤</span>
+                 </button>
+             </div>
+
+         </div>
     </div>
 </div>

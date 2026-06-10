@@ -129,7 +129,7 @@
                         </div>
 
                         
-                        <div class="px-6 pb-6 pt-4 flex items-center justify-between gap-3 border-t border-gray-100/60">
+                        <div class="px-6 pb-6 pt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-gray-100/60">
                             
                             <div>
                                 <?php if($branch->is_default): ?>

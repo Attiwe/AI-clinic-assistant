@@ -26,14 +26,14 @@ class FollowUpFactory extends Factory
 
     public function pending(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'pending',
         ]);
     }
 
     public function needsReview(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'replied',
             'patient_reply' => 'أشعر بتحسن الحمد لله',
             'reply_received_at' => now(),

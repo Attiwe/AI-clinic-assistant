@@ -137,6 +137,7 @@ it('handles duplicate strategy correctly by skipping duplicates', function () {
         'doctor_id' => $this->doctor->id,
         'name' => 'أحمد علي',
         'phone' => '01012345678',
+        'age' => 30,
     ]);
 
     $csvContent = "الاسم,الهاتف,العمر\nأحمد علي,01012345678,35\n";

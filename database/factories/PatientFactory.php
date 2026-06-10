@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Doctor;
+use App\Models\Patient;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class PatientFactory extends Factory
 {
-    protected $model = \App\Models\Patient::class;
+    protected $model = Patient::class;
 
     public function definition(): array
     {

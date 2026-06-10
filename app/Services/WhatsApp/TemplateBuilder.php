@@ -15,7 +15,7 @@ class TemplateBuilder
                     ['type' => 'text', 'text' => $time],
                     ['type' => 'text', 'text' => $clinicName],
                 ],
-            ]
+            ],
         ];
     }
 
@@ -28,7 +28,7 @@ class TemplateBuilder
                     ['type' => 'text', 'text' => $patientName],
                     ['type' => 'text', 'text' => $doctorName],
                 ],
-            ]
+            ],
         ];
     }
 
@@ -42,7 +42,7 @@ class TemplateBuilder
                     ['type' => 'text', 'text' => $time],
                     ['type' => 'text', 'text' => $clinicName],
                 ],
-            ]
+            ],
         ];
     }
 }

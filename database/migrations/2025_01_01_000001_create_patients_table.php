@@ -20,13 +20,14 @@ return new class extends Migration
             $table->enum('gender', ['male', 'female'])->nullable();
             $table->enum('blood_type', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])->nullable();
             $table->string('national_id', 14)->nullable();
-            $table->string('address')->nullable();
+            $table->string('address');
             $table->string('emergency_contact_name')->nullable();
             $table->string('emergency_contact_phone', 20)->nullable();
             $table->text('notes')->nullable();
             $table->date('last_visit_date')->nullable();
             $table->boolean('is_flagged')->default(false);
             $table->string('flag_reason')->nullable();
+            $table->string('location')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

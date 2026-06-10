@@ -82,8 +82,7 @@ class OpenAIService implements AIServiceInterface
     {
         $apiKey = $doctor->openai_api_key ?? config('services.ai.api_key');
 
-        // Fetch comprehensive data
-        $patient->load(['medicalInfo', 'conditions', 'prescriptions']);
+        $patient->load(['medicalInfo', 'conditions', 'prescriptions', 'radiologies', 'physioSessions', 'nutritionSessions']);
         $patientData = $this->buildPatientData($patient);
 
         $prompt = AIPromptBuilder::buildDoctorReviewPrompt($patientData);
@@ -146,6 +145,7 @@ class OpenAIService implements AIServiceInterface
 
     /**
      * Build comprehensive patient data array for AI prompts.
+     * Includes specialty-specific data (dental, physio, nutrition) and radiology.
      *
      * @return array<string, mixed>
      */
@@ -153,24 +153,94 @@ class OpenAIService implements AIServiceInterface
     {
         $medicalInfo = $patient->medicalInfo;
 
-        return [
+        $data = [
             'name' => $patient->name,
             'age' => $patient->age,
             'gender' => $patient->gender,
             'blood_type' => $patient->blood_type,
+
+            // Core medical history
             'chronic_diseases' => $medicalInfo?->chronic_diseases ?? [],
             'allergies' => $medicalInfo?->allergies ?? [],
             'current_medications' => $medicalInfo?->current_medications ?? [],
             'previous_surgeries' => $medicalInfo?->previous_surgeries ?? [],
             'medical_conditions' => $medicalInfo?->medical_conditions ?? [],
             'family_medical_history' => $medicalInfo?->family_medical_history ?? '',
+
+            // Lifestyle
+            'smoking_status' => $medicalInfo?->smoking_status,
+            'exercise_frequency' => $medicalInfo?->exercise_frequency,
+            'alcohol_use' => $medicalInfo?->alcohol_use,
+
+            // Conditions tags
             'conditions' => $patient->conditions->pluck('value', 'type')->toArray(),
+
+            // Recent prescriptions
             'recent_prescriptions' => $patient->prescriptions()
                 ->latest()
                 ->take(20)
                 ->get(['medication_name', 'dosage', 'frequency', 'prescription_date'])
                 ->toArray(),
+
+            // Radiology summaries
+            'recent_radiologies' => $patient->radiologies()
+                ->latest('radiology_date')
+                ->take(5)
+                ->get(['type', 'title', 'result', 'status', 'radiology_date'])
+                ->toArray(),
         ];
+
+        // 🦷 Dental history
+        if (! empty($medicalInfo?->dental_history)) {
+            $data['dental_history'] = $medicalInfo->dental_history;
+        }
+
+        // 🏋️ Physiotherapy history
+        if (! empty($medicalInfo?->physio_chief_complaint)) {
+            $data['physio_history'] = [
+                'chief_complaint' => $medicalInfo->physio_chief_complaint,
+                'injury_date' => $medicalInfo->physio_injury_date?->format('Y-m-d'),
+                'previous_treatments' => $medicalInfo->physio_previous_treatments,
+            ];
+        }
+
+        // Physio sessions trend
+        $physioSessions = $patient->physioSessions ?? collect();
+        if ($physioSessions->isNotEmpty()) {
+            $lastSession = $physioSessions->last();
+            $data['physio_sessions_summary'] = [
+                'total_sessions' => $physioSessions->count(),
+                'latest_pain_scale' => $lastSession->pain_scale,
+                'latest_progress' => $lastSession->patient_progress,
+                'latest_goals' => $lastSession->goals,
+            ];
+        }
+
+        // 🥗 Nutrition history
+        if (! empty($medicalInfo?->nutrition_goal)) {
+            $data['nutrition_history'] = [
+                'goal' => $medicalInfo->nutrition_goal,
+                'dietary_restrictions' => $medicalInfo->nutrition_dietary_restrictions ?? [],
+                'food_allergies' => $medicalInfo->nutrition_food_allergies ?? [],
+            ];
+        }
+
+        // Nutrition sessions trend
+        $nutritionSessions = $patient->nutritionSessions ?? collect();
+        if ($nutritionSessions->isNotEmpty()) {
+            $firstSession = $nutritionSessions->first();
+            $lastSession = $nutritionSessions->last();
+            $data['nutrition_sessions_summary'] = [
+                'total_sessions' => $nutritionSessions->count(),
+                'starting_weight' => $firstSession->weight,
+                'latest_weight' => $lastSession->weight,
+                'latest_bmi' => $lastSession->bmi,
+                'bmi_status' => $lastSession->bmi_status,
+                'latest_goals' => $lastSession->goals,
+            ];
+        }
+
+        return $data;
     }
 
     protected function sendRequest(string $apiKey, array $payload): string

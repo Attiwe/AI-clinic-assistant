@@ -117,7 +117,7 @@
                         </div>
 
                         {{-- Card Actions --}}
-                        <div class="px-6 pb-6 pt-4 flex items-center justify-between gap-3 border-t border-gray-100/60">
+                        <div class="px-6 pb-6 pt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-gray-100/60">
                             {{-- Right action: Default indicator or Switch Branch Button --}}
                             <div>
                                 @if($branch->is_default)

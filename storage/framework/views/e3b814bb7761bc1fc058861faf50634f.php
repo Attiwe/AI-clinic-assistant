@@ -55,15 +55,15 @@
             
             <header class="sticky top-0 z-10 bg-white/70 backdrop-blur-md border-b border-gray-200/80">
                 <div class="flex items-center justify-between px-4 lg:px-8 py-3">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 sm:gap-3">
                         <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-gray-100" id="menu-toggle">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
-                        <h2 class="text-lg font-semibold text-gray-800"><?php echo e($header ?? 'لوحة التحكم'); ?></h2>
+                        <h2 class="text-sm sm:text-lg font-semibold text-gray-800 truncate max-w-[150px] sm:max-w-none" title="<?php echo e(strip_tags($header ?? 'لوحة التحكم')); ?>"><?php echo e($header ?? 'لوحة التحكم'); ?></h2>
                     </div>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-1.5 sm:gap-4">
                         
                         <div class="relative" id="pharmacy-notification-bell">
                             <a href="<?php echo e(route('pharmacy.notifications')); ?>" class="p-2 rounded-lg hover:bg-gray-100 relative inline-flex items-center text-gray-500 hover:text-gray-900 transition-colors" id="pharmacy-notifications-btn">

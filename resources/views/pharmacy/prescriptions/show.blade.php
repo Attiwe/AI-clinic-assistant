@@ -3,8 +3,8 @@
 
     <div class="max-w-4xl mx-auto space-y-6">
         {{-- Navigation & Actions --}}
-        <div class="flex items-center justify-between">
-            <a href="{{ route('pharmacy.dashboard') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition-colors">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <a href="{{ route('pharmacy.dashboard') }}" class="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition-colors">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7 7l-7-7 7-7" />
                 </svg>
@@ -12,9 +12,9 @@
             </a>
             
             @if($prescription->pivot->status !== 'completed')
-            <form method="POST" action="{{ route('pharmacy.prescriptions.complete', $prescription->id) }}">
+            <form method="POST" action="{{ route('pharmacy.prescriptions.complete', $prescription->id) }}" class="w-full sm:w-auto">
                 @csrf
-                <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl shadow-lg shadow-emerald-600/20 transition-all duration-200">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl shadow-lg shadow-emerald-600/20 transition-all duration-200">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
@@ -22,7 +22,7 @@
                 </button>
             </form>
             @else
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+            <span class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
                 <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>

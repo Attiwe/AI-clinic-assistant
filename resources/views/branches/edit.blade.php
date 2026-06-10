@@ -28,8 +28,15 @@
                     {{-- Specialty --}}
                     <div>
                         <label for="specialty" class="form-label font-bold text-gray-800">التخصص الطبي</label>
-                        <input type="text" id="specialty" name="specialty" value="{{ old('specialty', $branch->specialty) }}"
-                               class="form-input">
+                        <select id="specialty" name="specialty" class="form-input">
+                            <option value="">— اختر التخصص —</option>
+                            @foreach(\App\Enums\SpecialtyType::cases() as $spec)
+                                <option value="{{ $spec->value }}"
+                                    {{ old('specialty', $branch->specialty?->value) === $spec->value ? 'selected' : '' }}>
+                                    {{ $spec->icon() }} {{ $spec->label() }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     {{-- Phone --}}
@@ -165,13 +172,13 @@
                 </div>
 
                 {{-- Actions --}}
-                <div class="flex items-center justify-between pt-4 border-t border-gray-55">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-55">
                     <a href="{{ route('branches.index') }}"
-                       class="px-4 py-2.5 text-sm text-gray-400 hover:text-gray-700 font-bold transition-colors">
+                       class="w-full sm:w-auto px-4 py-2.5 text-center text-sm text-gray-400 hover:text-gray-700 font-bold transition-colors">
                         إلغاء
                     </a>
                     <button type="submit"
-                            class="btn btn-primary rounded-xl px-6 py-2.5 font-bold cursor-pointer"
+                            class="w-full sm:w-auto btn btn-primary rounded-xl px-6 py-2.5 font-bold cursor-pointer text-center"
                             id="update-branch-btn">
                         حفظ التغييرات
                     </button>

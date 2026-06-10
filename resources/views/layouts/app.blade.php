@@ -145,7 +145,7 @@
                     <div class="loading-bar-inner"></div>
                 </div>
                 <div class="flex items-center justify-between px-4 lg:px-8 py-3">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 sm:gap-3">
                         <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-gray-100"
                             id="menu-toggle">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,9 +153,9 @@
                                     d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
-                        <h2 class="text-lg font-semibold text-gray-800">{{ $header ?? 'لوحة التحكم' }}</h2>
+                        <h2 class="text-sm sm:text-lg font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-none" title="{{ strip_tags($header ?? 'لوحة التحكم') }}">{{ $header ?? 'لوحة التحكم' }}</h2>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 sm:gap-3">
                         {{-- Notifications --}}
                         <div class="relative" id="notification-bell">
                             <a href="{{ route('notifications.index') }}"
@@ -181,7 +181,7 @@
                         @if($allBranches->count() > 0)
                             <div class="relative" x-data="{ open: false }" id="branch-switcher">
                                 <button @click="open = !open" @click.outside="open = false"
-                                    class="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
+                                    class="flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
                                     id="branch-switcher-btn">
                                     {{-- Branch Icon --}}
                                     @if($activeBranch && $activeBranch->logo)
@@ -284,10 +284,10 @@
                         @endif
 
                         {{-- Doctor Name --}}
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
                                 <span
-                                    class="text-sm font-bold text-blue-600">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                                    class="text-xs sm:text-sm font-bold text-blue-600">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
                             </div>
                             <span
                                 class="text-sm font-medium text-gray-700 hidden sm:block">{{ auth()->user()->name }}</span>

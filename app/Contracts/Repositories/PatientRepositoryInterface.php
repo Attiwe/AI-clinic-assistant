@@ -10,9 +10,9 @@ interface PatientRepositoryInterface
 {
     public function findById(int $id): ?Patient;
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator;
+    public function paginateForDoctor(int $doctorId, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator;
 
-    public function searchForDoctor(int $doctorId, string $term, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator;
+    public function searchForDoctor(int $doctorId, string $term, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator;
 
     public function getFlaggedForDoctor(int $doctorId): LengthAwarePaginator;
 

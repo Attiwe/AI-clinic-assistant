@@ -9,12 +9,15 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DentalToothController;
 use App\Http\Controllers\DoctorPharmacyController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NutritionSessionController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\Pharmacy\PharmacyController;
+use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
@@ -210,6 +213,26 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::delete('/radiologies/{radiology}', [RadiologyController::class, 'destroy'])->name('radiologies.destroy');
         Route::get('/radiology-files/{radiologyFile}/download', [RadiologyController::class, 'download'])->name('radiology-files.download');
         Route::delete('/radiology-files/{radiologyFile}', [RadiologyController::class, 'deleteFile'])->name('radiology-files.destroy');
+
+        // Dental (أسنان)
+        Route::get('/patients/{patient}/dental-chart', [DentalToothController::class, 'chart'])->name('dental.chart');
+        Route::post('/patients/{patient}/dental-teeth/upsert', [DentalToothController::class, 'upsert'])->name('dental.teeth.upsert');
+        Route::post('/patients/{patient}/dental-teeth/reset', [DentalToothController::class, 'reset'])->name('dental.teeth.reset');
+
+        // Physiotherapy (علاج طبيعي)
+        Route::get('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'index'])->name('physio.sessions.index');
+        Route::get('/patients/{patient}/physio-sessions/create', [PhysioSessionController::class, 'create'])->name('physio.sessions.create');
+        Route::post('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'store'])->name('physio.sessions.store');
+        Route::get('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'show'])->name('physio.sessions.show');
+        Route::delete('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'destroy'])->name('physio.sessions.destroy');
+
+        // Nutrition (تغذية علاجية)
+        Route::get('/patients/{patient}/nutrition-sessions', [NutritionSessionController::class, 'index'])->name('nutrition.sessions.index');
+        Route::get('/patients/{patient}/nutrition-sessions/create', [NutritionSessionController::class, 'create'])->name('nutrition.sessions.create');
+        Route::post('/patients/{patient}/nutrition-sessions', [NutritionSessionController::class, 'store'])->name('nutrition.sessions.store');
+        Route::post('/patients/{patient}/nutrition-sessions/send-whatsapp', [NutritionSessionController::class, 'sendWhatsapp'])->name('nutrition.sessions.send_whatsapp');
+        Route::get('/patients/{patient}/nutrition-sessions/{session}', [NutritionSessionController::class, 'show'])->name('nutrition.sessions.show');
+        Route::delete('/patients/{patient}/nutrition-sessions/{session}', [NutritionSessionController::class, 'destroy'])->name('nutrition.sessions.destroy');
 
         // Notifications
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

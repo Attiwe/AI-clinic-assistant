@@ -121,15 +121,18 @@
                     <?php
                         $hasConditions = $patient->conditions && $patient->conditions->isNotEmpty();
                         $hasChronicDiseases = $patient->medicalInfo && !empty($patient->medicalInfo->chronic_diseases);
+                        $mi = $patient->medicalInfo;
+                        $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty;
                     ?>
 
+                    
                     <?php if($hasConditions || $hasChronicDiseases): ?>
                         <div>
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض
                                 المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
                                 <?php if($hasChronicDiseases): ?>
-                                    <?php $__currentLoopData = $patient->medicalInfo->chronic_diseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <?php $__currentLoopData = $mi->chronic_diseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                         <span
                                             class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
                                             <?php echo e($disease); ?>
@@ -150,12 +153,13 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php if($patient->medicalInfo && !empty($patient->medicalInfo->allergies)): ?>
+                    
+                    <?php if($mi && !empty($mi->allergies)): ?>
                         <div>
                             <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية
                                 المفرطة</span>
                             <div class="flex flex-wrap gap-2">
-                                <?php $__currentLoopData = $patient->medicalInfo->allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <?php $__currentLoopData = $mi->allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <span
                                         class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
                                         <?php echo e($allergy); ?>
@@ -166,11 +170,172 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php if(!$hasConditions && !$hasChronicDiseases && empty($patient->medicalInfo?->allergies)): ?>
+                    
+                    <?php if($mi && !empty($mi->current_medications)): ?>
+                        <div>
+                            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider block mb-2">💊 الأدوية الحالية</span>
+                            <div class="flex flex-wrap gap-2">
+                                <?php $__currentLoopData = $mi->current_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span class="bg-purple-50 border border-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded font-semibold shadow-sm"><?php echo e($med); ?></span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php if($mi && !empty($mi->previous_surgeries)): ?>
+                        <div>
+                            <span class="text-xs font-bold text-orange-600 uppercase tracking-wider block mb-2">🏥 عمليات سابقة</span>
+                            <div class="flex flex-wrap gap-2">
+                                <?php $__currentLoopData = $mi->previous_surgeries; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $surgery): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span class="bg-orange-50 border border-orange-100 text-orange-800 text-xs px-2.5 py-1 rounded shadow-sm"><?php echo e($surgery); ?></span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php if($mi && !empty($mi->family_medical_history)): ?>
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">👨‍👩‍👧 التاريخ العائلي</span>
+                            <p class="text-xs text-gray-700 bg-white border border-gray-100 rounded p-2 leading-relaxed"><?php echo e($mi->family_medical_history); ?></p>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php if($mi && ($mi->smoking_status || $mi->exercise_frequency)): ?>
+                        <div class="flex flex-wrap gap-3">
+                            <?php if($mi->smoking_status): ?>
+                                <?php
+                                    $smokingLabel = match($mi->smoking_status) {
+                                        'never' => ['label' => 'لا يدخن', 'class' => 'bg-green-50 text-green-700 border-green-100'],
+                                        'former' => ['label' => 'مدخن سابق', 'class' => 'bg-amber-50 text-amber-700 border-amber-100'],
+                                        'current' => ['label' => 'مدخن', 'class' => 'bg-red-50 text-red-700 border-red-100'],
+                                        default => ['label' => $mi->smoking_status, 'class' => 'bg-gray-50 text-gray-600 border-gray-100'],
+                                    };
+                                ?>
+                                <span class="text-xs px-2.5 py-1 rounded border font-semibold <?php echo e($smokingLabel['class']); ?>">🚬 <?php echo e($smokingLabel['label']); ?></span>
+                            <?php endif; ?>
+                            <?php if($mi->exercise_frequency): ?>
+                                <?php
+                                    $exerciseLabel = match($mi->exercise_frequency) {
+                                        'none' => 'لا يمارس رياضة',
+                                        'light' => 'رياضة خفيفة',
+                                        'moderate' => 'رياضة معتدلة',
+                                        'active' => 'نشيط جداً',
+                                        default => $mi->exercise_frequency,
+                                    };
+                                ?>
+                                <span class="text-xs px-2.5 py-1 rounded border bg-sky-50 text-sky-700 border-sky-100 font-semibold">🏃 <?php echo e($exerciseLabel); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php if($currentBranchSpecialty?->isDental() && $mi && !empty($mi->dental_history)): ?>
+                        <?php
+                            $dentalLabels = [
+                                'restorations'     => ['label' => 'حشوات',           'icon' => '🦷'],
+                                'extraction'       => ['label' => 'خلع أسنان',        'icon' => '🔧'],
+                                'root_canal'       => ['label' => 'علاج عصب',         'icon' => '💉'],
+                                'crown'            => ['label' => 'تاج / جسر',        'icon' => '👑'],
+                                'orthodontics'     => ['label' => 'تقويم أسنان',       'icon' => '😁'],
+                                'implant'          => ['label' => 'زراعة أسنان',       'icon' => '🔩'],
+                                'denture'          => ['label' => 'طقم أسنان',         'icon' => '🦷'],
+                                'gum_disease'      => ['label' => 'مرض اللثة',         'icon' => '🩸'],
+                                'sensitivity'      => ['label' => 'حساسية الأسنان',    'icon' => '❄️'],
+                                'grinding'         => ['label' => 'صرير الأسنان',      'icon' => '😬'],
+                                'wisdom_extracted' => ['label' => 'خلع ضرس العقل',    'icon' => '🦷'],
+                                'whitening'        => ['label' => 'تبييض الأسنان',     'icon' => '✨'],
+                            ];
+                        ?>
+                        <div class="pt-2 border-t border-sky-100">
+                            <span class="text-xs font-bold text-sky-600 uppercase tracking-wider block mb-2">🦷 التاريخ السني</span>
+                            <div class="flex flex-wrap gap-2">
+                                <?php $__currentLoopData = $mi->dental_history; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <?php if(isset($dentalLabels[$item])): ?>
+                                        <span class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm flex items-center gap-1">
+                                            <span><?php echo e($dentalLabels[$item]['icon']); ?></span>
+                                            <?php echo e($dentalLabels[$item]['label']); ?>
+
+                                        </span>
+                                    <?php elseif(!empty($item)): ?>
+                                        <span class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm"><?php echo e($item); ?></span>
+                                    <?php endif; ?>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+
+                    
+                    <?php if($currentBranchSpecialty?->isPhysio() && $mi && $mi->physio_chief_complaint): ?>
+                        <div class="pt-2 border-t border-emerald-100 space-y-2">
+                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">🏋️ التاريخ التأهيلي</span>
+                            <div class="bg-white border border-emerald-100 rounded p-3 text-xs space-y-1.5">
+                                <p><span class="font-bold text-gray-600">الشكوى الرئيسية: </span><span class="text-gray-800"><?php echo e($mi->physio_chief_complaint); ?></span></p>
+                                <?php if($mi->physio_injury_date): ?>
+                                    <p><span class="font-bold text-gray-600">تاريخ الإصابة: </span><span class="text-gray-800"><?php echo e($mi->physio_injury_date->format('Y-m-d')); ?></span></p>
+                                <?php endif; ?>
+                                <?php if($mi->physio_previous_treatments): ?>
+                                    <p><span class="font-bold text-gray-600">علاجات سابقة: </span><span class="text-gray-800"><?php echo e($mi->physio_previous_treatments); ?></span></p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php if($currentBranchSpecialty?->isNutrition() && $mi && $mi->nutrition_goal): ?>
+                        <?php
+                            $nutritionGoalLabel = match($mi->nutrition_goal) {
+                                'lose_weight' => 'خسارة الوزن',
+                                'gain_muscle' => 'بناء العضلات',
+                                'maintain' => 'الحفاظ على الوزن',
+                                'therapeutic' => 'تغذية علاجية',
+                                'other' => 'أخرى',
+                                default => $mi->nutrition_goal,
+                            };
+                        ?>
+                        <div class="pt-2 border-t border-lime-100 space-y-2">
+                            <span class="text-xs font-bold text-lime-700 uppercase tracking-wider block">🥗 الهدف التغذوي</span>
+                            <span class="inline-flex text-xs bg-lime-50 border border-lime-200 text-lime-800 px-3 py-1 rounded-full font-bold">🎯 <?php echo e($nutritionGoalLabel); ?></span>
+                            <?php if(!empty($mi->nutrition_dietary_restrictions)): ?>
+                                <div>
+                                    <span class="text-xs font-semibold text-gray-500 block mb-1">نظام غذائي مُقيَّد:</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <?php $__currentLoopData = $mi->nutrition_dietary_restrictions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <span class="text-xs bg-lime-50 border border-lime-100 text-lime-700 px-2 py-0.5 rounded"><?php echo e($r); ?></span>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            <?php if(!empty($mi->nutrition_food_allergies)): ?>
+                                <div>
+                                    <span class="text-xs font-semibold text-red-500 block mb-1">حساسية أطعمة:</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <?php $__currentLoopData = $mi->nutrition_food_allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $fa): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <span class="text-xs bg-red-50 border border-red-100 text-red-700 px-2 py-0.5 rounded font-bold"><?php echo e($fa); ?></span>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(!$hasConditions && !$hasChronicDiseases && empty($mi?->allergies) && empty($mi?->current_medications) && empty($mi?->previous_surgeries) && empty($mi?->family_medical_history)): ?>
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     <?php endif; ?>
                 </div>
+
+                
+                <div class="mt-4 pt-3 border-t border-blue-100">
+                    <a href="<?php echo e(route('patients.edit', $patient)); ?>"
+                        class="btn btn-secondary w-full text-xs font-bold py-2 text-center text-blue-700 border-blue-200 hover:bg-blue-100 flex items-center justify-center gap-1.5">
+                        ✏️ تعديل التاريخ المرضي
+                    </a>
+                </div>
             </div>
+
 
             <!-- Medications History -->
             <div class="card">
@@ -195,7 +360,7 @@
                 </div>
             </div>
 
-            <!-- Radiology & Lab Tests -->
+            
             <div class="card">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-2">
                     <span class="text-lg">🩻</span>
@@ -246,6 +411,165 @@
                     </a>
                 </div>
             </div>
+
+            
+            <?php $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty; ?>
+            <?php if($currentBranchSpecialty?->isDental()): ?>
+                <div class="card relative overflow-hidden bg-gradient-to-br from-sky-50/70 to-blue-50/30 border-sky-100/80 shadow-md shadow-sky-900/5 group hover:border-sky-300 transition-all duration-300 hover:shadow-lg">
+                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#0284c7 1px, transparent 1px); background-size: 10px 10px;"></div>
+                    
+                    <div class="flex items-center justify-between border-b border-sky-100/80 pb-3 mb-4 relative z-10">
+                        <h3 class="font-bold text-sky-950 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-sky-100/80 text-sky-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🦷</span>
+                            خريطة الأسنان الذكية
+                        </h3>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-sky-600 bg-sky-100/50 px-2 py-0.5 rounded-full">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-sky-500"></span>
+                            </span>
+                            نظام الأسنان
+                        </span>
+                    </div>
+                    
+                    <?php
+                        $dentalCount = $patient->dentalTeeth()->where('doctor_id', auth()->id())->count();
+                        $needsTreatment = $patient->dentalTeeth()->where('doctor_id', auth()->id())
+                            ->whereNotIn('condition', ['healthy','filled','crown','implant'])->count();
+                    ?>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
+                            <div class="text-2xl font-black text-sky-700"><?php echo e($dentalCount); ?></div>
+                            <div class="text-[10px] text-gray-500 font-bold mt-0.5">أسنان تم فحصها</div>
+                        </div>
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
+                            <div class="text-2xl font-black <?php echo e($needsTreatment > 0 ? 'text-rose-600 animate-pulse' : 'text-emerald-600'); ?>">
+                                <?php echo e($needsTreatment); ?>
+
+                            </div>
+                            <div class="text-[10px] text-gray-500 font-bold mt-0.5">تحتاج تدخل علاجي</div>
+                        </div>
+                    </div>
+                    
+                    <a href="<?php echo e(route('dental.chart', $patient)); ?>"
+                       class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all group-hover:-translate-y-0.5">
+                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
+                        </svg>
+                        فتح وفحص ملف الأسنان
+                    </a>
+                </div>
+            <?php endif; ?>
+
+            
+            <?php if($currentBranchSpecialty?->isPhysio()): ?>
+                <div class="card relative overflow-hidden bg-gradient-to-br from-emerald-50/70 to-teal-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
+                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#059669 1px, transparent 1px); background-size: 10px 10px;"></div>
+                    
+                    <div class="flex items-center justify-between border-b border-emerald-100/80 pb-3 mb-4 relative z-10">
+                        <h3 class="font-bold text-emerald-950 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🏋️</span>
+                            جلسات العلاج الطبيعي
+                        </h3>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                            </span>
+                            التعافي الحركي
+                        </span>
+                    </div>
+                    
+                    <?php
+                        $sessionCount = $patient->physioSessions()->where('doctor_id', auth()->id())->count();
+                        $lastSession = $patient->physioSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
+                    ?>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
+                            <div class="text-2xl font-black text-emerald-700"><?php echo e($sessionCount); ?></div>
+                            <div class="text-[10px] text-gray-500 font-bold mt-0.5">عدد الجلسات</div>
+                        </div>
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
+                            <?php if($lastSession?->pain_scale !== null): ?>
+                                <div class="text-2xl font-black <?php echo e($lastSession->pain_color); ?>"><?php echo e($lastSession->pain_scale); ?>/10</div>
+                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">آخر مؤشر ألم</div>
+                            <?php else: ?>
+                                <div class="text-2xl font-black text-gray-300">—</div>
+                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">لا قياسات بعد</div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2 relative z-10">
+                        <a href="<?php echo e(route('physio.sessions.index', $patient)); ?>"
+                           class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
+                           تاريخ الجلسات
+                        </a>
+                        <a href="<?php echo e(route('physio.sessions.create', $patient)); ?>"
+                           class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
+                           + جلسة جديدة
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            
+            <?php if($currentBranchSpecialty?->isNutrition()): ?>
+                <div class="card relative overflow-hidden bg-gradient-to-br from-lime-50/70 to-emerald-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
+                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#10b981 1px, transparent 1px); background-size: 10px 10px;"></div>
+                    
+                    <div class="flex items-center justify-between border-b border-emerald-100/80 pb-3 mb-4 relative z-10">
+                        <h3 class="font-bold text-emerald-950 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🥗</span>
+                            متابعة التغذية العلاجية
+                        </h3>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                            </span>
+                            تنسيق الجسم والوزن
+                        </span>
+                    </div>
+                    
+                    <?php
+                        $nutritionSessionCount = $patient->nutritionSessions()->where('doctor_id', auth()->id())->count();
+                        $lastNutritionSession = $patient->nutritionSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
+                    ?>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
+                            <div class="text-2xl font-black text-emerald-700"><?php echo e($nutritionSessionCount); ?></div>
+                            <div class="text-[10px] text-gray-500 font-bold mt-0.5">عدد الزيارات</div>
+                        </div>
+                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
+                            <?php if($lastNutritionSession?->weight !== null): ?>
+                                <div class="text-xl font-black text-emerald-700"><?php echo e($lastNutritionSession->weight); ?> <span class="text-[10px]">كجم</span></div>
+                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">الوزن الأخير (BMI: <?php echo e($lastNutritionSession->bmi ?? '—'); ?>)</div>
+                            <?php else: ?>
+                                <div class="text-2xl font-black text-gray-300">—</div>
+                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">لا قياسات بعد</div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2 relative z-10">
+                        <a href="<?php echo e(route('nutrition.sessions.index', $patient)); ?>"
+                           class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
+                           تاريخ المتابعة
+                        </a>
+                        <a href="<?php echo e(route('nutrition.sessions.create', $patient)); ?>"
+                           class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
+                           + جلسة جديدة
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
 
         </div>
 

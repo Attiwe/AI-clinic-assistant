@@ -222,7 +222,7 @@
     }" class="relative bg-white w-full max-w-4xl mx-auto rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right overflow-hidden">
         
         {{-- Header - Native Style --}}
-        <div class="mb-8 flex items-center justify-between pb-4 border-b border-gray-100/60">
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100/60">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-inner shrink-0">
                     📅
@@ -463,16 +463,16 @@
             </div>
 
             {{-- Action Buttons - Native Style --}}
-            <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+            <div class="pt-6 flex flex-col sm:flex-row justify-end gap-3 border-t border-gray-100 mt-6">
                 {{-- Cancel --}}
                 <a href="{{ route('appointments.index') }}" 
-                   class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all">
+                   class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     <span>إلغاء</span>
                 </a>
                 {{-- Submit --}}
                 <button type="submit" 
-                        class="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-indigo-600/15 hover:shadow-lg transition-all cursor-pointer">
+                        class="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-indigo-600/15 hover:shadow-lg transition-all cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4h.01M9 16h.01M15 16h.01M9 12h.01M15 12h.01" /></svg>
                     <span>حفظ وتأكيد الحجز</span>
                 </button>

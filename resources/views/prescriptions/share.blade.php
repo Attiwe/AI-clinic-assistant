@@ -215,8 +215,8 @@
         @endif
     </div>
 
-    <!-- Include html2canvas CDN library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Include local html2canvas-pro library (supports Tailwind v4 oklch colors and works offline) -->
+    <script src="{{ asset('html2canvas-pro.js') }}"></script>
 
     <!-- Page Scripts -->
     <script>
@@ -254,37 +254,8 @@
                     allowTaint: true
                 });
                 
-                // Convert canvas to Blob
-                canvas.toBlob(async (blob) => {
-                    if (!blob) {
-                        alert("فشل إنشاء ملف الصورة. يرجى تجربة الطباعة.");
-                        return;
-                    }
-
-                    const patientName = "{{ $appointment->patient->name }}".replace(/\s+/g, '_');
-                    const dateStr = "{{ $appointment->appointment_date->format('Y-m-d') }}";
-                    const file = new File([blob], `روشتة_${patientName}_${dateStr}.png`, { type: 'image/png' });
-                    
-                    // Check if navigator.share and file sharing are supported
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({
-                                files: [file],
-                                title: 'الروشتة العلاجية الرقمية',
-                                text: '🏥 روشتة المريض الملونة من عيادة الرعاية الطبية الذكية'
-                            });
-                        } catch (shareError) {
-                            // Don't show error if user cancelled the share sheet
-                            if (shareError.name !== 'AbortError') {
-                                console.error("Web Share Error:", shareError);
-                                triggerWhatsAppFallback(canvas);
-                            }
-                        }
-                    } else {
-                        // Fallback for browsers that don't support sharing files
-                        triggerWhatsAppFallback(canvas);
-                    }
-                }, 'image/png');
+                // Bypass navigator.share to directly send to WhatsApp contact (even if unsaved)
+                await triggerWhatsAppFallback(canvas);
             } catch (error) {
                 console.error("Error generating image for share:", error);
                 alert("حدث خطأ أثناء إعداد الصورة.");
@@ -295,8 +266,22 @@
             }
         }
 
-        function triggerWhatsAppFallback(canvas) {
-            // 1. Download the image automatically
+        async function triggerWhatsAppFallback(canvas) {
+            // 1. Try to copy the image to clipboard for easy pasting (Ctrl+V)
+            let copiedToClipboard = false;
+            try {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (blob && navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ [blob.type]: blob })
+                    ]);
+                    copiedToClipboard = true;
+                }
+            } catch (err) {
+                console.warn("Clipboard copy not supported or failed:", err);
+            }
+
+            // 2. Download the image automatically
             const link = document.createElement('a');
             const patientName = "{{ $appointment->patient->name }}".replace(/\s+/g, '_');
             const dateStr = "{{ $appointment->appointment_date->format('Y-m-d') }}";
@@ -304,8 +289,12 @@
             link.href = canvas.toDataURL('image/png');
             link.click();
 
-            // 2. Open WhatsApp Web/App with the patient's number and prefilled text
-            alert("تم تحميل صورة الروشتة الملونة بنجاح على جهازك! سيتم الآن فتح الواتساب، يرجى إرفاق أو لصق الصورة المحملة في محادثة المريض.");
+            // 3. Open WhatsApp Web/App with the patient's number and prefilled text
+            if (copiedToClipboard) {
+                alert("تم تحميل صورة الروشتة الملونة ونسخها إلى الحافظة بنجاح! سيتم فتح محادثة الواتساب للمريض مباشرة. يمكنك لصق الصورة مباشرة (Ctrl+V) أو إرفاق الملف المحمل.");
+            } else {
+                alert("تم تحميل صورة الروشتة الملونة بنجاح على جهازك! سيتم فتح محادثة الواتساب للمريض مباشرة، يرجى إرفاق الصورة المحملة.");
+            }
             
             const waUrl = "https://wa.me/{{ $phone }}?text={{ $encodedText }}";
             window.open(waUrl, '_blank');

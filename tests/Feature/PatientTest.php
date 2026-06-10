@@ -30,15 +30,58 @@ it('creates a new patient', function () {
         'age' => 30,
         'gender' => 'male',
         'blood_type' => 'A+',
+        'address' => 'شارع التحرير، ميدان التحرير، القاهرة',
     ];
 
-    $this->post(route('patients.store'), $patientData)
-        ->assertRedirect(route('patients.index'));
+    $response = $this->post(route('patients.store'), $patientData);
+
+    $patient = Patient::where('phone', '01012345678')->first();
+    $response->assertRedirect(route('appointments.create', ['patient_id' => $patient->id]));
 
     $this->assertDatabaseHas('patients', [
         'name' => 'مريض اختبار',
         'doctor_id' => $this->doctor->id,
+        'address' => 'شارع التحرير، ميدان التحرير، القاهرة',
     ]);
+});
+
+it('creates a new patient with rich medical info and normalizes array fields', function () {
+    $patientData = [
+        'name' => 'مريض طبي غني',
+        'phone' => '01011112222',
+        'age' => 28,
+        'gender' => 'female',
+        'blood_type' => 'O-',
+        'address' => 'مصر الجديدة، القاهرة',
+        'medical_info' => [
+            'smoking_status' => 'never',
+            'exercise_frequency' => 'active',
+            'allergies' => ['بنسلين، حساسية فراولة, لاكتوز'],
+            'current_medications' => ['أسبرين, بنادول'],
+            'previous_surgeries' => ['زائدة دودية'],
+            'dental_history' => ['restorations', 'whitening'],
+            'nutrition_goal' => 'lose_weight',
+            'nutrition_dietary_restrictions' => ['كيتو، صيام متقطع'],
+            'nutrition_food_allergies' => ['المكسرات'],
+        ],
+    ];
+
+    $response = $this->post(route('patients.store'), $patientData);
+
+    $patient = Patient::where('phone', '01011112222')->first();
+    expect($patient)->not->toBeNull();
+
+    $medicalInfo = $patient->medicalInfo;
+    expect($medicalInfo)->not->toBeNull();
+
+    // Check normalization works (split comma-separated strings inside arrays into multiple elements)
+    expect($medicalInfo->allergies)->toBe(['بنسلين', 'حساسية فراولة', 'لاكتوز']);
+    expect($medicalInfo->current_medications)->toBe(['أسبرين', 'بنادول']);
+    expect($medicalInfo->previous_surgeries)->toBe(['زائدة دودية']);
+    expect($medicalInfo->dental_history)->toBe(['restorations', 'whitening']);
+    expect($medicalInfo->nutrition_goal)->toBe('lose_weight');
+    expect($medicalInfo->nutrition_dietary_restrictions)->toBe(['كيتو', 'صيام متقطع']);
+    expect($medicalInfo->nutrition_food_allergies)->toBe(['المكسرات']);
 });
 
 it('shows patient details', function () {
@@ -55,6 +98,7 @@ it('updates a patient', function () {
     $this->put(route('patients.update', $patient), [
         'name' => 'اسم محدث',
         'phone' => $patient->phone,
+        'address' => 'شارع النصر، الإسكندرية',
     ])->assertRedirect(route('patients.show', $patient));
 
     expect($patient->fresh()->name)->toBe('اسم محدث');
@@ -205,4 +249,51 @@ it('creates a new patient quickly via quick-store endpoint', function () {
         'age' => 45,
         'gender' => 'male',
     ]);
+});
+
+it('filters patients list by today status showing newest first', function () {
+    // Create a patient created yesterday
+    Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'مريض قديم',
+        'created_at' => now()->subDay(),
+    ]);
+
+    // Create two patients created today with different times to check ordering
+    Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'مريض اليوم الأول',
+        'created_at' => now()->subMinutes(10),
+    ]);
+
+    Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'مريض اليوم الأحدث',
+        'created_at' => now()->subMinutes(1),
+    ]);
+
+    $response = $this->get(route('patients.index', ['filter' => 'today']))
+        ->assertSuccessful()
+        ->assertSee('مريض اليوم الأحدث')
+        ->assertSee('مريض اليوم الأول')
+        ->assertDontSee('مريض قديم');
+
+    // Verify ordering: newest patient should appear before the older today patient in the response html
+    $content = $response->getContent();
+    $pos1 = strpos($content, 'مريض اليوم الأول');
+    $pos2 = strpos($content, 'مريض اليوم الأحدث');
+
+    expect($pos2)->toBeLessThan($pos1);
+});
+
+it('paginates patients list by 9', function () {
+    // Create 15 patients
+    Patient::factory()->count(15)->create(['doctor_id' => $this->doctor->id]);
+
+    $response = $this->get(route('patients.index'))
+        ->assertSuccessful();
+
+    $patients = $response->viewData('patients');
+    expect($patients->count())->toBe(9);
+    expect($patients->total())->toBe(15);
 });

@@ -1,29 +1,32 @@
 <x-app-layout>
     <x-slot name="title">الأشعة والتحاليل - {{ $patient->name }}</x-slot>
 
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    🩻 الأشعة والتحاليل
-                </h2>
-                <p class="text-gray-500 mt-1 text-sm">
-                    المريض: <a href="{{ route('patients.show', $patient) }}" class="text-blue-600 hover:underline font-bold">{{ $patient->name }}</a>
-                    — سجل الأشعة والتحاليل المخبرية
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('radiologies.create', $patient) }}" class="btn btn-primary">
-                    + إضافة أشعة / تحليل
-                </a>
-                <a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary">
-                    ← العودة لملف المريض
-                </a>
-            </div>
-        </div>
-    </x-slot>
+    <x-slot name="header">الأشعة والتحاليل للمريض</x-slot>
 
     <div class="relative min-h-[80vh] bg-gradient-to-br from-blue-50/40 via-white to-blue-50/20 p-1 md:p-4 rounded-[2rem] shadow-sm space-y-6">
+
+        {{-- Page Header Area & Action Buttons --}}
+        <div class="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-3">
+                        🩻 الأشعة والتحاليل
+                    </h2>
+                    <p class="text-gray-500 mt-1 text-sm">
+                        المريض: <a href="{{ route('patients.show', $patient) }}" class="text-blue-600 hover:underline font-bold">{{ $patient->name }}</a>
+                        — سجل الأشعة والتحاليل المخبرية
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                    <a href="{{ route('radiologies.create', $patient) }}" class="w-full sm:w-auto btn btn-primary text-center">
+                        + إضافة أشعة / تحليل
+                    </a>
+                    <a href="{{ route('patients.show', $patient) }}" class="w-full sm:w-auto btn btn-secondary text-center">
+                        ← العودة لملف المريض
+                    </a>
+                </div>
+            </div>
+        </div>
 
         {{-- Stats Cards --}}
         @php

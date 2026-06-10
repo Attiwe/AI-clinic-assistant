@@ -48,10 +48,31 @@
         openArchivedInfo(data) {
             this.archivedApt = { ...data };
             this.archivedInfoOpen = true;
+        },
+
+        {{-- 4. Booking Modal State --}}
+        bookingOpen: false,
+
+        openBookingModal() {
+            this.bookingOpen = true;
+        },
+
+        {{-- 5. Export search text binding --}}
+        searchText: '{{ $search ?? '' }}',
+
+        init() {
+            // Listen for changes on search input to update searchText for export links
+            const searchInput = document.getElementById('appointments-search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    this.searchText = e.target.value;
+                });
+            }
         }
     }" @open-cancel-apt-modal.window="openCancelModal($event.detail)"
         @open-archive-apt-modal.window="openArchiveModal($event.detail)"
         @open-archived-apt-info.window="openArchivedInfo($event.detail)"
+        @open-booking-modal.window="openBookingModal()"
         class="relative min-h-[80vh] bg-gradient-to-br from-blue-50/40 via-white to-blue-50/20 p-1 md:p-4 rounded-[2rem] shadow-sm">
 
         {{-- Top Statistics Cards --}}
@@ -110,7 +131,7 @@
                             <input type="text" name="search" id="appointments-search-input" value="{{ $search ?? '' }}"
                                 placeholder="ابحث باسم المريض أو الهاتف..."
                                 class="w-full pl-4 pr-11 py-3 text-xs rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white font-semibold"
-                                autocomplete="off">
+                                autocomplete="off" x-model="searchText">
                             <span class="absolute right-4 top-3.5 text-gray-400">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -149,7 +170,7 @@
 
                     {{-- Premium Action Button & Export Panel --}}
                     <div
-                        class="flex flex-wrap items-center gap-3 self-stretch xl:self-auto justify-start sm:justify-end w-full sm:w-auto">
+                        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 self-stretch xl:self-auto justify-start sm:justify-end w-full sm:w-auto">
 
                         {{-- Dropdown for Export Options --}}
                         <div x-data="{ open: false }" @click.away="open = false" class="relative w-full sm:w-auto">
@@ -179,13 +200,13 @@
                                 class="absolute left-0 mt-2 w-full sm:w-52 rounded-2xl bg-white border border-gray-100 shadow-xl py-2 z-50 text-right origin-top-left"
                                 style="display: none;">
 
-                                <a :href="'{{ route('appointments.export.excel') }}?filter=' + '{{ $filter }}' + '&search=' + encodeURIComponent(document.getElementById('appointments-search-input').value)"
+                                <a :href="'{{ route('appointments.export.excel') }}?filter=' + '{{ $filter }}' + '&search=' + encodeURIComponent(searchText)"
                                     class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 transition-colors">
                                     <span class="text-base shrink-0">📊</span>
                                     <span>تصدير إلى Excel (CSV)</span>
                                 </a>
 
-                                <a :href="'{{ route('appointments.export.pdf') }}?filter=' + '{{ $filter }}' + '&search=' + encodeURIComponent(document.getElementById('appointments-search-input').value)"
+                                <a :href="'{{ route('appointments.export.pdf') }}?filter=' + '{{ $filter }}' + '&search=' + encodeURIComponent(searchText)"
                                     target="_blank"
                                     class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 border-t border-gray-50/60 transition-colors">
                                     <span class="text-base shrink-0">📄</span>
@@ -231,7 +252,7 @@
                 x-transition:leave="transition ease-in duration-200 transform"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-6 sm:p-8 text-right z-10">
 
                 {{-- Absolute Close Button --}}
                 <button type="button" @click="cancelOpen = false"
@@ -301,7 +322,7 @@
                 x-transition:leave="transition ease-in duration-200 transform"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-6 sm:p-8 text-right z-10">
 
                 {{-- Absolute Close Button --}}
                 <button type="button" @click="archiveOpen = false"
@@ -366,7 +387,7 @@
                 x-transition:leave="transition ease-in duration-200 transform"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-6 sm:p-8 text-right z-10">
 
                 {{-- Absolute Close Button --}}
                 <button type="button" @click="archivedInfoOpen = false"
@@ -456,7 +477,110 @@
             </div>
         </div>
 
-        {{-- ── 4. FLOATING TOAST NOTIFICATION CONTAINER ── --}}
+        {{-- ── 4. MODAL: BOOKING APPOINTMENT ── --}}
+        <div x-show="bookingOpen" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" style="display: none;">
+
+            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="bookingOpen = false">
+            </div>
+
+            <div x-show="bookingOpen" x-transition:enter="transition ease-out duration-300 transform"
+                x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200 transform"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+
+                {{-- Absolute Close Button --}}
+                <button type="button" @click="bookingOpen = false"
+                    class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                    <div
+                        class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-inner shrink-0">
+                        📅</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">حجز موعد جديد</h2>
+                        <p class="text-xs text-gray-400 mt-1">أدخل بيانات المريض وتفاصيل الموعد</p>
+                    </div>
+                </div>
+
+                <form action="{{ route('appointments.store') }}" method="POST" class="space-y-4">
+                    @csrf
+                    @method('POST')
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">اسم المريض *</label>
+                        <input type="text" name="patient_name" required
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold"
+                            placeholder="أدخل اسم المريض">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">رقم الهاتف *</label>
+                        <input type="tel" name="phone" required
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold"
+                            placeholder="أدخل رقم الهاتف">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-2">تاريخ الموعد *</label>
+                            <input type="date" name="date" required
+                                class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-2">توقيت الموعد *</label>
+                            <input type="time" name="time" required
+                                class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">نوع الكشف *</label>
+                        <select name="type" required
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white font-semibold">
+                            <option value="كشف عادي">كشف عادي</option>
+                            <option value="استشارة">استشارة</option>
+                            <option value="متابعة">متابعة</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">ملاحظات إضافية</label>
+                        <textarea name="notes" rows="3"
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold"
+                            placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+
+                    <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+                        <button type="button" @click="bookingOpen = false"
+                            class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            <span>إلغاء</span>
+                        </button>
+                        <button type="submit"
+                            class="px-7 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-blue-600/15 hover:shadow-lg transition-all cursor-pointer">
+                            تأكيد الحجز
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- ── 5. FLOATING TOAST NOTIFICATION CONTAINER ── --}}
         <div x-data="{
             toasts: [],
             addToast(message, type = 'success') {
@@ -487,7 +611,7 @@
                         <template x-if="toast.type === 'success'">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    d="M9 12l2 2l4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </template>
                         <template x-if="toast.type === 'error'">
@@ -512,5 +636,4 @@
         </div>
 
     </div>
-
 </x-app-layout>

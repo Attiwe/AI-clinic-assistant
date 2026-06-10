@@ -87,20 +87,20 @@
                         </form>
 
                         {{-- Active/Archived pill switcher (النشطين / المؤرشفين) --}}
-                        <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start md:self-auto shrink-0 shadow-inner">
-                            <a href="{{ route('patients.index', ['filter' => 'active', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="active" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">النشطون</a>
-                            <a href="{{ route('patients.index', ['filter' => 'imported', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="imported" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'imported' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">المستوردون</a>
-                            <a href="{{ route('patients.index', ['filter' => 'archived', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">المؤرشفون</a>
-                            <a href="{{ route('patients.index', ['filter' => 'all', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 {{ $filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">الكل</a>
+                        <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start md:self-auto shrink-0 shadow-inner overflow-x-auto max-w-full">
+                            <a href="{{ route('patients.index', ['filter' => 'active', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="active" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">النشطون</a>
+                            <a href="{{ route('patients.index', ['filter' => 'today', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="today" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'today' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">مسجلو اليوم</a>
+                            <a href="{{ route('patients.index', ['filter' => 'archived', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">المؤرشفون</a>
+                            <a href="{{ route('patients.index', ['filter' => 'all', 'search' => $searchTerm, 'status' => $appointmentStatus]) }}" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">الكل</a>
                         </div>
 
                     </div>
 
                     {{-- Premium Action Button & Export Panel --}}
-                    <div class="flex items-center gap-3 w-full lg:w-auto justify-end">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto justify-end">
                         
                         {{-- Import Patients Button --}}
-                        <a href="{{ route('patients.import') }}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/60 font-bold text-sm shadow-sm hover:shadow transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus:ring-4 focus:ring-emerald-50">
+                        <a href="{{ route('patients.import') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/60 font-bold text-sm shadow-sm hover:shadow transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus:ring-4 focus:ring-emerald-50">
                             <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
@@ -108,8 +108,8 @@
                         </a>
 
                         {{-- Dropdown for Export Options --}}
-                        <div x-data="{ open: false }" @click.away="open = false" class="relative">
-                            <button type="button" @click="open = !open" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200/85 font-bold text-sm shadow-sm hover:shadow transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus:ring-4 focus:ring-blue-50">
+                        <div x-data="{ open: false }" @click.away="open = false" class="relative w-full sm:w-auto">
+                            <button type="button" @click="open = !open" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200/85 font-bold text-sm shadow-sm hover:shadow transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus:ring-4 focus:ring-blue-50">
                                 <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                 </svg>
@@ -127,7 +127,7 @@
                                  x-transition:leave="transition ease-in duration-75" 
                                  x-transition:leave-start="transform opacity-100 scale-100" 
                                  x-transition:leave-end="transform opacity-0 scale-95" 
-                                 class="absolute left-0 mt-2 w-52 rounded-2xl bg-white border border-gray-100 shadow-xl py-2 z-50 text-right origin-top-left" 
+                                 class="absolute left-0 mt-2 w-full sm:w-52 rounded-2xl bg-white border border-gray-100 shadow-xl py-2 z-50 text-right origin-top-left" 
                                  style="display: none;">
                                  
                                 <a :href="'{{ route('patients.export-csv') }}?filter=' + '{{ $filter }}' + '&status=' + '{{ $appointmentStatus ?? '' }}' + '&search=' + encodeURIComponent(document.getElementById('patients-search-input').value)" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 transition-colors">
@@ -142,7 +142,7 @@
                             </div>
                         </div>
 
-                        <a href="{{ route('patients.create') }}" class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer shrink-0">
+                        <a href="{{ route('patients.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-300 cursor-pointer shrink-0">
                             <svg class="w-5 h-5 ml-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                             <span>إضافة مريض جديد</span>
                         </a>
@@ -237,7 +237,7 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                 class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                 class="relative bg-white w-full max-w-md rounded-[2.5rem] border border-gray-100 shadow-2xl p-6 sm:p-8 text-right z-10">
                  
                 {{-- Absolute Close Button --}}
                 <button type="button" @click="archiveOpen = false" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
@@ -306,7 +306,7 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                  x-transition:leave-end="opacity-0 translate-y-8 scale-95"
-                 class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+                 class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-6 sm:p-8 text-right z-10">
                  
                 {{-- Absolute Close Button --}}
                 <button type="button" @click="archivedInfoOpen = false" class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">

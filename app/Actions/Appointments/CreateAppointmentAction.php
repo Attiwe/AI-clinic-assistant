@@ -12,9 +12,9 @@ class CreateAppointmentAction
 {
     public function execute(AppointmentDTO $dto): Appointment
     {
-        if (Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time)) {
+        if (Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time, null, $dto->branch_id)) {
             throw ValidationException::withMessages([
-                'appointment_time' => 'هذا الميعاد محجوز بالفعل، اختر وقتاً آخر',
+                'appointment_time' => 'هذا الميعاد محجوز بالفعل في هذا الفرع، اختر وقتاً آخر',
             ]);
         }
 
@@ -27,6 +27,7 @@ class CreateAppointmentAction
                 'type' => $dto->type,
                 'notes' => $dto->notes,
                 'chief_complaint' => $dto->chief_complaint,
+                'branch_id' => $dto->branch_id,
             ]);
 
             event(new AppointmentCreated($appointment));

@@ -13,7 +13,8 @@ readonly class PatientDTO
         public ?string $gender = null,
         public ?string $blood_type = null,
         public ?string $national_id = null,
-        public ?string $address = null,
+        public string $address = '',
+
         public ?string $emergency_contact_name = null,
         public ?string $emergency_contact_phone = null,
         public ?string $notes = null,
@@ -33,7 +34,8 @@ readonly class PatientDTO
             gender: $data['gender'] ?? null,
             blood_type: $data['blood_type'] ?? null,
             national_id: $data['national_id'] ?? null,
-            address: $data['address'] ?? null,
+            address: $data['address'] ?? '',
+
             emergency_contact_name: $data['emergency_contact_name'] ?? null,
             emergency_contact_phone: $data['emergency_contact_phone'] ?? null,
             notes: $data['notes'] ?? null,

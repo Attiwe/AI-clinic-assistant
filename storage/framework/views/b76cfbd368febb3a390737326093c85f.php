@@ -10,10 +10,13 @@
 <?php $component->withAttributes([]); ?>
      <?php $__env->slot('title', null, []); ?> <?php echo e($radiology->title); ?> - أشعة المريض <?php $__env->endSlot(); ?>
 
-     <?php $__env->slot('header', null, []); ?> 
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+     <?php $__env->slot('header', null, []); ?> <?php echo e($radiology->title); ?> - أشعة المريض <?php $__env->endSlot(); ?>
+
+    
+    <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
                     <span><?php echo e($radiology->type_icon); ?></span>
                     <?php echo e($radiology->title); ?>
 
@@ -26,16 +29,16 @@
 
                 </p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="<?php echo e(route('radiologies.edit', $radiology)); ?>" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">
-                    تعديل
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+                <a href="<?php echo e(route('radiologies.edit', $radiology)); ?>" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 justify-center w-full sm:w-auto">
+                    ✏️ تعديل
                 </a>
-                <a href="<?php echo e(route('radiologies.index', $radiology->patient)); ?>" class="btn btn-secondary">
+                <a href="<?php echo e(route('radiologies.index', $radiology->patient)); ?>" class="btn btn-secondary justify-center w-full sm:w-auto">
                     ← العودة للسجل
                 </a>
             </div>
         </div>
-     <?php $__env->endSlot(); ?>
+    </div>
 
     <div class="max-w-7xl mx-auto space-y-6">
 

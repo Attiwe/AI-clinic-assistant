@@ -67,6 +67,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface
     public function update(FollowUp $followUp, array $data): FollowUp
     {
         $followUp->update($data);
+
         return $followUp->fresh();
     }
 }

@@ -167,7 +167,8 @@ class AppointmentController extends Controller
             auth()->id(),
             $validated['appointment_date'],
             $validated['appointment_time'],
-            $validated['exclude_id'] ?? null
+            $validated['exclude_id'] ?? null,
+            current_branch_id()
         );
 
         return response()->json(['conflict' => $hasConflict]);
@@ -212,7 +213,7 @@ class AppointmentController extends Controller
 
         while ($current->lt($closeTime)) {
             $timeStr = $current->format('H:i');
-            $hasConflict = Appointment::hasConflict($doctor->id, $date, $timeStr, $excludeId);
+            $hasConflict = Appointment::hasConflict($doctor->id, $date, $timeStr, $excludeId, current_branch_id());
 
             $timeFormatted = $current->format('h:i');
             $ampm = $current->format('A') === 'AM' ? 'ص' : 'م';

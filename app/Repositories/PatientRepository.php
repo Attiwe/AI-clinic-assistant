@@ -15,7 +15,7 @@ class PatientRepository implements PatientRepositoryInterface
         return Patient::with(['medicalInfo', 'conditions'])->find($id);
     }
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
+    public function paginateForDoctor(int $doctorId, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
             ->with(['conditions', 'appointments', 'radiologies'])
@@ -23,7 +23,7 @@ class PatientRepository implements PatientRepositoryInterface
             ->paginate($perPage);
     }
 
-    public function searchForDoctor(int $doctorId, string $term, int $perPage = 15, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
+    public function searchForDoctor(int $doctorId, string $term, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
             ->with(['conditions', 'appointments', 'radiologies'])
@@ -99,6 +99,7 @@ class PatientRepository implements PatientRepositoryInterface
             'archived' => Patient::onlyTrashed(),
             'all' => Patient::withTrashed(),
             'imported' => Patient::whereNotNull('patient_import_id'),
+            'today' => Patient::whereDate('created_at', today()),
             default => Patient::query(),
         };
 

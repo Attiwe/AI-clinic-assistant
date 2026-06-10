@@ -195,9 +195,9 @@
                 @error('chief_complaint')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="pt-4 flex gap-3">
-                <button type="submit" class="btn btn-primary px-8">حفظ التغييرات</button>
-                <a href="{{ route('appointments.show', $appointment) }}" class="btn btn-secondary">إلغاء</a>
+            <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                <button type="submit" class="w-full sm:w-auto btn btn-primary px-8 text-center">حفظ التغييرات</button>
+                <a href="{{ route('appointments.show', $appointment) }}" class="w-full sm:w-auto btn btn-secondary text-center">إلغاء</a>
             </div>
         </form>
     </div>

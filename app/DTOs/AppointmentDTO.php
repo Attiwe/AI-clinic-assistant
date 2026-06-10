@@ -11,7 +11,8 @@ readonly class AppointmentDTO
         public string $appointment_time,
         public string $type = 'first_visit',
         public ?string $notes = null,
-        public ?string $chief_complaint = null
+        public ?string $chief_complaint = null,
+        public ?int $branch_id = null,
     ) {}
 
     public static function fromArray(array $data): self
@@ -23,7 +24,8 @@ readonly class AppointmentDTO
             appointment_time: $data['appointment_time'],
             type: $data['type'] ?? 'first_visit',
             notes: $data['notes'] ?? null,
-            chief_complaint: $data['chief_complaint'] ?? null
+            chief_complaint: $data['chief_complaint'] ?? null,
+            branch_id: $data['branch_id'] ?? current_branch_id(),
         );
     }
 }

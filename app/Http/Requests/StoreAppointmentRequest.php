@@ -31,8 +31,8 @@ class StoreAppointmentRequest extends FormRequest
             $time = $this->input('appointment_time');
 
             if ($date && $time) {
-                if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id)) {
-                    $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل، اختر وقتاً آخر.');
+                if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id, current_branch_id())) {
+                    $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل في هذا الفرع، اختر وقتاً آخر.');
                 }
             }
         });

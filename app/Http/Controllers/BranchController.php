@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SpecialtyType;
 use App\Models\Branch;
 use App\Support\CurrentBranch;
 use App\Traits\HasWorkingHours;
@@ -55,7 +56,7 @@ class BranchController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'specialty' => 'nullable|string|max:255',
+            'specialty' => ['nullable', 'string', 'in:'.implode(',', array_column(SpecialtyType::cases(), 'value'))],
             'working_hours' => 'nullable|array',
             'logo' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
@@ -100,7 +101,7 @@ class BranchController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'specialty' => 'nullable|string|max:255',
+            'specialty' => ['nullable', 'string', 'in:'.implode(',', array_column(SpecialtyType::cases(), 'value'))],
             'working_hours' => 'nullable|array',
             'logo' => 'nullable|image|max:2048',
             'is_active' => 'boolean',

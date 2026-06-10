@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SpecialtyType;
 use App\Traits\HasWorkingHours;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,7 @@ class Branch extends Model
             'working_hours' => 'array',
             'is_active' => 'boolean',
             'is_default' => 'boolean',
+            'specialty' => SpecialtyType::class,
         ];
     }
 

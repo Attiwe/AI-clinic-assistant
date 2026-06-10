@@ -30,6 +30,7 @@ class Patient extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'notes',
+        'extra_data',
         'last_visit_date',
         'is_flagged',
         'flag_reason',
@@ -47,6 +48,7 @@ class Patient extends Model
             'last_visit_date' => 'date',
             'birth_date' => 'date',
             'is_flagged' => 'boolean',
+            'extra_data' => 'array',
         ];
     }
 
@@ -114,6 +116,21 @@ class Patient extends Model
     public function radiologies(): HasMany
     {
         return $this->hasMany(Radiology::class);
+    }
+
+    public function dentalTeeth(): HasMany
+    {
+        return $this->hasMany(DentalTooth::class);
+    }
+
+    public function physioSessions(): HasMany
+    {
+        return $this->hasMany(PhysioSession::class)->orderBy('session_number');
+    }
+
+    public function nutritionSessions(): HasMany
+    {
+        return $this->hasMany(NutritionSession::class)->orderBy('session_number');
     }
 
     // ──────────────────────────────────────────

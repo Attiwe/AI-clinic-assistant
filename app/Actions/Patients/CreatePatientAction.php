@@ -4,6 +4,7 @@ namespace App\Actions\Patients;
 
 use App\DTOs\PatientDTO;
 use App\Models\Patient;
+use App\Models\PatientMedicalInfo;
 use Illuminate\Support\Facades\DB;
 
 class CreatePatientAction
@@ -37,7 +38,8 @@ class CreatePatientAction
             }
 
             if (! empty($dto->medical_info)) {
-                $patient->medicalInfo()->create(array_merge($dto->medical_info, [
+                $medicalData = PatientMedicalInfo::normalizeData($dto->medical_info);
+                $patient->medicalInfo()->create(array_merge($medicalData, [
                     'last_updated_by' => $dto->doctor_id,
                 ]));
             }

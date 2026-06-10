@@ -1,10 +1,13 @@
 <x-app-layout>
     <x-slot name="title">{{ $radiology->title }} - أشعة المريض</x-slot>
 
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <x-slot name="header">{{ $radiology->title }} - أشعة المريض</x-slot>
+
+    {{-- Radiology Page Header & Action Buttons --}}
+    <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
                     <span>{{ $radiology->type_icon }}</span>
                     {{ $radiology->title }}
                 </h2>
@@ -14,16 +17,16 @@
                     — {{ $radiology->radiology_date->format('Y-m-d') }}
                 </p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('radiologies.edit', $radiology) }}" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">
-                    تعديل
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+                <a href="{{ route('radiologies.edit', $radiology) }}" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 justify-center w-full sm:w-auto">
+                    ✏️ تعديل
                 </a>
-                <a href="{{ route('radiologies.index', $radiology->patient) }}" class="btn btn-secondary">
+                <a href="{{ route('radiologies.index', $radiology->patient) }}" class="btn btn-secondary justify-center w-full sm:w-auto">
                     ← العودة للسجل
                 </a>
             </div>
         </div>
-    </x-slot>
+    </div>
 
     <div class="max-w-7xl mx-auto space-y-6">
 

@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\PatientRepositoryInterface;
+use App\DTOs\AppointmentDTO;
 use App\DTOs\PatientDTO;
+use App\DTOs\RadiologyDTO;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
 use App\Jobs\GenerateAISummaryJob;
 use App\Models\Patient;
+use App\Services\AppointmentService;
 use App\Services\CsvExportService;
 use App\Services\PatientService;
+use App\Services\RadiologyService;
 use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
@@ -33,16 +38,16 @@ class PatientController extends Controller
         $doctorId = auth()->id();
 
         if ($searchTerm) {
-            $patients = $this->patientRepository->searchForDoctor($doctorId, $searchTerm, 15, $filter, $appointmentStatus);
+            $patients = $this->patientRepository->searchForDoctor($doctorId, $searchTerm, 9, $filter, $appointmentStatus);
         } else {
-            $patients = $this->patientRepository->paginateForDoctor($doctorId, 15, $filter, $appointmentStatus);
+            $patients = $this->patientRepository->paginateForDoctor($doctorId, 9, $filter, $appointmentStatus);
         }
 
         if ($request->ajax()) {
-            return view('patients.partials.table', compact('patients', 'searchTerm', 'filter', 'appointmentStatus'))->render();
+            return view('patients.partials.grid', compact('patients', 'filter', 'searchTerm', 'appointmentStatus'))->render();
         }
 
-        return view('patients.index', compact('patients', 'searchTerm', 'filter', 'appointmentStatus'));
+        return view('patients.index', compact('patients', 'filter', 'searchTerm', 'appointmentStatus'));
     }
 
     public function create()
@@ -56,18 +61,58 @@ class PatientController extends Controller
     {
         Gate::authorize('create', Patient::class);
 
-        $dto = PatientDTO::fromArray($request->validated());
-        $this->patientService->createPatient($dto);
+        $validated = $request->validated();
+        $validated['doctor_id'] = auth()->id();
 
-        return redirect()->route('patients.index')->with('success', 'تمت إضافة المريض بنجاح.');
+        $dto = PatientDTO::fromArray($validated);
+
+        DB::beginTransaction();
+        try {
+            $patient = $this->patientService->createPatient($dto);
+
+            // Optionally create an appointment if requested
+            if ($request->boolean('has_appointment')) {
+                app(AppointmentService::class)->createAppointment(AppointmentDTO::fromArray([
+                    'doctor_id' => auth()->id(),
+                    'patient_id' => $patient->id,
+                    'appointment_date' => $validated['appointment_date'],
+                    'appointment_time' => $validated['appointment_time'],
+                    'type' => $validated['appointment_type'],
+                    'notes' => $validated['appointment_notes'] ?? null,
+                    'chief_complaint' => $validated['appointment_chief_complaint'] ?? null,
+                ]));
+            }
+
+            // Optionally create a radiology record if requested
+            if ($request->boolean('has_radiology')) {
+                app(RadiologyService::class)->store(RadiologyDTO::fromArray([
+                    'doctor_id' => auth()->id(),
+                    'patient_id' => $patient->id,
+                    'type' => $validated['radiology_type'],
+                    'title' => $validated['radiology_title'],
+                    'body_part' => $validated['radiology_body_part'] ?? null,
+                    'date' => $validated['radiology_date'],
+                    'result' => $validated['radiology_result'] ?? null,
+                    'notes' => $validated['radiology_notes'] ?? null,
+                    'status' => $validated['radiology_status'],
+                ]), $request->file('radiology_files') ?? []);
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Patient creation failed', ['error' => $e->getMessage()]);
+            throw $e;
+        }
+
+        return redirect()->route('appointments.create', ['patient_id' => $patient->id])->with('success', 'تم إضافة المريض بنجاح. يمكنك الآن حجز موعد له.');
     }
 
     public function show(Patient $patient)
     {
         Gate::authorize('view', $patient);
-        $patient->load(['conditions', 'medicalInfo', 'prescriptions', 'appointments' => function ($q) {
-            $q->orderBy('appointment_date', 'desc')->take(5);
-        }]);
+
+        $patient->load(['conditions', 'medicalInfo', 'appointments', 'radiologies', 'aiSummaries']);
 
         $aiSummary = $patient->aiSummaries()->latest()->first();
 
@@ -77,6 +122,7 @@ class PatientController extends Controller
     public function edit(Patient $patient)
     {
         Gate::authorize('update', $patient);
+
         $patient->load(['conditions', 'medicalInfo']);
 
         return view('patients.edit', compact('patient'));
@@ -86,38 +132,27 @@ class PatientController extends Controller
     {
         Gate::authorize('update', $patient);
 
-        $dto = PatientDTO::fromArray($request->validated());
+        $validated = $request->validated();
+        $validated['doctor_id'] = auth()->id();
+
+        $dto = PatientDTO::fromArray($validated);
         $this->patientService->updatePatient($patient, $dto);
 
         return redirect()->route('patients.show', $patient)->with('success', 'تم تحديث بيانات المريض بنجاح.');
     }
 
-    public function destroy(Request $request, Patient $patient)
+    public function destroy(Patient $patient)
     {
         Gate::authorize('delete', $patient);
 
-        $reason = $request->input('archive_reason', 'أرشفة روتينية بواسطة الطبيب');
-        $patient->update(['archive_reason' => $reason]);
-
         $this->patientRepository->delete($patient);
-
-        if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'تم نقل المريض إلى الأرشيف بنجاح.',
-            ]);
-        }
 
         return redirect()->route('patients.index')->with('success', 'تم نقل المريض إلى الأرشيف بنجاح.');
     }
 
     public function restore(Request $request, $id)
     {
-        // First retrieve the soft deleted patient
-        $patient = Patient::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
-
-        // Authorize using the update policy since it represents editing/restoring the patient
-        Gate::authorize('update', $patient);
+        Gate::authorize('viewAny', Patient::class);
 
         $this->patientRepository->restore($id, auth()->id());
 
@@ -126,11 +161,7 @@ class PatientController extends Controller
 
     public function forceDelete(Request $request, $id)
     {
-        // First retrieve the soft deleted patient
-        $patient = Patient::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
-
-        // Authorize using the delete policy
-        Gate::authorize('delete', $patient);
+        Gate::authorize('viewAny', Patient::class);
 
         $this->patientRepository->forceDelete($id, auth()->id());
 
@@ -141,122 +172,96 @@ class PatientController extends Controller
     {
         Gate::authorize('update', $patient);
 
-        $request->validate(['reason' => 'required|string|max:255']);
-        $this->patientService->flagPatient($patient, $request->reason);
+        $request->validate(['reason' => 'nullable|string|max:255']);
 
-        return back()->with('success', 'تم وضع علامة متابعة على المريض.');
+        $patient->update([
+            'is_flagged' => true,
+            'flag_reason' => $request->input('reason'),
+        ]);
+
+        return back()->with('success', 'تم وضع علامة تنبيه على المريض.');
     }
 
-    public function unflag(Patient $patient)
+    public function unflag(Request $request, Patient $patient)
     {
         Gate::authorize('update', $patient);
 
-        $this->patientService->unflagPatient($patient);
+        $patient->update([
+            'is_flagged' => false,
+            'flag_reason' => null,
+        ]);
 
-        return back()->with('success', 'تم إزالة علامة المتابعة عن المريض.');
+        return back()->with('success', 'تم إزالة علامة التنبيه عن المريض.');
     }
 
-    public function refreshAiSummary(Patient $patient)
-    {
-        Gate::authorize('update', $patient);
-
-        // Dispatch the job
-        GenerateAISummaryJob::dispatch($patient);
-
-        return back()->with('success', 'جاري تحديث الملخص الذكي في الخلفية...');
-    }
-
-    public function sendSummaryToWhatsapp(Patient $patient)
+    public function refreshAiSummary(Request $request, Patient $patient)
     {
         Gate::authorize('view', $patient);
 
-        $summary = $patient->aiSummaries()->latest()->first();
+        GenerateAISummaryJob::dispatch($patient, auth()->user());
 
-        if (! $summary) {
-            return back()->with('error', 'لا يوجد ملخص متاح لإرساله حالياً. يرجى إنشاء ملخص أولاً.');
-        }
+        return back()->with('success', 'جاري إنشاء الملخص الذكي، سيظهر خلال لحظات.');
+    }
 
-        $doctor = auth()->user();
+    public function sendSummaryToWhatsapp(Request $request, Patient $patient)
+    {
+        Gate::authorize('view', $patient);
 
-        if (! $doctor->whatsapp_phone_number_id || ! $doctor->whatsapp_access_token) {
-            return back()->with('error', 'يرجى ضبط إعدادات WhatsApp Cloud API في صفحة الإعدادات أولاً.');
+        $latestSummary = $patient->aiSummaries()->latest()->first();
+
+        if (! $latestSummary) {
+            return back()->with('error', 'لا يوجد ملخص ذكي لإرساله.');
         }
 
         try {
-            $whatsAppService = WhatsAppDriverFactory::forDoctor($doctor);
+            $driver = WhatsAppDriverFactory::make(auth()->user());
+            $driver->sendText($patient->phone, $latestSummary->summary_text);
+        } catch (\Throwable $e) {
+            Log::error('Failed to send AI summary via WhatsApp', ['error' => $e->getMessage()]);
 
-            $message = "📄 *ملخص طبي ذكي للمريض: {$patient->name}*\n\n";
-            $message .= "✅ *الحالة:* {$summary->summary}\n\n";
-
-            if ($summary->risk_factors) {
-                $message .= '⚠️ *عوامل الخطورة:* '.implode(', ', (array) $summary->risk_factors)."\n\n";
-            }
-
-            $message .= "💡 *توصيات الذكاء الاصطناعي:* {$summary->recommendations}\n\n";
-            $message .= "--- \nتم الإرسال عبر نظام العيادة الذكي.";
-
-            $targetPhone = $doctor->doctor_phone ?: $patient->phone;
-            $whatsAppService->sendText($targetPhone, $message);
-
-            $successMsg = $doctor->doctor_phone
-                ? 'تم إرسال الملخص الطبي إلى رقم الدكتور عبر واتساب بنجاح (وضع التجربة).'
-                : 'تم إرسال الملخص الطبي للمريض عبر واتساب بنجاح.';
-
-            return back()->with('success', $successMsg);
-        } catch (\Exception $e) {
-            Log::error('WhatsApp Send Summary Error: '.$e->getMessage());
-
-            return back()->with('error', 'فشل في إرسال الرسالة: '.$e->getMessage());
+            return back()->with('error', 'فشل إرسال الملخص عبر واتساب.');
         }
+
+        return back()->with('success', 'تم إرسال الملخص الذكي عبر واتساب بنجاح.');
     }
 
     /**
-     * Export patients list as CSV file.
+     * Export patients list as CSV file (for Excel).
      */
     public function exportCsv(Request $request)
     {
         Gate::authorize('viewAny', Patient::class);
 
         [$filter, $appointmentStatus] = $this->validateFilters($request);
-        $searchTerm = $request->query('search');
+        $search = $request->query('search');
 
-        $doctorId = auth()->id();
-        $patients = $this->patientRepository->getFilteredForDoctor($doctorId, $filter, $appointmentStatus, $searchTerm);
+        $patients = $this->patientRepository->getFilteredForDoctor(auth()->id(), $filter, $appointmentStatus, $search);
 
         return $this->csvExportService->export(
             $patients,
             [
                 'الاسم',
-                'رقم الهاتف',
+                'الهاتف',
                 'العمر',
                 'الجنس',
                 'فصيلة الدم',
-                'الرقم القومي',
+                'الموقع',
                 'العنوان',
-                'حالة خاصة',
-                'سبب التنبيه',
-                'الأمراض المزمنة',
-                'الحساسية المسبقة',
-                'آخر زيارة',
+                'الرقم القومي',
+                'ملاحظات',
                 'تاريخ التسجيل',
             ],
             function ($patient) {
-                $chronic = implode(', ', $patient->medicalInfo->chronic_diseases ?? []);
-                $allergies = implode(', ', $patient->medicalInfo->allergies ?? []);
-
                 return [
                     $patient->name,
                     $patient->phone,
-                    $patient->age,
-                    $patient->gender === 'male' ? 'ذكر' : ($patient->gender === 'female' ? 'أنثى' : $patient->gender),
+                    $patient->computed_age,
+                    $patient->gender === 'male' ? 'ذكر' : ($patient->gender === 'female' ? 'أنثى' : ''),
                     $patient->blood_type,
-                    $patient->national_id,
+                    $patient->location,
                     $patient->address,
-                    $patient->is_flagged ? 'نعم' : 'لا',
-                    $patient->flag_reason,
-                    $chronic,
-                    $allergies,
-                    $patient->last_visit_date?->format('Y-m-d'),
+                    $patient->national_id,
+                    $patient->notes,
                     $patient->created_at->format('Y-m-d'),
                 ];
             },
@@ -264,9 +269,6 @@ class PatientController extends Controller
         );
     }
 
-    /**
-     * Export patients list as elegant PDF printable report.
-     */
     public function exportPdf(Request $request)
     {
         Gate::authorize('viewAny', Patient::class);
@@ -274,34 +276,15 @@ class PatientController extends Controller
         [$filter, $appointmentStatus] = $this->validateFilters($request);
         $searchTerm = $request->query('search');
 
-        $doctorId = auth()->id();
-        $patients = $this->patientRepository->getFilteredForDoctor($doctorId, $filter, $appointmentStatus, $searchTerm);
-
+        $patients = $this->patientRepository->getFilteredForDoctor(auth()->id(), $filter, $appointmentStatus, $searchTerm);
         $doctor = auth()->user();
 
         return view('patients.export-pdf', compact('patients', 'filter', 'appointmentStatus', 'searchTerm', 'doctor'));
     }
 
     /**
-     * Validate and retrieve filter parameters from request.
-     *
-     * @return array{0: string, 1: string|null}
+     * Quick-store a patient (AJAX endpoint used from other forms like appointments).
      */
-    private function validateFilters(Request $request): array
-    {
-        $filter = $request->query('filter', 'active');
-        if (! in_array($filter, ['active', 'archived', 'all', 'imported'])) {
-            $filter = 'active';
-        }
-
-        $appointmentStatus = $request->query('status');
-        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
-            $appointmentStatus = null;
-        }
-
-        return [$filter, $appointmentStatus];
-    }
-
     public function quickStore(Request $request)
     {
         Gate::authorize('create', Patient::class);
@@ -312,6 +295,7 @@ class PatientController extends Controller
             'age' => 'nullable|integer|min:0|max:150',
             'gender' => 'nullable|in:male,female',
             'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+            'address' => 'nullable|string|max:255',
         ]);
 
         $conditions = [];
@@ -342,5 +326,26 @@ class PatientController extends Controller
                 'phone' => $patient->phone,
             ],
         ]);
+    }
+
+    /**
+     * Validate and extract filter + appointment_status from the request.
+     *
+     * @return array{string, ?string}
+     */
+    private function validateFilters(Request $request): array
+    {
+        $filter = $request->query('filter', 'active');
+        $allowedFilters = ['active', 'archived', 'all', 'imported', 'today'];
+        if (! in_array($filter, $allowedFilters)) {
+            $filter = 'active';
+        }
+
+        $appointmentStatus = $request->query('appointment_status');
+        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
+            $appointmentStatus = null;
+        }
+
+        return [$filter, $appointmentStatus];
     }
 }

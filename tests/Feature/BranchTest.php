@@ -30,7 +30,7 @@ it('allows a doctor to create a new branch', function () {
         'name' => 'فرع الزمالك',
         'address' => 'شارع النيل',
         'phone' => '0123456789',
-        'specialty' => 'طب الأسرة',
+        'specialty' => 'general',
         'is_active' => true,
     ]);
 

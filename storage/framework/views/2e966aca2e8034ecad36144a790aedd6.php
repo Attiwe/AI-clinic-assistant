@@ -51,9 +51,16 @@ unset($__errorArgs, $__bag); ?>
                     
                     <div>
                         <label for="specialty" class="form-label font-bold text-gray-800">التخصص الطبي</label>
-                        <input type="text" id="specialty" name="specialty" value="<?php echo e(old('specialty')); ?>"
-                               class="form-input"
-                               placeholder="مثال: طب الأسرة، أسنان">
+                        <select id="specialty" name="specialty" class="form-input">
+                            <option value="">— اختر التخصص —</option>
+                            <?php $__currentLoopData = \App\Enums\SpecialtyType::cases(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $spec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($spec->value); ?>"
+                                    <?php echo e(old('specialty') === $spec->value ? 'selected' : ''); ?>>
+                                    <?php echo e($spec->icon()); ?> <?php echo e($spec->label()); ?>
+
+                                </option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </select>
                     </div>
 
                     
@@ -194,13 +201,13 @@ unset($__errorArgs, $__bag); ?>
                 </div>
 
                 
-                <div class="flex items-center justify-between pt-4 border-t border-gray-55">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-55">
                     <a href="<?php echo e(route('branches.index')); ?>"
-                       class="px-4 py-2.5 text-sm text-gray-400 hover:text-gray-700 font-bold transition-colors">
+                       class="w-full sm:w-auto px-4 py-2.5 text-center text-sm text-gray-400 hover:text-gray-700 font-bold transition-colors">
                         إلغاء
                     </a>
                     <button type="submit"
-                            class="btn btn-primary rounded-xl px-6 py-2.5 font-bold cursor-pointer"
+                            class="w-full sm:w-auto btn btn-primary rounded-xl px-6 py-2.5 font-bold cursor-pointer text-center"
                             id="save-branch-btn">
                         حفظ الفرع الجديد
                     </button>

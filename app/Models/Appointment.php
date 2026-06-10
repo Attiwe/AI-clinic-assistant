@@ -28,6 +28,7 @@ class Appointment extends Model
         'notes',
         'doctor_notes',
         'diagnosis',
+        'extra_data',
         'chief_complaint',
         'reminder_sent_day_before',
         'reminder_sent_hour_before',
@@ -48,6 +49,7 @@ class Appointment extends Model
             'reminder_sent_day_before' => 'boolean',
             'reminder_sent_hour_before' => 'boolean',
             'reminder_sent_at' => 'datetime',
+            'extra_data' => 'array',
         ];
     }
 
@@ -78,6 +80,11 @@ class Appointment extends Model
     public function radiologies(): HasMany
     {
         return $this->hasMany(Radiology::class);
+    }
+
+    public function physioSession(): HasOne
+    {
+        return $this->hasOne(PhysioSession::class);
     }
 
     public function rescheduledFrom(): BelongsTo
@@ -115,14 +122,20 @@ class Appointment extends Model
 
     /**
      * Check if a conflicting appointment exists.
+     * Pass $branchId to scope the check to a specific branch (branch-isolated calendars).
      */
-    public static function hasConflict(int $doctorId, string $date, string $time, ?int $excludeId = null): bool
+    public static function hasConflict(int $doctorId, string $date, string $time, ?int $excludeId = null, ?int $branchId = null): bool
     {
         $query = static::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
             ->whereDate('appointment_date', $date)
             ->where('appointment_time', $time)
             ->whereNotIn('status', ['cancelled', 'missed']);
+
+        // Scope conflict check to the active branch if provided
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
+        }
 
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);

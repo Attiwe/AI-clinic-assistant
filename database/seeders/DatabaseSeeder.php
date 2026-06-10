@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -25,7 +26,7 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'باطنة عامة',
                 'subscription_plan' => 'pro',
                 'subscription_ends_at' => now()->addYear(),
-                'password' => \Illuminate\Support\Facades\Hash::make('password'),
+                'password' => Hash::make('password'),
             ]
         );
 
