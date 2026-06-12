@@ -176,3 +176,29 @@ it('fails sending whatsapp if patient phone is missing', function () {
             'message' => 'رقم هاتف المريض غير مسجل.',
         ]);
 });
+
+it('caps calculated BMI to 200 to prevent database exceptions on extreme weight/height inputs', function () {
+    $sessionData = [
+        'session_date' => now()->format('Y-m-d'),
+        'weight' => 85.0,
+        'height' => 22.0, // This would calculate BMI as 1756.20
+    ];
+
+    $response = $this->post(route('nutrition.sessions.store', $this->patient), $sessionData);
+
+    $session = NutritionSession::where('patient_id', $this->patient->id)->first();
+    expect($session)->not->toBeNull();
+    expect($session->bmi)->toBe(200.0); // Capped at 200.0
+});
+
+it('validation fails if user inputs BMI greater than 200', function () {
+    $sessionData = [
+        'session_date' => now()->format('Y-m-d'),
+        'weight' => 85.0,
+        'height' => 22.0,
+        'bmi' => 250.0, // Explicitly greater than 200
+    ];
+
+    $response = $this->post(route('nutrition.sessions.store', $this->patient), $sessionData);
+    $response->assertSessionHasErrors(['bmi']);
+});

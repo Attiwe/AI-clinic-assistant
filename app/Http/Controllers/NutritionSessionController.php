@@ -75,7 +75,7 @@ class NutritionSessionController extends Controller
             'height.max' => 'الطول يجب أن يكون أقل من 300 سم.',
             'bmi.numeric' => 'مؤشر كتلة الجسم (BMI) يجب أن يكون رقماً.',
             'bmi.min' => 'مؤشر كتلة الجسم يجب أن يكون أكبر من 1.',
-            'bmi.max' => 'مؤشر كتلة الجسم يجب أن يكون أقل من 100.',
+            'bmi.max' => 'مؤشر كتلة الجسم يجب أن يكون أقل من 200.',
             'body_fat_percentage.numeric' => 'نسبة الدهون يجب أن تكون رقماً.',
             'body_fat_percentage.min' => 'نسبة الدهون لا يمكن أن تقل عن 0%.',
             'body_fat_percentage.max' => 'نسبة الدهون لا يمكن أن تزيد عن 100%.',
@@ -112,7 +112,7 @@ class NutritionSessionController extends Controller
             'session_date' => 'required|date',
             'weight' => 'nullable|numeric|min:1|max:500',
             'height' => 'nullable|numeric|min:1|max:300',
-            'bmi' => 'nullable|numeric|min:1|max:100',
+            'bmi' => 'nullable|numeric|min:1|max:200',
             'body_fat_percentage' => 'nullable|numeric|min:0|max:100',
             'muscle_mass' => 'nullable|numeric|min:0|max:500',
             'water_percentage' => 'nullable|numeric|min:0|max:100',
@@ -139,7 +139,10 @@ class NutritionSessionController extends Controller
 
         // Automatically calculate BMI if weight and height are provided, but BMI is not
         if (empty($validated['bmi']) && ! empty($validated['weight']) && ! empty($validated['height'])) {
-            $validated['bmi'] = NutritionSession::calculateBmi((float) $validated['weight'], (float) $validated['height']);
+            $calculatedBmi = NutritionSession::calculateBmi((float) $validated['weight'], (float) $validated['height']);
+            if ($calculatedBmi !== null) {
+                $validated['bmi'] = min($calculatedBmi, 200.00);
+            }
         }
 
         $nextSessionNumber = $patient->nutritionSessions()

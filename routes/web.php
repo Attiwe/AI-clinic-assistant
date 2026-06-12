@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\ClinicMedicineController;
+use App\Http\Controllers\ClinicSaleController;
 use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DentalToothController;
@@ -14,6 +16,10 @@ use App\Http\Controllers\DoctorPharmacyController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NutritionSessionController;
+use App\Http\Controllers\OrthodonticCaseController;
+use App\Http\Controllers\OrthodonticPaymentController;
+use App\Http\Controllers\OrthodonticPhotoController;
+use App\Http\Controllers\OrthodonticSessionController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\Pharmacy\PharmacyController;
@@ -215,9 +221,32 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::delete('/radiology-files/{radiologyFile}', [RadiologyController::class, 'deleteFile'])->name('radiology-files.destroy');
 
         // Dental (أسنان)
+        Route::get('/dental', [DentalToothController::class, 'index'])->name('dental.index');
         Route::get('/patients/{patient}/dental-chart', [DentalToothController::class, 'chart'])->name('dental.chart');
         Route::post('/patients/{patient}/dental-teeth/upsert', [DentalToothController::class, 'upsert'])->name('dental.teeth.upsert');
         Route::post('/patients/{patient}/dental-teeth/reset', [DentalToothController::class, 'reset'])->name('dental.teeth.reset');
+
+        // Orthodontics (تقويم الأسنان)
+        Route::prefix('ortho')->name('ortho.')->group(function () {
+            Route::get('/dashboard', [OrthodonticCaseController::class, 'dashboard'])->name('dashboard');
+            Route::post('/cases/{case}/installments/generate', [OrthodonticCaseController::class, 'generateInstallments'])->name('cases.generate-installments');
+            Route::resource('cases', OrthodonticCaseController::class)->names([
+                'index' => 'cases.index',
+                'create' => 'cases.create',
+                'store' => 'cases.store',
+                'show' => 'cases.show',
+                'edit' => 'cases.edit',
+                'update' => 'cases.update',
+                'destroy' => 'cases.destroy',
+            ]);
+            Route::post('/cases/{case}/sessions', [OrthodonticSessionController::class, 'store'])->name('sessions.store');
+            Route::delete('/cases/{case}/sessions/{session}', [OrthodonticSessionController::class, 'destroy'])->name('sessions.destroy');
+            Route::post('/cases/{case}/payments', [OrthodonticPaymentController::class, 'store'])->name('payments.store');
+            Route::post('/cases/{case}/payments/{payment}/pay', [OrthodonticPaymentController::class, 'pay'])->name('payments.pay');
+            Route::delete('/cases/{case}/payments/{payment}', [OrthodonticPaymentController::class, 'destroy'])->name('payments.destroy');
+            Route::post('/cases/{case}/photos', [OrthodonticPhotoController::class, 'store'])->name('photos.store');
+            Route::delete('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'destroy'])->name('photos.destroy');
+        });
 
         // Physiotherapy (علاج طبيعي)
         Route::get('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'index'])->name('physio.sessions.index');
@@ -241,6 +270,27 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
         Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');
+
+        Route::middleware(['pharmacy_enabled'])->group(function () {
+            // ── Clinic Medicines (Doctor's own stock) ──
+            Route::get('/clinic-medicines/search', [ClinicMedicineController::class, 'search'])->name('clinic-medicines.search');
+            Route::get('/clinic-medicines/barcode', [ClinicMedicineController::class, 'lookupBarcode'])->name('clinic-medicines.barcode');
+            Route::get('/clinic-medicines/create', [ClinicMedicineController::class, 'create'])->name('clinic-medicines.create');
+            Route::get('/clinic-medicines/{clinicMedicine}/edit', [ClinicMedicineController::class, 'edit'])->name('clinic-medicines.edit');
+            Route::get('/clinic-medicines', [ClinicMedicineController::class, 'index'])->name('clinic-medicines.index');
+            Route::post('/clinic-medicines', [ClinicMedicineController::class, 'store'])->name('clinic-medicines.store');
+            Route::put('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'update'])->name('clinic-medicines.update');
+            Route::delete('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'destroy'])->name('clinic-medicines.destroy');
+
+            // ── Clinic Sales (Doctor sells medicines to patients) ──
+            Route::get('/clinic-sales', [ClinicSaleController::class, 'index'])->name('clinic-sales.index');
+            Route::get('/clinic-sales/create', [ClinicSaleController::class, 'create'])->name('clinic-sales.create');
+            Route::post('/clinic-sales', [ClinicSaleController::class, 'store'])->name('clinic-sales.store');
+            Route::get('/clinic-sales/{clinicSale}/edit', [ClinicSaleController::class, 'edit'])->name('clinic-sales.edit');
+            Route::put('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'update'])->name('clinic-sales.update');
+            Route::delete('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'destroy'])->name('clinic-sales.destroy');
+            Route::get('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'show'])->name('clinic-sales.show');
+        });
     });
 });
 
@@ -263,6 +313,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
         Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->name('doctors.show');
         Route::post('/doctors/{doctor}/toggle', [DoctorController::class, 'toggleActive'])->name('doctors.toggle');
+        Route::post('/doctors/{doctor}/toggle-pharmacy', [DoctorController::class, 'togglePharmacy'])->name('doctors.toggle-pharmacy');
         Route::post('/doctors/{doctor}/approve', [DoctorController::class, 'approve'])->name('doctors.approve');
         Route::post('/doctors/{doctor}/reject', [DoctorController::class, 'reject'])->name('doctors.reject');
         Route::get('/doctors/pending/poll', [DoctorController::class, 'pollPending'])->name('doctors.pending.poll');

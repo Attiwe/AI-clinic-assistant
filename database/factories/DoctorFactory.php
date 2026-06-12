@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\ApprovalStatus;
+use App\Enums\SpecialtyType;
 use App\Models\Doctor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -22,7 +23,7 @@ class DoctorFactory extends Factory
             'phone' => '01'.fake()->numberBetween(0, 2).fake()->numerify('########'),
             'clinic_name' => 'عيادة '.fake('ar_SA')->lastName().' الطبية',
             'clinic_address' => fake('ar_SA')->address(),
-            'specialty' => fake()->randomElement(['قلب', 'أسنان', 'باطنة', 'عظام', 'أطفال']),
+            'specialty' => fake()->randomElement(array_column(SpecialtyType::cases(), 'value')),
             'subscription_plan' => 'pro',
             'subscription_ends_at' => now()->addMonths(6),
             'working_hours' => [
@@ -35,6 +36,7 @@ class DoctorFactory extends Factory
                 'friday' => ['open' => null, 'close' => null, 'is_open' => false],
             ],
             'is_active' => true,
+            'pharmacy_enabled' => true,
             'approval_status' => ApprovalStatus::Approved,
             'approved_at' => now(),
             'remember_token' => Str::random(10),
@@ -63,6 +65,16 @@ class DoctorFactory extends Factory
             'rejected_at' => now(),
             'rejection_reason' => 'بيانات غير مكتملة',
             'is_active' => false,
+        ]);
+    }
+
+    /**
+     * Set a specific specialty for the doctor.
+     */
+    public function withSpecialty(SpecialtyType $specialty): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'specialty' => $specialty->value,
         ]);
     }
 }

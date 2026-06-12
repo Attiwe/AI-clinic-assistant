@@ -108,8 +108,8 @@ it('allows admin to reject a doctor, updates status and sends email with reason'
 
     Mail::assertSent(DoctorRejectedMail::class, function ($mail) use ($pendingDoctor) {
         return $mail->hasTo($pendingDoctor->email) &&
-               $mail->doctor->id === $pendingDoctor->id &&
-               $mail->reason === 'المستندات غير مكتملة';
+            $mail->doctor->id === $pendingDoctor->id &&
+            $mail->reason === 'المستندات غير مكتملة';
     });
 });
 

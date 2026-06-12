@@ -74,4 +74,83 @@ enum SpecialtyType: string
             ->mapWithKeys(fn (self $case) => [$case->value => $case->icon().' '.$case->label()])
             ->all();
     }
+
+    /**
+     * Whether this specialty has dedicated sidebar tools.
+     */
+    public function hasSpecialtyTools(): bool
+    {
+        return in_array($this, [self::Dental, self::Physiotherapy, self::Nutrition]);
+    }
+
+    /**
+     * Returns sidebar tool links for this specialty.
+     * Each item: ['label', 'route_name', 'route_params', 'icon', 'active_route_pattern'].
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function sidebarTools(): array
+    {
+        return match ($this) {
+            self::Dental => [
+                [
+                    'label' => 'خريطة الأسنان',
+                    'route_name' => 'patients.index',
+                    'route_params' => ['dental' => 1],
+                    'icon' => '🦷',
+                    'active_route_pattern' => 'dental.*',
+                ],
+                [
+                    'label' => 'تقويم الأسنان',
+                    'route_name' => 'ortho.dashboard',
+                    'icon' => '😬',
+                    'active_route_pattern' => 'ortho.*',
+                ],
+            ],
+            self::Physiotherapy => [
+                [
+                    'label' => 'جلسات العلاج الطبيعي',
+                    'route_name' => 'patients.index',
+                    'route_params' => ['physio' => 1],
+                    'icon' => '🏋️',
+                    'active_route_pattern' => 'physio.*',
+                ],
+            ],
+            self::Nutrition => [
+                [
+                    'label' => 'جلسات التغذية',
+                    'route_name' => 'patients.index',
+                    'route_params' => ['nutrition' => 1],
+                    'icon' => '🥗',
+                    'active_route_pattern' => 'nutrition.*',
+                ],
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Returns quick action cards shown in the dashboard specialty banner.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public function dashboardQuickActions(): array
+    {
+        return match ($this) {
+            self::Dental => [
+                ['label' => 'لوحة تقويم الأسنان', 'route' => 'ortho.dashboard', 'icon' => '😬'],
+                ['label' => 'فتح خريطة أسنان مريض', 'route' => 'patients.index', 'icon' => '🦷'],
+                ['label' => 'عرض كل المرضى', 'route' => 'patients.index', 'icon' => '👥'],
+            ],
+            self::Physiotherapy => [
+                ['label' => 'بدء جلسة علاج طبيعي', 'route' => 'patients.index', 'icon' => '🏋️'],
+                ['label' => 'عرض كل المرضى', 'route' => 'patients.index', 'icon' => '👥'],
+            ],
+            self::Nutrition => [
+                ['label' => 'بدء جلسة تغذية', 'route' => 'patients.index', 'icon' => '🥗'],
+                ['label' => 'عرض كل المرضى', 'route' => 'patients.index', 'icon' => '👥'],
+            ],
+            default => [],
+        };
+    }
 }

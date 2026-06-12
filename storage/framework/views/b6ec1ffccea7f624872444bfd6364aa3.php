@@ -1,0 +1,1 @@
+<?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/dental/index.blade.php ENDPATH**/ ?>

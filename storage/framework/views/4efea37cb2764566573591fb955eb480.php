@@ -75,7 +75,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
                     </div>
-                    <div class="md:col-span-2">
+                    <div>
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address"
                             value="<?php echo e(old('clinic_address', $user->clinic_address)); ?>" class="form-input">

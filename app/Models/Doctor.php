@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ApprovalStatus;
+use App\Enums\SpecialtyType;
 use App\Traits\HasWorkingHours;
 use Database\Factories\DoctorFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,6 +76,14 @@ class Doctor extends Authenticatable
     // ──────────────────────────────────────────
     // Relationships
     // ──────────────────────────────────────────
+
+    /**
+     * Get the doctor's specialty as an enum instance.
+     */
+    public function specialtyType(): ?SpecialtyType
+    {
+        return SpecialtyType::tryFrom($this->specialty);
+    }
 
     public function branches(): HasMany
     {

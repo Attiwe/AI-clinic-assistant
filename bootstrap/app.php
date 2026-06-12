@@ -5,6 +5,7 @@ use App\Exceptions\WhatsAppApiException;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\EnsureBranchBelongsToDoctor;
 use App\Http\Middleware\EnsureDoctorApproved;
+use App\Http\Middleware\EnsurePharmacyEnabled;
 use App\Http\Middleware\PharmacyMiddleware;
 use App\Http\Middleware\SubscriptionCheck;
 use App\Http\Middleware\TenantScope;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'approved' => EnsureDoctorApproved::class,
             'admin' => AdminMiddleware::class,
             'pharmacy' => PharmacyMiddleware::class,
+            'pharmacy_enabled' => EnsurePharmacyEnabled::class,
             'branch' => EnsureBranchBelongsToDoctor::class,
         ]);
     })

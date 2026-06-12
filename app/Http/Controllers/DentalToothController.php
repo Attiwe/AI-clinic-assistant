@@ -16,6 +16,30 @@ class DentalToothController extends Controller
     public function __construct(protected CurrentBranch $currentBranch) {}
 
     /**
+     * Show all patients for the dental specialty landing page.
+     */
+    public function index(Request $request): View
+    {
+        $search = $request->string('search')->trim()->value();
+
+        $patients = Patient::where('doctor_id', auth()->id())
+            ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            }))
+            ->withCount(['dentalTeeth as treated_count' => fn ($q) => $q->where('doctor_id', auth()->id())])
+            ->orderByDesc('treated_count')
+            ->orderBy('name')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('dental.index', [
+            'patients' => $patients,
+            'search' => $search,
+        ]);
+    }
+
+    /**
      * Show the interactive dental chart for a patient.
      */
     public function chart(Patient $patient): View

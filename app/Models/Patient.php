@@ -133,6 +133,21 @@ class Patient extends Model
         return $this->hasMany(NutritionSession::class)->orderBy('session_number');
     }
 
+    public function orthodonticCases(): HasMany
+    {
+        return $this->hasMany(OrthodonticCase::class);
+    }
+
+    public function orthodonticSessions(): HasMany
+    {
+        return $this->hasMany(OrthodonticSession::class)->orderBy('session_number');
+    }
+
+    public function orthodonticPayments(): HasMany
+    {
+        return $this->hasMany(OrthodonticPayment::class);
+    }
+
     // ──────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────

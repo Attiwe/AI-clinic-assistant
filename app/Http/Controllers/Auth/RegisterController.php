@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\ApprovalStatus;
+use App\Enums\SpecialtyType;
 use App\Events\DoctorRegistered;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
 class RegisterController extends Controller
@@ -25,7 +27,7 @@ class RegisterController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'clinic_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],
-            'specialty' => ['required', 'string', 'max:255'],
+            'specialty' => ['required', 'string', Rule::in(array_column(SpecialtyType::cases(), 'value'))],
         ]);
 
         $doctor = Doctor::create([

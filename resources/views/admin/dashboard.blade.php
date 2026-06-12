@@ -5,48 +5,50 @@
          Pending Doctor Approvals Section
     ═══════════════════════════════════════════════════════════════════════ --}}
     @if($pendingDoctors->count() > 0)
-    <div class="mb-8" x-data="doctorApproval()" id="pending-doctors-section">
-        <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 overflow-hidden shadow-sm">
-            <div class="p-5 border-b border-amber-200 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+    <div class="mb-8 animate-fadeIn" x-data="doctorApproval()" id="pending-doctors-section">
+        <div class="bg-gradient-to-br from-amber-50/70 via-white to-amber-50/35 rounded-3xl border border-amber-200/70 shadow-sm shadow-amber-500/5 overflow-hidden">
+            <div class="p-6 border-b border-amber-100 flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-amber-500 to-orange-450 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-gray-900 text-lg">طلبات تسجيل معلقة</h3>
-                        <p class="text-sm text-amber-700">{{ $pendingDoctors->count() }} طبيب ينتظر الموافقة على حسابه</p>
+                        <h3 class="font-extrabold text-slate-800 text-lg">طلبات تسجيل معلقة</h3>
+                        <p class="text-xs text-amber-700/80 font-bold mt-0.5">{{ $pendingDoctors->count() }} طبيب ينتظر مراجعة حسابه وتفعيله</p>
                     </div>
                 </div>
-                <span class="bg-amber-500 text-white text-sm font-bold px-4 py-1.5 rounded-full animate-pulse">
-                    {{ $pendingDoctors->count() }} معلق
+                <span class="bg-amber-500 text-white text-xs font-black px-4.5 py-2 rounded-full shadow-sm shadow-amber-500/20 animate-pulse">
+                    {{ $pendingDoctors->count() }} طلب معلق
                 </span>
             </div>
 
-            <div class="divide-y divide-amber-100">
+            <div class="divide-y divide-amber-100/50">
                 @foreach($pendingDoctors as $pending)
-                <div class="p-5 hover:bg-amber-50/50 transition-colors" id="pending-row-{{ $pending->id }}">
-                    <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="p-6 hover:bg-amber-50/20 transition-all duration-300" id="pending-row-{{ $pending->id }}">
+                    <div class="flex items-center justify-between flex-wrap gap-6">
                         {{-- Doctor Info --}}
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-sm">
+                            <div class="w-14 h-14 bg-gradient-to-br from-blue-500 via-indigo-500 to-indigo-600 text-white rounded-2xl flex items-center justify-center font-black text-xl shadow-md shadow-blue-500/10">
                                 {{ mb_substr($pending->name, 0, 1) }}
                             </div>
                             <div>
-                                <div class="font-bold text-gray-900">{{ $pending->name }}</div>
-                                <div class="text-sm text-gray-500 flex items-center gap-3 flex-wrap">
+                                <div class="font-extrabold text-slate-800 text-base">{{ $pending->name }}</div>
+                                <div class="text-xs text-slate-500 flex items-center gap-3.5 flex-wrap mt-1">
                                     <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                                         {{ $pending->email }}
                                     </span>
                                     <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
                                         {{ $pending->clinic_name }}
                                     </span>
-                                    <span class="text-xs text-amber-600 font-medium">{{ $pending->specialty }}</span>
+                                    <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">{{ $pending->specialty }}</span>
                                 </div>
-                                <div class="text-xs text-gray-400 mt-1">
-                                    <svg class="w-3 h-3 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                    تسجيل: {{ $pending->created_at->format('Y-m-d h:i A') }} ({{ $pending->created_at->diffForHumans() }})
+                                <div class="text-[10px] text-slate-400 flex items-center gap-1 mt-1.5 font-bold">
+                                    <svg class="w-3.5 h-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    تاريخ التسجيل: {{ $pending->created_at->format('Y-m-d h:i A') }} ({{ $pending->created_at->diffForHumans() }})
                                 </div>
                             </div>
                         </div>
@@ -55,15 +57,15 @@
                         <div class="flex items-center gap-3">
                             <button @click="approveDoctor({{ $pending->id }}, '{{ $pending->name }}')"
                                     :disabled="processing"
-                                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm shadow-emerald-600/20 disabled:opacity-50">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
-                                قبول
+                                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-95 disabled:opacity-50 select-none">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                                قبول الطبيب
                             </button>
                             <button @click="openRejectModal({{ $pending->id }}, '{{ $pending->name }}')"
                                     :disabled="processing"
-                                    class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm shadow-red-600/20 disabled:opacity-50">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                                رفض
+                                    class="flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-5 py-2.5 rounded-xl text-xs font-bold transition-all border border-rose-200/50 shadow-sm active:scale-95 disabled:opacity-50 select-none">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
+                                رفض الطلب
                             </button>
                         </div>
                     </div>
@@ -74,30 +76,30 @@
 
         {{-- Reject Reason Modal --}}
         <div x-show="showRejectModal" x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-             x-transition:enter="transition ease-out duration-200"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+             x-transition:enter="transition ease-out duration-300"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100">
             <div @click.away="showRejectModal = false"
-                 class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
-                 x-transition:enter="transition ease-out duration-200"
+                 class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100"
+                 x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="scale-95 opacity-0"
                  x-transition:enter-end="scale-100 opacity-100">
-                <div class="p-5 border-b border-gray-100 bg-red-50">
-                    <h3 class="font-bold text-gray-900 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                <div class="p-6 border-b border-slate-100 bg-rose-50/50">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
+                        <svg class="w-5.5 h-5.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                         رفض طلب التسجيل
                     </h3>
-                    <p class="text-sm text-gray-500 mt-1">سيتم إرسال إيميل إشعار للدكتور <strong x-text="rejectDoctorName" class="text-gray-800"></strong></p>
+                    <p class="text-xs text-slate-500 mt-1.5">سيتم إرسال بريد إلكتروني تلقائي للدكتور: <strong x-text="rejectDoctorName" class="text-slate-800"></strong></p>
                 </div>
-                <div class="p-5">
-                    <label class="block text-sm font-bold text-gray-700 mb-2">سبب الرفض (اختياري)</label>
-                    <textarea x-model="rejectionReason" rows="3" placeholder="اكتب سبب الرفض هنا..." class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 resize-none"></textarea>
+                <div class="p-6">
+                    <label class="block text-xs font-bold text-slate-600 mb-2">سبب الرفض (اختياري)</label>
+                    <textarea x-model="rejectionReason" rows="3" placeholder="يرجى كتابة سبب الرفض هنا ليتم تضمينه في البريد الإلكتروني..." class="w-full border border-slate-200 rounded-2xl p-4 text-xs focus:ring-4 focus:ring-rose-100 focus:border-rose-500 outline-none resize-none transition-all placeholder-slate-400"></textarea>
                 </div>
-                <div class="p-5 bg-gray-50 flex items-center gap-3 justify-end border-t border-gray-100">
-                    <button @click="showRejectModal = false" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">إلغاء</button>
+                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                    <button @click="showRejectModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
                     <button @click="confirmReject()" :disabled="processing"
-                            class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-50">
+                            class="bg-rose-650 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10 disabled:opacity-50">
                         تأكيد الرفض وإرسال الإشعار
                     </button>
                 </div>
@@ -136,9 +138,15 @@
                                 row.style.opacity = '0';
                                 row.style.maxHeight = '0';
                                 row.style.overflow = 'hidden';
-                                setTimeout(() => row.remove(), 300);
+                                setTimeout(() => {
+                                    row.remove();
+                                    // If no pending rows left, refresh page or hide section
+                                    const section = document.getElementById('pending-doctors-section');
+                                    if (section && section.querySelectorAll('[id^="pending-row-"]').length === 0) {
+                                        section.remove();
+                                    }
+                                }, 300);
                             }
-                            // Decrement global count
                             if (window._pendingCount > 0) window._pendingCount--;
                         }
                     } catch (e) {
@@ -178,7 +186,13 @@
                                 row.style.opacity = '0';
                                 row.style.maxHeight = '0';
                                 row.style.overflow = 'hidden';
-                                setTimeout(() => row.remove(), 300);
+                                setTimeout(() => {
+                                    row.remove();
+                                    const section = document.getElementById('pending-doctors-section');
+                                    if (section && section.querySelectorAll('[id^="pending-row-"]').length === 0) {
+                                        section.remove();
+                                    }
+                                }, 300);
                             }
                             if (window._pendingCount > 0) window._pendingCount--;
                         }
@@ -193,7 +207,9 @@
     </script>
     @endif
 
-    <!-- Main Stats Grid -->
+    {{-- ═══════════════════════════════════════════════════════════════════════
+         Main Stats Grid
+    ═══════════════════════════════════════════════════════════════════════ --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <x-stat-card 
             title="إجمالي الأطباء" 
@@ -203,7 +219,7 @@
             subtext="جديد هذا الشهر"
         >
             <x-slot name="icon">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
             </x-slot>
         </x-stat-card>
 
@@ -214,7 +230,7 @@
             subtext="بناءً على الاشتراكات الفعلية"
         >
             <x-slot name="icon">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </x-slot>
         </x-stat-card>
 
@@ -225,7 +241,7 @@
             subtext="عبر جميع العيادات"
         >
             <x-slot name="icon">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
             </x-slot>
         </x-stat-card>
 
@@ -236,98 +252,100 @@
             subtext="عبر المنصة"
         >
             <x-slot name="icon">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </x-slot>
         </x-stat-card>
     </div>
 
-    <!-- Subscription Breakdown -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div class="bg-yellow-50 border border-yellow-100 p-4 rounded-xl text-center">
-            <div class="text-2xl font-bold text-yellow-700">{{ $stats['trial_doctors'] }}</div>
-            <div class="text-xs text-yellow-600 font-medium mt-1">تجريبي</div>
+    {{-- ═══════════════════════════════════════════════════════════════════════
+         Subscription Breakdown (CURATED NEUTRAL & PASTEL TONES)
+    ═══════════════════════════════════════════════════════════════════════ --}}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-amber-50 to-white border border-amber-100/70 p-5 rounded-2xl shadow-sm text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div class="text-3xl font-extrabold text-amber-600">{{ $stats['trial_doctors'] }}</div>
+            <div class="text-[10px] text-amber-700/80 font-extrabold tracking-wider mt-1 uppercase">فترة تجريبية</div>
         </div>
-        <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-center">
-            <div class="text-2xl font-bold text-blue-700">{{ $stats['basic_doctors'] }}</div>
-            <div class="text-xs text-blue-600 font-medium mt-1">أساسي — 299 ج.م</div>
+        <div class="bg-gradient-to-br from-blue-50 to-white border border-blue-100/70 p-5 rounded-2xl shadow-sm text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div class="text-3xl font-extrabold text-blue-600">{{ $stats['basic_doctors'] }}</div>
+            <div class="text-[10px] text-blue-700/80 font-extrabold tracking-wider mt-1 uppercase">أساسي (299 ج.م)</div>
         </div>
-        <div class="bg-green-50 border border-green-100 p-4 rounded-xl text-center">
-            <div class="text-2xl font-bold text-green-700">{{ $stats['pro_doctors'] }}</div>
-            <div class="text-xs text-green-600 font-medium mt-1">احترافي — 599 ج.م</div>
+        <div class="bg-gradient-to-br from-emerald-50 to-white border border-emerald-100/70 p-5 rounded-2xl shadow-sm text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div class="text-3xl font-extrabold text-emerald-600">{{ $stats['pro_doctors'] }}</div>
+            <div class="text-[10px] text-emerald-700/80 font-extrabold tracking-wider mt-1 uppercase">احترافي (599 ج.م)</div>
         </div>
-        <div class="bg-purple-50 border border-purple-100 p-4 rounded-xl text-center">
-            <div class="text-2xl font-bold text-purple-700">{{ $stats['clinic_doctors'] }}</div>
-            <div class="text-xs text-purple-600 font-medium mt-1">عيادة متكاملة — 1,499 ج.م</div>
+        <div class="bg-gradient-to-br from-purple-50 to-white border border-purple-100/70 p-5 rounded-2xl shadow-sm text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div class="text-3xl font-extrabold text-purple-600">{{ $stats['clinic_doctors'] }}</div>
+            <div class="text-[10px] text-purple-700/80 font-extrabold tracking-wider mt-1 uppercase">عيادة متكاملة (1,499 ج.م)</div>
         </div>
     </div>
 
-    <!-- Pharmacy Network Insights -->
+    {{-- ═══════════════════════════════════════════════════════════════════════
+         Pharmacy Network Insights (PREMIUM CARDS & DETAILED INFO)
+    ═══════════════════════════════════════════════════════════════════════ --}}
     <div class="mb-8">
-        <h3 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <svg class="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-            </svg>
+        <h3 class="text-sm font-extrabold text-slate-800 mb-4 flex items-center gap-2 tracking-tight">
+            <span class="w-1.5 h-4.5 bg-indigo-600 rounded-full"></span>
             تحليلات شبكة الصيدليات وتدفق الروشتات
         </h3>
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Total Pharmacies -->
-            <div class="bg-gradient-to-br from-emerald-50/50 to-white p-6 rounded-2xl shadow-sm border border-emerald-100 hover:shadow-md transition-shadow">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl shadow-sm shadow-emerald-500/5">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                     </div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">إجمالي الصيدليات</span>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">إجمالي الصيدليات</span>
                 </div>
-                <div class="text-3xl font-bold text-gray-900">{{ number_format($stats['total_pharmacies']) }}</div>
-                <div class="text-xs text-gray-400 mt-1">صيدلية مسجلة في النظام</div>
+                <div class="text-3xl font-extrabold text-slate-800">{{ number_format($stats['total_pharmacies']) }}</div>
+                <div class="text-xs text-slate-450 mt-1.5">صيدلية مسجلة على المنصة</div>
             </div>
 
             <!-- Linked Connections -->
-            <div class="bg-gradient-to-br from-teal-50/50 to-white p-6 rounded-2xl shadow-sm border border-teal-100 hover:shadow-md transition-shadow">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-teal-50 text-teal-600 rounded-xl">
+                    <div class="p-3 bg-teal-50 text-teal-600 rounded-xl shadow-sm shadow-teal-500/5">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
                     </div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">الروابط النشطة</span>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">الروابط النشطة</span>
                 </div>
-                <div class="text-3xl font-bold text-gray-900">{{ number_format($stats['total_linked_connections']) }}</div>
-                <div class="text-xs text-gray-400 mt-1">ارتباط طبيب بصيدلية</div>
+                <div class="text-3xl font-extrabold text-slate-800">{{ number_format($stats['total_linked_connections']) }}</div>
+                <div class="text-xs text-slate-450 mt-1.5">ارتباط طبيب بصيدلية خارجية</div>
             </div>
 
             <!-- Dispatched Prescriptions -->
-            <div class="bg-gradient-to-br from-blue-50/50 to-white p-6 rounded-2xl shadow-sm border border-blue-100 hover:shadow-md transition-shadow">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl shadow-sm shadow-blue-500/5">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">الروشتات المرسلة</span>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">الروشتات المرسلة</span>
                 </div>
-                <div class="text-3xl font-bold text-gray-900">{{ number_format($stats['total_dispatched_prescriptions']) }}</div>
-                <div class="text-xs text-gray-400 mt-1">مشاركتها مع الصيدليات</div>
+                <div class="text-3xl font-extrabold text-slate-800">{{ number_format($stats['total_dispatched_prescriptions']) }}</div>
+                <div class="text-xs text-slate-450 mt-1.5">مشاركتها مع الصيدليات للتسهيل</div>
             </div>
 
             <!-- Fulfillment Rate -->
-            <div class="bg-gradient-to-br from-indigo-50/50 to-white p-6 rounded-2xl shadow-sm border border-indigo-100 hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl shadow-sm shadow-indigo-500/5">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                         </svg>
                     </div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">معدل الصرف الفعلي</span>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">معدل الصرف الفعلي</span>
                 </div>
-                <div class="text-3xl font-bold text-gray-950">{{ $stats['prescription_fulfillment_rate'] }}%</div>
-                <div class="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                    <div class="bg-indigo-600 h-full rounded-full" style="width: {{ $stats['prescription_fulfillment_rate'] }}%"></div>
+                <div class="text-3xl font-extrabold text-slate-850">{{ $stats['prescription_fulfillment_rate'] }}%</div>
+                <div class="mt-2.5 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-500 to-blue-500 h-full rounded-full" style="width: {{ $stats['prescription_fulfillment_rate'] }}%"></div>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-1 flex justify-between">
+                <div class="text-[9px] text-slate-400 mt-2 flex justify-between font-bold">
                     <span>صُرِفَت: {{ number_format($stats['total_completed_prescriptions']) }}</span>
                     <span>معلقة: {{ number_format($stats['total_dispatched_prescriptions'] - $stats['total_completed_prescriptions']) }}</span>
                 </div>
@@ -335,85 +353,97 @@
         </div>
     </div>
 
+    {{-- ═══════════════════════════════════════════════════════════════════════
+         Charts & Alerts Section
+    ═══════════════════════════════════════════════════════════════════════ --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <!-- Growth Chart -->
-        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 class="font-bold text-gray-900 mb-4">نمو التسجيلات — آخر 6 أشهر</h3>
-            <div class="relative h-[320px]">
+        <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h3 class="font-extrabold text-slate-800 text-sm tracking-tight">نمو التسجيلات للأطباء</h3>
+                <p class="text-[10px] text-slate-400 font-bold mt-0.5">عدد الحسابات الجديدة المسجلة شهرياً (آخر 6 أشهر)</p>
+            </div>
+            <div class="relative h-[290px] w-full">
                 <canvas id="growthChart"></canvas>
             </div>
         </div>
 
-        <!-- System Alerts -->
-        <div class="bg-slate-900 rounded-2xl shadow-sm p-6 text-white">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                تنبيهات النظام
-            </h3>
-            <div class="space-y-3">
-                @forelse($systemAlerts as $alert)
-                    <div class="flex items-center gap-3 p-3 rounded-xl
-                        {{ $alert['type'] === 'danger' ? 'bg-red-500/20 border border-red-500/30' : '' }}
-                        {{ $alert['type'] === 'warning' ? 'bg-yellow-500/20 border border-yellow-500/30' : '' }}
-                        {{ $alert['type'] === 'info' ? 'bg-slate-700/50 border border-slate-600/30' : '' }}
-                    ">
-                        <span class="text-xl">{{ $alert['icon'] }}</span>
-                        <span class="text-sm font-medium text-slate-200">{{ $alert['message'] }}</span>
-                    </div>
-                @empty
-                    <div class="p-4 text-center">
-                        <div class="text-3xl mb-2">✅</div>
-                        <p class="text-sm text-slate-400">لا توجد تنبيهات — النظام يعمل بشكل طبيعي</p>
-                    </div>
-                @endforelse
+        <!-- System Alerts & Stats -->
+        <div class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 rounded-3xl shadow-lg border border-slate-950 p-6 text-white flex flex-col justify-between">
+            <div>
+                <h3 class="font-extrabold text-base mb-4 flex items-center gap-2 text-slate-100">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    تنبيهات حالة النظام
+                </h3>
+                <div class="space-y-3 max-h-[200px] overflow-y-auto pr-1">
+                    @forelse($systemAlerts as $alert)
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl backdrop-blur-sm
+                            {{ $alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/25' : '' }}
+                            {{ $alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/25' : '' }}
+                            {{ $alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : '' }}
+                        ">
+                            <span class="text-lg">{{ $alert['icon'] }}</span>
+                            <span class="text-xs font-bold text-slate-200">{{ $alert['message'] }}</span>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center">
+                            <div class="text-3xl mb-2.5">✨</div>
+                            <p class="text-xs text-slate-400 font-bold">لا توجد تنبيهات نشطة حالياً</p>
+                            <p class="text-[10px] text-slate-500 mt-1">النظام يعمل بأعلى كفاءة واستقرار</p>
+                        </div>
+                    @endforelse
+                </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-slate-700 space-y-3">
-                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-xl">
-                    <span class="text-slate-400 text-sm">اشتراكات منتهية</span>
-                    <span class="text-lg font-bold text-orange-400">{{ $stats['expired_doctors'] }}</span>
+            <div class="mt-6 pt-5 border-t border-slate-800/60 space-y-2.5">
+                <div class="flex justify-between items-center p-3.5 bg-slate-800/40 rounded-xl border border-slate-800/20">
+                    <span class="text-slate-400 text-xs font-bold">اشتراكات أطباء منتهية الصلاحية</span>
+                    <span class="text-base font-black text-orange-400">{{ $stats['expired_doctors'] }}</span>
                 </div>
-                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-xl">
-                    <span class="text-slate-400 text-sm">جديد هذا الأسبوع</span>
-                    <span class="text-lg font-bold text-green-400">{{ $stats['new_doctors_this_week'] }}</span>
+                <div class="flex justify-between items-center p-3.5 bg-slate-800/40 rounded-xl border border-slate-800/20">
+                    <span class="text-slate-400 text-xs font-bold">الأطباء الجدد هذا الأسبوع</span>
+                    <span class="text-base font-black text-emerald-400">{{ $stats['new_doctors_this_week'] }}</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    {{-- ═══════════════════════════════════════════════════════════════════════
+         Recent Doctors & Revenue Grid
+    ═══════════════════════════════════════════════════════════════════════ --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <!-- Recent Doctors -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-50 flex justify-between items-center">
-                <h3 class="font-bold text-gray-900">آخر الأطباء المنضمين</h3>
-                <a href="{{ route('admin.doctors.index') }}" class="text-blue-600 text-sm font-medium hover:underline">عرض الكل</a>
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between">
+            <div class="p-6 border-b border-slate-50 flex justify-between items-center">
+                <h3 class="font-extrabold text-slate-800 text-sm tracking-tight">آخر الأطباء المنضمين حديثاً</h3>
+                <a href="{{ route('admin.doctors.index') }}" class="text-blue-600 text-xs font-extrabold hover:underline">عرض الكل</a>
             </div>
-            <div class="divide-y divide-gray-50">
+            <div class="divide-y divide-slate-50 flex-1">
                 @foreach($recentDoctors as $doc)
-                    <div class="p-4 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                    <div class="p-4.5 flex justify-between items-center hover:bg-slate-50/50 transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center font-bold">
+                            <div class="w-10 h-10 bg-gradient-to-tr from-blue-50 to-indigo-50 border border-blue-100 text-blue-650 rounded-xl flex items-center justify-center font-black text-sm shadow-sm shadow-blue-500/5">
                                 {{ mb_substr($doc->name, 0, 1) }}
                             </div>
                             <div>
-                                <a href="{{ route('admin.doctors.show', $doc) }}" class="font-bold text-gray-900 text-sm hover:text-blue-600 transition-colors">{{ $doc->name }}</a>
-                                <div class="text-xs text-gray-500">{{ $doc->specialty }} - {{ $doc->clinic_name }} | 🏥 الصيدليات: {{ count($doc->default_pharmacy_ids ?? []) }}</div>
+                                <a href="{{ route('admin.doctors.show', $doc) }}" class="font-extrabold text-slate-800 text-sm hover:text-blue-600 transition-colors">{{ $doc->name }}</a>
+                                <div class="text-[10px] text-slate-400 mt-0.5 font-bold">{{ $doc->specialty }} - {{ $doc->clinic_name }} | 🏥 صيدليات: {{ count($doc->default_pharmacy_ids ?? []) }}</div>
                             </div>
                         </div>
-                        <div class="text-left">
+                        <div class="text-left shrink-0">
                             @php
                                 $planColors = [
-                                    'trial' => 'bg-yellow-100 text-yellow-700',
-                                    'basic' => 'bg-blue-100 text-blue-700',
-                                    'pro' => 'bg-green-100 text-green-700',
-                                    'clinic' => 'bg-purple-100 text-purple-700',
+                                    'trial' => 'bg-amber-50 text-amber-700 border border-amber-100/50',
+                                    'basic' => 'bg-blue-50 text-blue-700 border border-blue-100/50',
+                                    'pro' => 'bg-emerald-50 text-emerald-700 border border-emerald-100/50',
+                                    'clinic' => 'bg-purple-50 text-purple-700 border border-purple-100/50',
                                 ];
-                                $planLabels = ['trial' => 'تجريبي', 'basic' => 'أساسي', 'pro' => 'احترافي', 'clinic' => 'عيادة'];
+                                $planLabels = ['trial' => 'تجريبي', 'basic' => 'أساسي', 'pro' => 'احترافي', 'clinic' => 'عيادة متكاملة'];
                             @endphp
-                            <span class="inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider {{ $planColors[$doc->subscription_plan] ?? 'bg-gray-100 text-gray-700' }}">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wider {{ $planColors[$doc->subscription_plan] ?? 'bg-slate-50 text-slate-500' }}">
                                 {{ $planLabels[$doc->subscription_plan] ?? $doc->subscription_plan }}
                             </span>
-                            <div class="text-[10px] text-gray-400 mt-1">{{ $doc->created_at->format('Y-m-d') }}</div>
+                            <div class="text-[9px] text-slate-400 mt-1 font-bold">{{ $doc->created_at->format('Y-m-d') }}</div>
                         </div>
                     </div>
                 @endforeach
@@ -421,97 +451,97 @@
         </div>
 
         <!-- Revenue Breakdown -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 class="font-bold text-gray-900 mb-6">تفاصيل الدخل الشهري</h3>
-            <div class="space-y-4">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 flex flex-col justify-between">
+            <h3 class="font-extrabold text-slate-800 text-sm tracking-tight mb-5">تفاصيل وتقديرات الدخل الشهري</h3>
+            <div class="space-y-4 flex-1 flex flex-col justify-between">
                 @php
                     $revenueBreakdown = [
-                        ['plan' => 'أساسي', 'count' => $stats['basic_doctors'], 'price' => 299, 'color' => 'blue'],
-                        ['plan' => 'احترافي', 'count' => $stats['pro_doctors'], 'price' => 599, 'color' => 'green'],
-                        ['plan' => 'عيادة متكاملة', 'count' => $stats['clinic_doctors'], 'price' => 1499, 'color' => 'purple'],
+                        ['plan' => 'الباقة الأساسية', 'count' => $stats['basic_doctors'], 'price' => 299, 'color' => 'blue', 'bg' => 'from-blue-50/50 to-white', 'border' => 'border-blue-100/60', 'text' => 'text-blue-700'],
+                        ['plan' => 'الباقة الاحترافية', 'count' => $stats['pro_doctors'], 'price' => 599, 'color' => 'emerald', 'bg' => 'from-emerald-50/50 to-white', 'border' => 'border-emerald-100/60', 'text' => 'text-emerald-700'],
+                        ['plan' => 'باقة العيادة المتكاملة', 'count' => $stats['clinic_doctors'], 'price' => 1499, 'color' => 'purple', 'bg' => 'from-purple-50/50 to-white', 'border' => 'border-purple-100/60', 'text' => 'text-purple-700'],
                     ];
                 @endphp
 
-                @foreach($revenueBreakdown as $item)
-                    <div class="flex items-center justify-between p-4 bg-{{ $item['color'] }}-50 rounded-xl border border-{{ $item['color'] }}-100">
-                        <div>
-                            <div class="font-bold text-gray-900 text-sm">{{ $item['plan'] }}</div>
-                            <div class="text-xs text-gray-500">{{ $item['count'] }} طبيب × {{ number_format($item['price']) }} ج.م</div>
+                <div class="space-y-3">
+                    @foreach($revenueBreakdown as $item)
+                        <div class="flex items-center justify-between p-4 bg-gradient-to-r {{ $item['bg'] }} rounded-2xl border {{ $item['border'] }} shadow-sm">
+                            <div>
+                                <div class="font-extrabold text-slate-800 text-xs">{{ $item['plan'] }}</div>
+                                <div class="text-[10px] text-slate-450 mt-1 font-bold">{{ $item['count'] }} طبيب × {{ number_format($item['price']) }} ج.م</div>
+                            </div>
+                            <div class="text-sm font-black {{ $item['text'] }}">
+                                {{ number_format($item['count'] * $item['price']) }} ج.م
+                            </div>
                         </div>
-                        <div class="text-lg font-bold text-{{ $item['color'] }}-700">
-                            {{ number_format($item['count'] * $item['price']) }} ج.م
-                        </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
 
-                <div class="flex items-center justify-between p-4 bg-slate-900 rounded-xl mt-2">
-                    <span class="font-bold text-white">الإجمالي الشهري</span>
-                    <span class="text-2xl font-bold text-emerald-400">{{ number_format($stats['estimated_monthly_revenue']) }} ج.م</span>
+                <div class="flex items-center justify-between p-5 bg-gradient-to-r from-slate-900 to-slate-950 rounded-2xl border border-slate-900 shadow-lg shadow-slate-900/10 mt-3 select-none">
+                    <span class="font-extrabold text-white text-sm">إجمالي الإيرادات المتوقعة</span>
+                    <span class="text-xl font-black text-emerald-400">{{ number_format($stats['estimated_monthly_revenue']) }} ج.م</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Top Active Pharmacies -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8 mt-8">
-        <div class="p-6 border-b border-gray-50 flex justify-between items-center">
-            <h3 class="font-bold text-gray-900 flex items-center gap-2">
-                <svg class="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                أكثر الصيدليات نشاطاً في المنصة
-            </h3>
-            <span class="text-xs text-gray-400 font-medium">مرتبة حسب عدد الروشتات المستقبلة</span>
+    <!-- Top Active Pharmacies (ROUNDED PRECISE TABLE LAYOUT) -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+        <div class="p-6 border-b border-slate-50 flex justify-between items-center flex-wrap gap-4">
+            <div>
+                <h3 class="font-extrabold text-slate-800 text-sm tracking-tight">أكثر الصيدليات نشاطاً في المنصة</h3>
+                <p class="text-[10px] text-slate-400 font-bold mt-0.5">مرتبة تنازلياً حسب إجمالي الروشتات المستلمة من الأطباء</p>
+            </div>
+            <span class="text-[10px] bg-slate-50 border border-slate-100 text-slate-450 font-bold px-3 py-1.5 rounded-xl">إجمالي الصيدليات: {{ number_format($stats['total_pharmacies']) }}</span>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-sm">
+            <table class="w-full text-right text-xs">
                 <thead>
-                    <tr class="bg-gray-50 text-gray-500 font-bold border-b border-gray-100">
-                        <th class="p-4">الصيدلية</th>
-                        <th class="p-4 text-center">الأطباء المرتبطين</th>
-                        <th class="p-4 text-center">الروشتات المستلمة</th>
-                        <th class="p-4 text-center">الروشتات المصروفة</th>
-                        <th class="p-4 text-center">معدل الصرف</th>
-                        <th class="p-4 text-center">تاريخ التسجيل</th>
+                    <tr class="bg-slate-50/50 text-slate-500 font-bold border-b border-slate-100">
+                        <th class="p-4.5">الصيدلية</th>
+                        <th class="p-4.5 text-center">الأطباء المرتبطين</th>
+                        <th class="p-4.5 text-center">الروشتات المستلمة</th>
+                        <th class="p-4.5 text-center">الروشتات المصروفة</th>
+                        <th class="p-4.5 text-center">نسبة الصرف الفعلية</th>
+                        <th class="p-4.5 text-center">تاريخ التسجيل</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-50">
+                <tbody class="divide-y divide-slate-50">
                     @forelse($topPharmacies as $pharmacy)
-                        <tr class="hover:bg-gray-50/50 transition-colors">
-                            <td class="p-4">
-                                <div class="font-bold text-gray-900">{{ $pharmacy['name'] }}</div>
-                                <div class="text-xs text-gray-400 mt-0.5">{{ $pharmacy['phone'] }} | {{ $pharmacy['address'] }}</div>
+                        <tr class="hover:bg-slate-50/30 transition-colors duration-150">
+                            <td class="p-4.5">
+                                <div class="font-extrabold text-slate-800 text-sm">{{ $pharmacy['name'] }}</div>
+                                <div class="text-[10px] text-slate-400 mt-1 font-bold">{{ $pharmacy['phone'] }} | {{ $pharmacy['address'] }}</div>
                             </td>
-                            <td class="p-4 text-center font-semibold text-gray-700">
+                            <td class="p-4.5 text-center font-black text-slate-700">
                                 {{ $pharmacy['linked_doctors_count'] }}
                             </td>
-                            <td class="p-4 text-center">
-                                <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold">
-                                    {{ $pharmacy['prescriptions_received'] }}
+                            <td class="p-4.5 text-center">
+                                <span class="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-100/50 rounded-full text-[10px] font-extrabold">
+                                    {{ $pharmacy['prescriptions_received'] }} روشتة
                                 </span>
                             </td>
-                            <td class="p-4 text-center">
-                                <span class="px-2.5 py-1 bg-green-50 text-green-700 rounded-full text-xs font-semibold">
-                                    {{ $pharmacy['prescriptions_completed'] }}
+                            <td class="p-4.5 text-center">
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100/50 rounded-full text-[10px] font-extrabold">
+                                    {{ $pharmacy['prescriptions_completed'] }} روشتة
                                 </span>
                             </td>
-                            <td class="p-4 text-center">
+                            <td class="p-4.5 text-center">
                                 @php
                                     $rate = $pharmacy['fulfillment_rate'];
-                                    $rateColor = 'text-gray-600 bg-gray-55';
+                                    $rateColor = 'text-slate-600 bg-slate-50 border border-slate-100';
                                     if ($rate >= 75) {
-                                        $rateColor = 'text-green-705 bg-green-50';
+                                        $rateColor = 'text-emerald-700 bg-emerald-50 border border-emerald-150';
                                     } elseif ($rate >= 40) {
-                                        $rateColor = 'text-yellow-705 bg-yellow-50';
+                                        $rateColor = 'text-amber-700 bg-amber-50 border border-amber-150';
                                     } elseif ($rate > 0) {
-                                        $rateColor = 'text-red-705 bg-red-50';
+                                        $rateColor = 'text-rose-700 bg-rose-50 border border-rose-150';
                                     }
                                 @endphp
-                                <span class="px-2 py-0.5 rounded text-xs font-bold {{ $rateColor }}">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold {{ $rateColor }}">
                                     {{ $rate }}%
                                 </span>
                             </td>
-                            <td class="p-4 text-center text-xs text-gray-450">
+                            <td class="p-4.5 text-center text-slate-400 font-bold">
                                 @php
                                     $phModel = \App\Models\Pharmacy::find($pharmacy['id']);
                                 @endphp
@@ -520,9 +550,10 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-8 text-center text-gray-400">
-                                <div class="text-3xl mb-2">🏥</div>
-                                لا توجد بيانات صيدليات نشطة حالياً.
+                            <td colspan="6" class="p-12 text-center text-slate-400">
+                                <div class="text-4xl mb-3">🏥</div>
+                                <div class="font-extrabold text-sm text-slate-500">لا توجد بيانات صيدليات مسجلة حالياً</div>
+                                <div class="text-xs text-slate-400 mt-1">عند تسجيل صيدليات جديدة ومشاركتها مع الأطباء ستظهر البيانات هنا</div>
                             </td>
                         </tr>
                     @endforelse
@@ -535,7 +566,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const ctx = document.getElementById('growthChart').getContext('2d');
+            const canvas = document.getElementById('growthChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Create premium gradient fill
+            const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+            gradient.addColorStop(0, 'rgba(79, 70, 229, 0.9)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0.08)');
+
             new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -543,11 +582,12 @@
                     datasets: [{
                         label: 'تسجيلات جديدة',
                         data: @json($chartValues),
-                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                        borderColor: 'rgba(59, 130, 246, 1)',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        barPercentage: 0.6,
+                        backgroundColor: gradient,
+                        borderColor: '#4f46e5',
+                        borderWidth: 2,
+                        borderRadius: 10,
+                        borderSkipped: false,
+                        barPercentage: 0.5,
                     }]
                 },
                 options: {
@@ -555,15 +595,30 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { family: 'Cairo', size: 12, weight: 'bold' },
+                            bodyFont: { family: 'Cairo', size: 12 },
+                            padding: 12,
+                            cornerRadius: 12,
+                            displayColors: false,
+                        }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { stepSize: 1, font: { size: 11 } },
-                            grid: { color: 'rgba(0,0,0,0.05)' }
+                            ticks: { 
+                                stepSize: 1, 
+                                font: { family: 'Cairo', size: 10, weight: 'bold' },
+                                color: '#64748b'
+                            },
+                            grid: { color: 'rgba(226, 232, 240, 0.5)' }
                         },
                         x: {
-                            ticks: { font: { size: 11 } },
+                            ticks: { 
+                                font: { family: 'Cairo', size: 10, weight: 'bold' },
+                                color: '#64748b'
+                            },
                             grid: { display: false }
                         }
                     }

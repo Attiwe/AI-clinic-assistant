@@ -10,9 +10,12 @@
                 </div>
                 <h3 class="text-xl font-bold text-gray-900">{{ $doctor->name }}</h3>
                 <p class="text-gray-500 text-sm">{{ $doctor->specialty }}</p>
-                <div class="mt-4 flex justify-center gap-2">
+                <div class="mt-4 flex justify-center gap-2 flex-wrap">
                     <span class="px-3 py-1 rounded-full text-xs font-bold {{ $doctor->is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                         {{ $doctor->is_active ? 'حساب نشط' : 'حساب معطل' }}
+                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold {{ $doctor->pharmacy_enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">
+                        {{ $doctor->pharmacy_enabled ? 'الصيدلية مفعلة' : 'الصيدلية معطلة' }}
                     </span>
                 </div>
             </div>
@@ -58,7 +61,7 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                 <h4 class="font-bold text-lg text-gray-900 mb-6">إدارة الاشتراك</h4>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- Current Plan -->
                     <div class="p-6 bg-gray-50 rounded-2xl border border-gray-100">
                         <span class="text-xs font-bold text-gray-400 block mb-2">الباقة الحالية</span>
@@ -88,6 +91,20 @@
                             @csrf
                             <input type="number" name="days" value="7" min="1" class="w-20 bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none">
                             <button type="submit" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-bold">تمديد</button>
+                        </form>
+                    </div>
+
+                    <!-- Clinic Pharmacy Access -->
+                    <div class="p-6 bg-emerald-50/80 rounded-2xl border border-emerald-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-600 block mb-2">صيدلية العيادة</span>
+                            <p class="text-xs text-emerald-800 mb-4 font-medium">تمكين إدارة الأدوية وسجل المبيعات والفواتير لهذا الحساب.</p>
+                        </div>
+                        <form action="{{ route('admin.doctors.toggle-pharmacy', $doctor) }}" method="POST" class="mt-auto">
+                            @csrf
+                            <button type="submit" class="w-full py-2 px-4 rounded-lg text-xs font-bold transition-all {{ $doctor->pharmacy_enabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-gray-250 hover:bg-gray-300 text-gray-700 border border-gray-300/50 shadow-sm' }}">
+                                {{ $doctor->pharmacy_enabled ? 'تعطيل الصيدلية' : 'تفعيل الصيدلية' }}
+                            </button>
                         </form>
                     </div>
                 </div>

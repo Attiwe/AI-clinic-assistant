@@ -38,7 +38,7 @@
                             max="4320" required class="form-input text-right" placeholder="مثال: 120">
                         @error('reminder_minutes_before')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
-                    <div class="md:col-span-2">
+                    <div>
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address"
                             value="{{ old('clinic_address', $user->clinic_address) }}" class="form-input">

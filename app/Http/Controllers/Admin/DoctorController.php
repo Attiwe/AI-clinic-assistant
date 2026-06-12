@@ -147,4 +147,13 @@ class DoctorController extends Controller
 
         return back()->with('success', "تم تغيير الباقة إلى {$planLabels[$request->plan]}.");
     }
+
+    public function togglePharmacy(Doctor $doctor)
+    {
+        $doctor->update(['pharmacy_enabled' => ! $doctor->pharmacy_enabled]);
+
+        $status = $doctor->pharmacy_enabled ? 'تم تفعيل' : 'تم تعطيل';
+
+        return back()->with('success', "{$status} ميزة صيدلية العيادة للدكتور {$doctor->name} بنجاح.");
+    }
 }

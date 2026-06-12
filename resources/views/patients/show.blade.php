@@ -2,13 +2,18 @@
     <x-slot name="title">ملف المريض - {{ $patient->name }}</x-slot>
 
     <x-slot name="header">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {{ __('ملف المريض - ') . $patient->name }}
+    </x-slot>
+
+    {{-- Responsive Patient Header Actions Card --}}
+    <div class="card mb-6 bg-gradient-to-br from-white to-slate-55/40 shadow-xs">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    {{ $patient->name }}
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2.5">
+                    <span>{{ $patient->name }}</span>
                     @if($patient->is_flagged)
-                        <span class="badge bg-red-100 text-red-800 border border-red-200">
-                            <svg class="w-4 h-4 mr-1 inline" fill="currentColor" viewBox="0 0 20 20">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+                            <svg class="w-3.5 h-3.5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
                                     d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
                                     clip-rule="evenodd" />
@@ -17,53 +22,50 @@
                         </span>
                     @endif
                 </h2>
-                <p class="text-gray-500 mt-1">رقم الملف: #{{ $patient->id }} | آخر زيارة:
+                <p class="text-xs sm:text-sm text-gray-500 mt-1 font-semibold">رقم الملف: #{{ $patient->id }} | آخر زيارة:
                     {{ $patient->last_visit_date?->format('Y-m-d') ?? 'جديد' }}</p>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <button type="button" @click="$dispatch('open-booking-modal', { patientId: '{{ $patient->id }}' })"
-                    class="btn btn-primary cursor-pointer">حجز موعد جديد</button>
+                    class="btn btn-primary text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center cursor-pointer shadow-xs">حجز موعد جديد</button>
 
                 @if($patient->appointments->isNotEmpty())
                     @php $latestApt = $patient->appointments->first(); @endphp
                     <a href="{{ route('appointments.show', $latestApt) }}"
-                        class="btn btn-secondary text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center gap-1">
+                        class="btn btn-secondary text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center gap-1.5 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">
                         📅 الموعد الحالي والروشتة
                     </a>
                 @endif
 
                 <a href="{{ route('patients.edit', $patient) }}"
-                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50">تعديل البيانات</a>
+                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">تعديل البيانات</a>
 
                 @if($patient->is_flagged)
-                    <form action="{{ route('patients.unflag', $patient) }}" method="POST">
+                    <form action="{{ route('patients.unflag', $patient) }}" method="POST" class="w-full sm:w-auto">
                         @csrf
-                        <button type="submit" class="btn btn-secondary text-gray-600 hover:text-gray-900">إلغاء
-                            التنبيه</button>
+                        <button type="submit" class="btn btn-secondary text-gray-600 hover:text-gray-900 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">إلغاء التنبيه</button>
                     </form>
                 @else
-                    <form action="{{ route('patients.flag', $patient) }}" method="POST"
+                    <form action="{{ route('patients.flag', $patient) }}" method="POST" class="w-full sm:w-auto"
                         onsubmit="return (reason = prompt('سبب المتابعة الحرجة:')) ? (this.querySelector('input[name=reason]').value = reason) : false;">
                         @csrf
                         <input type="hidden" name="reason" value="متابعة دقيقة">
                         <button type="submit"
-                            class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200">تحديد
-                            كحالة حرجة</button>
+                            class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">تحديد كحالة حرجة</button>
                     </form>
                 @endif
 
-                <form action="{{ route('patients.destroy', $patient) }}" method="POST" class="inline">
+                <form action="{{ route('patients.destroy', $patient) }}" method="POST" class="w-full sm:w-auto">
                     @csrf
                     @method('DELETE')
                     <button type="button"
                         onclick="openDeleteModal(this.closest('form'), 'أرشفة المريض', 'هل أنت متأكد من نقل ملف المريض «{{ $patient->name }}» إلى الأرشيف؟ سيتم حفظ كافة سجلاته الطبية وبياناته للرجوع إليها لاحقاً.')"
-                        class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer">أرشفة
-                        المريض</button>
+                        class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">أرشفة المريض</button>
                 </form>
             </div>
         </div>
-    </x-slot>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -443,6 +445,57 @@
                         فتح وفحص ملف الأسنان
                     </a>
                 </div>
+
+                {{-- 😬 Orthodontics Case Card (for dental specialty branches only) --}}
+                @php
+                    $orthoCase = $patient->orthodonticCases()->where('doctor_id', auth()->id())->first();
+                @endphp
+                @if($orthoCase)
+                    <div class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/70 to-blue-50/30 border-indigo-100/80 shadow-md shadow-indigo-900/5 group hover:border-indigo-300 transition-all duration-300 hover:shadow-lg">
+                        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#4f46e5 1px, transparent 1px); background-size: 10px 10px;"></div>
+                        
+                        <div class="flex items-center justify-between border-b border-indigo-100/80 pb-3 mb-4 relative z-10">
+                            <h3 class="font-bold text-indigo-955 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-100/80 text-indigo-650 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">😬</span>
+                                ملف تقويم الأسنان النشط
+                            </h3>
+                            <span class="flex items-center gap-1.5 text-[10px] font-bold border px-2.5 py-0.5 rounded-full {{ $orthoCase->status->bgClass() }}">
+                                {{ $orthoCase->status->label() }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-4 relative z-10 text-xs text-gray-700">
+                            <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-indigo-100/50 shadow-xs">
+                                <div class="font-bold text-indigo-800">{{ $orthoCase->brace_type->label() }}</div>
+                                <div class="text-[9px] text-gray-400 mt-1">نوع التقويم</div>
+                            </div>
+                            <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-indigo-100/50 shadow-xs">
+                                <div class="font-bold text-indigo-800">{{ number_format($orthoCase->remaining_amount, 2) }} ج.م</div>
+                                <div class="text-[9px] text-gray-400 mt-1">الرصيد المتبقي</div>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('ortho.cases.show', $orthoCase) }}"
+                           class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all bg-indigo-600 hover:bg-indigo-500 border-indigo-600 group-hover:-translate-y-0.5">
+                            ⚙️ الدخول لملف ومتابعة التقويم
+                        </a>
+                    </div>
+                @else
+                    <div class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/20 to-slate-50 border-gray-200/80 shadow-xs hover:border-indigo-300 transition-all duration-300">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+                            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                                <span class="text-lg">😬</span>
+                                تقويم الأسنان
+                            </h3>
+                            <span class="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-full">غير مفعل</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-4 leading-relaxed">المريض ليس لديه ملف تقويم أسنان نشط في هذا الفرع حالياً.</p>
+                        <a href="{{ route('ortho.cases.create', ['patient_id' => $patient->id]) }}"
+                           class="btn btn-secondary w-full text-xs font-bold py-2.5 text-center flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50/50 border-indigo-100 hover:bg-indigo-100">
+                            ➕ بدء حالة تقويم جديدة
+                        </a>
+                    </div>
+                @endif
             @endif
 
             {{-- 🏋️ Physio Sessions (for physio specialty branches only) --}}
@@ -739,24 +792,24 @@
                                 </div>
                             @endif
 
-                            <div class="mt-3 flex gap-2 flex-wrap">
+                            <div class="mt-3 flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                                 <a href="{{ route('appointments.show', $apt) }}"
-                                    class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50/50 flex items-center gap-1 font-bold">
+                                    class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50/50 flex items-center justify-center gap-1 font-bold w-full sm:w-auto whitespace-nowrap shadow-2xs">
                                     👁️ تفاصيل الموعد والروشتة
                                 </a>
                                 @if($apt->status === 'scheduled')
-                                    <form action="{{ route('appointments.complete', $apt) }}" method="POST" class="inline">
+                                    <form action="{{ route('appointments.complete', $apt) }}" method="POST" class="w-full sm:w-auto">
                                         @csrf
                                         <input type="hidden" name="diagnosis" value="تم الفحص بنجاح">
                                         <button
-                                            class="btn btn-secondary btn-sm text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200">إكمال
+                                            class="btn btn-secondary btn-sm text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200 w-full whitespace-nowrap text-center justify-center shadow-2xs cursor-pointer">إكمال
                                             الزيارة</button>
                                     </form>
-                                    <form action="{{ route('appointments.cancel', $apt) }}" method="POST" class="inline">
+                                    <form action="{{ route('appointments.cancel', $apt) }}" method="POST" class="w-full sm:w-auto">
                                         @csrf
                                         <input type="hidden" name="reason" value="تم الإلغاء بناء على طلب المريض">
                                         <button
-                                            class="btn btn-secondary btn-sm text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200">إلغاء
+                                            class="btn btn-secondary btn-sm text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 w-full whitespace-nowrap text-center justify-center shadow-2xs cursor-pointer">إلغاء
                                             الموعد</button>
                                     </form>
                                 @endif
