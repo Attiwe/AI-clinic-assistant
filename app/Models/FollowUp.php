@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FollowUp extends Model
 {
     /** @use HasFactory<FollowUpFactory> */
-    use BelongsToDoctor, HasFactory;
+    use BelongsToDoctor, HasFactory, SoftDeletes;
 
     protected $fillable = [
         'appointment_id',

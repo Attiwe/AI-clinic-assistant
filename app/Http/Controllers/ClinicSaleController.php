@@ -24,7 +24,10 @@ class ClinicSaleController extends Controller
         $period = $request->input('period', 'month');
         $search = $request->input('search', '');
 
-        $query = ClinicSale::with(['patient', 'items.medicine'])
+        $doctorId = auth()->id();
+
+        $query = ClinicSale::where('doctor_id', $doctorId)
+            ->with(['patient', 'items.medicine'])
             ->orderByDesc('sold_at');
 
         // Filter by period
@@ -45,7 +48,7 @@ class ClinicSaleController extends Controller
         $sales = $query->paginate(8)->withQueryString();
 
         // Stats for the full period
-        $statsQuery = ClinicSale::query();
+        $statsQuery = ClinicSale::where('doctor_id', $doctorId);
         match ($period) {
             'today' => $statsQuery->whereDate('sold_at', today()),
             'week' => $statsQuery->whereBetween('sold_at', [now()->startOfWeek(), now()->endOfWeek()]),
@@ -56,7 +59,8 @@ class ClinicSaleController extends Controller
         $stats = [
             'total_invoices' => $statsQuery->count(),
             'total_revenue' => $statsQuery->sum(DB::raw('total_amount - discount')),
-            'total_items_sold' => ClinicSaleItem::whereHas('sale', function ($q) use ($period) {
+            'total_items_sold' => ClinicSaleItem::whereHas('sale', function ($q) use ($period, $doctorId) {
+                $q->where('doctor_id', $doctorId);
                 match ($period) {
                     'today' => $q->whereDate('sold_at', today()),
                     'week' => $q->whereBetween('sold_at', [now()->startOfWeek(), now()->endOfWeek()]),
@@ -82,7 +86,7 @@ class ClinicSaleController extends Controller
             $patient = Patient::find($request->input('patient_id'));
         }
 
-        $patients = Patient::orderBy('name')->get(['id', 'name', 'phone']);
+        $patients = Patient::where('doctor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'phone']);
         $invoiceNumber = ClinicSale::generateInvoiceNumber();
 
         return view('clinic-sales.create', compact('patients', 'invoiceNumber', 'patient'));
@@ -137,6 +141,8 @@ class ClinicSaleController extends Controller
             }
 
             $sale = ClinicSale::create([
+                'doctor_id' => auth()->id(),
+                'branch_id' => current_branch_id(),
                 'patient_id' => $validated['patient_id'] ?? null,
                 'total_amount' => $totalAmount,
                 'discount' => $validated['discount'] ?? 0,
@@ -178,7 +184,7 @@ class ClinicSaleController extends Controller
 
         $clinicSale->load(['patient', 'items.medicine']);
 
-        $patients = Patient::orderBy('name')->get(['id', 'name', 'phone']);
+        $patients = Patient::where('doctor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'phone']);
 
         $saleItems = $clinicSale->items->map(fn ($item) => [
             'medicine_id' => $item->medicine_id,

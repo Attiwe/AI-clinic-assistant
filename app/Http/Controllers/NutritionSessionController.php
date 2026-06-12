@@ -40,15 +40,12 @@ class NutritionSessionController extends Controller
     {
         $this->authorizePatient($patient);
 
-        $nextSessionNumber = $patient->nutritionSessions()
-            ->where('doctor_id', auth()->id())
-            ->max('session_number') + 1;
-
-        // Fetch last weight and height to pre-populate
         $lastSession = $patient->nutritionSessions()
             ->where('doctor_id', auth()->id())
             ->latest('session_date')
             ->first();
+
+        $nextSessionNumber = $lastSession ? $lastSession->session_number + 1 : 1;
 
         return view('nutrition.sessions.create', [
             'patient' => $patient,
@@ -145,9 +142,12 @@ class NutritionSessionController extends Controller
             }
         }
 
-        $nextSessionNumber = $patient->nutritionSessions()
+        $lastSession = $patient->nutritionSessions()
             ->where('doctor_id', auth()->id())
-            ->max('session_number') + 1;
+            ->latest('session_number')
+            ->first();
+
+        $nextSessionNumber = $lastSession ? $lastSession->session_number + 1 : 1;
 
         $session = NutritionSession::create(array_merge($validated, [
             'patient_id' => $patient->id,

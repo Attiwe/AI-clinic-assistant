@@ -27,42 +27,51 @@ class OrthodonticCaseController extends Controller
         $doctorId = auth()->id();
         $branchId = $this->currentBranch->id();
 
-        // Stats
-        $activeCases = OrthodonticCase::where('status', 'active')->count();
+        // Stats — scoped to doctor and branch
+        $caseBase = OrthodonticCase::where('doctor_id', $doctorId)->where('branch_id', $branchId);
+
+        $activeCases = (clone $caseBase)->where('status', 'active')->count();
 
         $monthlyRevenue = OrthodonticPayment::paid()
+            ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereMonth('payment_date', now()->month)
             ->whereYear('payment_date', now()->year)
             ->sum('amount');
 
-        $totalOutstanding = OrthodonticCase::all()->sum(function ($case) {
-            return $case->remaining_amount;
-        });
+        $totalOutstanding = (clone $caseBase)->sum('total_amount') - (clone $caseBase)->sum('paid_amount');
 
-        $overdueInstallmentsCount = OrthodonticPayment::overdue()->count();
+        $overdueInstallmentsCount = OrthodonticPayment::overdue()
+            ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
+            ->count();
 
         // Distribution by Brace Type
         $braceStats = [
-            'metal' => OrthodonticCase::where('brace_type', BraceType::Metal)->count(),
-            'ceramic' => OrthodonticCase::where('brace_type', BraceType::Ceramic)->count(),
-            'clear_aligners' => OrthodonticCase::where('brace_type', BraceType::ClearAligners)->count(),
+            'metal' => (clone $caseBase)->where('brace_type', BraceType::Metal)->count(),
+            'ceramic' => (clone $caseBase)->where('brace_type', BraceType::Ceramic)->count(),
+            'clear_aligners' => (clone $caseBase)->where('brace_type', BraceType::ClearAligners)->count(),
         ];
 
         // Recent cases
-        $recentCases = OrthodonticCase::with(['patient', 'branch'])
+        $recentCases = (clone $caseBase)->with(['patient', 'branch'])
             ->latest()
             ->take(5)
             ->get();
 
-        // Overdue and Upcoming payments
+        // Overdue payments
         $overduePayments = OrthodonticPayment::with(['case.patient'])
             ->overdue()
+            ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->orderBy('due_date')
             ->take(5)
             ->get();
 
         // Upcoming periodic sessions
         $upcomingSessions = OrthodonticSession::with(['case.patient'])
+            ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->where('next_appointment_date', '>=', now()->toDateString())
             ->orderBy('next_appointment_date')
             ->take(5)
@@ -89,7 +98,8 @@ class OrthodonticCaseController extends Controller
         $status = $request->string('status')->trim()->value();
         $braceType = $request->string('brace_type')->trim()->value();
 
-        $query = OrthodonticCase::with(['patient', 'branch']);
+        $query = OrthodonticCase::where('doctor_id', auth()->id())
+            ->with(['patient', 'branch']);
 
         if ($search) {
             $query->whereHas('patient', function ($q) use ($search) {
@@ -156,7 +166,7 @@ class OrthodonticCaseController extends Controller
             return back()->withErrors(['paid_amount' => 'المبلغ المدفوع لا يمكن أن يتجاوز إجمالي تكلفة العلاج.'])->withInput();
         }
 
-        DB::transaction(function () use ($validated, $paidAmount) {
+        $case = DB::transaction(function () use ($validated, $paidAmount) {
             $case = OrthodonticCase::create(array_merge($validated, [
                 'doctor_id' => auth()->id(),
                 'branch_id' => $this->currentBranch->id(),
@@ -177,12 +187,12 @@ class OrthodonticCaseController extends Controller
                     'notes' => 'دفعة مقدمة عند فتح الحالة',
                 ]);
             }
+
+            return $case;
         });
 
-        $newCase = OrthodonticCase::where('patient_id', $validated['patient_id'])->latest()->first();
-
         return redirect()
-            ->route('ortho.cases.show', $newCase)
+            ->route('ortho.cases.show', $case)
             ->with('success', 'تم إنشاء حالة تقويم الأسنان للمريض بنجاح.');
     }
 
