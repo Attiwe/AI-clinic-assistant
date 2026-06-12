@@ -43,6 +43,7 @@ class Doctor extends Authenticatable
         'rejection_reason',
         'reminder_minutes_before',
         'default_pharmacy_ids',
+        'pharmacy_enabled',
     ];
 
     protected $hidden = [
@@ -70,6 +71,7 @@ class Doctor extends Authenticatable
             'rejected_at' => 'datetime',
             'reminder_minutes_before' => 'integer',
             'default_pharmacy_ids' => 'array',
+            'pharmacy_enabled' => 'boolean',
         ];
     }
 

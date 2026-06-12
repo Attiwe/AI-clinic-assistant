@@ -84,8 +84,15 @@
                         <!-- Medical Specialty -->
                         <div class="text-right">
                             <label for="specialty" class="block text-sm font-semibold text-gray-700 mb-1.5">التخصص الطبي <span class="text-red-500">*</span></label>
-                            <input type="text" id="specialty" name="specialty" value="{{ old('specialty') }}" required placeholder="مثال: قلب، أسنان، باطنة" 
-                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                            <select id="specialty" name="specialty" required 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-805 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                                <option value="" disabled {{ old('specialty') ? '' : 'selected' }}>اختر التخصص الطبي</option>
+                                @foreach(\App\Enums\SpecialtyType::cases() as $type)
+                                    <option value="{{ $type->value }}" {{ old('specialty') === $type->value ? 'selected' : '' }}>
+                                        {{ $type->icon() }} {{ $type->label() }}
+                                    </option>
+                                @endforeach
+                            </select>
                             @error('specialty')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 

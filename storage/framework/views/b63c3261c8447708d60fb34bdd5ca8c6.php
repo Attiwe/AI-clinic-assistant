@@ -48,28 +48,11 @@ endif;
 unset($__errorArgs, $__bag); ?>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    
-                    <div>
-                        <label for="specialty" class="form-label font-bold text-gray-800">التخصص الطبي</label>
-                        <select id="specialty" name="specialty" class="form-input">
-                            <option value="">— اختر التخصص —</option>
-                            <?php $__currentLoopData = \App\Enums\SpecialtyType::cases(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $spec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($spec->value); ?>"
-                                    <?php echo e(old('specialty', $branch->specialty?->value) === $spec->value ? 'selected' : ''); ?>>
-                                    <?php echo e($spec->icon()); ?> <?php echo e($spec->label()); ?>
-
-                                </option>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </select>
-                    </div>
-
-                    
-                    <div>
-                        <label for="phone" class="form-label font-bold text-gray-800">رقم الهاتف للفرع</label>
-                        <input type="text" id="phone" name="phone" value="<?php echo e(old('phone', $branch->phone)); ?>"
-                               class="form-input">
-                    </div>
+                
+                <div>
+                    <label for="phone" class="form-label font-bold text-gray-800">رقم الهاتف للفرع</label>
+                    <input type="text" id="phone" name="phone" value="<?php echo e(old('phone', $branch->phone)); ?>"
+                           class="form-input">
                 </div>
 
                 

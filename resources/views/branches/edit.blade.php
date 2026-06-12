@@ -24,27 +24,11 @@
                     @error('name') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {{-- Specialty --}}
-                    <div>
-                        <label for="specialty" class="form-label font-bold text-gray-800">التخصص الطبي</label>
-                        <select id="specialty" name="specialty" class="form-input">
-                            <option value="">— اختر التخصص —</option>
-                            @foreach(\App\Enums\SpecialtyType::cases() as $spec)
-                                <option value="{{ $spec->value }}"
-                                    {{ old('specialty', $branch->specialty?->value) === $spec->value ? 'selected' : '' }}>
-                                    {{ $spec->icon() }} {{ $spec->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    {{-- Phone --}}
-                    <div>
-                        <label for="phone" class="form-label font-bold text-gray-800">رقم الهاتف للفرع</label>
-                        <input type="text" id="phone" name="phone" value="{{ old('phone', $branch->phone) }}"
-                               class="form-input">
-                    </div>
+                {{-- Phone --}}
+                <div>
+                    <label for="phone" class="form-label font-bold text-gray-800">رقم الهاتف للفرع</label>
+                    <input type="text" id="phone" name="phone" value="{{ old('phone', $branch->phone) }}"
+                           class="form-input">
                 </div>
 
                 {{-- Address --}}

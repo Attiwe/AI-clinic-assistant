@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\SpecialtyType;
 use App\Models\Branch;
 use App\Support\CurrentBranch;
 use App\Traits\HasWorkingHours;
@@ -56,7 +55,6 @@ class BranchController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'specialty' => ['nullable', 'string', 'in:'.implode(',', array_column(SpecialtyType::cases(), 'value'))],
             'working_hours' => 'nullable|array',
             'logo' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
@@ -73,6 +71,7 @@ class BranchController extends Controller
 
         $validated['doctor_id'] = auth()->id();
         $validated['is_default'] = false;
+        $validated['specialty'] = auth()->user()->specialty;
 
         $branch = Branch::create($validated);
 
@@ -101,7 +100,6 @@ class BranchController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'specialty' => ['nullable', 'string', 'in:'.implode(',', array_column(SpecialtyType::cases(), 'value'))],
             'working_hours' => 'nullable|array',
             'logo' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
@@ -114,6 +112,8 @@ class BranchController extends Controller
         if (isset($validated['working_hours'])) {
             $validated['working_hours'] = HasWorkingHours::transformWorkingHours($validated['working_hours']);
         }
+
+        $validated['specialty'] = auth()->user()->specialty;
 
         $branch->update($validated);
 

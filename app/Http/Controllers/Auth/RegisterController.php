@@ -52,6 +52,15 @@ class RegisterController extends Controller
             ],
         ]);
 
+        $doctor->branches()->create([
+            'name' => $doctor->clinic_name,
+            'phone' => $doctor->phone,
+            'specialty' => $doctor->specialty,
+            'working_hours' => $doctor->working_hours,
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
         DoctorRegistered::dispatch($doctor);
 
         return redirect()->route('approval.pending')

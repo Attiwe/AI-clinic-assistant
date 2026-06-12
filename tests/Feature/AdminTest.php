@@ -87,10 +87,10 @@ it('calculates and shows pharmacy integrations and network analytics on the dash
         ->get(route('admin.dashboard'))
         ->assertSuccessful();
 
-    $response->assertSee('تحليلات شبكة الصيدليات وتدفق الروشتات');
+    $response->assertSee('شبكة الصيدليات والروشتات');
     $response->assertSee('إجمالي الصيدليات');
     $response->assertSee('الروابط النشطة');
-    $response->assertSee('الروشتات المرسلة');
-    $response->assertSee('معدل الصرف الفعلي');
-    $response->assertSee('أكثر الصيدليات نشاطاً في المنصة');
+    $response->assertSee('روشتات مرسلة');
+    $response->assertSee('نسبة الصرف');
+    $response->assertSee('أكثر الصيدليات نشاطاً');
 });
