@@ -13,11 +13,25 @@ use Illuminate\Support\Facades\Mail;
 
 class DoctorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $doctors = Doctor::withCount(['patients', 'appointments'])->latest()->paginate(20);
+        $search = $request->input('search');
 
-        return view('admin.doctors.index', compact('doctors'));
+        $query = Doctor::query()->withCount(['patients', 'appointments']);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('clinic_name', 'like', "%{$search}%")
+                    ->orWhere('specialty', 'like', "%{$search}%");
+            });
+        }
+
+        $doctors = $query->latest()->paginate(8)->withQueryString();
+
+        return view('admin.doctors.index', compact('doctors', 'search'));
     }
 
     public function show(Doctor $doctor)
@@ -115,7 +129,7 @@ class DoctorController extends Controller
         $request->validate(['days' => 'required|integer|min:1']);
 
         $currentEnd = $doctor->subscription_ends_at ?? now();
-        $newEnd = $currentEnd->addDays($request->days);
+        $newEnd = $currentEnd->copy()->addDays((int) $request->days);
 
         $doctor->update([
             'subscription_ends_at' => $newEnd,
@@ -127,12 +141,16 @@ class DoctorController extends Controller
 
     public function updatePlan(Request $request, Doctor $doctor)
     {
-        $request->validate(['plan' => 'required|in:trial,basic,pro,clinic']);
+        $request->validate([
+            'plan' => 'required|in:trial,basic,pro,clinic',
+            'subscription_ends_at' => 'nullable|date',
+        ]);
 
         $planData = ['subscription_plan' => $request->plan];
 
-        // When upgrading from trial, set subscription end date if not set
-        if ($request->plan !== 'trial' && ! $doctor->subscription_ends_at) {
+        if ($request->has('subscription_ends_at')) {
+            $planData['subscription_ends_at'] = $request->subscription_ends_at;
+        } elseif ($request->plan !== 'trial' && ! $doctor->subscription_ends_at) {
             $planData['subscription_ends_at'] = now()->addMonth();
         }
 
@@ -145,12 +163,19 @@ class DoctorController extends Controller
             'clinic' => 'عيادة متكاملة',
         ];
 
-        return back()->with('success', "تم تغيير الباقة إلى {$planLabels[$request->plan]}.");
+        return back()->with('success', "تم تغيير الباقة إلى {$planLabels[$request->plan]} وتحديث تاريخ نهاية الاشتراك بنجاح.");
     }
 
     public function togglePharmacy(Doctor $doctor)
     {
-        $doctor->update(['pharmacy_enabled' => ! $doctor->pharmacy_enabled]);
+        $newEnabledStatus = ! $doctor->pharmacy_enabled;
+
+        $updateData = ['pharmacy_enabled' => $newEnabledStatus];
+        if ($newEnabledStatus) {
+            $updateData['pharmacy_requested'] = false;
+        }
+
+        $doctor->update($updateData);
 
         $status = $doctor->pharmacy_enabled ? 'تم تفعيل' : 'تم تعطيل';
 

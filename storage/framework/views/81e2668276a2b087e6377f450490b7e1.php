@@ -47,6 +47,36 @@
         </div>
     <?php endif; ?>
 
+    <?php if(!auth()->user()->pharmacy_enabled): ?>
+        <div class="mb-6 relative overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-l from-emerald-50 via-teal-50/20 to-white p-5 shadow-sm">
+            <div class="absolute -left-6 -top-6 w-28 h-28 bg-emerald-100/40 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white border border-emerald-100 shadow-sm flex items-center justify-center text-3xl shrink-0">
+                        🏥
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-gray-900">ميزة صيدلية العيادة والمبيعات</h2>
+                        <p class="text-xs text-gray-500 mt-1">تتيح لك إدارة مخزون الأدوية بالعيادة، تسجيل المبيعات للمرضى، والربط بالصيدليات الخارجية.</p>
+                    </div>
+                </div>
+
+                <?php if(auth()->user()->pharmacy_requested): ?>
+                    <div class="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-700 flex items-center gap-2">
+                        <span>⏳ جاري مراجعة طلب التفعيل من قبل الإدارة</span>
+                    </div>
+                <?php else: ?>
+                    <form action="<?php echo e(route('dashboard.request-pharmacy')); ?>" method="POST" class="shrink-0 w-full sm:w-auto">
+                        <?php echo csrf_field(); ?>
+                        <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 cursor-pointer">
+                            طلب تفعيل الميزة الآن 🚀
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <?php if (isset($component)) { $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682 = $component; } ?>
@@ -299,6 +329,92 @@
 <?php endif; ?>
     </div>
 
+    <?php if($pharmacyStats): ?>
+        <!-- Stats Row 4 — Pharmacy & Sales Insights -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <?php if (isset($component)) { $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.stat-card','data' => ['title' => 'مبيعات اليوم','value' => number_format($pharmacyStats['sales_today'], 2) . ' ج.م','icon' => '💰','color' => 'green']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('stat-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'مبيعات اليوم','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(number_format($pharmacyStats['sales_today'], 2) . ' ج.م'),'icon' => '💰','color' => 'green']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $attributes = $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $component = $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+            <?php if (isset($component)) { $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.stat-card','data' => ['title' => 'مبيعات هذا الشهر','value' => number_format($pharmacyStats['sales_this_month'], 2) . ' ج.م','icon' => '📈','color' => 'blue']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('stat-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'مبيعات هذا الشهر','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(number_format($pharmacyStats['sales_this_month'], 2) . ' ج.م'),'icon' => '📈','color' => 'blue']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $attributes = $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $component = $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+            <?php if (isset($component)) { $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.stat-card','data' => ['title' => 'أدوية منخفضة المخزون','value' => $pharmacyStats['low_stock_count'],'icon' => '📦','color' => 'yellow','trend' => $pharmacyStats['low_stock_count'] > 0 ? 'تحتاج مراجعة' : '']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('stat-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'أدوية منخفضة المخزون','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($pharmacyStats['low_stock_count']),'icon' => '📦','color' => 'yellow','trend' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($pharmacyStats['low_stock_count'] > 0 ? 'تحتاج مراجعة' : '')]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $attributes = $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $component = $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+            <?php if (isset($component)) { $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.stat-card','data' => ['title' => 'أدوية نفذت من المخزون','value' => $pharmacyStats['out_of_stock_count'],'icon' => '🚫','color' => 'red','trend' => $pharmacyStats['out_of_stock_count'] > 0 ? 'عاجل' : '']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('stat-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'أدوية نفذت من المخزون','value' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($pharmacyStats['out_of_stock_count']),'icon' => '🚫','color' => 'red','trend' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($pharmacyStats['out_of_stock_count'] > 0 ? 'عاجل' : '')]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $attributes = $__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__attributesOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682)): ?>
+<?php $component = $__componentOriginal527fae77f4db36afc8c8b7e9f5f81682; ?>
+<?php unset($__componentOriginal527fae77f4db36afc8c8b7e9f5f81682); ?>
+<?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <!-- Visits Trend Line Chart (Span 2) -->
@@ -534,6 +650,10 @@
                     <a href="<?php echo e(route('subscription.index')); ?>"
                         class="btn btn-secondary btn-sm text-center">الاشتراك</a>
                     <a href="<?php echo e(route('settings.edit')); ?>" class="btn btn-secondary btn-sm text-center">الإعدادات</a>
+                    <?php if($pharmacyStats): ?>
+                        <a href="<?php echo e(route('clinic-sales.create')); ?>" class="btn btn-secondary btn-sm text-center bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100">+ تسجيل بيع</a>
+                        <a href="<?php echo e(route('clinic-medicines.create')); ?>" class="btn btn-secondary btn-sm text-center bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100">+ إضافة دواء</a>
+                    <?php endif; ?>
                 </div>
             </div>
 

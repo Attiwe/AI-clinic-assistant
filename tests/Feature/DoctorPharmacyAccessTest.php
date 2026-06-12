@@ -63,3 +63,41 @@ it('allows doctor with pharmacy access to access clinic sales routes', function 
         ->get(route('clinic-sales.index'))
         ->assertSuccessful();
 });
+
+it('allows doctor to request pharmacy activation and shows request status', function () {
+    expect($this->doctor->pharmacy_requested)->toBeFalse();
+
+    $this->actingAs($this->doctor)
+        ->post(route('dashboard.request-pharmacy'))
+        ->assertRedirect();
+
+    expect($this->doctor->fresh()->pharmacy_requested)->toBeTrue();
+});
+
+it('shows pharmacy request alert on super admin dashboard and doctor show page', function () {
+    $this->doctor->update(['pharmacy_requested' => true]);
+
+    // 1. Super Admin Dashboard has alert
+    $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertSee("طلب تفعيل صيدلية العيادة للطبيب: {$this->doctor->name}");
+
+    // 2. Doctor details page has requested tag
+    $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.doctors.show', $this->doctor))
+        ->assertSuccessful()
+        ->assertSee('مطلوب التفعيل');
+});
+
+it('clears pharmacy request when super admin enables pharmacy', function () {
+    $this->doctor->update(['pharmacy_requested' => true]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.doctors.toggle-pharmacy', $this->doctor))
+        ->assertRedirect();
+
+    $doctor = $this->doctor->fresh();
+    expect($doctor->pharmacy_enabled)->toBeTrue();
+    expect($doctor->pharmacy_requested)->toBeFalse();
+});

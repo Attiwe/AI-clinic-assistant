@@ -98,6 +98,20 @@ class DashboardController extends Controller
         // System health alerts
         $systemAlerts = [];
 
+        // Pharmacy activation requests
+        $requestedDoctors = Doctor::where('pharmacy_requested', true)
+            ->where('pharmacy_enabled', false)
+            ->get();
+
+        foreach ($requestedDoctors as $reqDoc) {
+            $systemAlerts[] = [
+                'type' => 'danger',
+                'icon' => '🔔',
+                'message' => "طلب تفعيل صيدلية العيادة للطبيب: {$reqDoc->name}",
+                'link' => route('admin.doctors.show', $reqDoc),
+            ];
+        }
+
         $doctorsWithoutWhatsApp = Doctor::where('is_active', true)
             ->where(function ($q) {
                 $q->whereNull('whatsapp_phone_number_id')

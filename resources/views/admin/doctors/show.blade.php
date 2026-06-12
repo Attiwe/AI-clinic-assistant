@@ -88,21 +88,30 @@
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {{-- Current Plan --}}
-                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                        <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">الباقة الحالية</div>
-                        <div class="flex items-center justify-between gap-4">
-                            <div class="text-2xl font-black text-blue-600 uppercase">{{ $doctor->subscription_plan }}</div>
-                            <div class="text-[10px] text-slate-500 font-bold">تنتهي: {{ $doctor->subscription_ends_at?->format('Y-m-d') ?? 'N/A' }}</div>
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">الباقة الحالية</div>
+                            <div class="flex items-center justify-between gap-4 mb-4">
+                                <div class="text-2xl font-black text-blue-600 uppercase">{{ $doctor->subscription_plan }}</div>
+                                <div class="text-[10px] text-slate-500 font-bold">تنتهي: {{ $doctor->subscription_ends_at?->format('Y-m-d') ?? 'N/A' }}</div>
+                            </div>
                         </div>
-                        <form action="{{ route('admin.doctors.update-plan', $doctor) }}" method="POST" class="mt-4 flex gap-2">
+                        <form action="{{ route('admin.doctors.update-plan', $doctor) }}" method="POST" class="space-y-3">
                             @csrf
-                            <select name="plan" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
-                                <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>تجريبي</option>
-                                <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>أساسي</option>
-                                <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>احترافي</option>
-                                <option value="clinic" {{ $doctor->subscription_plan === 'clinic' ? 'selected' : '' }}>عيادة متكاملة</option>
-                            </select>
-                            <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors">تغيير</button>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">نوع الباقة</label>
+                                <select name="plan" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                    <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>تجريبي</option>
+                                    <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>أساسي</option>
+                                    <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>احترافي</option>
+                                    <option value="clinic" {{ $doctor->subscription_plan === 'clinic' ? 'selected' : '' }}>عيادة متكاملة</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">تاريخ نهاية الاشتراك</label>
+                                <input type="date" name="subscription_ends_at" value="{{ $doctor->subscription_ends_at?->format('Y-m-d') }}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
+                            </div>
+                            <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 rounded-xl text-xs font-bold transition-all shadow-sm">حفظ التغييرات</button>
                         </form>
                     </div>
 
@@ -120,7 +129,12 @@
                     {{-- Clinic Pharmacy Toggle --}}
                     <div class="p-5 bg-emerald-50 rounded-2xl border border-emerald-100/50 flex flex-col justify-between">
                         <div>
-                            <div class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider mb-2">صيدلية العيادة</div>
+                            <div class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider mb-2 flex justify-between items-center">
+                                <span>صيدلية العيادة</span>
+                                @if($doctor->pharmacy_requested && !$doctor->pharmacy_enabled)
+                                    <span class="bg-rose-100 text-rose-700 text-[9px] font-black px-2 py-0.5 rounded-full animate-pulse">مطلوب التفعيل 🔔</span>
+                                @endif
+                            </div>
                             <p class="text-xs text-emerald-800 font-bold mb-4">إدارة الأدوية والمبيعات</p>
                         </div>
                         <form action="{{ route('admin.doctors.toggle-pharmacy', $doctor) }}" method="POST">

@@ -44,6 +44,7 @@ class Doctor extends Authenticatable
         'reminder_minutes_before',
         'default_pharmacy_ids',
         'pharmacy_enabled',
+        'pharmacy_requested',
     ];
 
     protected $hidden = [
@@ -72,6 +73,7 @@ class Doctor extends Authenticatable
             'reminder_minutes_before' => 'integer',
             'default_pharmacy_ids' => 'array',
             'pharmacy_enabled' => 'boolean',
+            'pharmacy_requested' => 'boolean',
         ];
     }
 
@@ -161,7 +163,9 @@ class Doctor extends Authenticatable
     public function isSubscriptionActive(): bool
     {
         if ($this->isOnTrial()) {
-            return $this->created_at->addDays(14)->isFuture();
+            $endsAt = $this->subscription_ends_at ?? $this->created_at->addDays(14);
+
+            return $endsAt->isFuture();
         }
 
         return $this->subscription_ends_at && $this->subscription_ends_at->isFuture();
@@ -178,7 +182,7 @@ class Doctor extends Authenticatable
             return 0;
         }
 
-        $endsAt = $this->created_at->addDays(14);
+        $endsAt = $this->subscription_ends_at ?? $this->created_at->addDays(14);
 
         return max(0, (int) now()->diffInDays($endsAt, false));
     }

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\AppointmentRepositoryInterface;
 use App\Contracts\Repositories\FollowUpRepositoryInterface;
+use App\Models\ClinicMedicine;
+use App\Models\ClinicSale;
 use App\Services\WhatsApp\WhatsAppQuotaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -112,6 +114,17 @@ class DashboardController extends Controller
         // WhatsApp quota stats
         $whatsappQuota = $this->quotaService->getUsageStats($doctor);
 
+        // Pharmacy/Sales stats if enabled
+        $pharmacyStats = null;
+        if ($doctor->pharmacy_enabled) {
+            $pharmacyStats = [
+                'low_stock_count' => (int) ClinicMedicine::lowStock()->count(),
+                'out_of_stock_count' => (int) ClinicMedicine::where('stock_quantity', 0)->count(),
+                'sales_today' => (float) ClinicSale::whereDate('sold_at', $today)->sum('paid_amount'),
+                'sales_this_month' => (float) ClinicSale::whereMonth('sold_at', $currentMonth)->whereYear('sold_at', $currentYear)->sum('paid_amount'),
+            ];
+        }
+
         return view('dashboard.index', [
             'todayAppointments' => $todayAppointments,
             'upcomingAppointments' => $upcomingAppointments,
@@ -120,6 +133,7 @@ class DashboardController extends Controller
             'trendData' => $trendData,
             'distributionData' => $distributionData,
             'whatsappQuota' => $whatsappQuota,
+            'pharmacyStats' => $pharmacyStats,
             'stats' => [
                 'today_count' => $todayAppointments->whereNotIn('status', ['cancelled', 'missed'])->count(),
                 'upcoming_count' => $upcomingAppointments->count(),
@@ -136,5 +150,18 @@ class DashboardController extends Controller
                 'ai_messages_this_month' => $aiMessagesThisMonth,
             ],
         ]);
+    }
+
+    public function requestPharmacy(Request $request)
+    {
+        $doctor = auth()->user();
+
+        if ($doctor->pharmacy_enabled) {
+            return back()->with('info', 'ميزة صيدلية العيادة مفعلة بالفعل لحسابك.');
+        }
+
+        $doctor->update(['pharmacy_requested' => true]);
+
+        return back()->with('success', 'تم إرسال طلب تفعيل صيدلية العيادة للإدارة بنجاح.');
     }
 }

@@ -298,17 +298,34 @@
             </div>
             <div class="space-y-3 flex-1 overflow-y-auto max-h-[240px]">
                 <?php $__empty_1 = true; $__currentLoopData = $systemAlerts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $alert): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <div class="flex items-center gap-3 p-3.5 rounded-xl backdrop-blur-sm
-                        <?php echo e($alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : ''); ?>
+                    <?php if(isset($alert['link'])): ?>
+                        <a href="<?php echo e($alert['link']); ?>" class="flex items-center justify-between gap-3 p-3.5 rounded-xl backdrop-blur-sm hover:bg-slate-800/60 transition-colors
+                            <?php echo e($alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : ''); ?>
 
-                        <?php echo e($alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : ''); ?>
+                            <?php echo e($alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : ''); ?>
 
-                        <?php echo e($alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : ''); ?>
+                            <?php echo e($alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : ''); ?>
 
-                    ">
-                        <span class="text-lg shrink-0"><?php echo e($alert['icon']); ?></span>
-                        <span class="text-xs font-bold text-slate-200"><?php echo e($alert['message']); ?></span>
-                    </div>
+                        ">
+                            <div class="flex items-center gap-3">
+                                <span class="text-lg shrink-0"><?php echo e($alert['icon']); ?></span>
+                                <span class="text-xs font-bold text-slate-200"><?php echo e($alert['message']); ?></span>
+                            </div>
+                            <span class="text-[10px] text-blue-400 font-bold hover:underline shrink-0">عرض 🔍</span>
+                        </a>
+                    <?php else: ?>
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl backdrop-blur-sm
+                            <?php echo e($alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : ''); ?>
+
+                            <?php echo e($alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : ''); ?>
+
+                            <?php echo e($alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : ''); ?>
+
+                        ">
+                            <span class="text-lg shrink-0"><?php echo e($alert['icon']); ?></span>
+                            <span class="text-xs font-bold text-slate-200"><?php echo e($alert['message']); ?></span>
+                        </div>
+                    <?php endif; ?>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                     <div class="text-center py-8">
                         <div class="text-4xl mb-3">✨</div>

@@ -37,6 +37,7 @@ class DoctorFactory extends Factory
             ],
             'is_active' => true,
             'pharmacy_enabled' => true,
+            'pharmacy_requested' => false,
             'approval_status' => ApprovalStatus::Approved,
             'approved_at' => now(),
             'remember_token' => Str::random(10),

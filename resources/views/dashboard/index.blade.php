@@ -37,6 +37,36 @@
         </div>
     @endif
 
+    @if(!auth()->user()->pharmacy_enabled)
+        <div class="mb-6 relative overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-l from-emerald-50 via-teal-50/20 to-white p-5 shadow-sm">
+            <div class="absolute -left-6 -top-6 w-28 h-28 bg-emerald-100/40 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white border border-emerald-100 shadow-sm flex items-center justify-center text-3xl shrink-0">
+                        🏥
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-gray-900">ميزة صيدلية العيادة والمبيعات</h2>
+                        <p class="text-xs text-gray-500 mt-1">تتيح لك إدارة مخزون الأدوية بالعيادة، تسجيل المبيعات للمرضى، والربط بالصيدليات الخارجية.</p>
+                    </div>
+                </div>
+
+                @if(auth()->user()->pharmacy_requested)
+                    <div class="px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-700 flex items-center gap-2">
+                        <span>⏳ جاري مراجعة طلب التفعيل من قبل الإدارة</span>
+                    </div>
+                @else
+                    <form action="{{ route('dashboard.request-pharmacy') }}" method="POST" class="shrink-0 w-full sm:w-auto">
+                        @csrf
+                        <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 cursor-pointer">
+                            طلب تفعيل الميزة الآن 🚀
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <x-stat-card title="مواعيد اليوم" :value="$stats['today_count']" icon="📅" color="blue" />
@@ -63,6 +93,18 @@
         <x-stat-card title="المواعيد الفائتة" :value="$stats['missed_count']" icon="⚠️" color="yellow"
             :trend="$stats['missed_count'] > 5 ? 'يحتاج متابعة' : ''" />
     </div>
+
+    @if($pharmacyStats)
+        <!-- Stats Row 4 — Pharmacy & Sales Insights -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <x-stat-card title="مبيعات اليوم" :value="number_format($pharmacyStats['sales_today'], 2) . ' ج.م'" icon="💰" color="green" />
+            <x-stat-card title="مبيعات هذا الشهر" :value="number_format($pharmacyStats['sales_this_month'], 2) . ' ج.م'" icon="📈" color="blue" />
+            <x-stat-card title="أدوية منخفضة المخزون" :value="$pharmacyStats['low_stock_count']" icon="📦" color="yellow"
+                :trend="$pharmacyStats['low_stock_count'] > 0 ? 'تحتاج مراجعة' : ''" />
+            <x-stat-card title="أدوية نفذت من المخزون" :value="$pharmacyStats['out_of_stock_count']" icon="🚫" color="red"
+                :trend="$pharmacyStats['out_of_stock_count'] > 0 ? 'عاجل' : ''" />
+        </div>
+    @endif
 
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -299,6 +341,10 @@
                     <a href="{{ route('subscription.index') }}"
                         class="btn btn-secondary btn-sm text-center">الاشتراك</a>
                     <a href="{{ route('settings.edit') }}" class="btn btn-secondary btn-sm text-center">الإعدادات</a>
+                    @if($pharmacyStats)
+                        <a href="{{ route('clinic-sales.create') }}" class="btn btn-secondary btn-sm text-center bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100">+ تسجيل بيع</a>
+                        <a href="{{ route('clinic-medicines.create') }}" class="btn btn-secondary btn-sm text-center bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100">+ إضافة دواء</a>
+                    @endif
                 </div>
             </div>
 

@@ -144,6 +144,7 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
     // Core application routes (require active subscription or trial)
     Route::middleware(['subscription'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/dashboard/request-pharmacy', [DashboardController::class, 'requestPharmacy'])->name('dashboard.request-pharmacy');
 
         // Branches
         Route::post('/branches/{branch}/switch', [BranchController::class, 'switch'])->name('branches.switch')->middleware('branch');

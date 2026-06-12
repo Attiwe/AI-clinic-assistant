@@ -225,14 +225,28 @@
             </div>
             <div class="space-y-3 flex-1 overflow-y-auto max-h-[240px]">
                 @forelse($systemAlerts as $alert)
-                    <div class="flex items-center gap-3 p-3.5 rounded-xl backdrop-blur-sm
-                        {{ $alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : '' }}
-                        {{ $alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : '' }}
-                        {{ $alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : '' }}
-                    ">
-                        <span class="text-lg shrink-0">{{ $alert['icon'] }}</span>
-                        <span class="text-xs font-bold text-slate-200">{{ $alert['message'] }}</span>
-                    </div>
+                    @if(isset($alert['link']))
+                        <a href="{{ $alert['link'] }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl backdrop-blur-sm hover:bg-slate-800/60 transition-colors
+                            {{ $alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : '' }}
+                            {{ $alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : '' }}
+                            {{ $alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : '' }}
+                        ">
+                            <div class="flex items-center gap-3">
+                                <span class="text-lg shrink-0">{{ $alert['icon'] }}</span>
+                                <span class="text-xs font-bold text-slate-200">{{ $alert['message'] }}</span>
+                            </div>
+                            <span class="text-[10px] text-blue-400 font-bold hover:underline shrink-0">عرض 🔍</span>
+                        </a>
+                    @else
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl backdrop-blur-sm
+                            {{ $alert['type'] === 'danger' ? 'bg-rose-500/10 border border-rose-500/20' : '' }}
+                            {{ $alert['type'] === 'warning' ? 'bg-amber-500/10 border border-amber-500/20' : '' }}
+                            {{ $alert['type'] === 'info' ? 'bg-slate-800/40 border border-slate-700/20' : '' }}
+                        ">
+                            <span class="text-lg shrink-0">{{ $alert['icon'] }}</span>
+                            <span class="text-xs font-bold text-slate-200">{{ $alert['message'] }}</span>
+                        </div>
+                    @endif
                 @empty
                     <div class="text-center py-8">
                         <div class="text-4xl mb-3">✨</div>

@@ -14,7 +14,7 @@
             <a href="{{ route('branches.create') }}"
                class="btn btn-primary rounded-xl px-5 py-2.5 shadow-sm hover:shadow transition-all flex items-center gap-2"
                id="add-branch-btn">
-                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                 إضافة فرع جديد
             </a>
         </div>
