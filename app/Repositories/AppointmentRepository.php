@@ -18,7 +18,9 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function getDailySchedule(int $doctorId, Carbon $date): Collection
     {
-        return Appointment::with('patient')
+        $this->autoMarkMissed($doctorId);
+
+        return Appointment::with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->where('doctor_id', $doctorId)
             ->forDate($date->toDateString())
             ->orderBy('appointment_time', 'asc')
@@ -27,7 +29,9 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function getUpcoming(int $doctorId, int $days = 7): Collection
     {
-        return Appointment::with('patient')
+        $this->autoMarkMissed($doctorId);
+
+        return Appointment::with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->where('doctor_id', $doctorId)
             ->upcoming($days)
             ->get();
@@ -35,7 +39,9 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function getMissed(int $doctorId): Collection
     {
-        return Appointment::with('patient')
+        $this->autoMarkMissed($doctorId);
+
+        return Appointment::with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->where('doctor_id', $doctorId)
             ->missed()
             ->latest('appointment_date')
@@ -44,8 +50,10 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function paginateForDoctor(int $doctorId, int $perPage = 15, string $filter = 'active', ?string $search = null): LengthAwarePaginator
     {
+        $this->autoMarkMissed($doctorId);
+
         return $this->buildFilteredQuery($doctorId, $filter, $search)
-            ->with('patient')
+            ->with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->paginate($perPage);
     }
 
@@ -86,8 +94,10 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $search = null): Collection
     {
+        $this->autoMarkMissed($doctorId);
+
         return $this->buildFilteredQuery($doctorId, $filter, $search)
-            ->with('patient')
+            ->with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->get();
     }
 
@@ -126,15 +136,29 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             });
         }
 
-        // Order today's filters chronologically ASC, others DESC
-        if (in_array($filter, ['today_waiting', 'today_completed'])) {
-            $query->orderBy('appointment_date', 'asc')
-                ->orderBy('appointment_time', 'asc');
-        } else {
-            $query->orderBy('appointment_date', 'desc')
-                ->orderBy('appointment_time', 'desc');
-        }
+        // Order all filters chronologically ASC (earliest appointment first)
+        $query->orderBy('appointment_date', 'asc')
+            ->orderBy('appointment_time', 'asc');
 
         return $query;
+    }
+
+    public function autoMarkMissed(int $doctorId): void
+    {
+        // Apply a 30-minute grace period: only mark as missed if the appointment time
+        // was at least 30 minutes ago. This prevents a race condition where a doctor
+        // edits an appointment and the next page load immediately re-marks it as missed.
+        $cutoff = now()->subMinutes(30)->toTimeString();
+
+        Appointment::where('doctor_id', $doctorId)
+            ->whereIn('status', ['scheduled', 'confirmed'])
+            ->where(function ($query) use ($cutoff) {
+                $query->whereDate('appointment_date', '<', today()->toDateString())
+                    ->orWhere(function ($q) use ($cutoff) {
+                        $q->whereDate('appointment_date', '=', today()->toDateString())
+                            ->where('appointment_time', '<', $cutoff);
+                    });
+            })
+            ->update(['status' => 'missed']);
     }
 }

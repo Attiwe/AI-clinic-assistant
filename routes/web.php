@@ -161,16 +161,18 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
         Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
 
-        // Patients
-        Route::post('/patients/{id}/restore', [PatientController::class, 'restore'])->name('patients.restore');
-        Route::delete('/patients/{id}/force-delete', [PatientController::class, 'forceDelete'])->name('patients.force-delete');
-        Route::post('/patients/{patient}/flag', [PatientController::class, 'flag'])->name('patients.flag');
-        Route::post('/patients/{patient}/unflag', [PatientController::class, 'unflag'])->name('patients.unflag');
-        Route::post('/patients/{patient}/ai-summary/refresh', [PatientController::class, 'refreshAiSummary'])->name('patients.ai-summary.refresh');
-        Route::post('/patients/{patient}/ai-summary/send', [PatientController::class, 'sendSummaryToWhatsapp'])->name('patients.ai-summary.send');
-        Route::get('/patients/export/csv', [PatientController::class, 'exportCsv'])->name('patients.export-csv');
-        Route::get('/patients/export/pdf', [PatientController::class, 'exportPdf'])->name('patients.export-pdf');
-        Route::post('/patients/quick-store', [PatientController::class, 'quickStore'])->name('patients.quick-store');
+        // ======================================== Patients ===============================================
+        Route::controller(PatientController::class)->name('patients.')->prefix('patients')->group(function () {
+            Route::post('/{id}/restore', 'restore')->name('restore');
+            Route::delete('/{id}/force-delete', 'forceDelete')->name('force-delete');
+            Route::post('/{patient}/flag', 'flag')->name('flag');
+            Route::post('/{patient}/unflag', 'unflag')->name('unflag');
+            Route::post('/{patient}/ai-summary/refresh', 'refreshAiSummary')->name('ai-summary.refresh');
+            Route::post('/{patient}/ai-summary/send', 'sendSummaryToWhatsapp')->name('ai-summary.send');
+            Route::get('/export/csv', 'exportCsv')->name('export-csv');
+            Route::get('/export/pdf', 'exportPdf')->name('export-pdf');
+            Route::post('/quick-store', 'quickStore')->name('quick-store');
+        });
 
         // Patient Import
         Route::get('/patients/import', [PatientImportController::class, 'index'])->name('patients.import');
@@ -250,10 +252,13 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         });
 
         // Physiotherapy (علاج طبيعي)
+        Route::get('/physio-sessions', [PhysioSessionController::class, 'globalIndex'])->name('physio.sessions.global-index');
         Route::get('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'index'])->name('physio.sessions.index');
         Route::get('/patients/{patient}/physio-sessions/create', [PhysioSessionController::class, 'create'])->name('physio.sessions.create');
         Route::post('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'store'])->name('physio.sessions.store');
         Route::get('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'show'])->name('physio.sessions.show');
+        Route::get('/patients/{patient}/physio-sessions/{session}/edit', [PhysioSessionController::class, 'edit'])->name('physio.sessions.edit');
+        Route::put('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'update'])->name('physio.sessions.update');
         Route::delete('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'destroy'])->name('physio.sessions.destroy');
 
         // Nutrition (تغذية علاجية)

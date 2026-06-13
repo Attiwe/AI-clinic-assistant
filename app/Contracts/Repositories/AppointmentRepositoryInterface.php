@@ -30,4 +30,6 @@ interface AppointmentRepositoryInterface
     public function forceDelete(int $id, int $doctorId): bool;
 
     public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $search = null): Collection;
+
+    public function autoMarkMissed(int $doctorId): void;
 }

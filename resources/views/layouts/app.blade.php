@@ -88,6 +88,14 @@
                         </svg>
                         <span>الأشعة والتحاليل</span>
                     </a>
+                    @if(current_branch()?->specialty?->isPhysio())
+                        <a href="{{ route('physio.sessions.global-index') }}"
+                            class="sidebar-link {{ request()->routeIs('physio.sessions.global-index') || request()->routeIs('physio.sessions.show') || request()->routeIs('physio.sessions.edit') || request()->routeIs('physio.sessions.index') ? 'active' : '' }}"
+                            id="nav-physio-sessions">
+                            <span class="w-5 h-5 flex items-center justify-center text-lg">🏋️</span>
+                            <span>جلسات العلاج الطبيعي</span>
+                        </a>
+                    @endif
                     @if(auth()->user()->pharmacy_enabled)
                     <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-emerald-600/90 uppercase tracking-wider">صيدلية العيادة</div>
                     <a href="{{ route('settings.pharmacies.index') }}"
@@ -582,6 +590,8 @@
     @endif
 
     <x-delete-modal />
+
+
 
     <!-- Realtime Float Alert Container for Doctor -->
     <div id="doctor-toast-container" class="fixed top-5 left-5 z-50 space-y-3 max-w-sm w-full pointer-events-none">

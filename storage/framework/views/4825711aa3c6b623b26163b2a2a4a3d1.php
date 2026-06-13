@@ -10,42 +10,51 @@
 <?php $component->withAttributes([]); ?>
      <?php $__env->slot('title', null, []); ?> تقرير الجلسة رقم <?php echo e($session->session_number); ?> — <?php echo e($patient->name); ?> <?php $__env->endSlot(); ?>
 
-     <?php $__env->slot('header', null, []); ?> 
-        <div class="flex items-center justify-between flex-wrap gap-4">
+     <?php $__env->slot('header', null, []); ?> تقرير الجلسة رقم #<?php echo e($session->session_number); ?> <?php $__env->endSlot(); ?>
+
+    
+    <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div class="flex items-center gap-3">
                 <div
-                    class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm animate-pulse">
+                    class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm animate-pulse shrink-0">
                     📋
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
                         تقرير الجلسة رقم #<?php echo e($session->session_number); ?>
 
                         <span
                             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">مكتملة</span>
                     </h2>
-                    <p class="text-xs text-gray-500"><?php echo e($patient->name); ?> ·
-                        <?php echo e($session->session_date->format('d M Y')); ?></p>
+                    <p class="text-xs text-gray-500 mt-0.5"><?php echo e($patient->name); ?> · <?php echo e($session->session_date->format('d M Y')); ?></p>
                 </div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <a href="<?php echo e(route('physio.sessions.index', $patient)); ?>"
-                    class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50">
+                    class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50 w-full sm:w-auto justify-center">
                     ← سجل الجلسات
                 </a>
+                <a href="<?php echo e(route('physio.sessions.edit', [$patient, $session])); ?>"
+                    class="btn btn-primary text-xs font-bold py-2.5 px-4 rounded-lg shadow-xs flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto font-sans">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    تعديل الجلسة
+                </a>
                 <form action="<?php echo e(route('physio.sessions.destroy', [$patient, $session])); ?>" method="POST"
-                    class="inline">
+                    class="w-full sm:w-auto">
                     <?php echo csrf_field(); ?>
                     <?php echo method_field('DELETE'); ?>
                     <button type="button"
                         onclick="openDeleteModal(this.closest('form'), 'حذف جلسة العلاج الطبيعي', 'هل أنت متأكد من حذف الجلسة رقم <?php echo e($session->session_number); ?> للمريض «<?php echo e($patient->name); ?>»؟ سيتم مسح كافة سجلات المتابعة والتمارين الخاصة بهذه الجلسة نهائياً.')"
-                        class="btn btn-danger btn-sm py-2.5 px-4 font-bold text-xs rounded-lg cursor-pointer shadow-xs">
+                        class="btn btn-danger btn-sm py-2.5 px-4 font-bold text-xs rounded-lg cursor-pointer shadow-xs w-full justify-center">
                         حذف الجلسة
                     </button>
                 </form>
             </div>
         </div>
-     <?php $__env->endSlot(); ?>
+    </div>
 
     <div class="max-w-5xl mx-auto space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

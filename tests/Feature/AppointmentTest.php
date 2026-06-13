@@ -321,3 +321,191 @@ it('exports appointments to pdf view', function () {
         ->assertViewIs('appointments.export-pdf')
         ->assertSee($this->patient->name);
 });
+
+it('automatically marks past appointments as missed', function () {
+    // Create an appointment in the past (e.g., yesterday) with scheduled status
+    $pastApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => now()->subDay()->format('Y-m-d'),
+        'appointment_time' => '10:00',
+        'status' => 'scheduled',
+    ]);
+
+    // Create a future appointment (e.g., tomorrow) with scheduled status
+    $futureApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => now()->addDay()->format('Y-m-d'),
+        'appointment_time' => '10:00',
+        'status' => 'scheduled',
+    ]);
+
+    // Retrieve the appointments list (should trigger autoMarkMissed)
+    $this->get(route('appointments.index'))->assertSuccessful();
+
+    // Verify status changes in the database
+    expect($pastApt->fresh()->status)->toBe('missed');
+    expect($futureApt->fresh()->status)->toBe('scheduled');
+});
+
+it('marks past slots as unavailable when checking available slots for today', function () {
+    $today = now();
+    $dayName = strtolower($today->format('l'));
+
+    // Update doctor's working hours to make today open
+    $workingHours = $this->doctor->working_hours;
+    $workingHours[$dayName] = [
+        'is_open' => true,
+        'open' => '09:00',
+        'close' => '17:00',
+    ];
+    $this->doctor->update(['working_hours' => $workingHours]);
+
+    // Freeze the time at 12:00 PM today
+    $this->travelTo(today()->setTime(12, 0));
+
+    $response = $this->getJson(route('appointments.available-slots', ['date' => today()->format('Y-m-d')]))
+        ->assertSuccessful();
+
+    $slots = $response->json('slots');
+
+    // Slot at 09:00 is in the past (before 12:00 PM) -> should be unavailable
+    $pastSlot = collect($slots)->firstWhere('time', '09:00');
+    expect($pastSlot)->not->toBeNull();
+    expect($pastSlot['is_available'])->toBeFalse();
+
+    // Slot at 13:10 is in the future (after 12:00 PM) -> should be available
+    $futureSlot = collect($slots)->firstWhere('time', '13:10');
+    expect($futureSlot)->not->toBeNull();
+    expect($futureSlot['is_available'])->toBeTrue();
+});
+
+it('resets appointment status to scheduled when editing a missed appointment', function () {
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => now()->subDay()->format('Y-m-d'),
+        'appointment_time' => '09:00',
+        'status' => 'missed',
+    ]);
+
+    $newDate = now()->addDays(2)->format('Y-m-d');
+
+    $this->put(route('appointments.update', $appointment), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $newDate,
+        'appointment_time' => '10:00',
+        'type' => 'follow_up',
+    ])->assertRedirect(route('appointments.show', $appointment));
+
+    expect($appointment->fresh()->status)->toBe('scheduled');
+    expect($appointment->fresh()->appointment_date->format('Y-m-d'))->toBe($newDate);
+});
+
+it('resets appointment status and clears cancellation data when editing a cancelled appointment', function () {
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => now()->subDay()->format('Y-m-d'),
+        'appointment_time' => '09:00',
+        'status' => 'cancelled',
+        'cancelled_at' => now(),
+        'cancellation_reason' => 'مريض ملغي',
+    ]);
+
+    $newDate = now()->addDays(3)->format('Y-m-d');
+
+    $this->put(route('appointments.update', $appointment), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $newDate,
+        'appointment_time' => '11:00',
+        'type' => 'first_visit',
+    ])->assertRedirect(route('appointments.show', $appointment));
+
+    $fresh = $appointment->fresh();
+    expect($fresh->status)->toBe('scheduled');
+    expect($fresh->cancelled_at)->toBeNull();
+    expect($fresh->cancellation_reason)->toBeNull();
+});
+
+it('allows booking an appointment with a conflict if allow_override is set', function () {
+    $date = now()->addDays(2)->format('Y-m-d');
+    $time = '10:00';
+
+    // Create first appointment
+    Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'status' => 'scheduled',
+    ]);
+
+    // Try to book a conflicting one without allow_override -> should fail
+    $this->post(route('appointments.store'), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'type' => 'first_visit',
+    ])->assertSessionHasErrors('appointment_time');
+
+    // Try to book a conflicting one with allow_override -> should succeed
+    $this->post(route('appointments.store'), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time,
+        'type' => 'first_visit',
+        'allow_override' => true,
+    ])->assertRedirect(route('appointments.index'));
+
+    // Verify both appointments exist
+    $count = Appointment::withoutGlobalScopes()
+        ->whereDate('appointment_date', $date)
+        ->where('appointment_time', $time)
+        ->count();
+    expect($count)->toBe(2);
+});
+
+it('allows updating an appointment to a conflicting slot when allow_override is set', function () {
+    $date = now()->addDays(2)->format('Y-m-d');
+    $time1 = '10:00';
+    $time2 = '10:25';
+
+    // Appointment 1 at 10:00
+    Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time1,
+        'status' => 'scheduled',
+    ]);
+
+    // Appointment 2 at 10:25
+    $appointment2 = Appointment::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time2,
+        'status' => 'scheduled',
+    ]);
+
+    // Try to reschedule Appointment 2 to 10:00 without allow_override -> should fail
+    $this->put(route('appointments.update', $appointment2), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time1,
+        'type' => 'first_visit',
+    ])->assertSessionHasErrors('appointment_time');
+
+    // Try to reschedule Appointment 2 to 10:00 with allow_override -> should succeed
+    $this->put(route('appointments.update', $appointment2), [
+        'patient_id' => $this->patient->id,
+        'appointment_date' => $date,
+        'appointment_time' => $time1,
+        'type' => 'first_visit',
+        'allow_override' => true,
+    ])->assertRedirect(route('appointments.show', $appointment2));
+
+    expect(Appointment::withoutGlobalScopes()->find($appointment2->id)->appointment_time)->toBe($time1);
+});

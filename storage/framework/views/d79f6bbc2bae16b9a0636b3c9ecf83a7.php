@@ -46,7 +46,7 @@
                     };
                 ?>
                 <tr
-                    class="hover:bg-blue-50/15 transition-all duration-200 group <?php echo e($patient->is_flagged ? 'bg-rose-50/20 hover:bg-rose-50/30' : ''); ?> <?php echo e($patient->trashed() ? 'bg-gray-50/50 opacity-75' : ''); ?>">
+                    class="hover:bg-blue-50/15 transition-all duration-200 group <?php echo e($patient->is_flagged ? 'bg-rose-50/20 hover:bg-rose-50/30' : ($status === 'missed' ? 'bg-amber-50/10 hover:bg-amber-50/20' : '')); ?> <?php echo e($patient->trashed() ? 'bg-gray-50/50 opacity-75' : ''); ?>">
 
                     <!-- Row number -->
                     <td class="px-6 py-4 text-center whitespace-nowrap">
@@ -156,14 +156,21 @@
                         <div class="flex gap-1.5 flex-wrap">
                             <?php $alerts = $patient->smart_alerts; ?>
                             <?php $__empty_2 = true; $__currentLoopData = $alerts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $alert): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_2 = false; ?>
+                                <?php
+                                    $badgeColor = match($alert['level']) {
+                                        'critical' => 'bg-red-50 text-red-700 border-red-100/80',
+                                        'warning' => 'bg-amber-50 text-amber-700 border-amber-100/80',
+                                        default => 'bg-blue-50 text-blue-700 border-blue-100/80',
+                                    };
+                                ?>
                                 <span
-                                    class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-<?php echo e($alert['level'] === 'critical' ? 'red' : ($alert['level'] === 'warning' ? 'amber' : 'blue')); ?>-50 text-sm cursor-pointer hover:scale-110 transition-transform relative"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold border <?php echo e($badgeColor); ?> shadow-sm cursor-help hover:scale-105 transition-transform"
                                     title="<?php echo e($alert['message']); ?>">
-                                    <?php echo e($alert['icon']); ?>
-
+                                    <span><?php echo e($alert['icon']); ?></span>
+                                    <span><?php echo e($alert['title'] ?? $alert['message']); ?></span>
                                 </span>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_2): ?>
-                                <span class="text-gray-300 text-xs">-</span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-bold border border-gray-100 bg-gray-50/50 text-gray-400">لا توجد تنبيهات</span>
                             <?php endif; ?>
                         </div>
                     </td>

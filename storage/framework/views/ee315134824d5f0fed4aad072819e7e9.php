@@ -831,7 +831,7 @@
                 },
 
                 pollStatus() {
-                    fetch('/patients/import/' + this.batchUuid + '/status')
+                    fetch('<?php echo e(route('patients.import.status', ':uuid')); ?>'.replace(':uuid', this.batchUuid))
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {

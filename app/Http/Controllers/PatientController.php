@@ -44,7 +44,7 @@ class PatientController extends Controller
         }
 
         if ($request->ajax()) {
-            return view('patients.partials.grid', compact('patients', 'filter', 'searchTerm', 'appointmentStatus'))->render();
+            return view('patients.partials.table', compact('patients', 'filter', 'searchTerm', 'appointmentStatus'))->render();
         }
 
         return view('patients.index', compact('patients', 'filter', 'searchTerm', 'appointmentStatus'));
@@ -295,7 +295,11 @@ class PatientController extends Controller
             'age' => 'nullable|integer|min:0|max:150',
             'gender' => 'nullable|in:male,female',
             'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
-            'address' => 'nullable|string|max:255',
+            'address' => 'required|string|max:255',
+        ], [
+            'name.required' => 'اسم المريض مطلوب.',
+            'phone.required' => 'رقم الهاتف مطلوب.',
+            'address.required' => 'العنوان بالتفصيل مطلوب.',
         ]);
 
         $conditions = [];
@@ -335,16 +339,13 @@ class PatientController extends Controller
      */
     private function validateFilters(Request $request): array
     {
-        $filter = $request->query('filter', 'active');
-        $allowedFilters = ['active', 'archived', 'all', 'imported', 'today'];
+        $filter = $request->query('filter', 'all');
+        $allowedFilters = ['archived', 'all', 'imported', 'today'];
         if (! in_array($filter, $allowedFilters)) {
-            $filter = 'active';
+            $filter = 'all';
         }
 
-        $appointmentStatus = $request->query('appointment_status');
-        if (! in_array($appointmentStatus, ['completed', 'scheduled', 'cancelled', 'missed'])) {
-            $appointmentStatus = null;
-        }
+        $appointmentStatus = null;
 
         return [$filter, $appointmentStatus];
     }

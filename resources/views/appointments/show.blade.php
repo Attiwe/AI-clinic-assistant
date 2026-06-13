@@ -140,43 +140,29 @@
 
                 <div class="space-y-4">
                     @php
-                        $hasConditions = $appointment->patient->conditions && $appointment->patient->conditions->isNotEmpty();
-                        $hasChronicDiseases = $appointment->patient->medicalInfo && !empty($appointment->patient->medicalInfo->chronic_diseases);
+                        $chronicDiseases = $appointment->patient->all_chronic_diseases;
+                        $allergies = $appointment->patient->all_allergies;
                     @endphp
 
-                    @if($hasConditions || $hasChronicDiseases)
+                    @if(count($chronicDiseases) > 0)
                         <div>
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض
-                                المزمنة / الحالات</span>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
-                                @if($hasChronicDiseases)
-                                    @foreach($appointment->patient->medicalInfo->chronic_diseases as $disease)
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
-                                            {{ $disease }}
-                                        </span>
-                                    @endforeach
-                                @endif
-                                @if($hasConditions)
-                                    @foreach($appointment->patient->conditions as $condition)
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
-                                            {{ $condition->value }}
-                                        </span>
-                                    @endforeach
-                                @endif
+                                @foreach($chronicDiseases as $disease)
+                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                        {{ $disease }}
+                                    </span>
+                                @endforeach
                             </div>
                         </div>
                     @endif
 
-                    @if($appointment->patient->medicalInfo && !empty($appointment->patient->medicalInfo->allergies))
+                    @if(count($allergies) > 0)
                         <div>
-                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية
-                                المعروفة</span>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المعروفة</span>
                             <div class="flex flex-wrap gap-2">
-                                @foreach($appointment->patient->medicalInfo->allergies as $allergy)
-                                    <span
-                                        class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
+                                @foreach($allergies as $allergy)
+                                    <span class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
                                         {{ $allergy }}
                                     </span>
                                 @endforeach
@@ -184,7 +170,7 @@
                         </div>
                     @endif
 
-                    @if(!$hasConditions && !$hasChronicDiseases && empty($appointment->patient->medicalInfo?->allergies))
+                    @if(empty($chronicDiseases) && empty($allergies))
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     @endif
                 </div>
@@ -292,7 +278,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
-                        الروشتة الدوائية (Rx)
+                        الروشتة الدوائية ←
                     </h3>
                     @if($appointment->status !== 'cancelled')
                         <button
@@ -304,19 +290,23 @@
                 </div>
 
                 <!-- Patient Medical Warning Banner (If allergies/chronic illnesses exist) -->
-                @if($appointment->patient->medicalInfo && (!empty($appointment->patient->medicalInfo->allergies) || !empty($appointment->patient->medicalInfo->chronic_diseases)))
+                @php
+                    $warnAllergies = $appointment->patient->all_allergies;
+                    $warnChronic = $appointment->patient->all_chronic_diseases;
+                @endphp
+                @if(count($warnAllergies) > 0 || count($warnChronic) > 0)
                     <div class="alert alert-error text-xs leading-normal mb-4 rounded-xl">
                         <div class="flex items-start gap-2.5">
                             <span class="text-base shrink-0">⚠️</span>
                             <div>
                                 <span class="font-bold block mb-1">تنبيه طبي هام عند الوصف:</span>
                                 <div class="flex flex-wrap gap-1.5 mt-1">
-                                    @foreach($appointment->patient->medicalInfo->allergies ?? [] as $allergy)
+                                    @foreach($warnAllergies as $allergy)
                                         <span
                                             class="bg-red-100/80 text-red-900 text-[9px] font-bold px-2 py-0.5 rounded border border-red-200/40">حساسية:
                                             {{ $allergy }}</span>
                                     @endforeach
-                                    @foreach($appointment->patient->medicalInfo->chronic_diseases ?? [] as $disease)
+                                    @foreach($warnChronic as $disease)
                                         <span
                                             class="bg-orange-100/80 text-orange-900 text-[9px] font-bold px-2 py-0.5 rounded border border-orange-200/40">{{ $disease }}</span>
                                     @endforeach
@@ -707,10 +697,16 @@
                     $whatsappText .= "👨‍⚕️ *دكتور / " . auth()->user()->name . "*";
 
                     $encodedWhatsappText = rawurlencode($whatsappText);
-                    $phone = preg_replace('/[^0-9]/', '', $appointment->patient->phone);
-                    if (strlen($phone) === 11 && str_starts_with($phone, '0')) {
-                        $phone = '2' . $phone;
+                    $rawPhone = preg_replace('/[^0-9]/', '', $appointment->patient->phone);
+                    if (str_starts_with($rawPhone, '00')) {
+                        $rawPhone = substr($rawPhone, 2);
                     }
+                    if (str_starts_with($rawPhone, '0') && strlen($rawPhone) === 11) {
+                        $rawPhone = '2' . $rawPhone;
+                    } elseif (!str_starts_with($rawPhone, '2') && strlen($rawPhone) === 10) {
+                        $rawPhone = '20' . $rawPhone;
+                    }
+                    $phone = $rawPhone;
                 @endphp
 
                 <div x-data="{ sendingToPharmacies: false }"

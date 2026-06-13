@@ -111,47 +111,33 @@
 
                 <div class="space-y-4">
                     @php
-                        $hasConditions = $patient->conditions && $patient->conditions->isNotEmpty();
-                        $hasChronicDiseases = $patient->medicalInfo && !empty($patient->medicalInfo->chronic_diseases);
                         $mi = $patient->medicalInfo;
+                        $chronicDiseases = $patient->all_chronic_diseases;
+                        $allergies = $patient->all_allergies;
                         $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty;
                     @endphp
 
-                    {{-- Chronic diseases & conditions --}}
-                    @if($hasConditions || $hasChronicDiseases)
+                    {{-- Chronic diseases --}}
+                    @if(count($chronicDiseases) > 0)
                         <div>
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض
-                                المزمنة / الحالات</span>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
-                                @if($hasChronicDiseases)
-                                    @foreach($mi->chronic_diseases as $disease)
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
-                                            {{ $disease }}
-                                        </span>
-                                    @endforeach
-                                @endif
-                                @if($hasConditions)
-                                    @foreach($patient->conditions as $condition)
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
-                                            {{ $condition->value }}
-                                        </span>
-                                    @endforeach
-                                @endif
+                                @foreach($chronicDiseases as $disease)
+                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                        {{ $disease }}
+                                    </span>
+                                @endforeach
                             </div>
                         </div>
                     @endif
 
                     {{-- Allergies --}}
-                    @if($mi && !empty($mi->allergies))
+                    @if(count($allergies) > 0)
                         <div>
-                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية
-                                المفرطة</span>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المفرطة</span>
                             <div class="flex flex-wrap gap-2">
-                                @foreach($mi->allergies as $allergy)
-                                    <span
-                                        class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
+                                @foreach($allergies as $allergy)
+                                    <span class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
                                         {{ $allergy }}
                                     </span>
                                 @endforeach
@@ -310,7 +296,7 @@
                         </div>
                     @endif
 
-                    @if(!$hasConditions && !$hasChronicDiseases && empty($mi?->allergies) && empty($mi?->current_medications) && empty($mi?->previous_surgeries) && empty($mi?->family_medical_history))
+                    @if(empty($chronicDiseases) && empty($allergies) && empty($mi?->current_medications) && empty($mi?->previous_surgeries) && empty($mi?->family_medical_history))
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     @endif
                 </div>

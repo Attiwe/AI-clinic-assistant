@@ -3,6 +3,7 @@
         <thead>
             <tr class="bg-gray-50/70 border-b border-gray-100 text-gray-500 text-xs font-bold uppercase tracking-wider sticky top-0 backdrop-blur-md z-10">
                 <th class="px-6 py-4">المريض</th>
+                <th class="px-6 py-4">التنبيهات الطبية</th>
                 <th class="px-6 py-4">التاريخ واليوم</th>
                 <th class="px-6 py-4">الوقت</th>
                 <th class="px-6 py-4">نوع الزيارة</th>
@@ -39,8 +40,31 @@
                         'rescheduled' => 'bg-purple-50 text-purple-700 border-purple-100',
                         default => 'bg-slate-50 text-slate-600 border-slate-100',
                     };
+
+                    // Detect appointments about to be auto-marked as missed (within 30-min grace window)
+                    $isAboutToBeMissed = false;
+                    $minutesUntilMissed = null;
+                    if (
+                        in_array($apt->status, ['scheduled', 'confirmed']) &&
+                        $apt->appointment_date->isToday()
+                    ) {
+                        $aptDateTime = \Carbon\Carbon::parse(
+                            $apt->appointment_date->toDateString() . ' ' . $apt->appointment_time
+                        );
+                        $diffMins = now()->diffInMinutes($aptDateTime, false); // negative = past
+                        // Warning zone: appointment time has passed but within the 30-min grace period
+                        if ($diffMins <= 0 && $diffMins > -30) {
+                            $isAboutToBeMissed = true;
+                            $minutesUntilMissed = 30 + $diffMins; // remaining grace minutes
+                        }
+                        // Also warn if appointment is in the next 10 minutes (upcoming warning)
+                        if ($diffMins > 0 && $diffMins <= 10) {
+                            $isAboutToBeMissed = true;
+                            $minutesUntilMissed = null; // upcoming, not yet past
+                        }
+                    }
                 @endphp
-                <tr class="hover:bg-blue-50/15 transition-all duration-200 group {{ $apt->trashed() ? 'bg-gray-50/50 opacity-75' : '' }}">
+                <tr class="hover:bg-blue-50/15 transition-all duration-200 group {{ $apt->trashed() ? 'bg-gray-50/50 opacity-75' : '' }} {{ $apt->status === 'missed' ? 'bg-amber-50/20 hover:bg-amber-50/30' : '' }} {{ $isAboutToBeMissed ? 'bg-orange-50/40 hover:bg-orange-50/60' : '' }}">
                     
                     <!-- Patient Column -->
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -70,6 +94,30 @@
                         </div>
                     </td>
 
+                    <!-- Medical Alerts Column -->
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex gap-1.5 flex-wrap">
+                            @php $alerts = $apt->patient->smart_alerts; @endphp
+                            @forelse($alerts as $alert)
+                                @php
+                                    $badgeColor = match($alert['level']) {
+                                        'critical' => 'bg-red-50 text-red-700 border-red-100/80',
+                                        'warning' => 'bg-amber-50 text-amber-700 border-amber-100/80',
+                                        default => 'bg-blue-50 text-blue-700 border-blue-100/80',
+                                    };
+                                @endphp
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold border {{ $badgeColor }} shadow-sm cursor-help hover:scale-105 transition-transform"
+                                    title="{{ $alert['message'] }}">
+                                    <span>{{ $alert['icon'] }}</span>
+                                    <span>{{ $alert['title'] ?? $alert['message'] }}</span>
+                                </span>
+                            @empty
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-bold border border-gray-100 bg-gray-50/50 text-gray-400">لا توجد تنبيهات</span>
+                            @endforelse
+                        </div>
+                    </td>
+
                     <!-- Date Column -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         <div class="flex flex-col gap-0.5">
@@ -89,9 +137,21 @@
 
                     <!-- Time Column -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 font-medium">
-                        <div class="flex items-center justify-end gap-1.5" dir="ltr">
-                            <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            <span>{{ \Carbon\Carbon::parse($apt->appointment_time)->format('h:i A') }}</span>
+                        <div class="flex flex-col items-end gap-1">
+                            <div class="flex items-center justify-end gap-1.5" dir="ltr">
+                                <svg class="w-4 h-4 {{ $isAboutToBeMissed ? 'text-orange-400' : 'text-gray-400' }} shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                <span class="{{ $isAboutToBeMissed ? 'text-orange-600 font-bold' : '' }}">{{ \Carbon\Carbon::parse($apt->appointment_time)->format('h:i A') }}</span>
+                            </div>
+                            @if($isAboutToBeMissed)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200 animate-pulse">
+                                    ⚠️
+                                    @if($minutesUntilMissed !== null)
+                                        سيُلغى خلال {{ $minutesUntilMissed }} د
+                                    @else
+                                        موعد قريب جداً
+                                    @endif
+                                </span>
+                            @endif
                         </div>
                     </td>
 
@@ -190,7 +250,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-gray-400 text-sm">
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
                             <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
                                 📅

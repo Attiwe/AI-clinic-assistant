@@ -15,18 +15,18 @@ class PatientRepository implements PatientRepositoryInterface
         return Patient::with(['medicalInfo', 'conditions'])->find($id);
     }
 
-    public function paginateForDoctor(int $doctorId, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
+    public function paginateForDoctor(int $doctorId, int $perPage = 9, string $filter = 'all', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
-            ->with(['conditions', 'appointments', 'radiologies'])
+            ->with(['conditions', 'appointments', 'radiologies', 'medicalInfo'])
             ->latest()
             ->paginate($perPage);
     }
 
-    public function searchForDoctor(int $doctorId, string $term, int $perPage = 9, string $filter = 'active', ?string $appointmentStatus = null): LengthAwarePaginator
+    public function searchForDoctor(int $doctorId, string $term, int $perPage = 9, string $filter = 'all', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
-            ->with(['conditions', 'appointments', 'radiologies'])
+            ->with(['conditions', 'appointments', 'radiologies', 'medicalInfo'])
             ->search($term)
             ->latest()
             ->paginate($perPage);
@@ -76,7 +76,7 @@ class PatientRepository implements PatientRepositoryInterface
         return $patient->forceDelete();
     }
 
-    public function getFilteredForDoctor(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null, ?string $search = null): Collection
+    public function getFilteredForDoctor(int $doctorId, string $filter = 'all', ?string $appointmentStatus = null, ?string $search = null): Collection
     {
         $query = $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus);
 
@@ -93,11 +93,11 @@ class PatientRepository implements PatientRepositoryInterface
      * Centralizes the filter/appointment-status logic used by
      * paginateForDoctor, searchForDoctor, and getFilteredForDoctor.
      */
-    private function buildFilteredQuery(int $doctorId, string $filter = 'active', ?string $appointmentStatus = null): Builder
+    private function buildFilteredQuery(int $doctorId, string $filter = 'all', ?string $appointmentStatus = null): Builder
     {
         $query = match ($filter) {
             'archived' => Patient::onlyTrashed(),
-            'all' => Patient::withTrashed(),
+            'all' => Patient::query(),
             'imported' => Patient::whereNotNull('patient_import_id'),
             'today' => Patient::whereDate('created_at', today()),
             default => Patient::query(),

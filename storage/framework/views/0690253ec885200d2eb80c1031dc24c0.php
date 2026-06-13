@@ -11,6 +11,58 @@
      <?php $__env->slot('title', null, []); ?> فاتورة <?php echo e($sale->invoice_number); ?> <?php $__env->endSlot(); ?>
      <?php $__env->slot('header', null, []); ?> تفاصيل الفاتورة <?php $__env->endSlot(); ?>
 
+    <?php
+        // Secure share logic and formatted phone number
+        $phone = null;
+        $encodedWhatsappText = '';
+        if ($sale->patient && $sale->patient->phone) {
+            $rawPhone = preg_replace('/[^0-9]/', '', $sale->patient->phone);
+            if (str_starts_with($rawPhone, '00')) {
+                $rawPhone = substr($rawPhone, 2);
+            }
+            if (str_starts_with($rawPhone, '0') && strlen($rawPhone) === 11) {
+                $rawPhone = '2' . $rawPhone;
+            } elseif (!str_starts_with($rawPhone, '2') && strlen($rawPhone) === 10) {
+                $rawPhone = '20' . $rawPhone;
+            }
+            $phone = $rawPhone;
+
+            // Construct invoice details text for WhatsApp
+            $whatsappText = "🏥 *" . ($sale->doctor->clinic_name ?: 'عيادة الرعاية الطبية') . "*\n";
+            $whatsappText .= "=============================\n\n";
+            $whatsappText .= "👤 *بيانات فاتورة البيع:*\n";
+            $whatsappText .= "▪️ *المريض:* " . $sale->patient->name . "\n";
+            $whatsappText .= "▪️ *رقم الفاتورة:* " . $sale->invoice_number . "\n";
+            $whatsappText .= "▪️ *التاريخ:* " . $sale->sold_at->format('Y-m-d H:i') . "\n\n";
+
+            $whatsappText .= "💊 *الأدوية والمبيعات:*\n";
+            $whatsappText .= "-----------------------------\n";
+            foreach ($sale->items as $index => $item) {
+                $whatsappText .= ($index + 1) . "️⃣ *" . ($item->medicine?->name ?? 'دواء') . "*\n";
+                $whatsappText .= "   🔹 *الكمية:* " . $item->quantity . " (" . ($item->medicine?->unit ?? 'وحدة') . ")\n";
+                $whatsappText .= "   🔹 *سعر الوحدة:* " . number_format($item->unit_price, 2) . " ج.م\n";
+                $whatsappText .= "   🔹 *المجموع:* " . number_format($item->subtotal, 2) . " ج.م\n";
+                $whatsappText .= "-----------------------------\n";
+            }
+
+            $whatsappText .= "\n💵 *تفاصيل الحساب:*\n";
+            $whatsappText .= "▪️ *الإجمالي الفرعي:* " . number_format($sale->total_amount, 2) . " ج.م\n";
+            if ($sale->discount > 0) {
+                $whatsappText .= "▪️ *الخصم:* - " . number_format($sale->discount, 2) . " ج.م\n";
+            }
+            $whatsappText .= "▪️ *الصافي المستحق:* " . number_format($sale->net_amount, 2) . " ج.م\n";
+            $whatsappText .= "▪️ *المبلغ المدفوع:* " . number_format($sale->paid_amount, 2) . " ج.م\n";
+            if ($sale->change > 0) {
+                $whatsappText .= "▪️ *الباقي للمريض:* " . number_format($sale->change, 2) . " ج.م\n";
+            }
+
+            $whatsappText .= "\n✨ *مع تمنياتنا لك بالشفاء العاجل والدوام على الصحة!* ✨\n";
+            $whatsappText .= "👨‍⚕️ *دكتور / " . $sale->doctor->name . "*";
+
+            $encodedWhatsappText = rawurlencode($whatsappText);
+        }
+    ?>
+
     <div class="max-w-3xl mx-auto space-y-6">
 
         
@@ -122,10 +174,21 @@
             
             <div class="px-8 pb-6 flex justify-between items-center border-t border-gray-100 pt-4">
                 <span class="text-xs text-gray-400">تاريخ الإصدار: <?php echo e($sale->created_at->format('d/m/Y H:i')); ?></span>
-                <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition-colors" id="btn-print-invoice">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    طباعة الفاتورة
-                </button>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition-colors" id="btn-print-invoice">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-3a2 2 0 00-2-2H9a2 2 0 00-2 2v3a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        طباعة الفاتورة
+                    </button>
+                    
+                    <?php if($phone): ?>
+                        <button type="button" onclick="shareInvoiceWhatsApp()" id="share-whatsapp-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-sm transition-colors cursor-pointer">
+                            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966a9.78 9.78 0 00-6.925-2.879c-5.443 0-9.866 4.372-9.87 9.802 0 1.714.452 3.393 1.312 4.869l-.98 3.58 3.663-.958zm13.016-8.228c-.31-.156-1.83-.901-2.112-1.004-.282-.103-.489-.156-.696.156-.206.312-.8.1.997-.37.282.804.834 1.102 1.134.3.3.155.602.079.804-.078.201-.156 1.004-.37 1.83-.901.826-.53 1.033-.679 1.102-.596.07.085.07.491-.103.834-.172.343-1.004.901-1.004.901a2.11 2.11 0 01-1.022.569c-.31.082-.628.082-.938-.004-.156-.041-1.393-.515-2.653-1.638-1.004-.897-1.687-2.007-1.887-2.348-.2-.343-.021-.53.15-.7.156-.156.31-.343.464-.515.156-.172.206-.292.31-.489.103-.201.051-.37-.026-.53-.078-.156-.696-1.678-.954-2.302-.25-.602-.505-.515-.696-.515h-.595c-.206 0-.543.078-.826.37-.282.31-1.077 1.051-1.077 2.562 0 1.514 1.102 2.981 1.25 3.19.15.206 2.17 3.31 5.258 4.638.734.31 1.312.502 1.761.643.734.232 1.4.201 1.93.124.59-.088 1.83-.748 2.086-1.472.257-.721.257-1.343.18-1.472-.076-.129-.283-.206-.593-.362z"/>
+                            </svg>
+                            ارسال بالواتساب
+                        </button>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
 
@@ -160,6 +223,85 @@
             </div>
         </div>
     </div>
+
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <script src="<?php echo e(asset('html2canvas-pro.js')); ?>"></script>
+    <script>
+        async function shareInvoiceWhatsApp() {
+            const shareBtn = document.getElementById('share-whatsapp-btn');
+            if (!shareBtn) return;
+
+            const originalHtml = shareBtn.innerHTML;
+            shareBtn.disabled = true;
+            shareBtn.innerHTML = `
+                <svg class="w-4 h-4 animate-spin inline-block ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                جاري...
+            `;
+
+            const card = document.getElementById('invoice-printable');
+
+            try {
+                const canvas = await html2canvas(card, {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    allowTaint: true,
+                    ignoreElements: function(element) {
+                        return element.classList.contains('no-print');
+                    }
+                });
+
+                let copiedToClipboard = false;
+                try {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    if (blob && navigator.clipboard && window.ClipboardItem) {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ [blob.type]: blob })
+                        ]);
+                        copiedToClipboard = true;
+                    }
+                } catch (err) {
+                    console.warn("Clipboard copy not supported or failed:", err);
+                }
+
+                const link = document.createElement('a');
+                const patientName = "<?php echo e($sale->patient?->name); ?>".replace(/\s+/g, '_');
+                const invoiceNum = "<?php echo e($sale->invoice_number); ?>";
+                link.download = `فاتورة_${patientName}_${invoiceNum}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                if (copiedToClipboard) {
+                    alert("تم تحميل صورة الفاتورة ونسخها للحافظة! يمكنك لصقها بالواتساب مباشرة (Ctrl+V) أو إرفاق الملف المحمل.");
+                } else {
+                    alert("تم تحميل صورة الفاتورة بنجاح! سيتم فتح الواتساب لإرفاقها وإرسالها للمريض.");
+                }
+
+                const waUrl = "https://wa.me/<?php echo e($phone); ?>?text=<?php echo e($encodedWhatsappText); ?>";
+                window.open(waUrl, '_blank');
+            } catch (error) {
+                console.error("Error generating image for share:", error);
+                if (confirm("حدث خطأ أثناء إعداد الصورة. هل تريد إرسال تفاصيل الفاتورة كنص فقط؟")) {
+                    const waUrl = "https://wa.me/<?php echo e($phone); ?>?text=<?php echo e($encodedWhatsappText); ?>";
+                    window.open(waUrl, '_blank');
+                }
+            } finally {
+                shareBtn.disabled = false;
+                shareBtn.innerHTML = originalHtml;
+            }
+        }
+    </script>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>

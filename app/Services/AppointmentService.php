@@ -21,7 +21,7 @@ class AppointmentService
     public function createAppointment(AppointmentDTO $dto): Appointment
     {
         // Double-booking prevention
-        if (Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time)) {
+        if (! $dto->allow_override && Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time)) {
             throw ValidationException::withMessages([
                 'appointment_time' => 'هذا الميعاد محجوز بالفعل، اختر وقتاً آخر',
             ]);

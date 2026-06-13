@@ -82,7 +82,13 @@ class AppointmentController extends Controller
     {
         Gate::authorize('update', $appointment);
 
-        $this->appointmentRepository->update($appointment, $request->validated());
+        $data = array_merge($request->validated(), [
+            'status' => 'scheduled',
+            'cancelled_at' => null,
+            'cancellation_reason' => null,
+        ]);
+
+        $this->appointmentRepository->update($appointment, $data);
 
         return redirect()->route('appointments.show', $appointment)->with('success', 'تم تحديث بيانات الموعد بنجاح.');
     }
@@ -211,9 +217,13 @@ class AppointmentController extends Controller
         $slots = [];
         $current = $openTime->copy();
 
+        $isToday = ($date === today()->toDateString());
+        $nowTimeStr = now()->format('H:i');
+
         while ($current->lt($closeTime)) {
             $timeStr = $current->format('H:i');
             $hasConflict = Appointment::hasConflict($doctor->id, $date, $timeStr, $excludeId, current_branch_id());
+            $isPastTime = $isToday && ($timeStr < $nowTimeStr);
 
             $timeFormatted = $current->format('h:i');
             $ampm = $current->format('A') === 'AM' ? 'ص' : 'م';
@@ -222,7 +232,7 @@ class AppointmentController extends Controller
             $slots[] = [
                 'time' => $timeStr,
                 'formatted_time' => $formattedTime,
-                'is_available' => ! $hasConflict,
+                'is_available' => ! $hasConflict && ! $isPastTime,
             ];
 
             $current->addMinutes(25);

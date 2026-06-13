@@ -75,13 +75,6 @@ class DashboardController extends Controller
             ->whereYear('created_at', $currentYear)
             ->count();
 
-        // AI message count this month
-        $aiMessagesThisMonth = $doctor->whatsappMessages()
-            ->where('is_ai_reply', true)
-            ->whereMonth('created_at', $currentMonth)
-            ->whereYear('created_at', $currentYear)
-            ->count();
-
         // Get dynamic appointment trend for the last 7 days (single query instead of 7)
         $startDate = now()->subDays(6)->toDateString();
         $endDate = now()->toDateString();
@@ -138,7 +131,6 @@ class DashboardController extends Controller
                 'today_count' => $todayAppointments->whereNotIn('status', ['cancelled', 'missed'])->count(),
                 'upcoming_count' => $upcomingAppointments->count(),
                 'followup_count' => $pendingFollowUps->count(),
-                'review_count' => $needsReviewFollowUps->count(),
                 'total_patients' => $totalPatients,
                 'flagged_count' => $flaggedPatients,
                 'missed_count' => $missedAppointments,
@@ -147,7 +139,6 @@ class DashboardController extends Controller
                 'follow_up_response_rate' => $responseRate,
                 'cancellation_rate' => $cancellationRate,
                 'new_patients_this_month' => $newPatientsThisMonth,
-                'ai_messages_this_month' => $aiMessagesThisMonth,
             ],
         ]);
     }

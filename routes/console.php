@@ -68,3 +68,17 @@ Schedule::call(function () {
             }
         });
 })->weeklyOn(0, '09:00');
+
+// Auto-mark past appointments as missed (runs every 5 minutes)
+Schedule::call(function () {
+    Appointment::withoutGlobalScopes()
+        ->whereIn('status', ['scheduled', 'confirmed'])
+        ->where(function ($query) {
+            $query->whereDate('appointment_date', '<', today()->toDateString())
+                ->orWhere(function ($q) {
+                    $q->whereDate('appointment_date', '=', today()->toDateString())
+                        ->where('appointment_time', '<', now()->toTimeString());
+                });
+        })
+        ->update(['status' => 'missed']);
+})->everyFiveMinutes();

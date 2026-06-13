@@ -177,6 +177,6 @@ class Appointment extends Model
      */
     public function getShareTokenAttribute(): string
     {
-        return hash_hmac('sha256', (string) $this->id, config('app.key'));
+        return substr(hash_hmac('sha256', (string) $this->id, config('app.key')), 0, 32);
     }
 }

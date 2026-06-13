@@ -1,29 +1,31 @@
 <x-app-layout>
     <x-slot name="title">جلسة جديدة — {{ $patient->name }}</x-slot>
 
-    <x-slot name="header">
-        <div class="flex items-center justify-between flex-wrap gap-4">
+    <x-slot name="header">جلسة علاج طبيعي جديدة</x-slot>
+
+    {{-- Page Header --}}
+    <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div class="flex items-center gap-3">
-                <div
-                    class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm shrink-0">
                     🏋️
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-gray-900">جلسة علاج طبيعي جديدة</h2>
-                    <p class="text-sm text-gray-500">{{ $patient->name }} · الجلسة رقم {{ $nextSessionNumber }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ $patient->name }} · الجلسة رقم {{ $nextSessionNumber }}</p>
                 </div>
             </div>
             <a href="{{ route('physio.sessions.index', $patient) }}"
-                class="btn btn-secondary text-sm flex items-center gap-2">
+                class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50 w-full sm:w-auto justify-center">
                 ← سجل الجلسات
             </a>
         </div>
-    </x-slot>
+    </div>
 
     <div class="max-w-5xl mx-auto" x-data="{
-            painScale: {{ old('pain_scale', 0) }},
-            techniques: [],
-            exercises: [],
+            painScale: {{ (int) old('pain_scale', 0) }},
+            techniques: {{ Js::from(old('techniques_used') ?? []) }},
+            exercises: {{ Js::from(old('exercises_prescribed') ?? []) }},
             newTechnique: '',
             newExercise: { name: '', reps: '', sets: '' },
             addTechnique() {
@@ -95,7 +97,7 @@
                 </div>
                 <div class="p-6 space-y-5">
                     {{-- Session number + date --}}
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">رقم
                                 الجلسة الحالية <span class="text-red-500">*</span></label>
@@ -118,15 +120,17 @@
                         <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">تقييم مستوى
                             الألم الذاتي (VAS Index)</label>
                         <div class="bg-gray-50 rounded-2xl p-4 border border-gray-150">
-                            <div class="flex items-center gap-4">
-                                <span class="text-xs font-bold text-emerald-600 whitespace-nowrap">لا ألم 😊</span>
-                                <div class="flex-1 relative py-2">
-                                    <input type="range" name="pain_scale" min="0" max="10" x-model="painScale"
-                                        class="w-full h-3 rounded-full appearance-none cursor-pointer"
-                                        style="background: linear-gradient(to left, #10b981, #f59e0b, #ef4444)">
+                            <div class="flex flex-col md:flex-row items-center gap-4">
+                                <div class="flex-1 w-full flex items-center gap-3">
+                                    <span class="text-xs font-bold text-emerald-600 whitespace-nowrap">لا ألم 😊</span>
+                                    <div class="flex-1 relative py-2">
+                                        <input type="range" name="pain_scale" min="0" max="10" x-model="painScale"
+                                            class="w-full h-3 rounded-full appearance-none cursor-pointer"
+                                            style="background: linear-gradient(to left, #10b981, #f59e0b, #ef4444)">
+                                    </div>
+                                    <span class="text-xs font-bold text-rose-600 whitespace-nowrap">😫 حاد</span>
                                 </div>
-                                <span class="text-xs font-bold text-rose-600 whitespace-nowrap">😫 حاد</span>
-                                <div class="w-20 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border-2 transition-all shadow-xs bg-white"
+                                <div class="w-20 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border-2 transition-all shadow-xs bg-white shrink-0"
                                     :class="painBg">
                                     <span class="text-xl leading-none" x-text="painEmoji"></span>
                                     <div dir="ltr" class="flex items-baseline gap-0.5 mt-0.5 justify-center">
@@ -220,23 +224,23 @@
                 <div class="p-6 space-y-4">
                     {{-- Add exercise row --}}
                     <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100">
-                        <div class="grid grid-cols-12 gap-2 items-end">
-                            <div class="col-span-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-2 items-end">
+                            <div class="col-span-1 sm:col-span-6">
                                 <label class="block text-xs text-gray-400 font-semibold mb-1">اسم التمرين</label>
                                 <input type="text" x-model="newExercise.name" class="form-input w-full"
                                     placeholder="مثال: رفع الساق..." x-on:keydown.enter.prevent="addExercise()">
                             </div>
-                            <div class="col-span-2">
+                            <div class="col-span-1 sm:col-span-2">
                                 <label class="block text-xs text-gray-400 font-semibold mb-1">تكرارات</label>
                                 <input type="number" x-model="newExercise.reps" class="form-input w-full text-center"
                                     placeholder="10" min="1">
                             </div>
-                            <div class="col-span-2">
+                            <div class="col-span-1 sm:col-span-2">
                                 <label class="block text-xs text-gray-400 font-semibold mb-1">مجموعات</label>
                                 <input type="number" x-model="newExercise.sets" class="form-input w-full text-center"
                                     placeholder="3" min="1">
                             </div>
-                            <div class="col-span-2">
+                            <div class="col-span-1 sm:col-span-2">
                                 <button type="button" x-on:click="addExercise()"
                                     class="w-full btn btn-primary cursor-pointer">
                                     + إضافة
@@ -289,7 +293,7 @@
             </div>
 
             {{-- ─── Actions ─── --}}
-            <div class="flex gap-3 pb-6">
+            <div class="flex flex-col sm:flex-row gap-3 pb-6">
                 <a href="{{ route('physio.sessions.index', $patient) }}" class="btn btn-secondary flex-1 text-center">
                     إلغاء
                 </a>

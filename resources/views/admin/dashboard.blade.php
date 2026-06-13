@@ -5,7 +5,7 @@
          Pending Doctor Approvals — Collapsible Alert Banner
     ═══════════════════════════════════════════════════════════════════════ --}}
     @if($pendingDoctors->count() > 0)
-    <div class="mb-8" x-data="{ open: true, processing: false, showRejectModal: false, rejectDoctorId: null, rejectDoctorName: '', rejectionReason: '' }">
+    <div class="mb-8" x-data="{ open: true, processing: false, showRejectModal: false, rejectDoctorId: null, rejectDoctorName: '', rejectionReason: '', showApproveModal: false, approveDoctorId: null, approveDoctorName: '' }">
         <div class="bg-gradient-to-br from-amber-50 via-white to-amber-50/40 rounded-3xl border border-amber-200/70 shadow-sm shadow-amber-500/5 overflow-hidden">
             <button @click="open = !open" class="w-full p-5 flex items-center justify-between gap-4 hover:bg-amber-50/40 transition-colors">
                 <div class="flex items-center gap-3.5">
@@ -49,13 +49,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button @click="
-                                    if (!confirm('موافقة على حساب '.concat('{{ $pending->name }}')+'?')) return;
-                                    processing = true;
-                                    fetch('/admin/doctors/{{ $pending->id }}/approve', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=\\'csrf-token\\']').content } })
-                                    .then(r => r.json()).then(d => { if (d.success) { const el = document.getElementById('pending-row-{{ $pending->id }}'); el?.remove(); } })
-                                    .catch(() => alert('حدث خطأ')).finally(() => processing = false);
-                                " :disabled="processing" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-[11px] font-bold transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50">
+                                <button @click="approveDoctorId={{ $pending->id }}; approveDoctorName='{{ $pending->name }}'; showApproveModal=true" :disabled="processing" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-[11px] font-bold transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
                                     قبول
                                 </button>
@@ -67,6 +61,39 @@
                         </div>
                     </div>
                     @endforeach
+                </div>
+            </div>
+        </div>
+
+        {{-- Approve Modal --}}
+        <div x-show="showApproveModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div @click.away="showApproveModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+                <div class="p-6 border-b border-slate-100 bg-emerald-50/50">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
+                        <svg class="w-5.5 h-5.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        قبول طلب التسجيل
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1.5">سيتم إرسال بريد إلكتروني ترحيبي وتفعيل الحساب للدكتور: <strong x-text="approveDoctorName" class="text-slate-800"></strong></p>
+                </div>
+                <div class="p-6 text-slate-600 text-xs leading-relaxed space-y-3">
+                    <p>هل أنت متأكد من رغبتك في تفعيل حساب هذا الطبيب؟</p>
+                    <div class="bg-emerald-50/30 border border-emerald-100/50 rounded-2xl p-4 flex gap-3 items-start text-emerald-800 text-[11px] font-semibold">
+                        <span class="text-lg">📧</span>
+                        <span>بمجرد التفعيل، سيتمكن الطبيب من تسجيل الدخول إلى عيادته واستخدام كامل المميزات. سيصل له بريد إلكتروني تلقائي بالتفعيل.</span>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                    <button @click="showApproveModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                    <button @click="
+                        processing = true;
+                        fetch('{{ route('admin.doctors.approve', ':id') }}'.replace(':id', approveDoctorId), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
+                        .then(r => r.json()).then(d => { if (d.success) { showApproveModal = false; const el = document.getElementById('pending-row-'+approveDoctorId); el?.remove(); } })
+                        .catch(() => alert('حدث خطأ')).finally(() => processing = false);
+                    " :disabled="processing" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/10 disabled:opacity-50">
+                        تأكيد القبول والتفعيل
+                    </button>
                 </div>
             </div>
         </div>
@@ -89,7 +116,7 @@
                     <button @click="showRejectModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
                     <button @click="
                         processing = true;
-                        fetch('/admin/doctors/'+rejectDoctorId+'/reject', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=\\'csrf-token\\']').content }, body: JSON.stringify({ rejection_reason: rejectionReason }) })
+                        fetch('{{ route('admin.doctors.reject', ':id') }}'.replace(':id', rejectDoctorId), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, body: JSON.stringify({ rejection_reason: rejectionReason }) })
                         .then(r => r.json()).then(d => { if (d.success) { showRejectModal = false; const el = document.getElementById('pending-row-'+rejectDoctorId); el?.remove(); } })
                         .catch(() => alert('حدث خطأ')).finally(() => processing = false);
                     " :disabled="processing" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10 disabled:opacity-50">

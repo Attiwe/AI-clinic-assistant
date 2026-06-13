@@ -261,14 +261,14 @@
                     <td style="text-align: center; font-weight: 700;"><?php echo e($patient->blood_type ?? 'غير محدد'); ?></td>
                     <td>
                         <?php
-                            $chronic = $patient->medicalInfo->chronic_diseases ?? [];
+                            $chronic = $patient->all_chronic_diseases;
                         ?>
                         <?php echo e(count($chronic) > 0 ? implode('، ', $chronic) : 'لا يوجد'); ?>
 
                     </td>
                     <td>
                         <?php
-                            $allergies = $patient->medicalInfo->allergies ?? [];
+                            $allergies = $patient->all_allergies;
                         ?>
                         <?php echo e(count($allergies) > 0 ? implode('، ', $allergies) : 'لا يوجد'); ?>
 

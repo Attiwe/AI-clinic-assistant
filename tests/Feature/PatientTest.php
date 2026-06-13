@@ -221,13 +221,14 @@ it('filters patients list by archived status', function () {
     $this->get(route('patients.index', ['filter' => 'all']))
         ->assertSuccessful()
         ->assertSee('سليم النشط')
-        ->assertSee('خالد المحذوف');
+        ->assertDontSee('خالد المحذوف');
 });
 
 it('creates a new patient quickly via quick-store endpoint', function () {
     $patientData = [
         'name' => 'سليم السريع',
         'phone' => '01299999999',
+        'address' => 'العنوان السريع بالتفصيل',
         'age' => 45,
         'gender' => 'male',
     ];
@@ -245,10 +246,24 @@ it('creates a new patient quickly via quick-store endpoint', function () {
     $this->assertDatabaseHas('patients', [
         'name' => 'سليم السريع',
         'phone' => '01299999999',
+        'address' => 'العنوان السريع بالتفصيل',
         'doctor_id' => $this->doctor->id,
         'age' => 45,
         'gender' => 'male',
     ]);
+});
+
+it('fails to quick-store patient if address is missing', function () {
+    $patientData = [
+        'name' => 'سليم السريع',
+        'phone' => '01299999999',
+        'age' => 45,
+        'gender' => 'male',
+    ];
+
+    $this->postJson(route('patients.quick-store'), $patientData)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['address']);
 });
 
 it('filters patients list by today status showing newest first', function () {
@@ -296,4 +311,82 @@ it('paginates patients list by 9', function () {
     $patients = $response->viewData('patients');
     expect($patients->count())->toBe(9);
     expect($patients->total())->toBe(15);
+});
+
+it('returns table partial via ajax request', function () {
+    Patient::factory()->create(['doctor_id' => $this->doctor->id, 'name' => 'سليم النشط']);
+
+    $this->get(route('patients.index'), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertSuccessful()
+        ->assertSee('سليم النشط')
+        ->assertDontSee('nav-dashboard');
+});
+
+it('generates smart alerts from both conditions and medical info', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+
+    // Create a chronic disease via conditions relation
+    $patient->conditions()->create([
+        'type' => 'chronic_disease',
+        'value' => 'السكر',
+    ]);
+
+    // Create a dangerous allergy via medicalInfo relation
+    $patient->medicalInfo()->create([
+        'allergies' => ['بنسلين'],
+        'last_updated_by' => $this->doctor->id,
+    ]);
+
+    // Retrieve alerts (should merge both and trigger critical 🔴 alert)
+    $alerts = $patient->fresh(['conditions', 'medicalInfo'])->smart_alerts;
+
+    $criticalAlert = collect($alerts)->firstWhere('level', 'critical');
+    expect($criticalAlert)->not->toBeNull();
+    expect($criticalAlert['icon'])->toBe('🔴');
+});
+
+it('generates emergency smart alerts for patients with active emergency appointments', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+
+    // Create an emergency appointment today
+    $patient->appointments()->create([
+        'doctor_id' => $this->doctor->id,
+        'appointment_date' => now()->format('Y-m-d'),
+        'appointment_time' => '12:00',
+        'type' => 'emergency',
+        'status' => 'scheduled',
+    ]);
+
+    // Retrieve alerts (should trigger emergency 🚨 alert)
+    $alerts = $patient->fresh(['appointments'])->smart_alerts;
+
+    $emergencyAlert = collect($alerts)->firstWhere('icon', '🚨');
+    expect($emergencyAlert)->not->toBeNull();
+    expect($emergencyAlert['level'])->toBe('critical');
+});
+
+it('merges chronic diseases and allergies from conditions and medical info relations', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+
+    // Create conditions
+    $patient->conditions()->create([
+        'type' => 'chronic_disease',
+        'value' => 'السكر',
+    ]);
+    $patient->conditions()->create([
+        'type' => 'allergy',
+        'value' => 'بنسلين',
+    ]);
+
+    // Create medicalInfo
+    $patient->medicalInfo()->create([
+        'chronic_diseases' => ['أمراض القلب'],
+        'allergies' => ['أسبرين'],
+        'last_updated_by' => $this->doctor->id,
+    ]);
+
+    $patient = $patient->fresh(['conditions', 'medicalInfo']);
+
+    expect($patient->all_chronic_diseases)->toContain('السكر', 'أمراض القلب')
+        ->and($patient->all_allergies)->toContain('بنسلين', 'أسبرين');
 });

@@ -86,9 +86,6 @@
                             <?php if($filter): ?>
                                 <input type="hidden" name="filter" id="patients-filter-input" value="<?php echo e($filter); ?>">
                             <?php endif; ?>
-                            <?php if($appointmentStatus): ?>
-                                <input type="hidden" name="status" id="patients-status-input" value="<?php echo e($appointmentStatus); ?>">
-                            <?php endif; ?>
                             <input type="text" name="search" id="patients-search-input" value="<?php echo e($searchTerm); ?>" placeholder="ابحث بالاسم، الهاتف، أو الحالة الطبية..." class="w-full pl-4 pr-11 py-3 text-sm rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white" autocomplete="off">
                             <span class="absolute right-4 top-3.5 text-gray-400">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
@@ -97,10 +94,9 @@
 
                         
                         <div class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start md:self-auto shrink-0 shadow-inner overflow-x-auto max-w-full">
-                            <a href="<?php echo e(route('patients.index', ['filter' => 'active', 'search' => $searchTerm, 'status' => $appointmentStatus])); ?>" data-filter="active" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">النشطون</a>
-                            <a href="<?php echo e(route('patients.index', ['filter' => 'today', 'search' => $searchTerm, 'status' => $appointmentStatus])); ?>" data-filter="today" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">مسجلو اليوم</a>
-                            <a href="<?php echo e(route('patients.index', ['filter' => 'archived', 'search' => $searchTerm, 'status' => $appointmentStatus])); ?>" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">المؤرشفون</a>
-                            <a href="<?php echo e(route('patients.index', ['filter' => 'all', 'search' => $searchTerm, 'status' => $appointmentStatus])); ?>" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">الكل</a>
+                            <a href="<?php echo e(route('patients.index', ['filter' => 'all', 'search' => $searchTerm])); ?>" data-filter="all" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">الكل</a>
+                            <a href="<?php echo e(route('patients.index', ['filter' => 'today', 'search' => $searchTerm])); ?>" data-filter="today" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">مسجلو اليوم</a>
+                            <a href="<?php echo e(route('patients.index', ['filter' => 'archived', 'search' => $searchTerm])); ?>" data-filter="archived" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">المؤرشفون</a>
                         </div>
 
                     </div>
@@ -139,12 +135,12 @@
                                  class="absolute left-0 mt-2 w-full sm:w-52 rounded-2xl bg-white border border-gray-100 shadow-xl py-2 z-50 text-right origin-top-left" 
                                  style="display: none;">
                                  
-                                <a :href="'<?php echo e(route('patients.export-csv')); ?>?filter=' + '<?php echo e($filter); ?>' + '&status=' + '<?php echo e($appointmentStatus ?? ''); ?>' + '&search=' + encodeURIComponent(document.getElementById('patients-search-input').value)" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 transition-colors">
+                                <a :href="'<?php echo e(route('patients.export-csv')); ?>?filter=' + '<?php echo e($filter); ?>' + '&search=' + encodeURIComponent(document.getElementById('patients-search-input').value)" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 transition-colors">
                                     <span class="text-base shrink-0">📊</span>
                                     <span>تصدير إلى Excel (CSV)</span>
                                 </a>
                                 
-                                <a :href="'<?php echo e(route('patients.export-pdf')); ?>?filter=' + '<?php echo e($filter); ?>' + '&status=' + '<?php echo e($appointmentStatus ?? ''); ?>' + '&search=' + encodeURIComponent(document.getElementById('patients-search-input').value)" target="_blank" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 border-t border-gray-50/60 transition-colors">
+                                <a :href="'<?php echo e(route('patients.export-pdf')); ?>?filter=' + '<?php echo e($filter); ?>' + '&search=' + encodeURIComponent(document.getElementById('patients-search-input').value)" target="_blank" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-gray-600 hover:text-blue-600 hover:bg-blue-50/50 border-t border-gray-50/60 transition-colors">
                                     <span class="text-base shrink-0">📄</span>
                                     <span>تصدير تقرير (PDF)</span>
                                 </a>
@@ -158,60 +154,6 @@
                     </div>
 
 
-                </div>
-
-                
-                <div class="my-6 border-t border-gray-100"></div>
-
-                
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold text-gray-400 ml-2">حالة المواعيد:</span>
-                    
-                    <?php
-                        $appointmentTabs = [
-                            ['key' => null, 'label' => 'الكل', 'bg' => 'hover:bg-gray-100', 'activeBg' => 'bg-gray-800 text-white border-gray-800'],
-                            ['key' => 'completed', 'label' => 'مكتمل', 'bg' => 'hover:bg-emerald-50 hover:text-emerald-700', 'activeBg' => 'bg-emerald-500 text-white border-emerald-500'],
-                            ['key' => 'scheduled', 'label' => 'مجدول', 'bg' => 'hover:bg-blue-50 hover:text-blue-700', 'activeBg' => 'bg-blue-500 text-white border-blue-500'],
-                            ['key' => 'missed', 'label' => 'فائت', 'bg' => 'hover:bg-amber-50 hover:text-amber-700', 'activeBg' => 'bg-amber-500 text-white border-amber-500'],
-                            ['key' => 'cancelled', 'label' => 'ملغي', 'bg' => 'hover:bg-rose-50 hover:text-rose-700', 'activeBg' => 'bg-rose-500 text-white border-rose-500'],
-                        ];
-                    ?>
-
-                    <?php $__currentLoopData = $appointmentTabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tab): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <?php
-                            $isActive = $appointmentStatus === $tab['key'];
-                        ?>
-                        <a href="<?php echo e(route('patients.index', ['filter' => $filter, 'search' => $searchTerm, 'status' => $tab['key']])); ?>" 
-                           class="filter-tab px-4 py-2 rounded-xl text-xs font-bold border transition-all duration-300 shadow-sm cursor-pointer <?php echo e($isActive ? $tab['activeBg'] : 'bg-white border-gray-200 text-gray-600 ' . $tab['bg']); ?>"
-                           data-filter="<?php echo e($tab['key'] ?? ''); ?>"
-                           @click.prevent="
-                               document.querySelectorAll('.filter-tab').forEach(t => {
-                                   if (t.getAttribute('href') && t.getAttribute('href').includes('status=')) {
-                                       t.classList.remove('bg-gray-800', 'bg-emerald-500', 'bg-blue-500', 'bg-amber-500', 'bg-rose-500', 'text-white');
-                                       t.classList.add('bg-white', 'text-gray-600');
-                                   }
-                               });
-                               $event.target.classList.add('<?php echo e(str_replace('text-white', '', explode(' ', $tab['activeBg'])[0])); ?>', 'text-white');
-                               
-                               const statusInput = document.getElementById('patients-status-input') || document.createElement('input');
-                               if (!document.getElementById('patients-status-input')) {
-                                   statusInput.type = 'hidden';
-                                   statusInput.id = 'patients-status-input';
-                                   statusInput.name = 'status';
-                                   document.getElementById('patients-search-form').appendChild(statusInput);
-                               }
-                               statusInput.value = '<?php echo e($tab['key'] ?? ''); ?>';
-
-                               // Fetch AJAX
-                               const manager = window.patientsFilterManagerInstance;
-                               if(manager) {
-                                   manager.fetchData($event.target.getAttribute('href'));
-                               }
-                           ">
-                            <?php echo e($tab['label']); ?>
-
-                        </a>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </div>
 
             </div>

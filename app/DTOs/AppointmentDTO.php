@@ -13,6 +13,7 @@ readonly class AppointmentDTO
         public ?string $notes = null,
         public ?string $chief_complaint = null,
         public ?int $branch_id = null,
+        public bool $allow_override = false,
     ) {}
 
     public static function fromArray(array $data): self
@@ -26,6 +27,7 @@ readonly class AppointmentDTO
             notes: $data['notes'] ?? null,
             chief_complaint: $data['chief_complaint'] ?? null,
             branch_id: $data['branch_id'] ?? current_branch_id(),
+            allow_override: (bool) ($data['allow_override'] ?? false),
         );
     }
 }

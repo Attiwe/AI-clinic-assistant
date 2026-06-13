@@ -90,7 +90,10 @@ class Patient extends Model
 
     public function appointments(): HasMany
     {
-        return $this->hasMany(Appointment::class);
+        return $this->hasMany(Appointment::class)
+            ->orderByRaw("CASE WHEN appointment_date = CURRENT_DATE AND status IN ('scheduled', 'confirmed') THEN 0 ELSE 1 END ASC")
+            ->orderBy('appointment_date', 'asc')
+            ->orderBy('appointment_time', 'asc');
     }
 
     public function prescriptions(): HasMany
@@ -177,39 +180,82 @@ class Patient extends Model
     // ──────────────────────────────────────────
 
     /**
+     * Get all chronic diseases combined from medical info and conditions relation.
+     *
+     * @return array<int, string>
+     */
+    public function getAllChronicDiseasesAttribute(): array
+    {
+        $chronicDiseases = $this->medicalInfo?->chronic_diseases ?? [];
+        if ($this->conditions) {
+            $chronicDiseases = array_merge($chronicDiseases, $this->conditions->where('type', 'chronic_disease')->pluck('value')->toArray());
+        }
+
+        return array_unique(array_filter(array_map('trim', $chronicDiseases)));
+    }
+
+    /**
+     * Get all allergies combined from medical info and conditions relation.
+     *
+     * @return array<int, string>
+     */
+    public function getAllAllergiesAttribute(): array
+    {
+        $allergies = $this->medicalInfo?->allergies ?? [];
+        if ($this->conditions) {
+            $allergies = array_merge($allergies, $this->conditions->where('type', 'allergy')->pluck('value')->toArray());
+        }
+
+        return array_unique(array_filter(array_map('trim', $allergies)));
+    }
+
+    /**
      * Generate smart alert badges based on medical data.
      *
-     * @return array<int, array{level: string, icon: string, message: string}>
+     * @return array<int, array{level: string, icon: string, message: string, title: string}>
      */
     public function getSmartAlertsAttribute(): array
     {
         $alerts = [];
-        $medicalInfo = $this->medicalInfo;
 
-        if (! $medicalInfo) {
-            return $alerts;
+        // 🚨 Critical: emergency appointment today or upcoming
+        $hasEmergency = $this->appointments->contains(function ($apt) {
+            return in_array($apt->status, ['scheduled', 'confirmed']) &&
+                $apt->type === 'emergency' &&
+                $apt->appointment_date &&
+                $apt->appointment_date->format('Y-m-d') >= today()->toDateString();
+        });
+
+        if ($hasEmergency) {
+            $alerts[] = [
+                'level' => 'critical',
+                'icon' => '🚨',
+                'title' => 'حالة طوارئ',
+                'message' => 'حالة طوارئ — المريض لديه حجز طوارئ نشط اليوم أو قريباً',
+            ];
         }
 
-        $chronicDiseases = $medicalInfo->chronic_diseases ?? [];
-        $allergies = $medicalInfo->allergies ?? [];
+        $chronicDiseases = $this->all_chronic_diseases;
+        $allergies = $this->all_allergies;
 
         // 🔴 Critical: diabetes + heart disease + dangerous drug allergies
         $criticalDiseases = ['السكر', 'السكري', 'أمراض القلب', 'قصور القلب', 'diabetes', 'heart disease'];
         $dangerousAllergies = ['بنسلين', 'penicillin', 'أسبرين', 'aspirin'];
 
         $hasCriticalDisease = ! empty(array_intersect(
-            array_map('mb_strtolower', $chronicDiseases),
-            array_map('mb_strtolower', $criticalDiseases)
+            array_map(fn ($val) => mb_strtolower((string) $val), $chronicDiseases),
+            array_map(fn ($val) => mb_strtolower((string) $val), $criticalDiseases)
         ));
         $hasDangerousAllergy = ! empty(array_intersect(
-            array_map('mb_strtolower', $allergies),
-            array_map('mb_strtolower', $dangerousAllergies)
+            array_map(fn ($val) => mb_strtolower((string) $val), $allergies),
+            array_map(fn ($val) => mb_strtolower((string) $val), $dangerousAllergies)
         ));
 
         if ($hasCriticalDisease && $hasDangerousAllergy) {
             $alerts[] = [
                 'level' => 'critical',
                 'icon' => '🔴',
+                'title' => 'خطورة عالية',
                 'message' => 'مريض عالي الخطورة — أمراض مزمنة + حساسية أدوية خطيرة',
             ];
         }
@@ -217,14 +263,15 @@ class Patient extends Model
         // 🟡 Warning: hypertension + chronic conditions
         $warningDiseases = ['ضغط الدم', 'hypertension', 'الضغط', 'الربو', 'asthma'];
         $hasWarningDisease = ! empty(array_intersect(
-            array_map('mb_strtolower', $chronicDiseases),
-            array_map('mb_strtolower', $warningDiseases)
+            array_map(fn ($val) => mb_strtolower((string) $val), $chronicDiseases),
+            array_map(fn ($val) => mb_strtolower((string) $val), $warningDiseases)
         ));
 
         if ($hasWarningDisease && ! $hasCriticalDisease) {
             $alerts[] = [
                 'level' => 'warning',
                 'icon' => '🟡',
+                'title' => 'حالات مزمنة',
                 'message' => 'يحتاج متابعة — حالات مزمنة',
             ];
         }
@@ -235,6 +282,7 @@ class Patient extends Model
             $alerts[] = [
                 'level' => 'warning',
                 'icon' => '🟡',
+                'title' => "فاته {$missedCount} مواعيد",
                 'message' => "فاته {$missedCount} مواعيد — يحتاج متابعة",
             ];
         }
@@ -245,6 +293,7 @@ class Patient extends Model
             $alerts[] = [
                 'level' => 'info',
                 'icon' => '🔵',
+                'title' => 'متابعة روتينية',
                 'message' => 'مطلوب متابعة روتينية — آخر زيارة أكثر من شهر',
             ];
         }

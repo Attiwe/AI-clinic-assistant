@@ -21,6 +21,7 @@ class UpdateAppointmentRequest extends FormRequest
             'type' => ['required', 'in:first_visit,follow_up,emergency,routine_check'],
             'chief_complaint' => ['nullable', 'string', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'allow_override' => ['nullable', 'boolean'],
         ];
     }
 
@@ -29,8 +30,9 @@ class UpdateAppointmentRequest extends FormRequest
         $validator->after(function ($validator) {
             $date = $this->input('appointment_date');
             $time = $this->input('appointment_time');
+            $allowOverride = (bool) $this->input('allow_override');
 
-            if ($date && $time) {
+            if ($date && $time && ! $allowOverride) {
                 if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id, current_branch_id())) {
                     $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل في هذا الفرع، اختر وقتاً آخر.');
                 }

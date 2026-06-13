@@ -1,30 +1,33 @@
 <x-app-layout>
     <x-slot name="title">جلسات العلاج الطبيعي — {{ $patient->name }}</x-slot>
 
-    <x-slot name="header">
-        <div class="flex items-center justify-between flex-wrap gap-4">
+    <x-slot name="header">سجل جلسات العلاج الطبيعي</x-slot>
+
+    {{-- Page Header --}}
+    <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm animate-pulse">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg shadow-sm animate-pulse shrink-0">
                     🏋️
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
                         سجل جلسات العلاج الطبيعي
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">التعافي النشط</span>
                     </h2>
-                    <p class="text-xs text-gray-500">{{ $patient->name }} · {{ $sessions->count() }} جلسة علاجية مسجلة</p>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ $patient->name }} · {{ $sessions->count() }} جلسة علاجية مسجلة</p>
                 </div>
             </div>
-            <div class="flex gap-2">
-                <a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50">← ملف المريض</a>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50 w-full sm:w-auto justify-center">← ملف المريض</a>
                 <a href="{{ route('physio.sessions.create', $patient) }}"
-                   class="btn btn-primary text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                   class="btn btn-primary text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm w-full sm:w-auto">
                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     تسجيل جلسة جديدة
                 </a>
             </div>
         </div>
-    </x-slot>
+    </div>
 
     @if($sessions->isEmpty())
         <div class="relative overflow-hidden bg-white rounded-3xl border border-gray-100 shadow-sm text-center py-20">
@@ -140,7 +143,7 @@
                     ];
                 @endphp
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group">
-                    <div class="flex items-center justify-between px-5 py-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-5 py-4">
                         {{-- Left: session number + info --}}
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-xl {{ $painColors['num'] }} flex flex-col items-center justify-center shrink-0 shadow-sm border border-white/50">
@@ -160,16 +163,37 @@
                         </div>
 
                         {{-- Right: pain + action --}}
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto border-t md:border-0 border-gray-100 pt-3 md:pt-0">
                             @if($session->pain_scale !== null)
                                 <div class="px-3 py-1.5 rounded-xl border text-[10px] font-extrabold {{ $painColors['bg'] }} {{ $painColors['text'] }} shadow-xs">
                                     مقياس الألم: {{ $session->pain_scale }}/10
                                 </div>
                             @endif
-                            <a href="{{ route('physio.sessions.show', [$patient, $session]) }}"
-                               class="btn btn-secondary btn-sm text-[10px] font-bold rounded-lg border border-gray-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-250 transition-colors">
-                                تقرير الجلسة ←
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('physio.sessions.edit', [$patient, $session]) }}"
+                                   class="p-2 rounded-lg bg-amber-50/50 hover:bg-amber-100 border border-amber-100/50 text-amber-600 transition-colors shadow-xs cursor-pointer"
+                                   title="تعديل الجلسة">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </a>
+                                <form action="{{ route('physio.sessions.destroy', [$patient, $session]) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button"
+                                            onclick="openDeleteModal(this.closest('form'), 'حذف جلسة العلاج الطبيعي', 'هل أنت متأكد من حذف الجلسة رقم {{ $session->session_number }} للمريض «{{ $patient->name }}»؟ سيتم مسح كافة سجلات المتابعة والتمارين الخاصة بهذه الجلسة نهائياً.')"
+                                            class="p-2 rounded-lg bg-rose-50/50 hover:bg-rose-100 border border-rose-100/50 text-rose-600 transition-colors shadow-xs cursor-pointer"
+                                            title="حذف الجلسة">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </form>
+                                <a href="{{ route('physio.sessions.show', [$patient, $session]) }}"
+                                   class="btn btn-secondary btn-sm text-[10px] font-bold rounded-lg border border-gray-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-250 transition-colors">
+                                    تقرير الجلسة ←
+                                </a>
+                            </div>
                         </div>
                     </div>
 

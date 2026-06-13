@@ -60,7 +60,11 @@ class DoctorController extends Controller
             'rejection_reason' => null,
         ]);
 
-        Mail::to($doctor->email)->send(new DoctorApprovedMail($doctor));
+        try {
+            Mail::to($doctor->email)->send(new DoctorApprovedMail($doctor));
+        } catch (\Exception $e) {
+            logger()->error("Failed to send approval email to doctor {$doctor->email}: ".$e->getMessage());
+        }
 
         if (request()->expectsJson()) {
             return response()->json([
@@ -85,7 +89,11 @@ class DoctorController extends Controller
             'is_active' => false,
         ]);
 
-        Mail::to($doctor->email)->send(new DoctorRejectedMail($doctor, $request->rejection_reason));
+        try {
+            Mail::to($doctor->email)->send(new DoctorRejectedMail($doctor, $request->rejection_reason));
+        } catch (\Exception $e) {
+            logger()->error("Failed to send rejection email to doctor {$doctor->email}: ".$e->getMessage());
+        }
 
         if ($request->expectsJson()) {
             return response()->json([

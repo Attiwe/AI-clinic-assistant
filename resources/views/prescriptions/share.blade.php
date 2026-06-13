@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>روشتة علاجية رقمية - {{ $appointment->patient->name }}</title>
-    
+
     <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -24,13 +26,13 @@
             }
         }
     </script>
-    
+
     <style>
         body {
             font-family: 'Cairo', sans-serif;
             background-color: #f8fafc;
         }
-        
+
         /* Print media styles */
         @media print {
             body {
@@ -38,9 +40,11 @@
                 color: #000000;
                 padding: 0;
             }
+
             .no-print {
                 display: none !important;
             }
+
             .print-box {
                 border: 4px solid #2563eb !important;
                 border-radius: 1.5rem !important;
@@ -48,44 +52,52 @@
                 margin: 0 !important;
                 padding: 2.5rem !important;
             }
+
             .rx-glow {
                 text-shadow: none !important;
             }
         }
     </style>
 </head>
+
 <body class="font-cairo text-slate-800 min-h-screen flex flex-col justify-between py-6 px-4 md:py-12">
 
     <!-- Main Container -->
-    <div id="prescription-card" class="max-w-3xl w-full mx-auto bg-white rounded-3xl shadow-xl border-4 border-blue-600 overflow-hidden relative print-box flex-1 flex flex-col justify-between">
-        
+    <div id="prescription-card"
+        class="max-w-3xl w-full mx-auto bg-white rounded-3xl shadow-xl border-4 border-blue-600 overflow-hidden relative print-box flex-1 flex flex-col justify-between">
+
         <!-- Background Decorative Watermark (Rx) -->
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] overflow-hidden">
+        <div
+            class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] overflow-hidden">
             <span class="text-[320px] font-black tracking-tighter text-blue-600 rx-glow">R𝘹</span>
         </div>
 
         <div class="relative z-10 p-6 md:p-10 space-y-8 flex-1">
-            
+
             <!-- Header Section -->
             <div class="flex flex-col sm:flex-row justify-between items-center gap-6 border-b-2 border-slate-100 pb-6">
                 <div class="flex items-center gap-4 text-center sm:text-right">
-                    <div class="w-14 h-14 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl flex items-center justify-center text-3xl shadow-md shadow-blue-500/20">
+                    <div
+                        class="w-14 h-14 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl flex items-center justify-center text-3xl shadow-md shadow-blue-500/20">
                         🏥
                     </div>
                     <div>
-                        <h1 class="text-xl md:text-2xl font-black text-slate-900">عيادة  الطبية </h1>
+                        <h1 class="text-xl md:text-2xl font-black text-slate-900">عيادة الطبية </h1>
                         <p class="text-xs text-slate-500 font-bold mt-0.5">صحتكم ورعايتكم هي أولويتنا القصوى</p>
                     </div>
                 </div>
                 <div class="text-center sm:text-left">
                     <h2 class="text-lg font-extrabold text-blue-900">دكتور / {{ $appointment->doctor->name }}</h2>
-                    <p class="text-xs text-slate-500 font-semibold mt-0.5"> تخصص /{{ $appointment->doctor->specialization }} </p>
-                    <p class="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-2 border border-blue-100 font-bold font-mono" dir="ltr">Reg ID: #DOC-{{ $appointment->doctor->id }}</p>
+                    <p class="text-xs text-slate-500 font-semibold mt-0.5"> تخصص /{{ $appointment->doctor->specialty }}
+                    </p>
+                    <p class="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-2 border border-blue-100 font-bold font-mono"
+                        dir="ltr">Reg ID: #DOC-{{ $appointment->doctor->id }}</p>
                 </div>
             </div>
 
             <!-- Patient Information Card -->
-            <div class="bg-gradient-to-br from-blue-50/50 to-indigo-50/30 border border-blue-100 rounded-2xl p-5 md:p-6 shadow-sm">
+            <div
+                class="bg-gradient-to-br from-blue-50/50 to-indigo-50/30 border border-blue-100 rounded-2xl p-5 md:p-6 shadow-sm">
                 <h3 class="text-xs font-black text-blue-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                     <span>👤</span> معلومات المريض الطبية:
                 </h3>
@@ -96,7 +108,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">تاريخ الزيارة:</span>
-                        <span class="text-slate-900 font-mono" dir="ltr">{{ $appointment->appointment_date->format('Y-m-d') }}</span>
+                        <span class="text-slate-900 font-mono"
+                            dir="ltr">{{ $appointment->appointment_date->format('Y-m-d') }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">العمر:</span>
@@ -104,7 +117,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">الجنس:</span>
-                        <span class="text-slate-900">{{ $appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى' }}</span>
+                        <span
+                            class="text-slate-900">{{ $appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى' }}</span>
                     </div>
                 </div>
             </div>
@@ -122,31 +136,39 @@
             <!-- E-Prescription & Medications List -->
             <div class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-                    <span class="text-3xl font-black text-blue-600 select-none">R𝘹</span>
+                    <span class="text-3xl font-black text-blue-600 select-none">←</span>
                     <span class="text-sm font-black text-slate-900">الروشتة الدوائية الموصوفة:</span>
                 </div>
-                
+
                 <div class="grid grid-cols-1 gap-4">
                     @forelse($appointment->prescriptions as $index => $prescription)
-                        <div class="flex justify-between items-center p-4 bg-slate-50/50 hover:bg-slate-50 border border-slate-200/80 rounded-2xl transition-colors shadow-sm">
+                        <div
+                            class="flex justify-between items-center p-4 bg-slate-50/50 hover:bg-slate-50 border border-slate-200/80 rounded-2xl transition-colors shadow-sm">
                             <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl font-bold font-mono">
+                                <div
+                                    class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl font-bold font-mono">
                                     {{ $index + 1 }}
                                 </div>
                                 <div>
-                                    <div class="font-extrabold text-slate-900 text-base font-sans tracking-tight">{{ $prescription->medication_name }}</div>
+                                    <div class="font-extrabold text-slate-900 text-base font-sans tracking-tight">
+                                        {{ $prescription->medication_name }}
+                                    </div>
                                     <div class="text-xs text-slate-500 font-bold mt-1 flex items-center gap-1.5">
                                         <span>🥄 الجرعة:</span>
-                                        <span class="text-slate-700 bg-white border border-slate-100 px-2 py-0.5 rounded-md">{{ $prescription->dosage }}</span>
+                                        <span
+                                            class="text-slate-700 bg-white border border-slate-100 px-2 py-0.5 rounded-md">{{ $prescription->dosage }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="bg-emerald-50 text-emerald-800 border border-emerald-100/80 px-4 py-2 rounded-xl text-xs font-black shadow-sm">
-                                🔁 {{ $prescription->frequency }}
+                            <div
+                                class="bg-emerald-50 text-emerald-800 border border-emerald-100/80 px-4 py-2 rounded-xl text-xs font-black shadow-sm">
+                               ← {{ $prescription->frequency }} مرات
                             </div>
                         </div>
                     @empty
-                        <p class="text-sm text-slate-400 italic text-center py-6 bg-slate-50/30 rounded-2xl border border-dashed border-slate-200">لم يتم تسجيل أدوية في هذه الروشتة.</p>
+                        <p
+                            class="text-sm text-slate-400 italic text-center py-6 bg-slate-50/30 rounded-2xl border border-dashed border-slate-200">
+                            لم يتم تسجيل أدوية في هذه الروشتة.</p>
                     @endforelse
                 </div>
             </div>
@@ -157,7 +179,9 @@
                     <h3 class="text-xs font-black text-amber-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                         <span>📝</span> تعليمات وإرشادات الطبيب للمريض:
                     </h3>
-                    <p class="text-slate-800 text-xs md:text-sm font-semibold leading-relaxed whitespace-pre-line">{{ $appointment->doctor_notes }}</p>
+                    <p class="text-slate-800 text-xs md:text-sm font-semibold leading-relaxed whitespace-pre-line">
+                        {{ $appointment->doctor_notes }}
+                    </p>
                 </div>
             @endif
 
@@ -173,7 +197,8 @@
                 </div>
                 <div class="flex flex-col items-center sm:items-end w-full sm:w-auto">
                     <div class="w-48 text-center border-t border-dashed border-slate-300 pt-3">
-                        <div class="h-10 text-xs text-slate-300 italic flex items-center justify-center">توقيع معتمد إلكترونياً</div>
+                        <div class="h-10 text-xs text-slate-300 italic flex items-center justify-center">توقيع معتمد
+                            إلكترونياً</div>
                         <p class="text-xs font-black text-slate-700">توقيع دكتور / {{ $appointment->doctor->name }}</p>
                     </div>
                 </div>
@@ -182,45 +207,14 @@
 
     </div>
 
-    <!-- Floating Action Bar (no-print) -->
-    @php
-        $phone = preg_replace('/[^0-9]/', '', $appointment->patient->phone);
-        if (strlen($phone) === 11 && str_starts_with($phone, '0')) {
-            $phone = '2' . $phone;
-        }
 
-        $shareText = "🏥 *عيادة الرعاية الطبية الذكية*\n";
-        $shareText .= "=============================\n\n";
-        $shareText .= "👤 *الروشتة العلاجية الرقمية الملونة للمريض:*\n";
-        $shareText .= "▪️ *الاسم:* " . $appointment->patient->name . "\n";
-        $shareText .= "▪️ *التاريخ:* " . $appointment->appointment_date->format('Y-m-d') . "\n\n";
-        $shareText .= "💻 *رابط الروشتة الملونة والطباعة:*\n";
-        $shareText .= "👈 " . route('prescriptions.share', [$appointment, $appointment->share_token]) . "\n";
-        $encodedText = rawurlencode($shareText);
-    @endphp
-
-    <div class="max-w-3xl w-full mx-auto mt-6 flex flex-col sm:flex-row gap-4 no-print">
-        <button onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 text-sm">
-            🖨️ طباعة الروشتة الورقية
-        </button>
-        
-        <button onclick="downloadPrescriptionImage()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 text-sm">
-            📥 تحميل الروشتة كصورة ملونة
-        </button>
-        
-        @if($appointment->patient->phone)
-            <button onclick="sharePrescriptionImage()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 text-sm text-center">
-                📲 إرسال الروشتة كصورة ملونة بالواتساب
-            </button>
-        @endif
-    </div>
 
     <!-- Include local html2canvas-pro library (supports Tailwind v4 oklch colors and works offline) -->
     <script src="{{ asset('html2canvas-pro.js') }}"></script>
 
     <!-- Page Scripts -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('print') === '1') {
                 setTimeout(() => {
@@ -229,76 +223,8 @@
             }
         });
 
-        async function sharePrescriptionImage() {
-            // Show loading state
-            const shareBtn = event.currentTarget || document.activeElement;
-            const originalHtml = shareBtn.innerHTML;
-            shareBtn.disabled = true;
-            shareBtn.innerHTML = `
-                <svg class="w-4 h-4 animate-spin inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                جاري تحضير الصورة...
-            `;
 
-            const card = document.getElementById('prescription-card');
-            
-            try {
-                // Render card to canvas
-                const canvas = await html2canvas(card, {
-                    scale: 3, // Ultra-high resolution quality
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    logging: false,
-                    allowTaint: true
-                });
-                
-                // Bypass navigator.share to directly send to WhatsApp contact (even if unsaved)
-                await triggerWhatsAppFallback(canvas);
-            } catch (error) {
-                console.error("Error generating image for share:", error);
-                alert("حدث خطأ أثناء إعداد الصورة.");
-            } finally {
-                // Restore button state
-                shareBtn.disabled = false;
-                shareBtn.innerHTML = originalHtml;
-            }
-        }
 
-        async function triggerWhatsAppFallback(canvas) {
-            // 1. Try to copy the image to clipboard for easy pasting (Ctrl+V)
-            let copiedToClipboard = false;
-            try {
-                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                if (blob && navigator.clipboard && window.ClipboardItem) {
-                    await navigator.clipboard.write([
-                        new ClipboardItem({ [blob.type]: blob })
-                    ]);
-                    copiedToClipboard = true;
-                }
-            } catch (err) {
-                console.warn("Clipboard copy not supported or failed:", err);
-            }
-
-            // 2. Download the image automatically
-            const link = document.createElement('a');
-            const patientName = "{{ $appointment->patient->name }}".replace(/\s+/g, '_');
-            const dateStr = "{{ $appointment->appointment_date->format('Y-m-d') }}";
-            link.download = `روشتة_${patientName}_${dateStr}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-
-            // 3. Open WhatsApp Web/App with the patient's number and prefilled text
-            if (copiedToClipboard) {
-                alert("تم تحميل صورة الروشتة الملونة ونسخها إلى الحافظة بنجاح! سيتم فتح محادثة الواتساب للمريض مباشرة. يمكنك لصق الصورة مباشرة (Ctrl+V) أو إرفاق الملف المحمل.");
-            } else {
-                alert("تم تحميل صورة الروشتة الملونة بنجاح على جهازك! سيتم فتح محادثة الواتساب للمريض مباشرة، يرجى إرفاق الصورة المحملة.");
-            }
-            
-            const waUrl = "https://wa.me/{{ $phone }}?text={{ $encodedText }}";
-            window.open(waUrl, '_blank');
-        }
 
         function downloadPrescriptionImage() {
             // Show loading state
@@ -314,7 +240,7 @@
             `;
 
             const card = document.getElementById('prescription-card');
-            
+
             // Execute html2canvas capture
             html2canvas(card, {
                 scale: 3, // Ultra-high resolution quality
@@ -340,5 +266,5 @@
         }
     </script>
 </body>
-</html>
 
+</html>

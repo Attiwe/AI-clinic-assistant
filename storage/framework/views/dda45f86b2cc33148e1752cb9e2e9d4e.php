@@ -121,49 +121,34 @@
 
                 <div class="space-y-4">
                     <?php
-                        $hasConditions = $patient->conditions && $patient->conditions->isNotEmpty();
-                        $hasChronicDiseases = $patient->medicalInfo && !empty($patient->medicalInfo->chronic_diseases);
                         $mi = $patient->medicalInfo;
+                        $chronicDiseases = $patient->all_chronic_diseases;
+                        $allergies = $patient->all_allergies;
                         $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty;
                     ?>
 
                     
-                    <?php if($hasConditions || $hasChronicDiseases): ?>
+                    <?php if(count($chronicDiseases) > 0): ?>
                         <div>
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض
-                                المزمنة / الحالات</span>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
-                                <?php if($hasChronicDiseases): ?>
-                                    <?php $__currentLoopData = $mi->chronic_diseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
-                                            <?php echo e($disease); ?>
+                                <?php $__currentLoopData = $chronicDiseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                        <?php echo e($disease); ?>
 
-                                        </span>
-                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                <?php endif; ?>
-                                <?php if($hasConditions): ?>
-                                    <?php $__currentLoopData = $patient->conditions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $condition): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                        <span
-                                            class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm">
-                                            <?php echo e($condition->value); ?>
-
-                                        </span>
-                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                <?php endif; ?>
+                                    </span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
                         </div>
                     <?php endif; ?>
 
                     
-                    <?php if($mi && !empty($mi->allergies)): ?>
+                    <?php if(count($allergies) > 0): ?>
                         <div>
-                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية
-                                المفرطة</span>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المفرطة</span>
                             <div class="flex flex-wrap gap-2">
-                                <?php $__currentLoopData = $mi->allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <span
-                                        class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
+                                <?php $__currentLoopData = $allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
                                         <?php echo e($allergy); ?>
 
                                     </span>
@@ -324,7 +309,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php if(!$hasConditions && !$hasChronicDiseases && empty($mi?->allergies) && empty($mi?->current_medications) && empty($mi?->previous_surgeries) && empty($mi?->family_medical_history)): ?>
+                    <?php if(empty($chronicDiseases) && empty($allergies) && empty($mi?->current_medications) && empty($mi?->previous_surgeries) && empty($mi?->family_medical_history)): ?>
                         <p class="text-sm text-gray-500 italic">لا يوجد تاريخ مرضي مسجل.</p>
                     <?php endif; ?>
                 </div>

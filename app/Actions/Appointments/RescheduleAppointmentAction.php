@@ -12,7 +12,7 @@ class RescheduleAppointmentAction
 {
     public function execute(Appointment $oldAppointment, AppointmentDTO $dto): Appointment
     {
-        if (Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time, $oldAppointment->id, $dto->branch_id)) {
+        if (! $dto->allow_override && Appointment::hasConflict($dto->doctor_id, $dto->appointment_date, $dto->appointment_time, $oldAppointment->id, $dto->branch_id)) {
             throw ValidationException::withMessages([
                 'appointment_time' => 'هذا الميعاد محجوز بالفعل في هذا الفرع، اختر وقتاً آخر',
             ]);
