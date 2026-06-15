@@ -37,15 +37,13 @@ it('allows admin to toggle pharmacy access for doctor', function () {
 it('restricts doctor without pharmacy access from accessing clinic medicines routes', function () {
     $this->actingAs($this->doctor)
         ->get(route('clinic-medicines.index'))
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('error');
+        ->assertForbidden();
 });
 
 it('restricts doctor without pharmacy access from accessing clinic sales routes', function () {
     $this->actingAs($this->doctor)
         ->get(route('clinic-sales.index'))
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('error');
+        ->assertForbidden();
 });
 
 it('allows doctor with pharmacy access to access clinic medicines routes', function () {

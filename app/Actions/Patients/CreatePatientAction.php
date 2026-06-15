@@ -24,6 +24,7 @@ class CreatePatientAction
                 'emergency_contact_name' => $dto->emergency_contact_name,
                 'emergency_contact_phone' => $dto->emergency_contact_phone,
                 'notes' => $dto->notes,
+                'extra_data' => $dto->extra_data,
             ]);
 
             if (! empty($dto->conditions)) {

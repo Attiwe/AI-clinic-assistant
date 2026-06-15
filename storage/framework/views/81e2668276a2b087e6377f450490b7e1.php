@@ -27,7 +27,19 @@
                 👋
             </div>
             <div>
-                <h1 class="text-xl font-black text-slate-800 tracking-tight">أهلاً بك مجدداً، د. <?php echo e(auth()->user()->name); ?></h1>
+                <h1 class="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2 flex-wrap">
+                    <span>أهلاً بك مجدداً، د. <?php echo e(auth()->user()->name); ?></span>
+                    <?php if(auth()->user()->specialtyType()): ?>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
+                            <span><?php echo e(auth()->user()->specialtyType()->icon()); ?></span>
+                            <span><?php echo e(auth()->user()->specialtyType()->label()); ?></span>
+                        </span>
+                    <?php elseif(auth()->user()->specialty): ?>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
+                            <span><?php echo e(auth()->user()->specialty); ?></span>
+                        </span>
+                    <?php endif; ?>
+                </h1>
                 <p class="text-xs font-bold text-slate-400 mt-1">
                     إليك الملخص التحليلي لأداء العيادة وأعمال اليوم: <?php echo e(now()->translatedFormat('l، d F Y')); ?>
 
@@ -53,7 +65,7 @@
     <?php
         $doctorSpecialty = auth()->user()->specialtyType();
         $showSpecialty = $doctorSpecialty && $doctorSpecialty->hasSpecialtyTools();
-        $showPharmacyRequest = !auth()->user()->pharmacy_enabled;
+        $showPharmacyRequest = !auth()->user()->hasFeature('clinic_pharmacy') && auth()->user()->subscription_plan !== 'basic';
     ?>
 
     <?php if($showSpecialty || $showPharmacyRequest): ?>

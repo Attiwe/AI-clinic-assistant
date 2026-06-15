@@ -187,7 +187,7 @@
         <div class="clinic-info">
             <h1 class="clinic-name"><?php echo e($doctor->clinic_name); ?></h1>
             <p class="doctor-name">دكتور / <?php echo e($doctor->name); ?></p>
-            <p class="specialty"><?php echo e($doctor->specialty); ?></p>
+            <p class="specialty"><?php echo e($doctor->specialtyType()?->label() ?? $doctor->specialty); ?></p>
         </div>
         <div class="report-meta">
             <p><strong>تاريخ التقرير:</strong> <?php echo e(date('Y-m-d')); ?></p>

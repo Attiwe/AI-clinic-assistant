@@ -11,12 +11,30 @@
                 <h2 class="text-2xl font-bold text-gray-900">فروعي وعياداتي</h2>
                 <p class="text-sm text-gray-500 mt-1">أدر جميع فروعك وعياداتك وتفاصيل ساعات العمل من مكان واحد</p>
             </div>
-            <a href="{{ route('branches.create') }}"
-               class="btn btn-primary rounded-xl px-5 py-2.5 shadow-sm hover:shadow transition-all flex items-center gap-2"
-               id="add-branch-btn">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                إضافة فرع جديد
-            </a>
+            @php
+                $maxBranches = auth()->user()->maxBranches();
+                $branchesCount = auth()->user()->branches()->count();
+                $limitReached = $maxBranches !== null && $branchesCount >= $maxBranches;
+            @endphp
+            @if(!$limitReached)
+                <a href="{{ route('branches.create') }}"
+                   class="btn btn-primary rounded-xl px-5 py-2.5 shadow-sm hover:shadow transition-all flex items-center gap-2"
+                   id="add-branch-btn">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    إضافة فرع جديد
+                </a>
+            @else
+                <div class="flex flex-col items-end">
+                    <button disabled
+                       class="btn bg-gray-200 text-gray-400 rounded-xl px-5 py-2.5 flex items-center gap-2 cursor-not-allowed"
+                       id="add-branch-btn"
+                       title="لقد وصلت للحد الأقصى للمشتركين في الباقة الحالية ({{ $maxBranches }} فروع)">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        إضافة فرع جديد
+                    </button>
+                    <span class="text-[10px] text-red-500 font-bold mt-1">لقد وصلت للحد الأقصى المسموح به للباقة الحالية ({{ $maxBranches }} فروع فقط).</span>
+                </div>
+            @endif
         </div>
 
         {{-- Branches Grid --}}
@@ -83,7 +101,7 @@
                             
                             @if($branch->specialty)
                                 <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold mt-2">
-                                    {{ $branch->specialty }}
+                                    {{ $branch->specialty->icon() }} {{ $branch->specialty->label() }}
                                 </span>
                             @endif
 

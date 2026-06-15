@@ -20,7 +20,8 @@ readonly class PatientDTO
         public ?string $notes = null,
         public array $conditions = [],
         public ?array $medical_info = [],
-        public ?int $patient_import_id = null
+        public ?int $patient_import_id = null,
+        public ?array $extra_data = null,
     ) {}
 
     public static function fromArray(array $data): self
@@ -41,7 +42,8 @@ readonly class PatientDTO
             notes: $data['notes'] ?? null,
             conditions: $data['conditions'] ?? [],
             medical_info: $data['medical_info'] ?? [],
-            patient_import_id: $data['patient_import_id'] ?? null
+            patient_import_id: $data['patient_import_id'] ?? null,
+            extra_data: $data['extra_data'] ?? null,
         );
     }
 }

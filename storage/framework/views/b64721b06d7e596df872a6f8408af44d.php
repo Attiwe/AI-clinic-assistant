@@ -96,35 +96,45 @@
                             <span>جلسات العلاج الطبيعي</span>
                         </a>
                     <?php endif; ?>
-                    <?php if(auth()->user()->pharmacy_enabled): ?>
-                    <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-emerald-600/90 uppercase tracking-wider">صيدلية العيادة</div>
-                    <a href="<?php echo e(route('settings.pharmacies.index')); ?>"
-                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('settings.pharmacies.*') ? 'active' : ''); ?>"
-                        id="nav-pharmacies">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                        </svg>
-                        <span>الصيدليات المرتبطة</span>
-                    </a>
-                    <a href="<?php echo e(route('clinic-medicines.index')); ?>"
-                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-medicines.*') ? 'active' : ''); ?>"
-                        id="nav-clinic-medicines">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                        </svg>
-                        <span>أدوية العيادة</span>
-                    </a>
-                    <a href="<?php echo e(route('clinic-sales.index')); ?>"
-                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-sales.*') ? 'active' : ''); ?>"
-                        id="nav-clinic-sales">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                        </svg>
-                        <span>مبيعات العيادة</span>
-                    </a>
+
+                    <?php if(auth()->user()->hasFeature('external_pharmacy_connection') || auth()->user()->hasFeature('clinic_pharmacy') || auth()->user()->hasFeature('sales')): ?>
+                        <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-emerald-600/90 uppercase tracking-wider">صيدلية العيادة</div>
+                    <?php endif; ?>
+
+                    <?php if(auth()->user()->hasFeature('external_pharmacy_connection')): ?>
+                        <a href="<?php echo e(route('settings.pharmacies.index')); ?>"
+                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('settings.pharmacies.*') ? 'active' : ''); ?>"
+                            id="nav-pharmacies">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                            </svg>
+                            <span>الصيدليات المرتبطة</span>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if(auth()->user()->hasFeature('clinic_pharmacy')): ?>
+                        <a href="<?php echo e(route('clinic-medicines.index')); ?>"
+                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-medicines.*') ? 'active' : ''); ?>"
+                            id="nav-clinic-medicines">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                            </svg>
+                            <span>أدوية العيادة</span>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if(auth()->user()->hasFeature('sales')): ?>
+                        <a href="<?php echo e(route('clinic-sales.index')); ?>"
+                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-sales.*') ? 'active' : ''); ?>"
+                            id="nav-clinic-sales">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            <span>مبيعات العيادة</span>
+                        </a>
                     <?php endif; ?>
                     <a href="<?php echo e(route('branches.index')); ?>"
                         class="sidebar-link <?php echo e(request()->routeIs('branches.*') ? 'active' : ''); ?>" id="nav-branches">
@@ -134,6 +144,38 @@
                         </svg>
                         <span>الفروع والعيادات</span>
                     </a>
+
+                    
+                    <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-violet-600/90 uppercase tracking-wider">الحسابات</div>
+
+                    <a href="<?php echo e(route('accounting.dashboard')); ?>"
+                        class="sidebar-link <?php echo e(request()->routeIs('accounting.*') ? 'active' : ''); ?>"
+                        id="nav-accounting">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>لوحة الحسابات</span>
+                    </a>
+                    <a href="<?php echo e(route('expenses.index')); ?>"
+                        class="sidebar-link <?php echo e(request()->routeIs('expenses.*') ? 'active' : ''); ?>"
+                        id="nav-expenses">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span>المصروفات</span>
+                    </a>
+                    <a href="<?php echo e(route('cash-register.today')); ?>"
+                        class="sidebar-link <?php echo e(request()->routeIs('cash-register.*') ? 'active' : ''); ?>"
+                        id="nav-cash-register">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <span>الخزينة</span>
+                    </a>
+
                     <a href="<?php echo e(route('settings.edit')); ?>"
                         class="sidebar-link <?php echo e(request()->routeIs('settings.edit') ? 'active' : ''); ?>"
                         id="nav-settings">
@@ -275,7 +317,8 @@
                                                         <p class="text-sm font-semibold text-gray-800 truncate">
                                                             <?php echo e($branchItem->name); ?></p>
                                                         <?php if($branchItem->specialty): ?>
-                                                            <p class="text-xs text-gray-400 truncate"><?php echo e($branchItem->specialty); ?>
+                                                            <p class="text-xs text-gray-400 truncate">
+                                                                <?php echo e($branchItem->specialty->icon()); ?> <?php echo e($branchItem->specialty->label()); ?>
 
                                                             </p>
                                                         <?php endif; ?>
@@ -315,13 +358,24 @@
                         <?php endif; ?>
 
                         
-                        <div class="flex items-center gap-1.5 sm:gap-2">
-                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
                                 <span
-                                    class="text-xs sm:text-sm font-bold text-blue-600"><?php echo e(mb_substr(auth()->user()->name, 0, 1)); ?></span>
+                                    class="text-xs sm:text-sm font-black text-blue-600"><?php echo e(mb_substr(auth()->user()->name, 0, 1)); ?></span>
                             </div>
-                            <span
-                                class="text-sm font-medium text-gray-700 hidden sm:block"><?php echo e(auth()->user()->name); ?></span>
+                            <div class="hidden sm:flex flex-col text-right">
+                                <span class="text-xs font-bold text-gray-800 leading-tight"><?php echo e(auth()->user()->name); ?></span>
+                                <?php if(auth()->user()->specialtyType()): ?>
+                                    <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        <span><?php echo e(auth()->user()->specialtyType()->icon()); ?></span>
+                                        <span><?php echo e(auth()->user()->specialtyType()->label()); ?></span>
+                                    </span>
+                                <?php elseif(auth()->user()->specialty): ?>
+                                    <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        <span><?php echo e(auth()->user()->specialty); ?></span>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                         </div>
                         
                         <form method="POST" action="<?php echo e(route('logout')); ?>">
@@ -375,6 +429,174 @@
 
             
             <main class="flex-1 p-4 lg:p-8">
+                <?php
+                    $routeName = request()->route()?->getName();
+                    $breadcrumbsArray = [];
+
+                    // Check if $breadcrumbs is a custom component slot
+                    $hasCustomSlot = isset($breadcrumbs) && $breadcrumbs instanceof \Illuminate\View\ComponentSlot && $breadcrumbs->isNotEmpty();
+
+                    if (!$hasCustomSlot) {
+                        if (isset($breadcrumbs) && is_array($breadcrumbs) && !empty($breadcrumbs)) {
+                            $breadcrumbsArray = $breadcrumbs;
+                        } elseif ($routeName !== 'dashboard') {
+                            // Base Home Item
+                            $breadcrumbsArray[] = ['label' => 'لوحة التحكم', 'url' => route('dashboard')];
+
+                            // Match pages
+                            if (str_starts_with($routeName, 'patients.')) {
+                                $breadcrumbsArray[] = ['label' => 'المرضى', 'url' => route('patients.index')];
+                                if ($routeName === 'patients.create') {
+                                    $breadcrumbsArray[] = ['label' => 'إضافة مريض جديد', 'url' => null];
+                                } elseif ($routeName === 'patients.edit') {
+                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات مريض', 'url' => null];
+                                } elseif ($routeName === 'patients.show') {
+                                    $patient = request()->route('patient');
+                                    $breadcrumbsArray[] = ['label' => $patient ? $patient->name : 'ملف المريض', 'url' => null];
+                                } elseif ($routeName === 'patients.import') {
+                                    $breadcrumbsArray[] = ['label' => 'استيراد المرضى', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'appointments.')) {
+                                $breadcrumbsArray[] = ['label' => 'المواعيد', 'url' => route('appointments.index')];
+                                if ($routeName === 'appointments.show') {
+                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الموعد والروشتة', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'follow-ups.')) {
+                                $breadcrumbsArray[] = ['label' => 'المتابعات', 'url' => route('follow-ups.index')];
+                            } elseif (str_starts_with($routeName, 'radiologies.')) {
+                                $breadcrumbsArray[] = ['label' => 'الأشعة والتحاليل', 'url' => route('radiologies.global-index')];
+                                if ($routeName === 'radiologies.show') {
+                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الفحص', 'url' => null];
+                                } elseif ($routeName === 'radiologies.create') {
+                                    $breadcrumbsArray[] = ['label' => 'إضافة فحص', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'physio.sessions.')) {
+                                $breadcrumbsArray[] = ['label' => 'جلسات العلاج الطبيعي', 'url' => route('physio.sessions.global-index')];
+                                if ($routeName === 'physio.sessions.create') {
+                                    $breadcrumbsArray[] = ['label' => 'بدء جلسة جديدة', 'url' => null];
+                                } elseif ($routeName === 'physio.sessions.show') {
+                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الجلسة', 'url' => null];
+                                } elseif ($routeName === 'physio.sessions.index') {
+                                    $patient = request()->route('patient');
+                                    if ($patient) {
+                                        $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
+                                    }
+                                    $breadcrumbsArray[] = ['label' => 'تاريخ الجلسات', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'nutrition.sessions.')) {
+                                $breadcrumbsArray[] = ['label' => 'جلسات التغذية', 'url' => route('patients.index')];
+                                if ($routeName === 'nutrition.sessions.create') {
+                                    $breadcrumbsArray[] = ['label' => 'بدء جلسة جديدة', 'url' => null];
+                                } elseif ($routeName === 'nutrition.sessions.show') {
+                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الجلسة', 'url' => null];
+                                } elseif ($routeName === 'nutrition.sessions.index') {
+                                    $patient = request()->route('patient');
+                                    if ($patient) {
+                                        $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
+                                    }
+                                    $breadcrumbsArray[] = ['label' => 'تاريخ الزيارات', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'clinic-medicines.')) {
+                                $breadcrumbsArray[] = ['label' => 'أدوية العيادة', 'url' => route('clinic-medicines.index')];
+                                if ($routeName === 'clinic-medicines.create') {
+                                    $breadcrumbsArray[] = ['label' => 'إضافة دواء جديد', 'url' => null];
+                                } elseif ($routeName === 'clinic-medicines.edit') {
+                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات دواء', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'clinic-sales.')) {
+                                $breadcrumbsArray[] = ['label' => 'مبيعات العيادة', 'url' => route('clinic-sales.index')];
+                                if ($routeName === 'clinic-sales.create') {
+                                    $breadcrumbsArray[] = ['label' => 'تسجيل عملية بيع جديدة', 'url' => null];
+                                } elseif ($routeName === 'clinic-sales.show') {
+                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الفاتورة', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'settings.pharmacies.')) {
+                                $breadcrumbsArray[] = ['label' => 'الإعدادات', 'url' => route('settings.edit')];
+                                $breadcrumbsArray[] = ['label' => 'الصيدليات المرتبطة', 'url' => route('settings.pharmacies.index')];
+                            } elseif (str_starts_with($routeName, 'settings.')) {
+                                $breadcrumbsArray[] = ['label' => 'الإعدادات', 'url' => route('settings.edit')];
+                            } elseif (str_starts_with($routeName, 'branches.')) {
+                                $breadcrumbsArray[] = ['label' => 'الفروع والعيادات', 'url' => route('branches.index')];
+                                if ($routeName === 'branches.create') {
+                                    $breadcrumbsArray[] = ['label' => 'إضافة فرع جديد', 'url' => null];
+                                } elseif ($routeName === 'branches.edit') {
+                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات فرع', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'subscription.')) {
+                                $breadcrumbsArray[] = ['label' => 'الاشتراك', 'url' => route('subscription.index')];
+                            } elseif ($routeName === 'dental.chart') {
+                                $breadcrumbsArray[] = ['label' => 'المرضى', 'url' => route('patients.index')];
+                                $patient = request()->route('patient');
+                                if ($patient) {
+                                    $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
+                                }
+                                $breadcrumbsArray[] = ['label' => 'خريطة الأسنان', 'url' => null];
+                            } elseif (str_starts_with($routeName, 'ortho.')) {
+                                $breadcrumbsArray[] = ['label' => 'تقويم الأسنان', 'url' => route('ortho.dashboard')];
+                                if ($routeName === 'ortho.cases.show') {
+                                    $breadcrumbsArray[] = ['label' => 'متابعة الحالة', 'url' => null];
+                                } elseif ($routeName === 'ortho.cases.create') {
+                                    $breadcrumbsArray[] = ['label' => 'بدء حالة تقويم جديدة', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'accounting.')) {
+                                $breadcrumbsArray[] = ['label' => 'الحسابات', 'url' => route('accounting.dashboard')];
+                                if ($routeName === 'accounting.transactions') {
+                                    $breadcrumbsArray[] = ['label' => 'سجل المعاملات', 'url' => null];
+                                } elseif ($routeName === 'accounting.report-pdf') {
+                                    $breadcrumbsArray[] = ['label' => 'تقرير مالي', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'expenses.')) {
+                                $breadcrumbsArray[] = ['label' => 'المصروفات', 'url' => route('expenses.index')];
+                                if ($routeName === 'expenses.create') {
+                                    $breadcrumbsArray[] = ['label' => 'إضافة مصروف', 'url' => null];
+                                } elseif ($routeName === 'expenses.edit') {
+                                    $breadcrumbsArray[] = ['label' => 'تعديل مصروف', 'url' => null];
+                                }
+                            } elseif (str_starts_with($routeName, 'cash-register.')) {
+                                $breadcrumbsArray[] = ['label' => 'الخزينة', 'url' => route('cash-register.index')];
+                                if ($routeName === 'cash-register.today') {
+                                    $breadcrumbsArray[] = ['label' => 'خزينة اليوم', 'url' => null];
+                                }
+                            }
+                        }
+                    }
+                ?>
+
+                <?php if($hasCustomSlot): ?>
+                    <?php echo e($breadcrumbs); ?>
+
+                <?php elseif(!empty($breadcrumbsArray)): ?>
+                    <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none" aria-label="Breadcrumb">
+                        <ol class="inline-flex items-center space-x-1 space-x-reverse md:space-x-2 md:space-x-reverse w-full">
+                            <?php $__currentLoopData = $breadcrumbsArray; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <li class="inline-flex items-center">
+                                    <?php if($index > 0): ?>
+                                        <svg class="w-3 h-3 text-gray-400 ml-1.5 mr-0.5 sm:ml-2 sm:mr-1 shrink-0 transform scale-x-[-1]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    <?php endif; ?>
+
+                                    <?php if($item['url'] && $index < count($breadcrumbsArray) - 1): ?>
+                                        <a href="<?php echo e($item['url']); ?>" class="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200">
+                                            <?php if($index === 0): ?>
+                                                <span class="ml-1 text-xs sm:text-sm">🏠</span>
+                                            <?php endif; ?>
+                                            <span><?php echo e($item['label']); ?></span>
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="inline-flex items-center text-gray-850 font-bold truncate max-w-[150px] sm:max-w-none">
+                                            <?php if($index === 0): ?>
+                                                <span class="ml-1 text-xs sm:text-sm">🏠</span>
+                                            <?php endif; ?>
+                                            <span><?php echo e($item['label']); ?></span>
+                                        </span>
+                                    <?php endif; ?>
+                                </li>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </ol>
+                    </nav>
+                <?php endif; ?>
+
                 <?php echo e($slot); ?>
 
             </main>

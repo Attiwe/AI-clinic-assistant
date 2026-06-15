@@ -23,13 +23,12 @@ class PatientImportService
     {
         $filePath = Storage::path($config->filePath);
 
+        $totalRows = SpreadsheetParser::getRowCount($filePath);
         $rows = SpreadsheetParser::parse($filePath, $config->columnMapping, $limit);
 
         $validRows = [];
         $duplicateRows = [];
         $failedRows = [];
-
-        $totalRows = count(SpreadsheetParser::parse($filePath, $config->columnMapping)); // Full count
 
         foreach ($rows as $row) {
             $errors = ImportRowValidator::validate($row);

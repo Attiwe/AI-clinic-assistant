@@ -56,10 +56,28 @@
 
                     <div class="text-center mb-6 <?php echo e($key === 'pro' ? 'mt-4' : ''); ?>">
                         <h3 class="text-lg font-bold <?php echo e($plan['highlight'] ? 'text-blue-600' : 'text-gray-900'); ?>"><?php echo e($plan['name']); ?></h3>
-                        <div class="mt-4 flex items-center justify-center gap-1">
-                            <span class="text-3xl font-bold <?php echo e($plan['highlight'] ? 'text-blue-600' : ''); ?>"><?php echo e($plan['price']); ?></span>
-                            <span class="text-gray-500 text-sm">/ <?php echo e($plan['period']); ?></span>
-                        </div>
+                        <?php if($key === 'trial'): ?>
+                            <div class="mt-4 flex items-center justify-center gap-1">
+                                <span class="text-3xl font-bold <?php echo e($plan['highlight'] ? 'text-blue-600' : ''); ?>"><?php echo e($plan['price']); ?></span>
+                                <span class="text-gray-500 text-sm">/ <?php echo e($plan['period']); ?></span>
+                            </div>
+                        <?php else: ?>
+                            <div class="mt-4 space-y-2 text-right bg-slate-50/70 rounded-2xl p-3 border border-slate-100/50">
+                                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                                    <span>اشتراك شهري:</span>
+                                    <span class="text-sm font-black text-slate-800"><?php echo e(number_format($plan['prices']['monthly'])); ?> ج.م</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs font-bold text-blue-600 border-t border-dashed border-slate-200 pt-1.5">
+                                    <span>عرض 3 أشهر:</span>
+                                    <span class="text-sm font-black text-blue-700"><?php echo e(number_format($plan['prices']['quarterly'])); ?> ج.م</span>
+                                </div>
+                                <?php if(isset($plan['original_prices']) && isset($plan['prices'])): ?>
+                                    <div class="text-[9px] font-black text-emerald-600 text-left mt-1">
+                                        وفر <?php echo e(number_format($plan['original_prices']['quarterly'] - $plan['prices']['quarterly'])); ?> ج.م عند الدفع ربع السنوي 🎉
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <ul class="space-y-3 mb-8 flex-1">

@@ -8,6 +8,7 @@
                 <th class="px-6 py-4">الوقت</th>
                 <th class="px-6 py-4">نوع الزيارة</th>
                 <th class="px-6 py-4">الحالة</th>
+                <th class="px-6 py-4">الدفع</th>
                 <th class="px-6 py-4 text-center">الإجراءات</th>
             </tr>
         </thead>
@@ -177,6 +178,40 @@
                         @endif
                     </td>
 
+                    <!-- Payment Status Column -->
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        @if($apt->trashed())
+                            <span class="text-gray-400">—</span>
+                        @else
+                            @php
+                                $payStatus = $apt->payment_status ?? 'unpaid';
+                                $payStatusColor = match($payStatus) {
+                                    'paid' => 'text-emerald-600 bg-emerald-50 border-emerald-100 hover:bg-emerald-100/80',
+                                    'partial' => 'text-amber-600 bg-amber-50 border-amber-100 hover:bg-amber-100/80',
+                                    default => 'text-gray-400 bg-gray-50 border-gray-200 hover:bg-gray-100/80',
+                                };
+                                $payIcon = match($payStatus) {
+                                    'paid' => '💰',
+                                    'partial' => '⏳',
+                                    default => '💵',
+                                };
+                            @endphp
+                            <button type="button" 
+                                    @click="$dispatch('open-payment-modal', {
+                                        action: '{{ route('appointments.payment', $apt) }}',
+                                        patient_name: '{{ addslashes($apt->patient->name) }}',
+                                        fee: '{{ $apt->fee ?? 0 }}',
+                                        paid_amount: '{{ $apt->paid_amount ?? 0 }}',
+                                        payment_method: '{{ $apt->payment_method ?? 'cash' }}'
+                                    })"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer {{ $payStatusColor }}"
+                                    title="تعديل تفاصيل الدفع ({{ $apt->payment_status_label }})">
+                                <span>{{ $payIcon }}</span>
+                                <span>{{ $apt->payment_status_label }}</span>
+                            </button>
+                        @endif
+                    </td>
+
                     <!-- Actions Column -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                         @if($apt->trashed())
@@ -208,6 +243,20 @@
                                    title="عرض تفاصيل الموعد">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                 </a>
+
+                                <!-- Record payment -->
+                                <button type="button" 
+                                        @click="$dispatch('open-payment-modal', {
+                                            action: '{{ route('appointments.payment', $apt) }}',
+                                            patient_name: '{{ addslashes($apt->patient->name) }}',
+                                            fee: '{{ $apt->fee ?? 0 }}',
+                                            paid_amount: '{{ $apt->paid_amount ?? 0 }}',
+                                            payment_method: '{{ $apt->payment_method ?? 'cash' }}'
+                                        })"
+                                        class="p-2 rounded-xl bg-violet-50/50 hover:bg-violet-100 border border-violet-100/50 text-violet-600 transition-colors shadow-sm cursor-pointer"
+                                        title="تسجيل الدفع والرسوم">
+                                    <span>💵</span>
+                                </button>
 
                                 <!-- Edit appointment -->
                                 <a href="{{ route('appointments.edit', $apt) }}" 
@@ -250,7 +299,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="px-6 py-12 text-center text-gray-400 text-sm">
+                    <td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
                             <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
                                 📅

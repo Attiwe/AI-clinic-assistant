@@ -193,3 +193,99 @@ it('filters patient list by imported status', function () {
         ->assertSee('جمال المستورد')
         ->assertDontSee('أحمد العادي');
 });
+
+it('returns preview rows with standard field names for valid and duplicate rows', function () {
+    // Create existing patient to trigger duplicate detection
+    Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'مريض موجود',
+        'phone' => '01099999999',
+    ]);
+
+    $csvContent = "الاسم,الهاتف,العمر\nأحمد الجديد,01012345678,25\nمريض موجود,01099999999,30\n";
+    $file = UploadedFile::fake()->createWithContent('patients.csv', $csvContent);
+
+    $uploadResponse = $this->post(route('patients.import.upload'), [
+        'file' => $file,
+    ])->json();
+
+    $batchUuid = $uploadResponse['batch_uuid'];
+
+    $response = $this->postJson(route('patients.import.preview'), [
+        'batch_uuid' => $batchUuid,
+        'mapping' => [
+            'name' => 'الاسم',
+            'phone' => 'الهاتف',
+            'age' => 'العمر',
+        ],
+    ])->assertSuccessful()->json();
+
+    // valid_rows should contain standard field names
+    expect($response['valid_rows'])->toHaveCount(1)
+        ->and($response['valid_rows'][0])->toHaveKeys(['rowNumber', 'name', 'phone', 'age', 'birthDate', 'nationalId'])
+        ->and($response['valid_rows'][0]['name'])->toBe('أحمد الجديد')
+        ->and($response['valid_rows'][0]['phone'])->toBe('01012345678');
+
+    // duplicate_rows should also contain standard field names
+    expect($response['duplicate_rows'])->toHaveCount(1)
+        ->and($response['duplicate_rows'][0])->toHaveKeys(['rowNumber', 'name', 'phone'])
+        ->and($response['duplicate_rows'][0]['name'])->toBe('مريض موجود');
+});
+
+it('correctly counts non-empty rows and skips blank rows', function () {
+    // CSV with 3 data rows and 1 blank row at the end
+    $csvContent = "الاسم,الهاتف\nأحمد,01011111111\nمحمد,01022222222\nعلي,01033333333\n\n";
+    $file = UploadedFile::fake()->createWithContent('patients.csv', $csvContent);
+
+    $response = $this->post(route('patients.import.upload'), [
+        'file' => $file,
+    ])->json();
+
+    $batchUuid = $response['batch_uuid'];
+
+    // Preview should show total_rows = 3 (not 4 with the blank row)
+    $previewResponse = $this->postJson(route('patients.import.preview'), [
+        'batch_uuid' => $batchUuid,
+        'mapping' => [
+            'name' => 'الاسم',
+            'phone' => 'الهاتف',
+        ],
+    ])->assertSuccessful()->json();
+
+    expect($previewResponse['total_rows'])->toBe(3);
+});
+
+it('saves unmapped columns to extra_data JSON and optionally to notes', function () {
+    $csvContent = "الاسم,الهاتف,عمل المريض,الحالة الاجتماعية\nأحمد الجديد,01012345678,مهندس,متزوج\n";
+    $file = UploadedFile::fake()->createWithContent('patients.csv', $csvContent);
+
+    $uploadResponse = $this->post(route('patients.import.upload'), [
+        'file' => $file,
+    ])->json();
+
+    $batchUuid = $uploadResponse['batch_uuid'];
+
+    $this->postJson(route('patients.import.confirm'), [
+        'batch_uuid' => $batchUuid,
+        'mapping' => [
+            'name' => 'الاسم',
+            'phone' => 'الهاتف',
+            // 'عمل المريض' and 'الحالة الاجتماعية' are unmapped
+        ],
+        'duplicate_strategy' => 'skip',
+        'normalize_phones' => true,
+        'save_unmapped_to_notes' => true,
+    ])->assertSuccessful();
+
+    $patient = Patient::where('phone', '01012345678')->first();
+    expect($patient)->not->toBeNull();
+
+    // extra_data must contain ALL unmapped columns as structured JSON
+    expect($patient->extra_data)->toBeArray()
+        ->and($patient->extra_data)->toHaveKey('عمل المريض', 'مهندس')
+        ->and($patient->extra_data)->toHaveKey('الحالة الاجتماعية', 'متزوج');
+
+    // notes should also contain the unmapped data (save_unmapped_to_notes = true)
+    expect($patient->notes)->toContain('عمل المريض')
+        ->and($patient->notes)->toContain('مهندس');
+});

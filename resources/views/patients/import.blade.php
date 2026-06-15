@@ -320,11 +320,11 @@
                             </template>
 
                             {{-- Valid Rows --}}
-                            <template x-for="row in preview.valid_rows" :key="'val-' + row.rowNumber">
+                            <template x-for="(row, idx) in preview.valid_rows" :key="'val-' + idx">
                                 <tr class="hover:bg-gray-55 transition-colors">
-                                    <td class="px-5 py-3.5 font-black text-gray-400" x-text="row.rowNumber"></td>
-                                    <td class="px-5 py-3.5 text-gray-850 font-bold" x-text="row.name"></td>
-                                    <td class="px-5 py-3.5 text-gray-600 font-bold" x-text="row.phone"></td>
+                                    <td class="px-5 py-3.5 font-black text-gray-400" x-text="row.rowNumber || (idx + 2)"></td>
+                                    <td class="px-5 py-3.5 text-gray-850 font-bold" x-text="row.name || '--'"></td>
+                                    <td class="px-5 py-3.5 text-gray-600 font-bold" x-text="row.phone || '--'"></td>
                                     <td class="px-5 py-3.5 text-gray-500" x-text="row.birthDate || row.age || '--'"></td>
                                     <td class="px-5 py-3.5 text-gray-500" x-text="row.nationalId || '--'"></td>
                                     <td class="px-5 py-3.5">

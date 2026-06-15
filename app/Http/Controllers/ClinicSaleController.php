@@ -6,6 +6,8 @@ use App\Models\ClinicMedicine;
 use App\Models\ClinicSale;
 use App\Models\ClinicSaleItem;
 use App\Models\Patient;
+use App\Models\Transaction;
+use App\Services\AccountingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,10 @@ use Illuminate\View\View;
 
 class ClinicSaleController extends Controller
 {
+    public function __construct(
+        protected AccountingService $accountingService
+    ) {}
+
     /**
      * Display the sales history.
      */
@@ -154,6 +160,9 @@ class ClinicSaleController extends Controller
             $sale->items()->createMany($itemsData);
 
             DB::commit();
+
+            // Record in accounting
+            $this->accountingService->recordSaleIncome($sale);
         } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;
@@ -296,6 +305,15 @@ class ClinicSaleController extends Controller
             $clinicSale->delete();
 
             DB::commit();
+
+            // Record reversal in accounting
+            $saleTransaction = Transaction::withoutGlobalScopes()
+                ->where('reference_type', ClinicSale::class)
+                ->where('reference_id', $clinicSale->id)
+                ->first();
+            if ($saleTransaction) {
+                $this->accountingService->reverseTransaction($saleTransaction);
+            }
         } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;

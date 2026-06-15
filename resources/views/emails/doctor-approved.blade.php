@@ -28,6 +28,13 @@
             <p>يسعدنا إبلاغك بأنه تمت الموافقة على طلب تسجيل حسابك في <strong>مساعد العيادة الذكي</strong>.</p>
             <p>يمكنك الآن تسجيل الدخول والبدء في استخدام النظام لإدارة عيادتك بكفاءة.</p>
 
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0; direction: rtl; text-align: right;">
+                <h3 style="margin-top: 0; color: #0f172a; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">بيانات حسابك للدخول:</h3>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>البريد الإلكتروني:</strong> <span style="font-family: monospace; color: #0f172a;">{{ $doctor->email }}</span></p>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>اسم العيادة:</strong> <span style="color: #0f172a;">{{ $doctor->clinic_name }}</span></p>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>التخصص:</strong> <span style="color: #0f172a;">{{ $doctor->specialtyType()?->label() ?? $doctor->specialty }}</span></p>
+            </div>
+
             <div style="text-align: center;">
                 <a href="{{ $loginUrl }}" class="cta">تسجيل الدخول الآن</a>
             </div>
@@ -35,13 +42,14 @@
             <p>ما الذي يمكنك فعله الآن؟</p>
             <ul style="padding-right: 20px; color: #4b5563;">
                 <li>إدارة مواعيد المرضى</li>
-                <li>إرسال تذكيرات عبر واتساب</li>
-                <li>كتابة الروشتات الرقمية</li>
+                 <li>كتابة الروشتات الرقمية</li>
                 <li>متابعة الحالات وإعداد التقارير</li>
             </ul>
 
             <p>إذا واجهتك أي مشكلة، لا تتردد في التواصل معنا.</p>
             <p>مع أطيب التمنيات،<br><strong>فريق مساعد العيادة الذكي</strong></p>
+              <p>   واتساب  01207391561  </p>
+                    
         </div>
         <div class="footer">
             &copy; {{ date('Y') }} مساعد العيادة الذكي — جميع الحقوق محفوظة

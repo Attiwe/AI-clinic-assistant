@@ -57,6 +57,23 @@
             this.bookingOpen = true;
         },
 
+        {{-- 6. Record Payment Modal State --}}
+        paymentOpen: false,
+        paymentAction: '',
+        paymentPatientName: '',
+        paymentFee: 0,
+        paymentPaidAmount: 0,
+        paymentMethod: 'cash',
+
+        openPaymentModal(data) {
+            this.paymentAction = data.action;
+            this.paymentPatientName = data.patient_name;
+            this.paymentFee = data.fee;
+            this.paymentPaidAmount = data.paid_amount;
+            this.paymentMethod = data.payment_method || 'cash';
+            this.paymentOpen = true;
+        },
+
         {{-- 5. Export search text binding --}}
         searchText: '{{ $search ?? '' }}',
 
@@ -73,6 +90,7 @@
         @open-archive-apt-modal.window="openArchiveModal($event.detail)"
         @open-archived-apt-info.window="openArchivedInfo($event.detail)"
         @open-booking-modal.window="openBookingModal()"
+        @open-payment-modal.window="openPaymentModal($event.detail)"
         class="relative min-h-[80vh] bg-gradient-to-br from-blue-50/40 via-white to-blue-50/20 p-1 md:p-4 rounded-[2rem] shadow-sm">
 
         {{-- Top Statistics Cards --}}
@@ -574,6 +592,92 @@
                         <button type="submit"
                             class="px-7 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-blue-600/15 hover:shadow-lg transition-all cursor-pointer">
                             تأكيد الحجز
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- ── 6. MODAL: RECORD/EDIT PAYMENT ── --}}
+        <div x-show="paymentOpen" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4" style="display: none;">
+
+            <div class="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity" @click="paymentOpen = false">
+            </div>
+
+            <div x-show="paymentOpen" x-transition:enter="transition ease-out duration-300 transform"
+                x-transition:enter-start="opacity-0 translate-y-8 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200 transform"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-8 scale-95"
+                class="relative bg-white w-full max-w-lg rounded-[2.5rem] border border-gray-100 shadow-2xl p-8 text-right z-10">
+
+                {{-- Absolute Close Button --}}
+                <button type="button" @click="paymentOpen = false"
+                    class="absolute top-6 left-6 w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-all border border-gray-200/40 shadow-sm cursor-pointer z-20">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="flex items-center gap-3 pb-4 border-b border-gray-100/60 mb-6">
+                    <div
+                        class="w-12 h-12 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-xl shadow-inner shrink-0">
+                        💵</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">تسجيل وتعديل الدفع</h2>
+                        <p class="text-xs text-gray-400 mt-1">تحديث بيانات الرسوم والمدفوعات للموعد</p>
+                    </div>
+                </div>
+
+                <form :action="paymentAction" method="POST" class="space-y-4">
+                    @csrf
+
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        تسجيل الدفع للمريض: <strong class="text-gray-900" x-text="paymentPatientName"></strong>
+                    </p>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">قيمة الكشف / الخدمة (ج.م) *</label>
+                        <input type="number" name="fee" x-model="paymentFee" min="0" step="0.01" required
+                            @input="paymentPaidAmount = paymentFee"
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">المبلغ المدفوع (ج.م) *</label>
+                        <input type="number" name="paid_amount" x-model="paymentPaidAmount" min="0" step="0.01" required
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">طريقة الدفع *</label>
+                        <select name="payment_method" x-model="paymentMethod" required
+                            class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white font-semibold">
+                            <option value="cash">نقداً (خزينة)</option>
+                            <option value="card">فيزا / كارت ائتمان</option>
+                            <option value="bank_transfer">تحويل بنكي</option>
+                            <option value="mobile_wallet">محفظة الكترونية</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-6 flex justify-end gap-3 border-t border-gray-100 mt-6">
+                        <button type="button" @click="paymentOpen = false"
+                            class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            <span>إلغاء</span>
+                        </button>
+                        <button type="submit"
+                            class="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 font-bold text-sm shadow-md shadow-indigo-600/15 hover:shadow-lg transition-all cursor-pointer">
+                            حفظ وتأكيد الدفع
                         </button>
                     </div>
                 </form>

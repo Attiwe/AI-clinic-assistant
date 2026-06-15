@@ -4,12 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\OrthodonticCase;
 use App\Models\OrthodonticPayment;
+use App\Models\Transaction;
+use App\Services\AccountingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrthodonticPaymentController extends Controller
 {
+    public function __construct(
+        protected AccountingService $accountingService
+    ) {}
+
     /**
      * Store a manual payment.
      */
@@ -41,6 +47,12 @@ class OrthodonticPaymentController extends Controller
             $this->recalculatePaidAmount($case);
         });
 
+        // Record in accounting
+        $payment = $case->payments()->latest()->first();
+        if ($payment) {
+            $this->accountingService->recordOrthodonticPayment($payment);
+        }
+
         return redirect()
             ->route('ortho.cases.show', $case)
             ->with('success', 'تم تسجيل الدفعة المالية بنجاح.');
@@ -69,6 +81,9 @@ class OrthodonticPaymentController extends Controller
             $this->recalculatePaidAmount($case);
         });
 
+        // Record in accounting
+        $this->accountingService->recordOrthodonticPayment($payment->fresh());
+
         return redirect()
             ->route('ortho.cases.show', $case)
             ->with('success', 'تم سداد القسط بنجاح.');
@@ -83,6 +98,15 @@ class OrthodonticPaymentController extends Controller
         abort_unless($payment->orthodontic_case_id === $case->id, 404);
 
         DB::transaction(function () use ($case, $payment) {
+            // Reverse in accounting
+            $transaction = Transaction::withoutGlobalScopes()
+                ->where('reference_type', OrthodonticPayment::class)
+                ->where('reference_id', $payment->id)
+                ->first();
+            if ($transaction) {
+                $this->accountingService->reverseTransaction($transaction);
+            }
+
             $payment->delete();
             $this->recalculatePaidAmount($case);
         });

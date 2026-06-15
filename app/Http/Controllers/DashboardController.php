@@ -109,7 +109,7 @@ class DashboardController extends Controller
 
         // Pharmacy/Sales stats if enabled
         $pharmacyStats = null;
-        if ($doctor->pharmacy_enabled) {
+        if ($doctor->hasFeature('clinic_pharmacy')) {
             $pharmacyStats = [
                 'low_stock_count' => (int) ClinicMedicine::lowStock()->count(),
                 'out_of_stock_count' => (int) ClinicMedicine::where('stock_quantity', 0)->count(),
@@ -147,7 +147,7 @@ class DashboardController extends Controller
     {
         $doctor = auth()->user();
 
-        if ($doctor->pharmacy_enabled) {
+        if ($doctor->hasFeature('clinic_pharmacy')) {
             return back()->with('info', 'ميزة صيدلية العيادة مفعلة بالفعل لحسابك.');
         }
 

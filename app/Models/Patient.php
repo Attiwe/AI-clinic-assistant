@@ -151,6 +151,31 @@ class Patient extends Model
         return $this->hasMany(OrthodonticPayment::class);
     }
 
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get total amount paid by this patient across all transactions.
+     */
+    public function getTotalPaidAttribute(): float
+    {
+        return (float) $this->transactions()->income()->sum('amount');
+    }
+
+    /**
+     * Get outstanding balance for this patient (unpaid appointment fees).
+     */
+    public function getOutstandingBalanceAttribute(): float
+    {
+        return (float) $this->appointments()
+            ->whereIn('payment_status', ['unpaid', 'partial'])
+            ->where('status', 'completed')
+            ->selectRaw('COALESCE(SUM(fee - COALESCE(paid_amount, 0)), 0) as balance')
+            ->value('balance');
+    }
+
     // ──────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────

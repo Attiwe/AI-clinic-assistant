@@ -23,11 +23,14 @@ class BranchPolicy
         return $branch->doctor_id === $doctor->id;
     }
 
-    /**
-     * Any authenticated doctor can create a new branch.
-     */
     public function create(Doctor $doctor): bool
     {
+        $max = $doctor->maxBranches();
+
+        if ($max !== null && $doctor->branches()->count() >= $max) {
+            return false;
+        }
+
         return true;
     }
 
