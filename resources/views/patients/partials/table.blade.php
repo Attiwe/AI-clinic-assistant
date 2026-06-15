@@ -8,6 +8,7 @@
                 <th class="px-6 py-4">معلومات الاتصال</th>
                 <th class="px-6 py-4">آخر حجز / موعد</th>
                 <th class="px-6 py-4">حالة الملف</th>
+                <th class="px-6 py-4">المالية</th>
                 <th class="px-6 py-4">الأشعة والتحاليل</th>
                 <th class="px-6 py-4">التنبيهات الطبية</th>
                 <th class="px-6 py-4 text-center">الإجراءات</th>
@@ -127,6 +128,29 @@
                         </span>
                     </td>
 
+                    <!-- Financial status badge -->
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @php
+                            $outstanding = $patient->outstanding_balance;
+                            $totalPaid = $patient->total_paid;
+                        @endphp
+                        @if($outstanding > 0)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-100 bg-amber-50 text-amber-700 shadow-sm"
+                                  title="مستحقات غير مدفوعة">
+                                <span>💸</span>
+                                <span>مستحق: {{ number_format($outstanding, 2) }} ج.م</span>
+                            </span>
+                        @elseif($totalPaid > 0)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm"
+                                  title="تم سداد كافة الرسوم">
+                                <span>✅</span>
+                                <span>مدفوع / خالص</span>
+                            </span>
+                        @else
+                            <span class="text-xs text-gray-400 font-semibold">—</span>
+                        @endif
+                    </td>
+
                     <!-- Radiology & Lab Tests -->
                     <td class="px-6 py-4 whitespace-nowrap">
                         @if($patient->radiologies->count() > 0)
@@ -239,7 +263,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">
+                    <td colspan="9" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
                             <div
                                 class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">

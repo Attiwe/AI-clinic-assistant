@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Appointment extends Model
@@ -30,6 +31,10 @@ class Appointment extends Model
         'diagnosis',
         'extra_data',
         'chief_complaint',
+        'fee',
+        'paid_amount',
+        'payment_method',
+        'payment_status',
         'reminder_sent_day_before',
         'reminder_sent_hour_before',
         'reminder_sent_at',
@@ -50,6 +55,8 @@ class Appointment extends Model
             'reminder_sent_hour_before' => 'boolean',
             'reminder_sent_at' => 'datetime',
             'extra_data' => 'array',
+            'fee' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
         ];
     }
 
@@ -92,6 +99,11 @@ class Appointment extends Model
         return $this->belongsTo(self::class, 'rescheduled_from');
     }
 
+    public function transactions(): MorphMany
+    {
+        return $this->morphMany(Transaction::class, 'reference');
+    }
+
     // ──────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────
@@ -118,6 +130,16 @@ class Appointment extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNotIn('status', ['cancelled', 'missed']);
+    }
+
+    public function scopePaid(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'paid');
+    }
+
+    public function scopeUnpaid(Builder $query): Builder
+    {
+        return $query->whereIn('payment_status', ['unpaid', 'partial']);
     }
 
     /**
@@ -170,6 +192,33 @@ class Appointment extends Model
             'routine_check' => 'كشف دوري',
             default => $this->type,
         };
+    }
+
+    public function getPaymentStatusLabelAttribute(): string
+    {
+        return match ($this->payment_status) {
+            'paid' => 'مدفوع',
+            'partial' => 'مدفوع جزئياً',
+            'unpaid' => 'غير مدفوع',
+            'waived' => 'معفى',
+            default => $this->payment_status ?? 'غير مدفوع',
+        };
+    }
+
+    public function getPaymentMethodLabelAttribute(): string
+    {
+        return match ($this->payment_method) {
+            'cash' => 'نقداً',
+            'card' => 'بطاقة ائتمان',
+            'bank_transfer' => 'تحويل بنكي',
+            'mobile_wallet' => 'محفظة إلكترونية',
+            default => $this->payment_method ?: '—',
+        };
+    }
+
+    public function getRemainingAmountAttribute(): float
+    {
+        return max(0, (float) ($this->fee ?? 0) - (float) ($this->paid_amount ?? 0));
     }
 
     /**

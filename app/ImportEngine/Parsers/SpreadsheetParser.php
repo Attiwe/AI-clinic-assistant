@@ -10,6 +10,44 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 class SpreadsheetParser
 {
     /**
+     * Count non-empty data rows in spreadsheet efficiently.
+     * Uses the worksheet's highest row as base, then skips empty trailing rows.
+     */
+    public static function getRowCount(string $filePath): int
+    {
+        $spreadsheet = IOFactory::load($filePath);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        // getHighestRow() includes header row (row 1), so subtract 1 for data rows
+        $highestRow = $worksheet->getHighestRow();
+
+        if ($highestRow <= 1) {
+            return 0;
+        }
+
+        // Walk from the bottom to skip trailing empty rows
+        $count = 0;
+        foreach ($worksheet->getRowIterator(2) as $row) {
+            $cellIterator = $row->getCellIterator();
+            $cellIterator->setIterateOnlyExistingCells(true);
+
+            $hasValue = false;
+            foreach ($cellIterator as $cell) {
+                if ($cell->getValue() !== null && $cell->getValue() !== '') {
+                    $hasValue = true;
+                    break;
+                }
+            }
+
+            if ($hasValue) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * Get headers from spreadsheet file.
      *
      * @return array<string>

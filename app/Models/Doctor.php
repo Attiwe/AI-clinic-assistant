@@ -45,6 +45,7 @@ class Doctor extends Authenticatable
         'default_pharmacy_ids',
         'pharmacy_enabled',
         'pharmacy_requested',
+        'billing_cycle',
     ];
 
     protected $hidden = [
@@ -151,13 +152,71 @@ class Doctor extends Authenticatable
         return $this->hasMany(Prescription::class, 'doctor_id');
     }
 
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'doctor_id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'doctor_id');
+    }
+
+    public function cashRegisters(): HasMany
+    {
+        return $this->hasMany(DailyCashRegister::class, 'doctor_id');
+    }
+
     // ──────────────────────────────────────────
     // Subscription Helpers
     // ──────────────────────────────────────────
 
-    public function isOnTrial(): bool
+    public function isTrial(): bool
     {
         return $this->subscription_plan === 'trial';
+    }
+
+    public function isOnTrial(): bool
+    {
+        return $this->isTrial();
+    }
+
+    public function isBasic(): bool
+    {
+        return $this->subscription_plan === 'basic';
+    }
+
+    public function isPro(): bool
+    {
+        return in_array($this->subscription_plan, ['pro', 'clinic']);
+    }
+
+    public function hasFeature(string $feature): bool
+    {
+        if (! $this->hasActiveSubscription()) {
+            return false;
+        }
+
+        $plan = $this->subscription_plan ?? 'trial';
+        $features = config("subscriptions.plans.{$plan}.features", []);
+
+        if (! in_array($feature, $features)) {
+            return false;
+        }
+
+        // For pharmacy-related features, also respect the pharmacy_enabled flag on the doctor (unless on trial)
+        if ($plan !== 'trial' && in_array($feature, ['pharmacy', 'clinic_pharmacy', 'sales', 'external_pharmacy_connection'])) {
+            return (bool) $this->pharmacy_enabled;
+        }
+
+        return true;
+    }
+
+    public function maxBranches(): ?int
+    {
+        $plan = $this->subscription_plan ?? 'trial';
+
+        return config("subscriptions.plans.{$plan}.max_branches");
     }
 
     public function isSubscriptionActive(): bool

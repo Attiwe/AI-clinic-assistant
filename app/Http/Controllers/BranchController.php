@@ -49,7 +49,15 @@ class BranchController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        Gate::authorize('create', Branch::class);
+        if (Gate::denies('create', Branch::class)) {
+            $doctor = auth()->user();
+            $max = $doctor->maxBranches();
+            if ($max !== null && $doctor->branches()->count() >= $max) {
+                return redirect()->route('branches.index')
+                    ->with('error', "عذراً، لقد وصلت للحد الأقصى المسموح به للباقة الحالية وهو {$max} فروع فقط.");
+            }
+            abort(403);
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',

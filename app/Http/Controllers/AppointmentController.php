@@ -9,6 +9,7 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Pharmacy;
+use App\Services\AccountingService;
 use App\Services\AppointmentService;
 use App\Services\CsvExportService;
 use Carbon\Carbon;
@@ -109,11 +110,64 @@ class AppointmentController extends Controller
         $request->validate([
             'diagnosis' => 'required|string',
             'notes' => 'nullable|string',
+            'fee' => 'nullable|numeric|min:0',
+            'paid_amount' => 'nullable|numeric|min:0',
+            'payment_method' => 'nullable|string|in:cash,card,bank_transfer,mobile_wallet',
         ]);
 
         $this->appointmentService->markCompleted($appointment, $request->diagnosis, $request->notes ?? '');
 
+        // Record payment if fee is provided
+        $fee = $request->input('fee');
+        $paidAmount = $request->input('paid_amount', $fee);
+        $paymentMethod = $request->input('payment_method', 'cash');
+
+        if ($fee !== null && (float) $fee > 0) {
+            $appointment->update([
+                'fee' => $fee,
+                'paid_amount' => $paidAmount,
+                'payment_method' => $paymentMethod,
+                'payment_status' => (float) $paidAmount >= (float) $fee ? 'paid' : ((float) $paidAmount > 0 ? 'partial' : 'unpaid'),
+            ]);
+
+            if ((float) $paidAmount > 0) {
+                app(AccountingService::class)
+                    ->recordAppointmentPayment($appointment->fresh(), (float) $paidAmount, $paymentMethod);
+            }
+        }
+
         return back()->with('success', 'تم إكمال الموعد وحفظ التشخيص.');
+    }
+
+    public function updatePayment(Request $request, Appointment $appointment)
+    {
+        Gate::authorize('update', $appointment);
+        $request->validate([
+            'fee' => 'required|numeric|min:0',
+            'paid_amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|string|in:cash,card,bank_transfer,mobile_wallet',
+        ]);
+
+        $fee = $request->input('fee');
+        $paidAmount = $request->input('paid_amount');
+        $paymentMethod = $request->input('payment_method');
+
+        $appointment->update([
+            'fee' => $fee,
+            'paid_amount' => $paidAmount,
+            'payment_method' => $paymentMethod,
+            'payment_status' => (float) $paidAmount >= (float) $fee ? 'paid' : ((float) $paidAmount > 0 ? 'partial' : 'unpaid'),
+        ]);
+
+        // Delete previous polymorphic transactions for this appointment to avoid duplication
+        $appointment->transactions()->delete();
+
+        if ((float) $paidAmount > 0) {
+            app(AccountingService::class)
+                ->recordAppointmentPayment($appointment->fresh(), (float) $paidAmount, $paymentMethod);
+        }
+
+        return back()->with('success', 'تم تحديث تفاصيل الدفع بنجاح.');
     }
 
     public function reschedule(StoreAppointmentRequest $request, Appointment $appointment)

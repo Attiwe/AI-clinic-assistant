@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\AppointmentController;
@@ -7,12 +8,14 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ClinicMedicineController;
 use App\Http\Controllers\ClinicSaleController;
 use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DentalToothController;
 use App\Http\Controllers\DoctorPharmacyController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NutritionSessionController;
@@ -156,10 +159,12 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         // Pharmacies Management
-        Route::get('/settings/pharmacies', [DoctorPharmacyController::class, 'index'])->name('settings.pharmacies.index');
-        Route::post('/settings/pharmacies', [DoctorPharmacyController::class, 'store'])->name('settings.pharmacies.store');
-        Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
-        Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
+        Route::middleware(['feature:external_pharmacy_connection'])->group(function () {
+            Route::get('/settings/pharmacies', [DoctorPharmacyController::class, 'index'])->name('settings.pharmacies.index');
+            Route::post('/settings/pharmacies', [DoctorPharmacyController::class, 'store'])->name('settings.pharmacies.store');
+            Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
+            Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
+        });
 
         // ======================================== Patients ===============================================
         Route::controller(PatientController::class)->name('patients.')->prefix('patients')->group(function () {
@@ -277,8 +282,8 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
         Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');
 
-        Route::middleware(['pharmacy_enabled'])->group(function () {
-            // ── Clinic Medicines (Doctor's own stock) ──
+        // ── Clinic Medicines (Doctor's own stock) ──
+        Route::middleware(['feature:clinic_pharmacy'])->group(function () {
             Route::get('/clinic-medicines/search', [ClinicMedicineController::class, 'search'])->name('clinic-medicines.search');
             Route::get('/clinic-medicines/barcode', [ClinicMedicineController::class, 'lookupBarcode'])->name('clinic-medicines.barcode');
             Route::get('/clinic-medicines/create', [ClinicMedicineController::class, 'create'])->name('clinic-medicines.create');
@@ -287,8 +292,10 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
             Route::post('/clinic-medicines', [ClinicMedicineController::class, 'store'])->name('clinic-medicines.store');
             Route::put('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'update'])->name('clinic-medicines.update');
             Route::delete('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'destroy'])->name('clinic-medicines.destroy');
+        });
 
-            // ── Clinic Sales (Doctor sells medicines to patients) ──
+        // ── Clinic Sales (Doctor sells medicines to patients) ──
+        Route::middleware(['feature:sales'])->group(function () {
             Route::get('/clinic-sales', [ClinicSaleController::class, 'index'])->name('clinic-sales.index');
             Route::get('/clinic-sales/create', [ClinicSaleController::class, 'create'])->name('clinic-sales.create');
             Route::post('/clinic-sales', [ClinicSaleController::class, 'store'])->name('clinic-sales.store');
@@ -296,6 +303,28 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
             Route::put('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'update'])->name('clinic-sales.update');
             Route::delete('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'destroy'])->name('clinic-sales.destroy');
             Route::get('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'show'])->name('clinic-sales.show');
+        });
+
+        Route::middleware(['feature:accounting'])->group(function () {
+            Route::prefix('accounting')->name('accounting.')->group(function () {
+                Route::get('/', [AccountingController::class, 'dashboard'])->name('dashboard');
+                Route::get('/transactions', [AccountingController::class, 'transactions'])->name('transactions');
+                Route::post('/payment', [AccountingController::class, 'recordPayment'])->name('record-payment');
+                Route::get('/transactions/export', [AccountingController::class, 'exportTransactions'])->name('transactions.export');
+                Route::get('/report-pdf', [AccountingController::class, 'reportPdf'])->name('report-pdf');
+            });
+
+            Route::post('/appointments/{appointment}/payment', [AppointmentController::class, 'updatePayment'])->name('appointments.payment');
+
+            // ── Expenses (المصروفات) ──
+            Route::resource('expenses', ExpenseController::class)->except(['show']);
+
+            // ── Cash Register (الخزينة) ──
+            Route::prefix('cash-register')->name('cash-register.')->group(function () {
+                Route::get('/', [CashRegisterController::class, 'index'])->name('index');
+                Route::get('/today', [CashRegisterController::class, 'today'])->name('today');
+                Route::post('/close', [CashRegisterController::class, 'close'])->name('close');
+            });
         });
     });
 });

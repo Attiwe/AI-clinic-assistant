@@ -152,14 +152,24 @@ class DoctorController extends Controller
         $request->validate([
             'plan' => 'required|in:trial,basic,pro,clinic',
             'subscription_ends_at' => 'nullable|date',
+            'billing_cycle' => 'nullable|in:monthly,quarterly',
         ]);
 
-        $planData = ['subscription_plan' => $request->plan];
+        $planData = [
+            'subscription_plan' => $request->plan,
+            'billing_cycle' => $request->billing_cycle ?? $doctor->billing_cycle ?? 'monthly',
+        ];
 
         if ($request->has('subscription_ends_at')) {
             $planData['subscription_ends_at'] = $request->subscription_ends_at;
         } elseif ($request->plan !== 'trial' && ! $doctor->subscription_ends_at) {
             $planData['subscription_ends_at'] = now()->addMonth();
+        }
+
+        if ($request->plan === 'basic') {
+            $planData['pharmacy_enabled'] = false;
+        } elseif (in_array($request->plan, ['trial', 'pro', 'clinic'])) {
+            $planData['pharmacy_enabled'] = true;
         }
 
         $doctor->update($planData);

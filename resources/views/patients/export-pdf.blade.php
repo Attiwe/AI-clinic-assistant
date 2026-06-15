@@ -187,7 +187,7 @@
         <div class="clinic-info">
             <h1 class="clinic-name">{{ $doctor->clinic_name }}</h1>
             <p class="doctor-name">دكتور / {{ $doctor->name }}</p>
-            <p class="specialty">{{ $doctor->specialty }}</p>
+            <p class="specialty">{{ $doctor->specialtyType()?->label() ?? $doctor->specialty }}</p>
         </div>
         <div class="report-meta">
             <p><strong>تاريخ التقرير:</strong> {{ date('Y-m-d') }}</p>

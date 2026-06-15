@@ -7,81 +7,82 @@ use App\ImportEngine\DTOs\ImportRowDTO;
 class ImportRowValidator
 {
     /**
-     * Validate an ImportRowDTO.
+     * Hard validation — only blocks import for truly unusable rows.
+     * Currently only requires a non-empty name (min 1 char).
+     * Everything else (phone, age, national ID…) is imported as-is
+     * and sanitized in PatientImporter.
      *
-     * @return array<string> List of validation error messages in Arabic
+     * @return array<string> List of blocking error messages
      */
     public static function validate(ImportRowDTO $row): array
     {
         $errors = [];
 
-        // 1. Name validation
-        if (empty($row->name)) {
+        // Name is the ONLY hard requirement — without it we cannot create a patient record
+        if (empty(trim((string) $row->name))) {
             $errors[] = 'الاسم مطلوب ولا يمكن أن يكون فارغاً.';
-        } elseif (mb_strlen($row->name) < 3) {
-            $errors[] = 'الاسم يجب أن يكون 3 أحرف على الأقل.';
-        } elseif (mb_strlen($row->name) > 255) {
+        } elseif (mb_strlen(trim($row->name)) > 255) {
             $errors[] = 'الاسم طويل جداً (الحد الأقصى 255 حرف).';
         }
 
-        // 2. Phone validation
-        if (empty($row->phone)) {
-            $errors[] = 'رقم الهاتف مطلوب.';
-        } else {
-            // Clean phone for basic check
-            $cleanPhone = preg_replace('/[^0-9]/', '', $row->phone);
-            if (strlen($cleanPhone) < 7 || strlen($cleanPhone) > 15) {
-                $errors[] = 'رقم الهاتف غير صحيح (يجب أن يكون بين 7 إلى 15 رقماً).';
-            }
+        // Phone is required for duplicate detection — but accept any non-empty string.
+        // Invalid formats (international, weird separators…) are normalised later.
+        if (empty(trim((string) $row->phone))) {
+            $errors[] = 'رقم الهاتف مطلوب (يُستخدم للتحقق من التكرار).';
         }
 
-        // 3. Age validation
-        if ($row->age !== null) {
-            if (! is_numeric($row->age) || $row->age < 0 || $row->age > 120) {
-                $errors[] = 'العمر غير صحيح (يجب أن يكون رقماً بين 0 و 120).';
-            }
+        return $errors;
+    }
+
+    /**
+     * Soft validation — informational warnings that do NOT block import.
+     * Invalid values are silently sanitised (set to null) in PatientImporter.
+     *
+     * @return array<string>
+     */
+    public static function warnings(ImportRowDTO $row): array
+    {
+        $warnings = [];
+
+        // Age
+        if ($row->age !== null && (! is_numeric($row->age) || $row->age < 0 || $row->age > 150)) {
+            $warnings[] = 'العمر خارج النطاق المتوقع — سيُتجاهل.';
         }
 
-        // 4. Birth Date validation
+        // Birth date
         if (! empty($row->birthDate)) {
             $timestamp = strtotime(str_replace('/', '-', $row->birthDate));
             if ($timestamp === false) {
-                $errors[] = 'تاريخ الميلاد غير صحيح (صيغة تاريخ غير صالحة).';
-            } else {
-                $year = date('Y', $timestamp);
-                $currentYear = date('Y');
-                if ($year < 1900 || $year > $currentYear) {
-                    $errors[] = 'سنة الميلاد غير منطقية (يجب أن تكون بين 1900 والسنة الحالية).';
-                }
+                $warnings[] = 'تاريخ الميلاد بصيغة غير معروفة — سيُتجاهل.';
             }
         }
 
-        // 5. Gender validation
+        // Gender (soft)
         if (! empty($row->gender)) {
             $normalizedGender = mb_strtolower(trim($row->gender));
-            $allowedGenders = ['male', 'female', 'ذكر', 'أنثى', 'انثى', 'm', 'f'];
+            $allowedGenders = ['male', 'female', 'ذكر', 'أنثى', 'انثى', 'م', 'ذ', 'أ', 'm', 'f'];
             if (! in_array($normalizedGender, $allowedGenders)) {
-                $errors[] = 'الجنس غير صحيح (يجب أن يكون: ذكر، أنثى، male، أو female).';
+                $warnings[] = 'قيمة الجنس غير معروفة — سيُحاول التحويل أو يُتجاهل.';
             }
         }
 
-        // 6. Blood Type validation
+        // Blood type (soft)
         if (! empty($row->bloodType)) {
             $normalizedBlood = strtoupper(trim($row->bloodType));
             $allowedBloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
             if (! in_array($normalizedBlood, $allowedBloodTypes)) {
-                $errors[] = 'فصيلة الدم غير صحيحة (يجب أن تكون مثل: A+، O-، AB+، إلخ).';
+                $warnings[] = 'فصيلة الدم غير معروفة — ستُخزَّن كما هي.';
             }
         }
 
-        // 7. National ID validation
+        // National ID — not 14 digits means non-Egyptian; stored in extra_data automatically
         if (! empty($row->nationalId)) {
-            $cleanNationalId = preg_replace('/[^0-9]/', '', $row->nationalId);
-            if (strlen($cleanNationalId) !== 14) {
-                $errors[] = 'الرقم القومي غير صحيح (يجب أن يكون 14 رقماً).';
+            $cleanId = preg_replace('/[^0-9]/', '', $row->nationalId);
+            if (strlen($cleanId) !== 14) {
+                $warnings[] = 'الرقم القومي لا يطابق الصيغة المصرية (14 رقم) — سيُخزَّن في البيانات الإضافية.';
             }
         }
 
-        return $errors;
+        return $warnings;
     }
 }

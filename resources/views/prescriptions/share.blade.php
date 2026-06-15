@@ -88,7 +88,8 @@
                 </div>
                 <div class="text-center sm:text-left">
                     <h2 class="text-lg font-extrabold text-blue-900">دكتور / {{ $appointment->doctor->name }}</h2>
-                    <p class="text-xs text-slate-500 font-semibold mt-0.5"> تخصص /{{ $appointment->doctor->specialty }}
+                    <p class="text-xs text-slate-500 font-semibold mt-0.5">
+                        تخصص / {{ $appointment->doctor->specialtyType()?->label() ?? $appointment->doctor->specialty }}
                     </p>
                     <p class="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-2 border border-blue-100 font-bold font-mono"
                         dir="ltr">Reg ID: #DOC-{{ $appointment->doctor->id }}</p>

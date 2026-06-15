@@ -13,6 +13,7 @@ use App\Models\Patient;
 use App\Models\PatientImport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -100,9 +101,15 @@ class PatientImportController extends Controller
             Storage::delete($storedPath);
             $importRecord->delete();
 
+            Log::error('PatientImport: failed to read uploaded file', [
+                'doctor_id' => auth()->id(),
+                'filename' => $originalFilename,
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'فشل قراءة الملف المرفوع: '.$e->getMessage(),
+                'message' => 'فشل قراءة الملف المرفوع. تأكد من أن الملف غير تالف وأنه بصيغة Excel أو CSV صحيحة.',
             ], 422);
         }
     }
@@ -145,9 +152,25 @@ class PatientImportController extends Controller
                 'column_mapping' => $request->mapping,
             ]);
 
-            // Format rows for preview display
-            $formattedValid = array_map(fn ($row) => $row->rawData, $previewResult->validRows);
-            $formattedDuplicate = array_map(fn ($row) => $row->rawData, $previewResult->duplicateRows);
+            // Format rows for preview display — View expects standard field names
+            $formattedValid = array_map(fn ($row) => [
+                'rowNumber' => $row->rowNumber,
+                'name' => $row->name,
+                'phone' => $row->phone,
+                'age' => $row->age,
+                'birthDate' => $row->birthDate,
+                'nationalId' => $row->nationalId,
+                'rawData' => $row->rawData,
+            ], $previewResult->validRows);
+            $formattedDuplicate = array_map(fn ($row) => [
+                'rowNumber' => $row->rowNumber,
+                'name' => $row->name,
+                'phone' => $row->phone,
+                'age' => $row->age,
+                'birthDate' => $row->birthDate,
+                'nationalId' => $row->nationalId,
+                'rawData' => $row->rawData,
+            ], $previewResult->duplicateRows);
 
             return response()->json([
                 'success' => true,
@@ -193,7 +216,7 @@ class PatientImportController extends Controller
             saveUnmappedToNotes: (bool) $request->input('save_unmapped_to_notes', true)
         );
 
-        $totalRows = count(SpreadsheetParser::parse(Storage::path($import->stored_filepath), $request->mapping));
+        $totalRows = SpreadsheetParser::getRowCount(Storage::path($import->stored_filepath));
         $import->update([
             'total_rows' => $totalRows,
             'column_mapping' => $request->mapping,

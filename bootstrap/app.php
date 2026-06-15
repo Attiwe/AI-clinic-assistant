@@ -5,6 +5,7 @@ use App\Exceptions\WhatsAppApiException;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\EnsureBranchBelongsToDoctor;
 use App\Http\Middleware\EnsureDoctorApproved;
+use App\Http\Middleware\EnsureFeatureAccess;
 use App\Http\Middleware\EnsurePharmacyEnabled;
 use App\Http\Middleware\PharmacyMiddleware;
 use App\Http\Middleware\SubscriptionCheck;
@@ -38,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'pharmacy' => PharmacyMiddleware::class,
             'pharmacy_enabled' => EnsurePharmacyEnabled::class,
             'branch' => EnsureBranchBelongsToDoctor::class,
+            'feature' => EnsureFeatureAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

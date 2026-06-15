@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\Doctor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -77,4 +78,77 @@ it('hides pharmacy links and stats when pharmacy feature is disabled', function 
     $response->assertDontSee('مبيعات العيادة');
     $response->assertDontSee('مبيعات اليوم');
     $response->assertDontSee('أدوية منخفضة المخزون');
+});
+
+it('allows active trial doctor to access all features', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'trial',
+        'subscription_ends_at' => now()->addDays(5),
+        'pharmacy_enabled' => false,
+    ]);
+
+    expect($doctor->hasFeature('pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('sales'))->toBeTrue()
+        ->and($doctor->hasFeature('external_pharmacy_connection'))->toBeTrue()
+        ->and($doctor->hasFeature('ai'))->toBeTrue();
+});
+
+it('prevents basic plan doctor from creating more than 2 branches', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'basic',
+    ]);
+
+    // Create 2 branches explicitly
+    Branch::factory()->count(2)->create(['doctor_id' => $doctor->id]);
+
+    expect($doctor->branches()->count())->toBe(2);
+
+    $this->actingAs($doctor);
+
+    // Try to create a third branch via POST
+    $response = $this->post(route('branches.store'), [
+        'name' => 'الفرع الثالث',
+        'is_active' => true,
+    ]);
+
+    $response->assertRedirect(route('branches.index'));
+    $response->assertSessionHas('error');
+    expect($doctor->branches()->count())->toBe(2);
+});
+
+it('restricts basic plan doctor from accessing pharmacy connection, clinic pharmacy, or sales', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'basic',
+    ]);
+
+    $this->actingAs($doctor);
+
+    // Assert hasFeature returns false
+    expect($doctor->hasFeature('pharmacy'))->toBeFalse()
+        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeFalse()
+        ->and($doctor->hasFeature('sales'))->toBeFalse();
+
+    // Assert middleware blocks access
+    $this->get(route('settings.pharmacies.index'))->assertForbidden();
+    $this->get(route('clinic-medicines.index'))->assertForbidden();
+    $this->get(route('clinic-sales.index'))->assertForbidden();
+});
+
+it('allows pro plan doctor to access all features and have unlimited branches', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'pro',
+        'subscription_ends_at' => now()->addMonth(),
+        'pharmacy_enabled' => true,
+    ]);
+
+    expect($doctor->hasFeature('pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('sales'))->toBeTrue()
+        ->and($doctor->hasFeature('external_pharmacy_connection'))->toBeTrue()
+        ->and($doctor->maxBranches())->toBeNull();
+
+    // Can create unlimited branches
+    Branch::factory()->count(5)->create(['doctor_id' => $doctor->id]);
+    expect($doctor->branches()->count())->toBe(5); // 5 created via factory
 });

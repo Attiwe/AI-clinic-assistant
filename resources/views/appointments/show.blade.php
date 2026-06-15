@@ -1049,6 +1049,9 @@
             const shareBtn = document.getElementById('share-whatsapp-btn');
             if (!shareBtn) return;
 
+            // Open a blank window immediately (synchronously, within user gesture) to bypass popup blockers
+            const waWindow = window.open('', '_blank');
+
             const originalHtml = shareBtn.innerHTML;
             shareBtn.disabled = true;
             shareBtn.innerHTML = `
@@ -1072,13 +1075,19 @@
                 });
 
                 // Bypass navigator.share to directly send to WhatsApp contact (even if unsaved)
-                await triggerWhatsAppFallback(canvas);
+                await triggerWhatsAppFallback(canvas, waWindow);
             } catch (error) {
                 console.error("Error generating image for share:", error);
                 // Fallback: open WhatsApp with text only if image fails
                 if (confirm("حدث خطأ أثناء إعداد الصورة. هل تريد إرسال النص فقط عبر الواتساب؟")) {
                     const waUrl = "https://wa.me/{{ $phone }}?text={{ $encodedWhatsappText }}";
-                    window.open(waUrl, '_blank');
+                    if (waWindow) {
+                        waWindow.location.href = waUrl;
+                    } else {
+                        window.open(waUrl, '_blank');
+                    }
+                } else {
+                    if (waWindow) waWindow.close();
                 }
             } finally {
                 shareBtn.disabled = false;
@@ -1086,7 +1095,7 @@
             }
         }
 
-        async function triggerWhatsAppFallback(canvas) {
+        async function triggerWhatsAppFallback(canvas, waWindow) {
             // 1. Try to copy the image to clipboard for easy pasting (Ctrl+V)
             let copiedToClipboard = false;
             try {
@@ -1110,14 +1119,22 @@
             link.click();
 
             // 3. Open WhatsApp Web/App with the patient's number and prefilled text
-            if (copiedToClipboard) {
-                alert("تم تحميل صورة الروشتة الملونة ونسخها إلى الحافظة بنجاح! سيتم فتح محادثة الواتساب للمريض مباشرة. يمكنك لصق الصورة مباشرة (Ctrl+V) أو إرفاق الملف المحمل.");
+            const waUrl = "https://wa.me/{{ $phone }}?text={{ $encodedWhatsappText }}";
+            
+            if (waWindow) {
+                waWindow.location.href = waUrl;
             } else {
-                alert("تم تحميل صورة الروشتة الملونة بنجاح على جهازك! سيتم فتح محادثة الواتساب للمريض مباشرة، يرجى إرفاق الصورة المحملة.");
+                window.open(waUrl, '_blank');
             }
 
-            const waUrl = "https://wa.me/{{ $phone }}?text={{ $encodedWhatsappText }}";
-            window.open(waUrl, '_blank');
+            // Show alert AFTER triggering the navigation, so it doesn't block the redirect or window opening
+            setTimeout(() => {
+                if (copiedToClipboard) {
+                    alert("تم تحميل صورة الروشتة الملونة ونسخها إلى الحافظة بنجاح! سيتم فتح محادثة الواتساب للمريض مباشرة. يمكنك لصق الصورة مباشرة (Ctrl+V) أو إرفاق الملف المحمل.");
+                } else {
+                    alert("تم تحميل صورة الروشتة الملونة بنجاح على جهازك! سيتم فتح محادثة الواتساب للمريض مباشرة، يرجى إرفاق الصورة المحملة.");
+                }
+            }, 500);
         }
 
     </script>

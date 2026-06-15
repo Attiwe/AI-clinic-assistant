@@ -34,6 +34,17 @@ endif;
 unset($__errorArgs, $__bag); ?>
                     </div>
                     <div>
+                        <label class="form-label">التخصص الطبي للحساب</label>
+                        <div class="form-input bg-gray-50 border-gray-200 text-gray-500 flex items-center gap-2 select-none h-[42px] cursor-not-allowed">
+                            <?php if($user->specialtyType()): ?>
+                                <span><?php echo e($user->specialtyType()->icon()); ?></span>
+                                <span class="font-semibold"><?php echo e($user->specialtyType()->label()); ?></span>
+                            <?php else: ?>
+                                <span class="font-semibold"><?php echo e($user->specialty ?? '-'); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div>
                         <label for="phone" class="form-label">رقم هاتف العيادة</label>
                         <input type="text" id="phone" name="phone" value="<?php echo e(old('phone', $user->phone)); ?>" required
                             class="form-input text-right" dir="ltr">

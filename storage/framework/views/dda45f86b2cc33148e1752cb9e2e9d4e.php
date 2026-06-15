@@ -323,6 +323,25 @@
                 </div>
             </div>
 
+            
+            <?php if(!empty($patient->extra_data)): ?>
+                <div class="card border-indigo-100 bg-gradient-to-br from-indigo-50/40 to-white">
+                    <h3 class="font-bold text-indigo-900 border-b border-indigo-100 pb-2 mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">📊</span>
+                        بيانات إضافية مستوردة من الملف
+                    </h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <?php $__currentLoopData = $patient->extra_data; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $field => $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <?php if($value !== null && $value !== ''): ?>
+                                <div class="flex items-start justify-between gap-3 py-1.5 border-b border-indigo-50/80 last:border-0">
+                                    <span class="text-xs text-indigo-500 font-bold shrink-0 min-w-[80px]"><?php echo e($field); ?></span>
+                                    <span class="text-xs text-gray-800 font-medium text-left break-all"><?php echo e(is_array($value) ? implode(', ', $value) : $value); ?></span>
+                                </div>
+                            <?php endif; ?>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <!-- Medications History -->
             <div class="card">

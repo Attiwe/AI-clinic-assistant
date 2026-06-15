@@ -28,6 +28,13 @@
             <p>يسعدنا إبلاغك بأنه تمت الموافقة على طلب تسجيل حسابك في <strong>مساعد العيادة الذكي</strong>.</p>
             <p>يمكنك الآن تسجيل الدخول والبدء في استخدام النظام لإدارة عيادتك بكفاءة.</p>
 
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0; direction: rtl; text-align: right;">
+                <h3 style="margin-top: 0; color: #0f172a; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">بيانات حسابك للدخول:</h3>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>البريد الإلكتروني:</strong> <span style="font-family: monospace; color: #0f172a;"><?php echo e($doctor->email); ?></span></p>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>اسم العيادة:</strong> <span style="color: #0f172a;"><?php echo e($doctor->clinic_name); ?></span></p>
+                <p style="margin: 8px 0; font-size: 14px; color: #475569;"><strong>التخصص:</strong> <span style="color: #0f172a;"><?php echo e($doctor->specialtyType()?->label() ?? $doctor->specialty); ?></span></p>
+            </div>
+
             <div style="text-align: center;">
                 <a href="<?php echo e($loginUrl); ?>" class="cta">تسجيل الدخول الآن</a>
             </div>

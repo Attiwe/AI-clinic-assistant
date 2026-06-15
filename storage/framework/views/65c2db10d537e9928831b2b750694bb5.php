@@ -120,6 +120,13 @@
                                 </select>
                             </div>
                             <div>
+                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">دورة الفاتورة (Billing Cycle)</label>
+                                <select name="billing_cycle" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                    <option value="monthly" <?php echo e(($doctor->billing_cycle ?? 'monthly') === 'monthly' ? 'selected' : ''); ?>>شهري (Monthly)</option>
+                                    <option value="quarterly" <?php echo e(($doctor->billing_cycle ?? 'monthly') === 'quarterly' ? 'selected' : ''); ?>>ربع سنوي - 3 أشهر (Quarterly)</option>
+                                </select>
+                            </div>
+                            <div>
                                 <label class="block text-[10px] font-extrabold text-slate-400 mb-1">تاريخ نهاية الاشتراك</label>
                                 <input type="date" name="subscription_ends_at" value="<?php echo e($doctor->subscription_ends_at?->format('Y-m-d')); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
