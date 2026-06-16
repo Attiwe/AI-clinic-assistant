@@ -6,6 +6,7 @@ use App\Support\CurrentBranch;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,5 +25,10 @@ class AppServiceProvider extends ServiceProvider
     {
         App::setLocale('ar');
         Carbon::setLocale('ar');
+
+
+         if (app()->environment('production')) {
+          URL::forceScheme('https');
+    }
     }
 }
