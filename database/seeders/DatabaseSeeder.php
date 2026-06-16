@@ -102,7 +102,7 @@ class DatabaseSeeder extends Seeder
                     'scheduled_at' => now()->addDays(rand(1, 5)),
                     'status' => 'pending',
                     'risk_level' => 'normal',
-                ]);
+                  ]);
             }
 
             if (fake()->boolean(50)) {
