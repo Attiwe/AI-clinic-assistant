@@ -101,7 +101,7 @@ class DatabaseSeeder extends Seeder
                     'doctor_id' => $doctor->id,
                     'scheduled_at' => now()->addDays(rand(1, 5)),
                     'status' => 'pending',
-                    'risk_level' => 'normal',
+                 'risk_level' => 'normal',
                   ]);
             }
 
