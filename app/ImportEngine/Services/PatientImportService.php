@@ -23,6 +23,10 @@ class PatientImportService
     {
         $filePath = Storage::path($config->filePath);
 
+        if (! file_exists($filePath)) {
+            throw new \RuntimeException('الملف المرفوع لم يعد متاحاً على الخادم. يرجى إعادة رفع الملف.');
+        }
+
         $totalRows = SpreadsheetParser::getRowCount($filePath);
         $rows = SpreadsheetParser::parse($filePath, $config->columnMapping, $limit);
 
@@ -83,6 +87,11 @@ class PatientImportService
 
         try {
             $filePath = Storage::path($config->filePath);
+
+            if (! file_exists($filePath)) {
+                throw new \RuntimeException('الملف المرفوع لم يعد متاحاً على الخادم. يرجى إعادة رفع الملف.');
+            }
+
             $rows = SpreadsheetParser::parse($filePath, $config->columnMapping);
 
             $importedCount = 0;
@@ -167,6 +176,9 @@ class PatientImportService
                 'summary' => $resultDto->toSummary(),
                 'completed_at' => now(),
             ]);
+
+            // Cleanup: delete the uploaded file after successful processing
+            Storage::delete($config->filePath);
 
             return $resultDto;
 

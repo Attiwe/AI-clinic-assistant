@@ -219,7 +219,7 @@ class PatientController extends Controller
         } catch (\Throwable $e) {
             Log::error('Failed to send AI summary via WhatsApp', ['error' => $e->getMessage()]);
 
-            return back()->with('error', 'فشل إرسال الملخص عبر واتساب.');
+            return back()->with('error', 'فشل إرسال الملخص عبر واتساب. يرجى تفعيل WhatsApp Business.');
         }
 
         return back()->with('success', 'تم إرسال الملخص الذكي عبر واتساب بنجاح.');

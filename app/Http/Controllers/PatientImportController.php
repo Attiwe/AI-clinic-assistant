@@ -85,6 +85,17 @@ class PatientImportController extends Controller
 
         try {
             $absolutePath = Storage::path($storedPath);
+
+            // Railway safety: verify file exists on disk after storage
+            if (! file_exists($absolutePath)) {
+                $importRecord->delete();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'فشل تخزين الملف المرفوع. يرجى المحاولة مرة أخرى.',
+                ], 422);
+            }
+
             $headers = SpreadsheetParser::getHeaders($absolutePath);
 
             // Detect columns automatically
@@ -144,6 +155,15 @@ class PatientImportController extends Controller
         );
 
         try {
+            // Railway safety: verify file still exists on disk
+            $absolutePath = Storage::path($import->stored_filepath);
+            if (! file_exists($absolutePath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'الملف المرفوع لم يعد متاحاً. يرجى إعادة رفع الملف من جديد.',
+                ], 422);
+            }
+
             $previewResult = $this->importService->preview($config, 50);
 
             // Update total rows in audit trail
@@ -216,7 +236,18 @@ class PatientImportController extends Controller
             saveUnmappedToNotes: (bool) $request->input('save_unmapped_to_notes', true)
         );
 
-        $totalRows = SpreadsheetParser::getRowCount(Storage::path($import->stored_filepath));
+        // Railway safety: verify file still exists on disk
+        $absolutePath = Storage::path($import->stored_filepath);
+        if (! file_exists($absolutePath)) {
+            $import->update(['status' => 'failed']);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'الملف المرفوع لم يعد متاحاً. يرجى إعادة رفع الملف من جديد.',
+            ], 422);
+        }
+
+        $totalRows = SpreadsheetParser::getRowCount($absolutePath);
         $import->update([
             'total_rows' => $totalRows,
             'column_mapping' => $request->mapping,
@@ -226,6 +257,9 @@ class PatientImportController extends Controller
         if ($totalRows <= 100) {
             try {
                 $result = $this->importService->import($config);
+
+                // Cleanup: delete the uploaded file after successful processing
+                Storage::delete($import->stored_filepath);
 
                 return response()->json([
                     'success' => true,
