@@ -14,7 +14,7 @@ cmds = [
     "php artisan route:cache",
     "php artisan view:cache",
     "php artisan migrate --force --no-interaction",
-    "php artisan storage:link --force"
+     "php artisan storage:link --force"
 ]
 
 [start]
