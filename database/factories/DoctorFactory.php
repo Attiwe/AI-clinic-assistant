@@ -39,6 +39,7 @@ class DoctorFactory extends Factory
             'pharmacy_enabled' => true,
             'pharmacy_requested' => false,
             'approval_status' => ApprovalStatus::Approved,
+            'appointment_duration_minutes' => 25,
             'approved_at' => now(),
             'remember_token' => Str::random(10),
         ];

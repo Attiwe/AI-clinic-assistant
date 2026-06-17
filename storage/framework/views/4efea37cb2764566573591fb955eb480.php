@@ -87,6 +87,20 @@ endif;
 unset($__errorArgs, $__bag); ?>
                     </div>
                     <div>
+                        <label for="appointment_duration_minutes" class="form-label">مدة جلسة التشخيص / الكشف (دقيقة)</label>
+                        <input type="number" id="appointment_duration_minutes" name="appointment_duration_minutes"
+                            value="<?php echo e(old('appointment_duration_minutes', $user->appointment_duration_minutes ?? 25)); ?>" min="5"
+                            max="120" required class="form-input text-right" placeholder="مثال: 25">
+                        <?php $__errorArgs = ['appointment_duration_minutes'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="form-error"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                    </div>
+                    <div>
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address"
                             value="<?php echo e(old('clinic_address', $user->clinic_address)); ?>" class="form-input">

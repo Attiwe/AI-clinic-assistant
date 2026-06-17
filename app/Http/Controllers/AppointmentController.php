@@ -289,7 +289,7 @@ class AppointmentController extends Controller
                 'is_available' => ! $hasConflict && ! $isPastTime,
             ];
 
-            $current->addMinutes(25);
+            $current->addMinutes($doctor->appointmentDurationMinutes());
         }
 
         return response()->json([

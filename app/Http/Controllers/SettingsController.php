@@ -23,6 +23,7 @@ class SettingsController extends Controller
             'whatsapp_access_token' => 'nullable|string',
             'working_hours' => 'nullable|array',
             'reminder_minutes_before' => 'required|integer|min:1|max:4320',
+            'appointment_duration_minutes' => 'required|integer|min:5|max:120',
         ]);
 
         if ($request->input('whatsapp_access_token') === '********') {

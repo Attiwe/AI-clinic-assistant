@@ -237,6 +237,23 @@ it('returns available slots with 25-minute intervals', function () {
     expect((int) abs($secondSlot->diffInMinutes($firstSlot)))->toBe(25);
 });
 
+it('returns available slots with custom configured intervals', function () {
+    $this->doctor->update(['appointment_duration_minutes' => 15]);
+
+    $date = Carbon\Carbon::parse('next Saturday')->format('Y-m-d');
+
+    $response = $this->getJson(route('appointments.available-slots', ['date' => $date]))
+        ->assertSuccessful()
+        ->assertJsonFragment(['closed' => false]);
+
+    $slots = $response->json('slots');
+    expect($slots)->not->toBeEmpty();
+
+    $firstSlot = Carbon\Carbon::parse($slots[0]['time']);
+    $secondSlot = Carbon\Carbon::parse($slots[1]['time']);
+    expect((int) abs($secondSlot->diffInMinutes($firstSlot)))->toBe(15);
+});
+
 it('marks booked slots as unavailable in available-slots response', function () {
     $date = Carbon\Carbon::parse('next Saturday')->format('Y-m-d');
 

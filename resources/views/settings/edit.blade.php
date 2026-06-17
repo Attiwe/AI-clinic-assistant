@@ -50,6 +50,13 @@
                         @error('reminder_minutes_before')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div>
+                        <label for="appointment_duration_minutes" class="form-label">مدة جلسة التشخيص / الكشف (دقيقة)</label>
+                        <input type="number" id="appointment_duration_minutes" name="appointment_duration_minutes"
+                            value="{{ old('appointment_duration_minutes', $user->appointment_duration_minutes ?? 25) }}" min="5"
+                            max="120" required class="form-input text-right" placeholder="مثال: 25">
+                        @error('appointment_duration_minutes')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address"
                             value="{{ old('clinic_address', $user->clinic_address) }}" class="form-input">
