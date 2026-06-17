@@ -367,7 +367,7 @@ Route::prefix('pharmacy')->name('pharmacy.')->group(function () {
         Route::post('/login', [\App\Http\Controllers\Pharmacy\AuthController::class, 'login'])->name('login.post');
     });
 
-    // Protected Pharmacy Routes
+       // Protected Pharmacy Routes
     Route::middleware('pharmacy')->group(function () {
         Route::get('/dashboard', [PharmacyController::class, 'index'])->name('dashboard');
         Route::post('/logout', [\App\Http\Controllers\Pharmacy\AuthController::class, 'logout'])->name('logout');
