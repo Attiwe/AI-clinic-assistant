@@ -46,6 +46,7 @@ class Doctor extends Authenticatable
         'pharmacy_enabled',
         'pharmacy_requested',
         'billing_cycle',
+        'appointment_duration_minutes',
     ];
 
     protected $hidden = [
@@ -75,6 +76,7 @@ class Doctor extends Authenticatable
             'default_pharmacy_ids' => 'array',
             'pharmacy_enabled' => 'boolean',
             'pharmacy_requested' => 'boolean',
+            'appointment_duration_minutes' => 'integer',
         ];
     }
 
@@ -272,6 +274,14 @@ class Doctor extends Authenticatable
     public function scopePending($query)
     {
         return $query->where('approval_status', ApprovalStatus::Pending);
+    }
+
+    /**
+     * Get the doctor's appointment duration in minutes.
+     */
+    public function appointmentDurationMinutes(): int
+    {
+        return $this->appointment_duration_minutes ?? 25;
     }
 
     // ──────────────────────────────────────────
