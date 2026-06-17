@@ -17,60 +17,100 @@ class PatientImportService
     ) {}
 
     /**
+     * Get a local copy of a stored file, downloading it if necessary (e.g. from S3).
+     *
+     * @return array{0: string, 1: bool} Array of [localFilePath, isTemporary]
+     */
+    public function getLocalCopy(string $storedPath): array
+    {
+        // 1. Try to get local path directly if using local driver
+        try {
+            $path = Storage::path($storedPath);
+            if (file_exists($path)) {
+                return [$path, false];
+            }
+        } catch (\RuntimeException $e) {
+            // Driver doesn't support local path (like S3)
+        }
+
+        // 2. Download from storage to a temp file
+        if (! Storage::exists($storedPath)) {
+            throw new \RuntimeException('الملف المرفوع لم يعد متاحاً على الخادم. يرجى إعادة رفع الملف.');
+        }
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'import_');
+        $stream = Storage::readStream($storedPath);
+        if ($stream === false) {
+            throw new \RuntimeException('فشل قراءة الملف من التخزين.');
+        }
+
+        $localStream = fopen($tempPath, 'wb');
+        stream_copy_to_stream($stream, $localStream);
+        fclose($localStream);
+        if (is_resource($stream)) {
+            fclose($stream);
+        }
+
+        return [$tempPath, true];
+    }
+
+    /**
      * Parse and validate spreadsheet rows for preview.
      */
     public function preview(ImportConfigDTO $config, int $limit = 50): ImportResultDTO
     {
-        $filePath = Storage::path($config->filePath);
+        [$filePath, $isTemp] = $this->getLocalCopy($config->filePath);
 
-        if (! file_exists($filePath)) {
-            throw new \RuntimeException('الملف المرفوع لم يعد متاحاً على الخادم. يرجى إعادة رفع الملف.');
-        }
+        try {
+            $totalRows = SpreadsheetParser::getRowCount($filePath);
+            $rows = SpreadsheetParser::parse($filePath, $config->columnMapping, $limit);
 
-        $totalRows = SpreadsheetParser::getRowCount($filePath);
-        $rows = SpreadsheetParser::parse($filePath, $config->columnMapping, $limit);
+            $validRows = [];
+            $duplicateRows = [];
+            $failedRows = [];
 
-        $validRows = [];
-        $duplicateRows = [];
-        $failedRows = [];
+            foreach ($rows as $row) {
+                $errors = ImportRowValidator::validate($row);
 
-        foreach ($rows as $row) {
-            $errors = ImportRowValidator::validate($row);
+                if (! empty($errors)) {
+                    $failedRows[] = [
+                        'row' => $row->rowNumber,
+                        'name' => $row->name,
+                        'phone' => $row->phone,
+                        'raw_data' => $row->rawData,
+                        'errors' => $errors,
+                    ];
 
-            if (! empty($errors)) {
-                $failedRows[] = [
-                    'row' => $row->rowNumber,
-                    'name' => $row->name,
-                    'phone' => $row->phone,
-                    'raw_data' => $row->rawData,
-                    'errors' => $errors,
-                ];
+                    continue;
+                }
 
-                continue;
+                // Check duplicate
+                $normalizedPhone = $config->normalizePhones ? PatientImporter::normalizePhone($row->phone) : $row->phone;
+                $nationalId = ! empty($row->nationalId) ? preg_replace('/[^0-9]/', '', $row->nationalId) : null;
+                $isDuplicate = PatientImporter::findDuplicate($config->doctorId, $normalizedPhone, $nationalId) !== null;
+
+                if ($isDuplicate) {
+                    $duplicateRows[] = $row;
+                } else {
+                    $validRows[] = $row;
+                }
             }
 
-            // Check duplicate
-            $normalizedPhone = $config->normalizePhones ? PatientImporter::normalizePhone($row->phone) : $row->phone;
-            $nationalId = ! empty($row->nationalId) ? preg_replace('/[^0-9]/', '', $row->nationalId) : null;
-            $isDuplicate = PatientImporter::findDuplicate($config->doctorId, $normalizedPhone, $nationalId) !== null;
-
-            if ($isDuplicate) {
-                $duplicateRows[] = $row;
-            } else {
-                $validRows[] = $row;
+            return new ImportResultDTO(
+                totalRows: $totalRows,
+                importedCount: 0,
+                skippedCount: 0,
+                failedCount: count($failedRows),
+                duplicateCount: count($duplicateRows),
+                validRows: $validRows,
+                duplicateRows: $duplicateRows,
+                failedRows: $failedRows
+            );
+        } finally {
+            if ($isTemp && file_exists($filePath)) {
+                @unlink($filePath);
             }
         }
-
-        return new ImportResultDTO(
-            totalRows: $totalRows,
-            importedCount: 0,
-            skippedCount: 0,
-            failedCount: count($failedRows),
-            duplicateCount: count($duplicateRows),
-            validRows: $validRows,
-            duplicateRows: $duplicateRows,
-            failedRows: $failedRows
-        );
     }
 
     /**
@@ -85,13 +125,9 @@ class PatientImportService
             'started_at' => now(),
         ]);
 
+        [$filePath, $isTemp] = $this->getLocalCopy($config->filePath);
+
         try {
-            $filePath = Storage::path($config->filePath);
-
-            if (! file_exists($filePath)) {
-                throw new \RuntimeException('الملف المرفوع لم يعد متاحاً على الخادم. يرجى إعادة رفع الملف.');
-            }
-
             $rows = SpreadsheetParser::parse($filePath, $config->columnMapping);
 
             $importedCount = 0;
@@ -190,6 +226,10 @@ class PatientImportService
             ]);
 
             throw $e;
+        } finally {
+            if ($isTemp && file_exists($filePath)) {
+                @unlink($filePath);
+            }
         }
     }
 }

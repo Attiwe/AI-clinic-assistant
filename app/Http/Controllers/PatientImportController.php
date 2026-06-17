@@ -83,11 +83,11 @@ class PatientImportController extends Controller
             'status' => 'pending',
         ]);
 
+        $absolutePath = null;
+        $isTemp = false;
         try {
-            $absolutePath = Storage::path($storedPath);
-
             // Railway safety: verify file exists on disk after storage
-            if (! file_exists($absolutePath)) {
+            if (! Storage::exists($storedPath)) {
                 $importRecord->delete();
 
                 return response()->json([
@@ -95,6 +95,8 @@ class PatientImportController extends Controller
                     'message' => 'فشل تخزين الملف المرفوع. يرجى المحاولة مرة أخرى.',
                 ], 422);
             }
+
+            [$absolutePath, $isTemp] = $this->importService->getLocalCopy($storedPath);
 
             $headers = SpreadsheetParser::getHeaders($absolutePath);
 
@@ -122,6 +124,10 @@ class PatientImportController extends Controller
                 'success' => false,
                 'message' => 'فشل قراءة الملف المرفوع. تأكد من أن الملف غير تالف وأنه بصيغة Excel أو CSV صحيحة.',
             ], 422);
+        } finally {
+            if ($isTemp && $absolutePath && file_exists($absolutePath)) {
+                @unlink($absolutePath);
+            }
         }
     }
 
@@ -156,8 +162,7 @@ class PatientImportController extends Controller
 
         try {
             // Railway safety: verify file still exists on disk
-            $absolutePath = Storage::path($import->stored_filepath);
-            if (! file_exists($absolutePath)) {
+            if (! Storage::exists($import->stored_filepath)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'الملف المرفوع لم يعد متاحاً. يرجى إعادة رفع الملف من جديد.',
@@ -237,8 +242,7 @@ class PatientImportController extends Controller
         );
 
         // Railway safety: verify file still exists on disk
-        $absolutePath = Storage::path($import->stored_filepath);
-        if (! file_exists($absolutePath)) {
+        if (! Storage::exists($import->stored_filepath)) {
             $import->update(['status' => 'failed']);
 
             return response()->json([
@@ -247,7 +251,17 @@ class PatientImportController extends Controller
             ], 422);
         }
 
-        $totalRows = SpreadsheetParser::getRowCount($absolutePath);
+        $absolutePath = null;
+        $isTemp = false;
+        try {
+            [$absolutePath, $isTemp] = $this->importService->getLocalCopy($import->stored_filepath);
+            $totalRows = SpreadsheetParser::getRowCount($absolutePath);
+        } finally {
+            if ($isTemp && $absolutePath && file_exists($absolutePath)) {
+                @unlink($absolutePath);
+            }
+        }
+
         $import->update([
             'total_rows' => $totalRows,
             'column_mapping' => $request->mapping,
