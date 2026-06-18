@@ -16,7 +16,59 @@
             <?php echo csrf_field(); ?>
             <?php echo method_field('PUT'); ?>
 
+            <!-- Section: Booking Link -->
+            <?php if($user->booking_slug): ?>
+            <?php
+                $bookingUrl = url('/book/' . $user->booking_slug);
+                $waText = urlencode("احجز موعدك مع " . $user->name . " عبر الرابط:\n" . $bookingUrl);
+            ?>
+            <div class="bg-gradient-to-l from-blue-50/60 via-indigo-50/20 to-white border border-blue-100 rounded-2xl p-5">
+                <h3 class="text-base font-bold text-blue-800 mb-1 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                    </svg>
+                    رابط الحجز الإلكتروني الخاص بك
+                </h3>
+                <p class="text-xs text-blue-500 font-semibold mb-4">ابعت الرابط ده للمريض عشان يحجز موعده بنفسه — بدون تدخل منك</p>
+
+                <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <div class="flex items-center gap-2 flex-1 bg-white border border-blue-200 rounded-xl px-4 py-3">
+                        <span class="text-sm text-slate-700 font-mono truncate flex-1 select-all" id="settings-booking-url" dir="ltr"><?php echo e($bookingUrl); ?></span>
+                        <button type="button" onclick="copySettingsUrl()" title="نسخ الرابط"
+                                class="shrink-0 p-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 transition-all hover:scale-110 cursor-pointer">
+                            <svg id="settings-copy-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <svg id="settings-check-icon" class="w-4 h-4 hidden text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <a href="<?php echo e($bookingUrl); ?>" target="_blank"
+                           class="flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-all hover:scale-[1.02] shadow-sm whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                            معاينة
+                        </a>
+                        <a href="https://wa.me/?text=<?php echo e($waText); ?>" target="_blank"
+                           class="flex items-center gap-2 px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl text-sm font-bold transition-all hover:scale-[1.02] shadow-sm whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                            إرسال عبر واتساب
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
+
             <!-- Section: Clinic Info -->
+
             <div>
                 <h3 class="text-lg font-bold text-gray-900 border-b pb-2 mb-4">المعلومات الأساسية للعيادة</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -203,6 +255,21 @@ unset($__errorArgs, $__bag); ?>
             </div>
         </form>
     </div>
+
+    <script>
+        function copySettingsUrl() {
+            const url = document.getElementById('settings-booking-url')?.textContent?.trim();
+            if (!url) return;
+            navigator.clipboard.writeText(url).then(() => {
+                document.getElementById('settings-copy-icon').classList.add('hidden');
+                document.getElementById('settings-check-icon').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('settings-copy-icon').classList.remove('hidden');
+                    document.getElementById('settings-check-icon').classList.add('hidden');
+                }, 2000);
+            });
+        }
+    </script>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>

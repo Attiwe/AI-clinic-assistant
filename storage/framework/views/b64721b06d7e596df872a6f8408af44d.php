@@ -98,43 +98,59 @@
                     <?php endif; ?>
 
                     <?php if(auth()->user()->hasFeature('external_pharmacy_connection') || auth()->user()->hasFeature('clinic_pharmacy') || auth()->user()->hasFeature('sales')): ?>
-                        <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-emerald-600/90 uppercase tracking-wider">صيدلية العيادة</div>
-                    <?php endif; ?>
+                        <div x-data="{ open: <?php echo json_encode(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*'), 15, 512) ?> ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }" class="space-y-1">
+                            
+                            <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)"
+                                type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-emerald-600/90 hover:text-emerald-700 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>صيدلية العيادة</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200"
+                                     :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
 
-                    <?php if(auth()->user()->hasFeature('external_pharmacy_connection')): ?>
-                        <a href="<?php echo e(route('settings.pharmacies.index')); ?>"
-                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('settings.pharmacies.*') ? 'active' : ''); ?>"
-                            id="nav-pharmacies">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                            </svg>
-                            <span>الصيدليات المرتبطة</span>
-                        </a>
-                    <?php endif; ?>
+                            
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <?php if(auth()->user()->hasFeature('external_pharmacy_connection')): ?>
+                                    <a href="<?php echo e(route('settings.pharmacies.index')); ?>"
+                                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('settings.pharmacies.*') ? 'active' : ''); ?>"
+                                        id="nav-pharmacies">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                        </svg>
+                                        <span>الصيدليات المرتبطة</span>
+                                    </a>
+                                <?php endif; ?>
 
-                    <?php if(auth()->user()->hasFeature('clinic_pharmacy')): ?>
-                        <a href="<?php echo e(route('clinic-medicines.index')); ?>"
-                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-medicines.*') ? 'active' : ''); ?>"
-                            id="nav-clinic-medicines">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                            </svg>
-                            <span>أدوية العيادة</span>
-                        </a>
-                    <?php endif; ?>
+                                <?php if(auth()->user()->hasFeature('clinic_pharmacy')): ?>
+                                    <a href="<?php echo e(route('clinic-medicines.index')); ?>"
+                                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-medicines.*') ? 'active' : ''); ?>"
+                                        id="nav-clinic-medicines">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                        </svg>
+                                        <span>أدوية العيادة</span>
+                                    </a>
+                                <?php endif; ?>
 
-                    <?php if(auth()->user()->hasFeature('sales')): ?>
-                        <a href="<?php echo e(route('clinic-sales.index')); ?>"
-                            class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-sales.*') ? 'active' : ''); ?>"
-                            id="nav-clinic-sales">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                            <span>مبيعات العيادة</span>
-                        </a>
+                                <?php if(auth()->user()->hasFeature('sales')): ?>
+                                    <a href="<?php echo e(route('clinic-sales.index')); ?>"
+                                        class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-sales.*') ? 'active' : ''); ?>"
+                                        id="nav-clinic-sales">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        <span>مبيعات العيادة</span>
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     <?php endif; ?>
                     <a href="<?php echo e(route('branches.index')); ?>"
                         class="sidebar-link <?php echo e(request()->routeIs('branches.*') ? 'active' : ''); ?>" id="nav-branches">
@@ -146,35 +162,51 @@
                     </a>
 
                     
-                    <div class="px-4 pt-3 pb-1.5 text-[11px] font-bold text-violet-600/90 uppercase tracking-wider">الحسابات</div>
+                    <div x-data="{ open: <?php echo json_encode(request()->routeIs('accounting.*') || request()->routeIs('expenses.*') || request()->routeIs('cash-register.*'), 15, 512) ?> ? true : (localStorage.getItem('sidebar_accounting_open') === 'true') }" class="space-y-1">
+                        
+                        <button @click="open = !open; localStorage.setItem('sidebar_accounting_open', open)"
+                            type="button"
+                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-violet-600/90 hover:text-violet-750 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                            <span class="flex items-center gap-1">
+                                <span>الحسابات</span>
+                            </span>
+                            <svg class="w-3 h-3 transition-transform duration-200"
+                                 :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
 
-                    <a href="<?php echo e(route('accounting.dashboard')); ?>"
-                        class="sidebar-link <?php echo e(request()->routeIs('accounting.*') ? 'active' : ''); ?>"
-                        id="nav-accounting">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>لوحة الحسابات</span>
-                    </a>
-                    <a href="<?php echo e(route('expenses.index')); ?>"
-                        class="sidebar-link <?php echo e(request()->routeIs('expenses.*') ? 'active' : ''); ?>"
-                        id="nav-expenses">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                        <span>المصروفات</span>
-                    </a>
-                    <a href="<?php echo e(route('cash-register.today')); ?>"
-                        class="sidebar-link <?php echo e(request()->routeIs('cash-register.*') ? 'active' : ''); ?>"
-                        id="nav-cash-register">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                        <span>الخزينة</span>
-                    </a>
+                        
+                        <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                            <a href="<?php echo e(route('accounting.dashboard')); ?>"
+                                class="sidebar-link <?php echo e(request()->routeIs('accounting.*') ? 'active' : ''); ?>"
+                                id="nav-accounting">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>لوحة الحسابات</span>
+                            </a>
+                            <a href="<?php echo e(route('expenses.index')); ?>"
+                                class="sidebar-link <?php echo e(request()->routeIs('expenses.*') ? 'active' : ''); ?>"
+                                id="nav-expenses">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                <span>المصروفات</span>
+                            </a>
+                            <a href="<?php echo e(route('cash-register.today')); ?>"
+                                class="sidebar-link <?php echo e(request()->routeIs('cash-register.*') ? 'active' : ''); ?>"
+                                id="nav-cash-register">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                                <span>الخزينة</span>
+                            </a>
+                        </div>
+                    </div>
 
                     <a href="<?php echo e(route('settings.edit')); ?>"
                         class="sidebar-link <?php echo e(request()->routeIs('settings.edit') ? 'active' : ''); ?>"

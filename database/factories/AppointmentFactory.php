@@ -21,6 +21,7 @@ class AppointmentFactory extends Factory
             'status' => fake()->randomElement(['scheduled', 'completed', 'cancelled']),
             'type' => fake()->randomElement(['first_visit', 'follow_up', 'routine_check']),
             'chief_complaint' => fake()->optional(0.7)->word(),
+            'booking_source' => 'dashboard',
         ];
     }
 }

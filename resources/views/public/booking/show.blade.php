@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز موعد — {{ $doctor->clinic_name ?? $doctor->name }}</title>
+    <meta name="description" content="احجز موعدك الآن مع {{ $doctor->name }} — {{ $branch->name }}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #0d9488;
+            --primary-light: #f0fdfa;
+            --primary-dark: #115e59;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --danger-dark: #991b1b;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px 0 60px;
+            line-height: 1.6;
+        }
+
+        .booking-body {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* ── HEADER CARD ── */
+        .doctor-header-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .doctor-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .clinic-logo {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 12px;
+            display: block;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .clinic-logo-placeholder {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 32px;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-doctor-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .header-specialty {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-title svg {
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        /* ── BRANCH INFO ── */
+        .branch-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+        }
+        
+        .info-item:not(:last-child) {
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .info-item-icon {
+            color: var(--primary);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .info-item-icon svg { width: 20px; height: 20px; }
+        
+        .info-item-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .info-item-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+        .info-item-value { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+
+        .open-badge {
+            display: inline-flex; align-items: center;
+            padding: 2px 8px; border-radius: 6px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .open-badge.open { background: #d1fae5; color: #065f46; }
+        .open-badge.closed { background: #fee2e2; color: #991b1b; }
+
+        /* ── SLOT PICKER ── */
+        .days-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .days-tabs::-webkit-scrollbar { display: none; }
+
+        .day-tab {
+            flex-shrink: 0;
+            min-width: 85px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .day-tab:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .day-tab.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+        .day-tab .day-name { font-size: 0.85rem; font-weight: 800; }
+        .day-tab .day-date { font-size: 0.75rem; opacity: 0.9; }
+        .day-tab .day-slots-count {
+            font-size: 0.7rem;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 999px;
+            padding: 2px 8px;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+        .day-tab.active .day-slots-count {
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+        }
+
+        .slots-panel { display: none; }
+        .slots-panel.active { display: block; }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .slot-btn {
+            padding: 12px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            color: var(--text);
+        }
+        .slot-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .slot-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .no-slots-msg {
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg);
+        }
+
+        /* ── FORM ── */
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        label .required { color: var(--danger); margin-right: 2px; }
+        label .optional { color: var(--text-muted); font-weight: 500; font-size: 0.8rem; margin-right: 4px; }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        input[type=text], input[type=tel], select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: var(--surface);
+            transition: var(--transition);
+        }
+        
+        .input-wrapper input {
+            padding-right: 44px !important;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            color: var(--text-muted);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .input-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+        }
+        textarea { resize: vertical; min-height: 100px; padding-top: 12px; }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 6px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ── VISIT TYPE ── */
+        .visit-type-group { display: flex; gap: 12px; }
+        .visit-type-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .visit-type-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .visit-type-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 2px var(--primary) inset;
+        }
+
+        /* ── SUBMIT ── */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+        .btn-submit:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
+        }
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── SELECTED SLOT DISPLAY ── */
+        .selected-slot-display {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .selected-slot-display svg { color: var(--primary); flex-shrink: 0; }
+        .selected-slot-text { font-weight: 700; color: var(--primary-dark); font-size: 0.95rem; }
+
+        /* ── ALERT ── */
+        .alert-error {
+            background: var(--danger-light);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            color: var(--danger-dark);
+            font-size: 0.88rem;
+            margin-bottom: 20px;
+        }
+        .alert-error strong { font-weight: 800; display: block; margin-bottom: 4px; }
+        .alert-error ul { margin-right: 20px; margin-top: 4px; }
+
+        /* ── FOOTER ── */
+        .booking-footer {
+            text-align: center; padding: 40px 20px;
+            color: var(--text-muted); font-size: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="booking-body">
+
+    {{-- Doctor Header Card --}}
+    <div class="doctor-header-card">
+        @if($doctor->clinic_logo)
+            <img src="{{ asset('storage/'.$doctor->clinic_logo) }}" alt="{{ $doctor->clinic_name }}" class="clinic-logo">
+        @else
+            <div class="clinic-logo-placeholder">🏥</div>
+        @endif
+        <h1 class="header-doctor-name">{{ $doctor->name }}</h1>
+        <p class="header-specialty">
+            {{ $doctor->specialty ?? ($branch->specialty?->label() ?? '') }}
+        </p>
+    </div>
+
+    {{-- ERROR MESSAGES --}}
+    @if ($errors->any())
+        <div class="alert-error">
+            <strong>يرجى مراجعة الأخطاء التالية:</strong>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- BRANCH INFO CARD --}}
+    <div class="card">
+        <h2 class="card-title">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            {{ $branch->name }}
+        </h2>
+
+        <div class="branch-info-list">
+            <div class="info-item">
+                <div class="info-item-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div class="info-item-content">
+                    <div class="info-item-label">العنوان</div>
+                    <div class="info-item-value">{{ $branch->address ?? '—' }}</div>
+                </div>
+            </div>
+
+            @if($branch->phone)
+            <div class="info-item">
+                <div class="info-item-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                </div>
+                <div class="info-item-content">
+                    <div class="info-item-label">التليفون</div>
+                    <div class="info-item-value" dir="ltr">{{ $branch->phone }}</div>
+                </div>
+            </div>
+            @endif
+
+            <div class="info-item">
+                <div class="info-item-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="info-item-content">
+                    <div class="info-item-label">حالة العيادة الآن</div>
+                    <div style="margin-top:4px;">
+                        @if($branch->isOpenNow())
+                            <span class="open-badge open">مفتوحة الآن</span>
+                        @else
+                            <span class="open-badge closed">مغلقة الآن</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            @php
+                $todayHours = $branch->getTodayHours() ?? $doctor->getTodayHours();
+            @endphp
+            @if($todayHours && ($todayHours['is_open'] ?? false))
+            <div class="info-item">
+                <div class="info-item-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <div class="info-item-content">
+                    <div class="info-item-label">مواعيد اليوم</div>
+                    <div class="info-item-value">
+                        {{ \Carbon\Carbon::parse($todayHours['open'])->format('h:i A') }}
+                        —
+                        {{ \Carbon\Carbon::parse($todayHours['close'])->format('h:i A') }}
+                    </div>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+
+    {{-- SLOT PICKER --}}
+    <form id="booking-form"
+          method="POST"
+          action="{{ isset($branch) ? route('public.booking.store.branch', [$doctor->booking_slug, $branch->id]) : route('public.booking.store', $doctor->booking_slug) }}">
+        @csrf
+
+        <div class="card">
+            <h2 class="card-title">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                اختر موعدك
+            </h2>
+
+            @if(empty($slots))
+                <div class="no-slots-msg">
+                    <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="margin:0 auto 12px;display:block;color:#94a3b8"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    لا توجد مواعيد متاحة خلال الأيام القادمة. يرجى التواصل مع العيادة مباشرةً.
+                </div>
+            @else
+                {{-- Day Tabs --}}
+                <div class="days-tabs" id="days-tabs">
+                    @foreach($slots as $date => $times)
+                        @php
+                            $dateObj = \Carbon\Carbon::parse($date)->locale('ar');
+                            $isFirst = $loop->first;
+                        @endphp
+                        <button type="button"
+                                class="day-tab {{ $isFirst ? 'active' : '' }}"
+                                data-date="{{ $date }}"
+                                onclick="switchDay('{{ $date }}')">
+                            <div class="day-name">{{ $dateObj->isoFormat('ddd') }}</div>
+                            <div class="day-date">{{ $dateObj->isoFormat('D MMM') }}</div>
+                            <span class="day-slots-count">{{ count($times) }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Slot Panels --}}
+                @foreach($slots as $date => $times)
+                    <div class="slots-panel {{ $loop->first ? 'active' : '' }}" id="panel-{{ $date }}">
+                        <div class="slots-grid">
+                            @foreach($times as $time)
+                                <button type="button"
+                                        class="slot-btn {{ old('appointment_time') === $time && old('appointment_date') === $date ? 'selected' : '' }}"
+                                        data-time="{{ $time }}"
+                                        data-date="{{ $date }}"
+                                        onclick="selectSlot(this, '{{ $date }}', '{{ $time }}')">
+                                    {{ \Carbon\Carbon::parse($time)->format('h:i A') }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+
+                {{-- Hidden inputs for selected slot --}}
+                <input type="hidden" name="appointment_date" id="selected_date" value="{{ old('appointment_date') }}">
+                <input type="hidden" name="appointment_time" id="selected_time" value="{{ old('appointment_time') }}">
+
+                {{-- Selected slot display --}}
+                <div class="selected-slot-display" id="slot-display" style="{{ old('appointment_date') ? '' : 'display:none;' }}">
+                    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="selected-slot-text" id="slot-display-text">
+                        @if(old('appointment_date') && old('appointment_time'))
+                            {{ \Carbon\Carbon::parse(old('appointment_date'))->locale('ar')->isoFormat('dddd D MMMM') }}
+                            —
+                            {{ \Carbon\Carbon::parse(old('appointment_time'))->format('h:i A') }}
+                        @endif
+                    </span>
+                </div>
+
+                @error('appointment_time')
+                    <p class="error-msg">{{ $message }}</p>
+                @enderror
+                @error('appointment_date')
+                    <p class="error-msg">{{ $message }}</p>
+                @enderror
+            @endif
+        </div>
+
+        {{-- PATIENT FORM --}}
+        <div class="card">
+            <h2 class="card-title">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                بياناتك
+            </h2>
+
+            {{-- Phone --}}
+            <div class="form-group">
+                <label for="phone">رقم الهاتف <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <input type="tel" id="phone" name="phone"
+                           value="{{ old('phone') }}"
+                           placeholder="01xxxxxxxxx"
+                           dir="ltr"
+                           required
+                           oninput="onPhoneInput(this.value)">
+                    <span class="input-icon">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                    </span>
+                </div>
+                @error('phone') <p class="error-msg">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Name (conditionally shown) --}}
+            <div class="form-group" id="name-field">
+                <label for="name">
+                    الاسم الكامل
+                    <span class="required" id="name-required">*</span>
+                    <span class="optional" id="name-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" id="name" name="name"
+                           value="{{ old('name') }}"
+                           placeholder="مثال: أحمد محمد">
+                    <span class="input-icon">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </span>
+                </div>
+                @error('name') <p class="error-msg">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Address (conditionally shown) --}}
+            <div class="form-group" id="address-field">
+                <label for="address">
+                    العنوان
+                    <span class="required" id="address-required">*</span>
+                    <span class="optional" id="address-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" id="address" name="address"
+                           value="{{ old('address') }}"
+                           placeholder="مثال: القاهرة، مدينة نصر">
+                    <span class="input-icon">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </span>
+                </div>
+                @error('address') <p class="error-msg">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Visit Type --}}
+            <div class="form-group">
+                <label>نوع الزيارة <span class="optional">(اختياري)</span></label>
+                <div class="visit-type-group">
+                    <button type="button" class="visit-type-btn {{ old('type', 'first_visit') === 'first_visit' ? 'selected' : '' }}"
+                            onclick="selectVisitType('first_visit', this)">
+                        🩺 أول زيارة
+                    </button>
+                    <button type="button" class="visit-type-btn {{ old('type') === 'follow_up' ? 'selected' : '' }}"
+                            onclick="selectVisitType('follow_up', this)">
+                        🔄 متابعة
+                    </button>
+                </div>
+                <input type="hidden" name="type" id="visit_type" value="{{ old('type', 'first_visit') }}">
+            </div>
+
+            {{-- Notes --}}
+            <div class="form-group">
+                <label for="notes">ملاحظة للطبيب <span class="optional">(اختياري)</span></label>
+                <textarea id="notes" name="notes" placeholder="يمكنك ذكر الشكوى الرئيسية أو أي ملاحظة تريد إيصالها للطبيب...">{{ old('notes') }}</textarea>
+                @error('notes') <p class="error-msg">{{ $message }}</p> @enderror
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                تأكيد الحجز
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<div class="booking-footer">
+    مدعوم بواسطة نظام AI Clinic Assistant 🏥
+</div>
+
+<script>
+    // ── Day tab switching ──
+    function switchDay(date) {
+        document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.slots-panel').forEach(p => p.classList.remove('active'));
+        document.querySelector(`[data-date="${date}"].day-tab`)?.classList.add('active');
+        document.getElementById(`panel-${date}`)?.classList.add('active');
+    }
+
+    // ── Slot selection ──
+    function selectSlot(btn, date, time) {
+        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('selected_date').value = date;
+        document.getElementById('selected_time').value = time;
+
+        // Format display
+        const dateStr = new Date(date).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+        const timeObj = new Date('1970-01-01T' + time);
+        const timeStr = timeObj.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
+        document.getElementById('slot-display-text').textContent = dateStr + ' — ' + timeStr;
+        document.getElementById('slot-display').style.display = 'flex';
+    }
+
+    // ── Visit type selection ──
+    function selectVisitType(value, btn) {
+        document.querySelectorAll('.visit-type-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('visit_type').value = value;
+    }
+
+    // ── Phone input: when user types, show/hide name field guidance ──
+    // (server-side decides if patient exists; client-side just UX)
+    function onPhoneInput(val) {
+        // No AJAX lookup for simplicity — server handles it
+    }
+
+    // ── Form submit validation ──
+    document.getElementById('booking-form')?.addEventListener('submit', function(e) {
+        const date = document.getElementById('selected_date')?.value;
+        const time = document.getElementById('selected_time')?.value;
+        const phone = document.getElementById('phone')?.value;
+        if (!date || !time) {
+            e.preventDefault();
+            alert('يرجى اختيار موعد أولاً.');
+            return;
+        }
+        if (!phone) {
+            e.preventDefault();
+            alert('يرجى إدخال رقم الهاتف.');
+            return;
+        }
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('submit-btn').textContent = 'جارٍ الحجز...';
+    });
+</script>
+
+</body>
+</html>
