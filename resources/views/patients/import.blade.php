@@ -700,10 +700,16 @@
                         method: 'POST',
                         body: formData,
                         headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
                         }
                     })
-                    .then(res => res.json())
+                    .then(res => {
+                        if (res.status === 419) throw new Error('انتهت صلاحية الجلسة. يرجى تحديث الصفحة والمحاولة مجددًا.');
+                        if (res.status === 413) throw new Error('حجم الملف كبير جدًا. الحد الأقصى 5 ميجابايت.');
+                        if (!res.ok && res.status !== 422) throw new Error('خطأ في الخادم (' + res.status + '). يرجى المحاولة لاحقاً.');
+                        return res.json();
+                    })
                     .then(data => {
                         this.uploading = false;
                         if (data.success) {
@@ -725,7 +731,7 @@
                     })
                     .catch(err => {
                         this.uploading = false;
-                        alert('حدث خطأ أثناء رفع الملف، يرجى المحاولة لاحقاً.');
+                        alert(err.message || 'حدث خطأ أثناء رفع الملف، يرجى المحاولة لاحقاً.');
                     });
                 },
 
@@ -736,7 +742,8 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
                         },
                         body: JSON.stringify({
                             batch_uuid: this.batchUuid,
@@ -746,7 +753,11 @@
                             save_unmapped_to_notes: this.saveUnmappedToNotes
                         })
                     })
-                    .then(res => res.json())
+                    .then(res => {
+                        if (res.status === 419) throw new Error('انتهت صلاحية الجلسة. يرجى تحديث الصفحة والمحاولة مجددًا.');
+                        if (!res.ok && res.status !== 422) throw new Error('خطأ في الخادم (' + res.status + '). يرجى المحاولة لاحقاً.');
+                        return res.json();
+                    })
                     .then(data => {
                         this.previewing = false;
                         if (data.success) {
@@ -758,7 +769,7 @@
                     })
                     .catch(err => {
                         this.previewing = false;
-                        alert('فشل الاتصال بالخادم لمعاينة البيانات.');
+                        alert(err.message || 'فشل الاتصال بالخادم لمعاينة البيانات.');
                     });
                 },
 
@@ -771,7 +782,8 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
                         },
                         body: JSON.stringify({
                             batch_uuid: this.batchUuid,
@@ -781,7 +793,11 @@
                             save_unmapped_to_notes: this.saveUnmappedToNotes
                         })
                     })
-                    .then(res => res.json())
+                    .then(res => {
+                        if (res.status === 419) throw new Error('انتهت صلاحية الجلسة. يرجى تحديث الصفحة والمحاولة مجددًا.');
+                        if (!res.ok && res.status !== 422) throw new Error('خطأ في الخادم (' + res.status + '). يرجى المحاولة لاحقاً.');
+                        return res.json();
+                    })
                     .then(data => {
                         this.importing = false;
                         if (data.success) {

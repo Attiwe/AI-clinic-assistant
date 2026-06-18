@@ -53,13 +53,25 @@ class PatientImportController extends Controller
      */
     public function upload(Request $request)
     {
+        ini_set('memory_limit', '256M');
+
         Gate::authorize('create', Patient::class);
 
         $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv|max:5120', // Max 5MB
+            'file' => [
+                'required',
+                'file',
+                'max:5120', // Max 5MB
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $allowed = ['xlsx', 'xls', 'csv'];
+                    $ext = strtolower($value->getClientOriginalExtension());
+                    if (! in_array($ext, $allowed)) {
+                        $fail('يجب أن يكون الملف بصيغة Excel أو CSV (xlsx, xls, csv).');
+                    }
+                },
+            ],
         ], [
             'file.required' => 'يرجى اختيار ملف لرفعه.',
-            'file.mimes' => 'يجب أن يكون الملف بصيغة Excel أو CSV (xlsx, xls, csv).',
             'file.max' => 'حجم الملف لا يجب أن يتجاوز 5 ميجابايت.',
         ]);
 
