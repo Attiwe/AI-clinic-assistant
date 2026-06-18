@@ -50,6 +50,73 @@
         </div>
     </div>
 
+    {{-- ── Online Booking Link Banner ── --}}
+    @if(auth()->user()->booking_slug)
+        @php
+            $bookingUrl = url('/book/' . auth()->user()->booking_slug);
+            $waText = urlencode("احجز موعدك مع " . auth()->user()->name . " عبر الرابط:\n" . $bookingUrl);
+        @endphp
+        <div class="mb-8 p-6 relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/50 via-indigo-50/10 to-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-md transition-all duration-300">
+            {{-- Background decoration --}}
+            <div class="absolute -left-10 -top-10 w-36 h-36 bg-blue-100/30 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative flex items-center gap-4 text-right">
+                <div class="w-14 h-14 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0 shadow-blue-500/20">
+                    🌐
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        رابط الحجز الإلكتروني
+                    </h3>
+                    <p class="text-xs font-bold text-slate-400 mt-1">
+                        ابعت الرابط ده للمريض يحجز بنفسه 🔗
+                    </p>
+                </div>
+            </div>
+
+            <div class="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                {{-- URL Display + Copy --}}
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 w-full sm:w-64 max-w-full">
+                    <span class="text-[10px] text-slate-600 font-mono truncate flex-1 select-all" id="booking-url-text" dir="ltr">{{ $bookingUrl }}</span>
+                    <button
+                        type="button"
+                        id="copy-booking-url"
+                        onclick="copyBookingUrl()"
+                        title="نسخ الرابط"
+                        class="shrink-0 p-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 transition-all duration-200 hover:scale-110 cursor-pointer">
+                        <svg id="copy-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <svg id="check-icon" class="w-3.5 h-3.5 hidden text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                {{-- Action buttons --}}
+                <div class="flex items-center gap-2">
+                    <a href="{{ $bookingUrl }}" target="_blank"
+                       class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-[1.02] shadow-sm cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        معاينة
+                    </a>
+                    <a href="https://wa.me/?text={{ $waText }}" target="_blank"
+                       class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold transition-all hover:scale-[1.02] shadow-sm cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                        </svg>
+                        واتساب
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
+
     {{-- ── Informational Banners (Grid Layout) ── --}}
     @php
         $doctorSpecialty = auth()->user()->specialtyType();
@@ -115,42 +182,6 @@
         </div>
     @endif
 
-    <!-- Stats Section - Row 1: Daily Overview -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <x-stat-card title="مواعيد اليوم" :value="$stats['today_count']" icon="📅" color="blue" />
-        <x-stat-card title="المرضى المسجلين" :value="$stats['total_patients']" icon="👥" color="green" />
-        <x-stat-card title="متابعات قيد الانتظار" :value="$stats['followup_count']" icon="💬" color="yellow" />
-        <x-stat-card title="الحالات الحرجة" :value="$stats['flagged_count']" icon="🚩" color="red" />
-    </div>
-
-    <!-- Stats Section - Row 2: Monthly Performance & Growth -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <x-stat-card title="إجمالي مواعيد الشهر" :value="$stats['monthly_appointments']" icon="📅" color="indigo" />
-        <x-stat-card title="المواعيد المكتملة" :value="$stats['completed_this_month']" icon="✅" color="green" />
-        <x-stat-card title="نسبة الاستجابة" :value="$stats['follow_up_response_rate'] . '%'" icon="📊" color="blue" />
-        <x-stat-card title="مرضى جدد هذا الشهر" :value="$stats['new_patients_this_month']" icon="🆕" color="green" />
-    </div>
-
-    <!-- Stats Section - Row 3: Quality & Retention -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <x-stat-card title="المواعيد القادمة" :value="$stats['upcoming_count']" icon="⏳" color="blue" />
-        <x-stat-card title="المواعيد الفائتة" :value="$stats['missed_count']" icon="⚠️" color="yellow"
-            :trend="$stats['missed_count'] > 5 ? 'يحتاج متابعة' : ''" />
-        <x-stat-card title="معدل الإلغاء" :value="$stats['cancellation_rate'] . '%'" icon="❌" color="red"
-            :trend="$stats['cancellation_rate'] > 20 ? 'مرتفع' : ''" />
-    </div>
-
-    @if($pharmacyStats)
-        <!-- Stats Section - Row 4: Pharmacy & Sales Insights -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <x-stat-card title="مبيعات اليوم" :value="number_format($pharmacyStats['sales_today'], 2) . ' ج.م'" icon="💰" color="green" />
-            <x-stat-card title="مبيعات هذا الشهر" :value="number_format($pharmacyStats['sales_this_month'], 2) . ' ج.م'" icon="📈" color="blue" />
-            <x-stat-card title="أدوية منخفضة المخزون" :value="$pharmacyStats['low_stock_count']" icon="📦" color="yellow"
-                :trend="$pharmacyStats['low_stock_count'] > 0 ? 'تحتاج مراجعة' : ''" />
-            <x-stat-card title="أدوية نفذت من المخزون" :value="$pharmacyStats['out_of_stock_count']" icon="🚫" color="red"
-                :trend="$pharmacyStats['out_of_stock_count'] > 0 ? 'عاجل' : ''" />
-        </div>
-    @endif
 
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -365,7 +396,7 @@
                         <span class="text-xl mb-1 group-hover:scale-110 transition-transform">⚙️</span>
                         <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الإعدادات</span>
                     </a>
-                    @if($pharmacyStats)
+                    @if(auth()->user()->hasFeature('clinic_pharmacy'))
                         <a href="{{ route('clinic-sales.create') }}" class="flex flex-col items-center justify-center p-3.5 bg-emerald-50/40 border border-emerald-100 hover:border-emerald-200 hover:bg-emerald-50/60 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
                             <span class="text-xl mb-1 group-hover:scale-110 transition-transform">💰</span>
                             <span class="text-[11px] font-bold text-emerald-700">تسجيل بيع</span>
@@ -378,7 +409,7 @@
                 </div>
             </div>
 
-            <!-- WhatsApp Quota -->
+            {{-- WhatsApp Quota --}}
             <div
                 class="card p-5 {{ $whatsappQuota['is_exhausted'] ? 'border-red-200 bg-gradient-to-br from-red-50/50 via-white to-white' : ($whatsappQuota['is_near_limit'] ? 'border-yellow-200 bg-gradient-to-br from-yellow-50/40 via-white to-white' : 'hover:shadow-md hover:border-slate-200 transition-all duration-300') }}">
                 <h3 class="font-bold text-gray-900 text-sm mb-4 flex items-center gap-2">
@@ -414,8 +445,12 @@
                     @endif
                 </div>
             </div>
+
+
+
         </div>
     </div>
+
 
     {{-- Today's Schedule Alpine Component --}}
     <script>
@@ -564,5 +599,20 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        function copyBookingUrl() {
+            const url = document.getElementById('booking-url-text')?.textContent?.trim();
+            if (!url) return;
+            navigator.clipboard.writeText(url).then(() => {
+                document.getElementById('copy-icon').classList.add('hidden');
+                document.getElementById('check-icon').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('copy-icon').classList.remove('hidden');
+                    document.getElementById('check-icon').classList.add('hidden');
+                }, 2000);
+            });
+        }
     </script>
 </x-app-layout>

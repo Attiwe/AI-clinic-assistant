@@ -1,0 +1,236 @@
+<?php
+
+use App\Models\Appointment;
+use App\Models\Branch;
+use App\Models\Doctor;
+use App\Models\Patient;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->doctor = Doctor::factory()->create([
+        'booking_slug' => 'dr-test',
+        'subscription_plan' => 'pro',
+        'subscription_ends_at' => now()->addMonths(6),
+        'is_active' => true,
+        'appointment_duration_minutes' => 30,
+        'working_hours' => [
+            'saturday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'sunday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'monday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'tuesday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'wednesday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'thursday' => ['open' => '09:00', 'close' => '17:00', 'is_open' => true],
+            'friday' => ['open' => null, 'close' => null, 'is_open' => false],
+        ],
+    ]);
+
+    $this->branch = Branch::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'is_active' => true,
+        'is_default' => true,
+        'working_hours' => $this->doctor->working_hours,
+    ]);
+});
+
+it('shows the booking page for a valid slug', function () {
+    $response = $this->get('/book/dr-test');
+
+    $response->assertStatus(200);
+    $response->assertViewIs('public.booking.show');
+    $response->assertViewHas('doctor');
+    $response->assertViewHas('branch');
+});
+
+it('returns 404 for unknown slug', function () {
+    $this->get('/book/no-such-doctor')->assertNotFound();
+});
+
+it('shows unavailable page when subscription expired', function () {
+    $this->doctor->update(['subscription_ends_at' => now()->subDay()]);
+
+    $response = $this->get('/book/dr-test');
+
+    $response->assertStatus(200);
+    $response->assertViewIs('public.booking.unavailable');
+});
+
+it('books an appointment for a new patient and creates a patient record', function () {
+    $tomorrow = now()->addDay()->toDateString();
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01012345678',
+        'name' => 'محمد علي',
+        'address' => 'القاهرة، مصر',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '10:00:00',
+        'type' => 'first_visit',
+        'notes' => null,
+    ]);
+
+    $appointment = Appointment::latest()->first();
+    $response->assertRedirect(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment->id,
+        'token' => $appointment->share_token,
+    ]));
+
+    $this->assertDatabaseHas('patients', [
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01012345678',
+        'name' => 'محمد علي',
+        'address' => 'القاهرة، مصر',
+    ]);
+
+    $this->assertDatabaseHas('appointments', [
+        'doctor_id' => $this->doctor->id,
+        'appointment_date' => $tomorrow.' 00:00:00',
+        'appointment_time' => '10:00:00',
+        'booking_source' => 'online',
+        'status' => 'scheduled',
+    ]);
+});
+
+it('books for existing patient without requiring name', function () {
+    $patient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01099887766',
+        'name' => 'فاطمة أحمد',
+    ]);
+
+    $tomorrow = now()->addDay()->toDateString();
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01099887766',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '11:00:00',
+        'type' => 'follow_up',
+    ]);
+
+    $appointment = Appointment::latest()->first();
+    $response->assertRedirect(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment->id,
+        'token' => $appointment->share_token,
+    ]));
+
+    // Patient count should not increase
+    $this->assertEquals(1, Patient::where('doctor_id', $this->doctor->id)->where('phone', '01099887766')->count());
+});
+
+it('rejects booking if name is missing for new patient', function () {
+    $tomorrow = now()->addDay()->toDateString();
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01011223344',
+        'name' => '',
+        'address' => 'الجيزة',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '12:00:00',
+    ]);
+
+    $response->assertSessionHasErrors('name');
+});
+
+it('rejects booking if address is missing for new patient', function () {
+    $tomorrow = now()->addDay()->toDateString();
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01011223344',
+        'name' => 'أحمد حسن',
+        'address' => '',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '12:00:00',
+    ]);
+
+    $response->assertSessionHasErrors('address');
+});
+
+it('prevents duplicate appointment on same day for same patient', function () {
+    $patient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01055667788',
+    ]);
+
+    $tomorrow = now()->addDay()->toDateString();
+
+    // First booking
+    Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient->id,
+        'branch_id' => $this->branch->id,
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '09:00:00',
+        'status' => 'scheduled',
+        'booking_source' => 'online',
+    ]);
+
+    // Second attempt same day
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01055667788',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '10:00:00',
+    ]);
+
+    $response->assertSessionHasErrors('appointment_date');
+});
+
+it('creates a doctor notification after successful booking', function () {
+    $tomorrow = now()->addDay()->toDateString();
+
+    $this->post('/book/dr-test', [
+        'phone' => '01033445566',
+        'name' => 'علي حسن',
+        'address' => 'الأسكندرية',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '14:00:00',
+    ]);
+
+    $this->assertDatabaseHas('doctor_notifications', [
+        'doctor_id' => $this->doctor->id,
+        'type' => 'new_online_booking',
+        'title' => 'حجز إلكتروني جديد',
+    ]);
+});
+
+it('shows the confirmation page with valid token', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+        'patient_id' => $patient->id,
+    ]);
+
+    $response = $this->get(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment->id,
+        'token' => $appointment->share_token,
+    ]));
+
+    $response->assertStatus(200);
+    $response->assertViewIs('public.booking.confirm');
+});
+
+it('returns 404/403 for confirmation page with invalid details/token', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+        'patient_id' => $patient->id,
+    ]);
+
+    // Invalid token
+    $this->get(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment->id,
+        'token' => 'invalid-token',
+    ]))->assertStatus(403);
+
+    // Invalid doctor slug
+    $this->get(route('public.booking.confirm', [
+        'doctor_slug' => 'other-doctor',
+        'appointment' => $appointment->id,
+        'token' => $appointment->share_token,
+    ]))->assertStatus(404);
+});

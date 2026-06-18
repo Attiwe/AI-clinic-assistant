@@ -28,6 +28,7 @@ use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
@@ -121,7 +122,26 @@ Route::post('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'handle
 // Public digital prescription share route (accessible by patients without auth)
 Route::get('/prescription/share/{appointment}/{token}', [PrescriptionController::class, 'share'])->name('prescriptions.share');
 
-// Authentication Routes
+// ──────────────────────────────────────────────────────────────────────────
+// Public Online Booking — no auth required, rate-limited
+// ──────────────────────────────────────────────────────────────────────────
+Route::middleware(['throttle:5,10'])->group(function () {
+    Route::get('/book/{doctor_slug}', [BookingController::class, 'show'])
+        ->name('public.booking.show');
+
+    Route::get('/book/{doctor_slug}/{branch_id}', [BookingController::class, 'show'])
+        ->name('public.booking.show.branch');
+
+    Route::post('/book/{doctor_slug}', [BookingController::class, 'store'])
+        ->name('public.booking.store');
+
+    Route::post('/book/{doctor_slug}/{branch_id}', [BookingController::class, 'store'])
+        ->name('public.booking.store.branch');
+
+    Route::get('/book/{doctor_slug}/confirm/{appointment}/{token}', [BookingController::class, 'confirm'])
+        ->name('public.booking.confirm');
+});
+
 Route::middleware(['guest'])->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
 

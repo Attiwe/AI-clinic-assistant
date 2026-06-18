@@ -47,6 +47,7 @@ class Doctor extends Authenticatable
         'pharmacy_requested',
         'billing_cycle',
         'appointment_duration_minutes',
+        'booking_slug',
     ];
 
     protected $hidden = [

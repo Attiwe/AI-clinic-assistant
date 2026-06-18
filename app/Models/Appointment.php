@@ -41,6 +41,7 @@ class Appointment extends Model
         'cancelled_at',
         'cancellation_reason',
         'rescheduled_from',
+        'booking_source',
     ];
 
     /**
@@ -72,6 +73,11 @@ class Appointment extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class)->withTrashed();
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function prescriptions(): HasMany

@@ -167,6 +167,7 @@ class CloudApiWebhookController extends Controller
                 'doctor_id' => $doctor->id,
                 'name' => ! empty($pushName) ? $pushName : 'مريض جديد',
                 'phone' => $from,
+                'address' => '',
             ]);
 
             Log::channel('whatsapp')->info('Cloud API: Auto-created patient from WhatsApp', [
