@@ -32,6 +32,6 @@ public function boot(): void
         URL::forceScheme('https');
     }
 
-    Doctor::observe(DoctorObserver::class);
+      Doctor::observe(DoctorObserver::class);
 }
 }
