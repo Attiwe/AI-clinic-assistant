@@ -27,6 +27,8 @@ class Radiology extends Model
         'result',
         'notes',
         'status',
+        'uploaded_by',
+        'doctor_note',
     ];
 
     /**

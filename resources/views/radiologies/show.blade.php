@@ -12,16 +12,19 @@
                     {{ $radiology->title }}
                 </h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    <a href="{{ route('patients.show', $radiology->patient) }}" class="text-blue-600 hover:underline">{{ $radiology->patient->name }}</a>
+                    <a href="{{ route('patients.show', $radiology->patient) }}"
+                        class="text-blue-600 hover:underline">{{ $radiology->patient->name }}</a>
                     — {{ $radiology->type_label }}
                     — {{ $radiology->radiology_date->format('Y-m-d') }}
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-                <a href="{{ route('radiologies.edit', $radiology) }}" class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 justify-center w-full sm:w-auto">
+                <a href="{{ route('radiologies.edit', $radiology) }}"
+                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 justify-center w-full sm:w-auto">
                     ✏️ تعديل
                 </a>
-                <a href="{{ route('radiologies.index', $radiology->patient) }}" class="btn btn-secondary justify-center w-full sm:w-auto">
+                <a href="{{ route('radiologies.index', $radiology->patient) }}"
+                    class="btn btn-secondary justify-center w-full sm:w-auto">
                     ← العودة للسجل
                 </a>
             </div>
@@ -50,7 +53,8 @@
                         </li>
                         <li class="flex justify-between">
                             <span class="text-gray-500">التاريخ:</span>
-                            <span class="font-medium text-gray-900" dir="ltr">{{ $radiology->radiology_date->format('Y-m-d') }}</span>
+                            <span class="font-medium text-gray-900"
+                                dir="ltr">{{ $radiology->radiology_date->format('Y-m-d') }}</span>
                         </li>
                         @if($radiology->body_part)
                             <li class="flex justify-between">
@@ -61,15 +65,17 @@
                         <li class="flex justify-between">
                             <span class="text-gray-500">الحالة:</span>
                             @php
-                                $statusClass = match($radiology->status->value) {
+                                $statusClass = match ($radiology->status->value) {
                                     'normal' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
                                     'abnormal' => 'bg-red-50 text-red-700 border-red-100',
                                     'pending' => 'bg-amber-50 text-amber-700 border-amber-100',
                                     default => 'bg-gray-50 text-gray-600 border-gray-100'
                                 };
                             @endphp
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border {{ $statusClass }}">
-                                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: currentColor;"></span>
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border {{ $statusClass }}">
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0"
+                                    style="background-color: currentColor;"></span>
                                 {{ $radiology->status_label }}
                             </span>
                         </li>
@@ -80,14 +86,16 @@
                         @if($radiology->appointment)
                             <li class="flex justify-between">
                                 <span class="text-gray-500">الزيارة:</span>
-                                <a href="{{ route('appointments.show', $radiology->appointment) }}" class="text-blue-600 hover:underline text-xs font-bold">
+                                <a href="{{ route('appointments.show', $radiology->appointment) }}"
+                                    class="text-blue-600 hover:underline text-xs font-bold">
                                     📅 {{ $radiology->appointment->appointment_date->format('Y-m-d') }}
                                 </a>
                             </li>
                         @endif
                         <li class="flex justify-between">
                             <span class="text-gray-500">تاريخ التسجيل:</span>
-                            <span class="font-medium text-gray-900 text-xs" dir="ltr">{{ $radiology->created_at->format('Y-m-d H:i') }}</span>
+                            <span class="font-medium text-gray-900 text-xs"
+                                dir="ltr">{{ $radiology->created_at->format('Y-m-d H:i') }}</span>
                         </li>
                     </ul>
                 </div>
@@ -95,17 +103,30 @@
                 {{-- Notes --}}
                 @if($radiology->notes)
                     <div class="card bg-amber-50/30 border-amber-100">
-                        <h3 class="font-bold text-amber-900 border-b border-amber-200 pb-2 mb-3 flex items-center gap-2 text-sm">
-                            📝 ملاحظات الطبيب
+                        <h3
+                            class="font-bold text-amber-900 border-b border-amber-200 pb-2 mb-3 flex items-center gap-2 text-sm">
+                            📝 ملاحظات الطبيب السرية
                         </h3>
                         <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{{ $radiology->notes }}</p>
+                    </div>
+                @endif
+
+                {{-- Doctor Note (Visible to Patient) --}}
+                @if($radiology->doctor_note)
+                    <div class="card bg-emerald-50/30 border-emerald-100">
+                        <h3
+                            class="font-bold text-emerald-900 border-b border-emerald-200 pb-2 mb-3 flex items-center gap-2 text-sm">
+                            💬 رد الطبيب / توجيهات للمريض (تظهر في البوابة)
+                        </h3>
+                        <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{{ $radiology->doctor_note }}</p>
                     </div>
                 @endif
 
                 {{-- Actions --}}
                 <div class="card">
                     <div class="flex flex-col gap-2">
-                        <a href="{{ route('radiologies.edit', $radiology) }}" class="btn btn-secondary w-full text-center text-amber-600 border-amber-200 hover:bg-amber-50">
+                        <a href="{{ route('radiologies.edit', $radiology) }}"
+                            class="btn btn-secondary w-full text-center text-amber-600 border-amber-200 hover:bg-amber-50">
                             ✏️ تعديل البيانات
                         </a>
                         <form action="{{ route('radiologies.destroy', $radiology) }}" method="POST">
@@ -136,12 +157,14 @@
 
                     @if($radiology->result)
                         <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                            <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-line">{{ $radiology->result }}</p>
+                            <p class="text-sm text-gray-800 leading-relaxed whitespace-pre-line">{{ $radiology->result }}
+                            </p>
                         </div>
                     @else
                         <div class="text-center py-6 text-gray-400">
                             <p class="text-sm">لم يتم إدخال نتيجة بعد.</p>
-                            <a href="{{ route('radiologies.edit', $radiology) }}" class="text-blue-600 hover:underline text-xs font-bold mt-1 inline-block">
+                            <a href="{{ route('radiologies.edit', $radiology) }}"
+                                class="text-blue-600 hover:underline text-xs font-bold mt-1 inline-block">
                                 أضف النتيجة الآن ←
                             </a>
                         </div>
@@ -158,7 +181,8 @@
                     @if($radiology->files->isNotEmpty())
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach($radiology->files as $file)
-                                <div class="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden group hover:shadow-md transition-all">
+                                <div
+                                    class="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden group hover:shadow-md transition-all">
                                     @if($file->is_image)
                                         <div class="aspect-video bg-gray-100 flex items-center justify-center overflow-hidden">
                                             <img src="{{ route('radiology-files.download', $file) }}"
@@ -188,18 +212,21 @@
                                         </div>
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <a href="{{ route('radiology-files.download', $file) }}"
-                                                class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition-all" title="تحميل">
+                                                class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition-all"
+                                                title="تحميل">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                                 </svg>
                                             </a>
-                                            <form action="{{ route('radiology-files.destroy', $file) }}" method="POST" class="inline">
+                                            <form action="{{ route('radiology-files.destroy', $file) }}" method="POST"
+                                                class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="button"
                                                     onclick="openDeleteModal(this.closest('form'), 'حذف الملف', 'هل أنت متأكد من حذف الملف «{{ $file->original_name }}»؟')"
-                                                    class="p-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition-all cursor-pointer" title="حذف">
+                                                    class="p-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition-all cursor-pointer"
+                                                    title="حذف">
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -215,7 +242,8 @@
                         <div class="text-center py-8 text-gray-400">
                             <span class="text-4xl block mb-2">📂</span>
                             <p class="text-sm">لا توجد ملفات مرفقة.</p>
-                            <a href="{{ route('radiologies.edit', $radiology) }}" class="text-blue-600 hover:underline text-xs font-bold mt-1 inline-block">
+                            <a href="{{ route('radiologies.edit', $radiology) }}"
+                                class="text-blue-600 hover:underline text-xs font-bold mt-1 inline-block">
                                 أضف ملفات الآن ←
                             </a>
                         </div>

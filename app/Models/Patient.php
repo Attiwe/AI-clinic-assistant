@@ -37,6 +37,8 @@ class Patient extends Model
         'archive_reason',
         'birth_date',
         'patient_import_id',
+        'portal_token',
+        'portal_token_expires_at',
     ];
 
     /**
@@ -49,6 +51,7 @@ class Patient extends Model
             'birth_date' => 'date',
             'is_flagged' => 'boolean',
             'extra_data' => 'array',
+            'portal_token_expires_at' => 'datetime',
         ];
     }
 
@@ -119,6 +122,11 @@ class Patient extends Model
     public function radiologies(): HasMany
     {
         return $this->hasMany(Radiology::class);
+    }
+
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AiConversation::class);
     }
 
     public function dentalTeeth(): HasMany

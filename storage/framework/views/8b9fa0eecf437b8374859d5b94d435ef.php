@@ -15,7 +15,8 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900">تعديل بيانات الأشعة</h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    المريض: <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>" class="text-blue-600 hover:underline font-bold"><?php echo e($radiology->patient->name); ?></a>
+                    المريض: <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>"
+                        class="text-blue-600 hover:underline font-bold"><?php echo e($radiology->patient->name); ?></a>
                     — <?php echo e($radiology->title); ?>
 
                 </p>
@@ -27,21 +28,22 @@
      <?php $__env->endSlot(); ?>
 
     <div class="max-w-7xl mx-auto">
-        <form action="<?php echo e(route('radiologies.update', $radiology)); ?>" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="<?php echo e(route('radiologies.update', $radiology)); ?>" method="POST" enctype="multipart/form-data"
+            class="space-y-6">
             <?php echo csrf_field(); ?>
             <?php echo method_field('PUT'); ?>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 
                 <div class="lg:col-span-2 space-y-6">
-                    
+
                     
                     <div class="card">
                         <h3 class="font-bold text-gray-900 border-b pb-3 mb-5 flex items-center gap-2">
                             <span class="text-lg">🩻</span>
                             نوع الأشعة / التحليل <span class="text-red-500">*</span>
                         </h3>
-                        
+
                         <input type="hidden" name="type" id="type" value="<?php echo e(old('type', $radiology->type->value)); ?>">
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="type-selector">
                             <?php $__currentLoopData = $types; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $type): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -72,9 +74,10 @@ unset($__errorArgs, $__bag); ?>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             
                             <div>
-                                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">العنوان / الوصف <span class="text-red-500">*</span></label>
-                                <input type="text" name="title" id="title" value="<?php echo e(old('title', $radiology->title)); ?>" required
-                                    placeholder="مثال: أشعة صدر أمامية"
+                                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">العنوان / الوصف
+                                    <span class="text-red-500">*</span></label>
+                                <input type="text" name="title" id="title" value="<?php echo e(old('title', $radiology->title)); ?>"
+                                    required placeholder="مثال: أشعة صدر أمامية"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                 <?php $__errorArgs = ['title'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
@@ -88,8 +91,10 @@ unset($__errorArgs, $__bag); ?>
 
                             
                             <div>
-                                <label for="body_part" class="block text-sm font-bold text-gray-700 mb-2">المنطقة / العضو</label>
-                                <input type="text" name="body_part" id="body_part" value="<?php echo e(old('body_part', $radiology->body_part)); ?>"
+                                <label for="body_part" class="block text-sm font-bold text-gray-700 mb-2">المنطقة /
+                                    العضو</label>
+                                <input type="text" name="body_part" id="body_part"
+                                    value="<?php echo e(old('body_part', $radiology->body_part)); ?>"
                                     placeholder="مثال: الصدر، الركبة اليمنى"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                 <?php $__errorArgs = ['body_part'];
@@ -100,11 +105,12 @@ $message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-                                
+
                                 
                                 <div class="mt-2 flex flex-wrap gap-1.5">
                                     <?php $__currentLoopData = ['الصدر', 'البطن', 'الركبة اليمنى', 'الركبة اليسرى', 'الظهر', 'الرأس']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $suggestion): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                        <button type="button" onclick="document.getElementById('body_part').value = '<?php echo e($suggestion); ?>'" 
+                                        <button type="button"
+                                            onclick="document.getElementById('body_part').value = '<?php echo e($suggestion); ?>'"
                                             class="text-[10px] bg-gray-50 hover:bg-blue-50 hover:text-blue-600 px-2 py-0.5 rounded-md transition-colors border border-gray-200">
                                             <?php echo e($suggestion); ?>
 
@@ -115,14 +121,19 @@ unset($__errorArgs, $__bag); ?>
 
                             
                             <div>
-                                <label for="radiology_date" class="block text-sm font-bold text-gray-700 mb-2">تاريخ الأشعة <span class="text-red-500">*</span></label>
-                                <input type="date" name="radiology_date" id="radiology_date" value="<?php echo e(old('radiology_date', $radiology->radiology_date->format('Y-m-d'))); ?>" required max="<?php echo e(date('Y-m-d')); ?>"
-                                    class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" dir="ltr">
+                                <label for="radiology_date" class="block text-sm font-bold text-gray-700 mb-2">تاريخ
+                                    الأشعة <span class="text-red-500">*</span></label>
+                                <input type="date" name="radiology_date" id="radiology_date"
+                                    value="<?php echo e(old('radiology_date', $radiology->radiology_date->format('Y-m-d'))); ?>"
+                                    required max="<?php echo e(date('Y-m-d')); ?>"
+                                    class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                                    dir="ltr">
                                 <?php $__errorArgs = ['radiology_date'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p>
+                                <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -130,13 +141,16 @@ unset($__errorArgs, $__bag); ?>
 
                             
                             <div>
-                                <label for="appointment_id" class="block text-sm font-bold text-gray-700 mb-2">ربط بزيارة (اختياري)</label>
+                                <label for="appointment_id" class="block text-sm font-bold text-gray-700 mb-2">ربط
+                                    بزيارة (اختياري)</label>
                                 <select name="appointment_id" id="appointment_id"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                     <option value="">بدون ربط بزيارة</option>
                                     <?php $__currentLoopData = $appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                         <option value="<?php echo e($apt->id); ?>" <?php echo e(old('appointment_id', $radiology->appointment_id) == $apt->id ? 'selected' : ''); ?>>
-                                            📅 <?php echo e($apt->appointment_date->format('Y-m-d')); ?> — <?php echo e($apt->type_label); ?> (<?php echo e($apt->status_label); ?>)
+                                            📅 <?php echo e($apt->appointment_date->format('Y-m-d')); ?> — <?php echo e($apt->type_label); ?>
+
+                                            (<?php echo e($apt->status_label); ?>)
                                         </option>
                                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                 </select>
@@ -144,7 +158,8 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p>
+                                <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -153,8 +168,10 @@ unset($__errorArgs, $__bag); ?>
 
                         
                         <div class="mt-6">
-                            <label class="block text-sm font-bold text-gray-700 mb-3">حالة النتيجة <span class="text-red-500">*</span></label>
-                            <input type="hidden" name="status" id="status" value="<?php echo e(old('status', $radiology->status->value)); ?>">
+                            <label class="block text-sm font-bold text-gray-700 mb-3">حالة النتيجة <span
+                                    class="text-red-500">*</span></label>
+                            <input type="hidden" name="status" id="status"
+                                value="<?php echo e(old('status', $radiology->status->value)); ?>">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="status-selector">
                                 <button type="button" data-value="pending"
                                     class="status-btn py-3 px-4 rounded-xl border-2 border-gray-200 bg-white text-gray-600 font-bold text-sm text-center transition-all cursor-pointer flex items-center justify-center gap-1.5">
@@ -189,7 +206,8 @@ unset($__errorArgs, $__bag); ?>
 
                         
                         <div>
-                            <label for="result" class="block text-sm font-bold text-gray-700 mb-2">نتيجة / تقرير الأشعة</label>
+                            <label for="result" class="block text-sm font-bold text-gray-700 mb-2">نتيجة / تقرير
+                                الأشعة</label>
                             <textarea name="result" id="result" rows="4"
                                 placeholder="اكتب نتيجة الأشعة أو التقرير الطبي هنا..."
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-y"><?php echo e(old('result', $radiology->result)); ?></textarea>
@@ -205,11 +223,29 @@ unset($__errorArgs, $__bag); ?>
 
                         
                         <div class="mt-5">
-                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب السرية</label>
-                            <textarea name="notes" id="notes" rows="3"
-                                placeholder="أي ملاحظات إضافية..."
+                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب
+                                السرية (لا تظهر للمريض)</label>
+                            <textarea name="notes" id="notes" rows="3" placeholder="أي ملاحظات إضافية..."
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-y"><?php echo e(old('notes', $radiology->notes)); ?></textarea>
                             <?php $__errorArgs = ['notes'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                        </div>
+
+                        
+                        <div class="mt-5">
+                            <label for="doctor_note" class="block text-sm font-bold text-emerald-700 mb-2">
+                                💬 رد الطبيب / توجيهات للمريض (تظهر للمريض في البوابة الرقمية)
+                            </label>
+                            <textarea name="doctor_note" id="doctor_note" rows="3"
+                                placeholder="مثلاً: هذه الأشعة طبيعية تماماً ولا داعي للقلق..."
+                                class="w-full rounded-xl border border-emerald-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all resize-y"><?php echo e(old('doctor_note', $radiology->doctor_note)); ?></textarea>
+                            <?php $__errorArgs = ['doctor_note'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -224,7 +260,7 @@ unset($__errorArgs, $__bag); ?>
 
                 
                 <div class="lg:col-span-1 space-y-6">
-                    
+
                     
                     <?php if($radiology->files->isNotEmpty()): ?>
                         <div class="card">
@@ -235,25 +271,25 @@ unset($__errorArgs, $__bag); ?>
                             <div class="space-y-2">
                                 <?php $__currentLoopData = $radiology->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <div class="bg-gray-50 rounded-xl p-2.5 flex items-center gap-2.5 border border-gray-100">
-                                        <span class="text-xl shrink-0"><?php echo e($file->is_image ? '🖼️' : ($file->is_pdf ? '📄' : '📁')); ?></span>
+                                        <span
+                                            class="text-xl shrink-0"><?php echo e($file->is_image ? '🖼️' : ($file->is_pdf ? '📄' : '📁')); ?></span>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-[10px] font-bold text-gray-700 truncate" title="<?php echo e($file->original_name); ?>"><?php echo e($file->original_name); ?></p>
+                                            <p class="text-[10px] font-bold text-gray-700 truncate"
+                                                title="<?php echo e($file->original_name); ?>"><?php echo e($file->original_name); ?></p>
                                             <p class="text-[9px] text-gray-400"><?php echo e($file->formatted_size); ?></p>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                             <a href="<?php echo e(route('radiology-files.download', $file)); ?>"
-                                                class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all text-xs" title="تحميل">
+                                                class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all text-xs"
+                                                title="تحميل">
                                                 ⬇️
                                             </a>
-                                            <form action="<?php echo e(route('radiology-files.destroy', $file)); ?>" method="POST" class="inline">
-                                                <?php echo csrf_field(); ?>
-                                                <?php echo method_field('DELETE'); ?>
-                                                <button type="button"
-                                                    onclick="openDeleteModal(this.closest('form'), 'حذف الملف', 'هل أنت متأكد من حذف «<?php echo e($file->original_name); ?>»؟')"
-                                                    class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-all text-xs cursor-pointer" title="حذف">
-                                                    🗑️
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                onclick="openDeleteModal(document.getElementById('delete-file-<?php echo e($file->id); ?>'), 'حذف الملف', 'هل أنت متأكد من حذف «<?php echo e($file->original_name); ?>»؟')"
+                                                class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-all text-xs cursor-pointer"
+                                                title="حذف">
+                                                🗑️
+                                            </button>
                                         </div>
                                     </div>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -272,9 +308,11 @@ unset($__errorArgs, $__bag); ?>
                         <div id="dropzone"
                             class="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center hover:border-blue-400 hover:bg-blue-50/10 transition-all cursor-pointer relative">
                             <input type="file" name="new_files[]" id="new_files" multiple accept="image/*,.pdf"
-                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(this)">
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                onchange="handleFileSelect(this)">
                             <div class="flex flex-col items-center gap-3">
-                                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-xl">📤</div>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-xl">
+                                    📤</div>
                                 <div>
                                     <p class="font-bold text-gray-700 text-sm">اسحب الملفات هنا أو اضغط للاختيار</p>
                                     <p class="text-[10px] text-gray-400 mt-1">JPG, PNG, PDF (الحد الأقصى 10MB)</p>
@@ -309,7 +347,8 @@ unset($__errorArgs, $__bag); ?>
                             <button type="submit" class="btn btn-primary w-full py-3 justify-center shadow-md">
                                 💾 حفظ التعديلات
                             </button>
-                            <a href="<?php echo e(route('radiologies.show', $radiology)); ?>" class="btn btn-secondary w-full py-3 justify-center">
+                            <a href="<?php echo e(route('radiologies.show', $radiology)); ?>"
+                                class="btn btn-secondary w-full py-3 justify-center">
                                 إلغاء
                             </a>
                         </div>
@@ -317,6 +356,16 @@ unset($__errorArgs, $__bag); ?>
                 </div>
             </div>
         </form>
+
+        
+        <?php if($radiology->files->isNotEmpty()): ?>
+            <?php $__currentLoopData = $radiology->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <form id="delete-file-<?php echo e($file->id); ?>" action="<?php echo e(route('radiology-files.destroy', $file)); ?>" method="POST" class="hidden">
+                    <?php echo csrf_field(); ?>
+                    <?php echo method_field('DELETE'); ?>
+                </form>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        <?php endif; ?>
     </div>
 
     <script>
@@ -324,7 +373,7 @@ unset($__errorArgs, $__bag); ?>
             // Type selection logic
             const typeInput = document.getElementById('type');
             const typeCards = document.querySelectorAll('.type-card');
-            
+
             function selectType(value) {
                 typeInput.value = value;
                 typeCards.forEach(card => {
@@ -439,7 +488,7 @@ unset($__errorArgs, $__bag); ?>
                         </div>
                     `;
                 }
-                
+
                 preview.appendChild(item);
             });
         }
@@ -453,5 +502,4 @@ unset($__errorArgs, $__bag); ?>
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?>
-<?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/radiologies/edit.blade.php ENDPATH**/ ?>
+<?php endif; ?><?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/radiologies/edit.blade.php ENDPATH**/ ?>

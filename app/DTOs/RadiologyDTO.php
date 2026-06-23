@@ -21,6 +21,7 @@ readonly class RadiologyDTO
         public ?string $result = null,
         public ?string $notes = null,
         public string $status = 'pending',
+        public ?string $doctor_note = null,
         public array $files = [],
     ) {}
 
@@ -38,6 +39,7 @@ readonly class RadiologyDTO
             result: $data['result'] ?? null,
             notes: $data['notes'] ?? null,
             status: $data['status'] ?? 'pending',
+            doctor_note: $data['doctor_note'] ?? null,
             files: $data['files'] ?? [],
         );
     }

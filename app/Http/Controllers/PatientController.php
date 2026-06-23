@@ -12,6 +12,7 @@ use App\Jobs\GenerateAISummaryJob;
 use App\Models\Patient;
 use App\Services\AppointmentService;
 use App\Services\CsvExportService;
+use App\Services\PatientPortalTokenService;
 use App\Services\PatientService;
 use App\Services\RadiologyService;
 use App\Services\WhatsApp\WhatsAppDriverFactory;
@@ -214,7 +215,7 @@ class PatientController extends Controller
         }
 
         try {
-            $driver = WhatsAppDriverFactory::make(auth()->user());
+            $driver = WhatsAppDriverFactory::forDoctor(auth()->user());
             $driver->sendText($patient->phone, $latestSummary->summary_text);
         } catch (\Throwable $e) {
             Log::error('Failed to send AI summary via WhatsApp', ['error' => $e->getMessage()]);
@@ -348,5 +349,34 @@ class PatientController extends Controller
         $appointmentStatus = null;
 
         return [$filter, $appointmentStatus];
+    }
+
+    /**
+     * Generate or regenerate the patient's portal link.
+     */
+    public function generatePortalLink(Patient $patient)
+    {
+        Gate::authorize('update', $patient);
+
+        $tokenService = app(PatientPortalTokenService::class);
+        $token = $tokenService->ensureToken($patient);
+
+        $portalUrl = route('patient-portal.show', $token);
+
+        return back()->with('success', 'تم إنشاء رابط الملف الطبي بنجاح.')
+            ->with('portal_url', $portalUrl);
+    }
+
+    /**
+     * Revoke the patient's portal link.
+     */
+    public function revokePortalLink(Patient $patient)
+    {
+        Gate::authorize('update', $patient);
+
+        $tokenService = app(PatientPortalTokenService::class);
+        $tokenService->revokeToken($patient);
+
+        return back()->with('success', 'تم إلغاء رابط الملف الطبي.');
     }
 }

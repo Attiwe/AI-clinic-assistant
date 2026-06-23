@@ -44,6 +44,90 @@
                     </div>
                 @endif
             @endif
+
+            {{-- ── Patient Portal AI Conversations & Doctor Reply UI ── --}}
+            @if($followUp->aiConversations->isNotEmpty())
+                <div class="border-t pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <span>💬</span> محادثات المريض مع المساعد الذكي
+                    </h3>
+                    
+                    @foreach($followUp->aiConversations as $conversation)
+                        <div class="bg-slate-50 rounded-xl border border-gray-100 p-4 mb-4">
+                            <div class="flex justify-between items-center mb-3 pb-2 border-b border-gray-200/60">
+                                <span class="text-xs font-bold text-gray-500">محادثة #{{ $loop->iteration }} - بدءاً من {{ $conversation->created_at?->format('Y-m-d h:i A') }}</span>
+                                <div class="flex items-center gap-2">
+                                    @if($conversation->escalated_to_human)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                            ⚠️ تم التصعيد للطبيب
+                                        </span>
+                                    @endif
+                                    @if($conversation->doctor_replied)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            ✅ تم رد الطبيب
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($conversation->escalation_reason && $conversation->escalated_to_human)
+                                <div class="bg-amber-50 text-amber-905 border border-amber-150 rounded-lg p-3 text-xs mb-3 font-semibold">
+                                    سبب التصعيد: {{ $conversation->escalation_reason }}
+                                </div>
+                            @endif
+
+                            {{-- Message Bubbles --}}
+                            <div class="space-y-3 max-h-96 overflow-y-auto p-3 mb-4 bg-white rounded-lg border border-gray-100 shadow-inner" style="display: flex; flex-direction: column; gap: 12px;">
+                                @forelse($conversation->messages ?? [] as $msg)
+                                    <div style="display: flex; flex-direction: column; align-items: {{ $msg['role'] === 'user' ? 'flex-start' : 'flex-end' }};">
+                                        <div class="rounded-xl px-4 py-2 text-sm shadow-xs" style="max-width: 85%;
+                                            {{ $msg['role'] === 'user' ? 'background-color: #f1f5f9; color: #1e293b; border-bottom-right-radius: 2px;' : 
+                                               ($msg['role'] === 'doctor' ? 'background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46; border: 1px solid #a7f3d0; border-bottom-left-radius: 2px; font-weight: 500;' : 
+                                               'background-color: #e0f2fe; color: #0369a1; border-bottom-left-radius: 2px;') }}">
+                                            <div style="font-size: 10px; font-weight: 700; opacity: 0.6; margin-bottom: 4px;">
+                                                {{ $msg['role'] === 'user' ? 'المريض' : ($msg['role'] === 'doctor' ? 'د. ' . $followUp->doctor->name : 'المساعد الذكي') }}
+                                            </div>
+                                            <p style="margin: 0; line-height: 1.5; white-space: pre-wrap;">{{ $msg['content'] }}</p>
+                                        </div>
+                                        <span style="font-size: 9px; color: #94a3b8; margin-top: 4px; padding: 0 4px;">
+                                            {{ isset($msg['timestamp']) ? \Carbon\Carbon::parse($msg['timestamp'])->diffForHumans() : '' }}
+                                        </span>
+                                    </div>
+                                @empty
+                                    <p class="text-xs text-gray-400 italic text-center py-4">لا توجد رسائل في هذه المحادثة.</p>
+                                @endforelse
+                            </div>
+
+                            {{-- Reply Input --}}
+                            @if($conversation->escalated_to_human && !$conversation->doctor_replied)
+                                <form action="{{ route('ai-conversations.doctor-reply', $conversation) }}" method="POST" class="mt-3">
+                                    @csrf
+                                    <div class="flex flex-col gap-2">
+                                        <label for="reply_{{ $conversation->id }}" class="text-xs font-bold text-gray-700">رد الطبيب المباشر للمريض:</label>
+                                        <div class="flex gap-2">
+                                            <textarea 
+                                                id="reply_{{ $conversation->id }}" 
+                                                name="reply" 
+                                                rows="2" 
+                                                required 
+                                                placeholder="اكتب ردك هنا... سيتم عرضه فوراً للمريض في البوابة الرقمية"
+                                                class="flex-1 rounded-lg border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                                            ></textarea>
+                                            <button type="submit" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 border-transparent px-4 self-end shrink-0 h-10 flex items-center justify-center font-bold text-white text-sm rounded-lg shadow-sm">
+                                                إرسال الرد ✉️
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="text-xs text-gray-400 text-center italic py-1">
+                                    {{ $conversation->doctor_replied ? 'تم الرد على هذا الاستفسار.' : 'المحادثة نشطة ومحميّة بواسطة المساعد الذكي.' }}
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <div class="mt-8 flex gap-3 pt-4 border-t">

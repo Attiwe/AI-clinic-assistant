@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>الملف الطبي — <?php echo e($patient->name); ?> | <?php echo e($doctor->clinic_name); ?></title>
+    <meta name="description" content="الملف الطبي الرقمي للمريض <?php echo e($patient->name); ?>">
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --primary-light: #e0f2fe;
+            --accent: #8b5cf6;
+            --accent-light: #ede9fe;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.04);
+            --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .portal-header {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+            padding: 24px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 80%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .clinic-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+        }
+
+        .patient-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .patient-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        /* ── Container ── */
+        .portal-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 16px;
+            padding-bottom: 100px;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .badge-count {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .card-header .chevron {
+            transition: transform 0.3s;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .card-header.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+
+        .card-body {
+            padding: 16px 20px;
+        }
+
+        .card-body.collapsed {
+            display: none;
+        }
+
+        /* ── Medical Badges ── */
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-danger {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .badge-warning {
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .badge-info {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .badge-purple {
+            background: var(--accent-light);
+            color: #6d28d9;
+        }
+
+        .badge-success {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        /* ── Medical Info Section ── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-item {
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* ── Timeline ── */
+        .timeline-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .timeline-dot.completed {
+            background: #ecfdf5;
+        }
+
+        .timeline-dot.scheduled {
+            background: var(--primary-light);
+        }
+
+        .timeline-dot.cancelled {
+            background: #fef2f2;
+        }
+
+        .timeline-dot.missed {
+            background: #fffbeb;
+        }
+
+        .timeline-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timeline-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .status-scheduled {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .status-cancelled {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .status-missed {
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        /* ── Prescription Card ── */
+        .rx-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+
+        .rx-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary-light), #dbeafe);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .rx-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .rx-detail {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* ── Radiology Gallery ── */
+        .radiology-item {
+            padding: 14px;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+        }
+
+        .radiology-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .radiology-type-icon {
+            font-size: 1.3rem;
+        }
+
+        .radiology-files {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .radiology-file-thumb {
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .file-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: white;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .uploaded-by-patient {
+            border-right: 3px solid var(--accent);
+        }
+
+        /* ── Upload Area ── */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafbfd;
+        }
+
+        .upload-area:hover,
+        .upload-area.drag-over {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .upload-area .icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .upload-form {
+            margin-top: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* ── Chat Widget ── */
+        .chat-fab {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4);
+            z-index: 1000;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .chat-fab:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+        }
+
+        .chat-fab.active {
+            background: #64748b;
+        }
+
+        .chat-panel {
+            position: fixed;
+            bottom: 86px;
+            left: 20px;
+            width: min(380px, calc(100vw - 40px));
+            max-height: 500px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.22, 0.68, 0, 1.1);
+            transform-origin: bottom left;
+        }
+
+        .chat-panel.open {
+            transform: scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .chat-header-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 14px 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 200px;
+            max-height: 320px;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            animation: msgIn 0.3s ease;
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-left: 4px;
+        }
+
+        .chat-msg.assistant {
+            align-self: flex-start;
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        .chat-msg.doctor {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: var(--text);
+            border: 1px solid #86efac;
+        }
+
+        .chat-msg.system {
+            align-self: center;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 0.8rem;
+            text-align: center;
+            max-width: 95%;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            background: #fafbfd;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-family: var(--font);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .chat-send:hover {
+            background: var(--primary-dark);
+        }
+
+        .chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-disabled-msg {
+            padding: 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .escalation-banner {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 14px;
+            align-self: flex-start;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.2s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* ── Upload Progress ── */
+        .upload-progress {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .upload-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s;
+            border-radius: 2px;
+        }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        /* ── Alert ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ── Header ── -->
+    <header class="portal-header">
+        <div class="header-content">
+            <div class="clinic-badge">
+                🏥 <?php echo e($doctor->clinic_name ?? 'العيادة'); ?> — د. <?php echo e($doctor->name); ?>
+
+            </div>
+            <h1 class="patient-name"><?php echo e($patient->name); ?></h1>
+            <div class="patient-meta">
+                <?php if($patient->computed_age): ?>
+                    <span class="meta-item">🎂 <?php echo e($patient->computed_age); ?> سنة</span>
+                <?php endif; ?>
+                <?php if($patient->gender): ?>
+                    <span class="meta-item"><?php echo e($patient->gender === 'male' ? '👨' : '👩'); ?>
+
+                        <?php echo e($patient->gender === 'male' ? 'ذكر' : 'أنثى'); ?></span>
+                <?php endif; ?>
+                <?php if($patient->blood_type): ?>
+                    <span class="meta-item">🩸 <?php echo e($patient->blood_type); ?></span>
+                <?php endif; ?>
+            </div>
+        </div>
+    </header>
+
+    <div class="portal-container" x-data="portalApp()">
+
+        <!-- ── Medical Info ── -->
+        <?php
+            $medInfo = $patient->medicalInfo;
+            $chronicDiseases = $patient->all_chronic_diseases;
+            $allergies = $patient->all_allergies;
+        ?>
+
+        <?php if(!empty($chronicDiseases) || !empty($allergies) || !empty($medInfo?->current_medications)): ?>
+            <div class="card">
+                <div class="card-header" @click="toggleSection('medical')">
+                    <h2>🩺 المعلومات الطبية</h2>
+                    <span class="chevron" :class="{ collapsed: !sections.medical }">▼</span>
+                </div>
+                <div class="card-body" x-show="sections.medical" x-transition>
+                    <?php if(!empty($chronicDiseases)): ?>
+                        <div class="form-label">الأمراض المزمنة</div>
+                        <div class="badge-row">
+                            <?php $__currentLoopData = $chronicDiseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <span class="badge badge-danger">🔴 <?php echo e($disease); ?></span>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(!empty($allergies)): ?>
+                        <div class="form-label">الحساسيات</div>
+                        <div class="badge-row">
+                            <?php $__currentLoopData = $allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <span class="badge badge-warning">⚠️ <?php echo e($allergy); ?></span>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(!empty($medInfo?->current_medications)): ?>
+                        <div class="form-label">الأدوية الحالية</div>
+                        <div class="badge-row">
+                            <?php $__currentLoopData = $medInfo->current_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <span class="badge badge-info">💊 <?php echo e($med); ?></span>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(!empty($medInfo?->previous_surgeries)): ?>
+                        <div class="form-label" style="margin-top: 8px;">العمليات السابقة</div>
+                        <div class="badge-row">
+                            <?php $__currentLoopData = $medInfo->previous_surgeries; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $surgery): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <span class="badge badge-purple">🏥 <?php echo e($surgery); ?></span>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        
+        <?php
+            $latestDoctorNotes = $appointments->where('status', 'completed')->whereNotNull('doctor_notes')->first();
+            $radiologyDoctorNotes = $radiologies->whereNotNull('doctor_note');
+        ?>
+
+        <?php if($doctorDirectives->isNotEmpty() || $latestDoctorNotes || $radiologyDoctorNotes->isNotEmpty()): ?>
+            <div class="card" style="border: 2px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #f0fdf4);">
+                <div class="card-header" @click="toggleSection('doctorDirections')" style="border-bottom-color: #bbf7d0;">
+                    <h2 style="color: #065f46;">💬 توجيهات الطبيب للمريض</h2>
+                    <span class="chevron" :class="{ collapsed: !sections.doctorDirections }">▼</span>
+                </div>
+                <div class="card-body" x-show="sections.doctorDirections" x-transition>
+
+                    
+                    <?php $__currentLoopData = $doctorDirectives; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $directive): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;">🩺</span>
+                                <span style="font-size: 0.82rem; font-weight: 700; color: #065f46;">د. <?php echo e($doctor->name); ?></span>
+                                <?php if(isset($directive['timestamp'])): ?>
+                                    <span style="font-size: 0.72rem; color: #6b7280; margin-right: auto;"><?php echo e(\Carbon\Carbon::parse($directive['timestamp'])->diffForHumans()); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($directive['content']); ?></p>
+                        </div>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                    
+                    <?php if($latestDoctorNotes): ?>
+                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;">📋</span>
+                                <span style="font-size: 0.82rem; font-weight: 700; color: #0c4a6e;">ملاحظات الزيارة — <?php echo e($latestDoctorNotes->appointment_date?->translatedFormat('j F Y')); ?></span>
+                            </div>
+                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($latestDoctorNotes->doctor_notes); ?></p>
+                        </div>
+                    <?php endif; ?>
+
+                    
+                    <?php $__currentLoopData = $radiologyDoctorNotes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;"><?php echo e($rad->type_icon); ?></span>
+                                <span style="font-size: 0.82rem; font-weight: 700; color: #4c1d95;">توجيه بخصوص: <?php echo e($rad->title); ?></span>
+                                <span style="font-size: 0.72rem; color: #6b7280; margin-right: auto;"><?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?></span>
+                            </div>
+                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($rad->doctor_note); ?></p>
+                        </div>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- ── Appointments Timeline ── -->
+        <div class="card">
+            <div class="card-header" @click="toggleSection('appointments')">
+                <h2>📅 سجل المواعيد <span class="badge-count"><?php echo e($appointments->count()); ?></span></h2>
+                <span class="chevron" :class="{ collapsed: !sections.appointments }">▼</span>
+            </div>
+            <div class="card-body" x-show="sections.appointments" x-transition>
+                <?php $__empty_1 = true; $__currentLoopData = $appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <div class="timeline-item">
+                        <div class="timeline-dot <?php echo e($apt->status); ?>">
+                            <?php echo e($apt->status === 'completed' ? '✅' : ($apt->status === 'cancelled' ? '❌' : ($apt->status === 'missed' ? '⏰' : '📋'))); ?>
+
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">
+                                <?php echo e($apt->appointment_date?->translatedFormat('j F Y')); ?>
+
+                                · <?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i A')); ?>
+
+                                <span class="status-pill status-<?php echo e($apt->status); ?>"><?php echo e($apt->status_label); ?></span>
+                            </div>
+                            <div class="timeline-title"><?php echo e($apt->type_label); ?></div>
+                            <?php if($apt->diagnosis): ?>
+                                <div class="timeline-desc">التشخيص: <?php echo e($apt->diagnosis); ?></div>
+                            <?php endif; ?>
+                            <?php if($apt->doctor_notes): ?>
+                                <div class="timeline-desc">ملاحظات الطبيب: <?php echo e($apt->doctor_notes); ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <div class="empty-state">
+                        <div class="icon">📅</div>
+                        <p>لا توجد مواعيد مسجلة بعد.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- ── Prescriptions ── -->
+        <div class="card">
+            <div class="card-header" @click="toggleSection('prescriptions')">
+                <h2>💊 الروشتات <span class="badge-count"><?php echo e($prescriptions->count()); ?></span></h2>
+                <span class="chevron" :class="{ collapsed: !sections.prescriptions }">▼</span>
+            </div>
+            <div class="card-body" x-show="sections.prescriptions" x-transition>
+                <?php $__empty_1 = true; $__currentLoopData = $prescriptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rx): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <div class="rx-item">
+                        <div class="rx-icon">💊</div>
+                        <div>
+                            <div class="rx-name"><?php echo e($rx->medication_name); ?></div>
+                            <div class="rx-detail">
+                                <?php echo e($rx->dosage); ?> · <?php echo e($rx->frequency); ?>
+
+                                <?php if($rx->duration): ?> · <?php echo e($rx->duration); ?> <?php endif; ?>
+                            </div>
+                            <?php if($rx->instructions): ?>
+                                <div class="rx-detail" style="margin-top:2px; color: var(--primary-dark);">📝
+                                    <?php echo e($rx->instructions); ?></div>
+                            <?php endif; ?>
+                            <div class="rx-detail" style="font-size: 0.72rem; margin-top: 2px;">
+                                <?php echo e($rx->prescription_date?->translatedFormat('j F Y')); ?>
+
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <div class="empty-state">
+                        <div class="icon">💊</div>
+                        <p>لا توجد روشتات مسجلة.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- ── Radiologies ── -->
+        <div class="card">
+            <div class="card-header" @click="toggleSection('radiologies')">
+                <h2>🔬 الأشعة والتحاليل <span class="badge-count"><?php echo e($radiologies->count()); ?></span></h2>
+                <span class="chevron" :class="{ collapsed: !sections.radiologies }">▼</span>
+            </div>
+            <div class="card-body" x-show="sections.radiologies" x-transition>
+                <?php $__empty_1 = true; $__currentLoopData = $radiologies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <div class="radiology-item <?php echo e($rad->uploaded_by === 'patient' ? 'uploaded-by-patient' : ''); ?>">
+                        <div class="radiology-header">
+                            <span class="radiology-type-icon"><?php echo e($rad->type_icon); ?></span>
+                            <div>
+                                <div style="font-weight:600; font-size:0.9rem;"><?php echo e($rad->title); ?></div>
+                                <div style="font-size:0.78rem; color: var(--text-secondary);">
+                                    <?php echo e($rad->type_label); ?> · <?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?>
+
+                                    <?php if($rad->uploaded_by === 'patient'): ?>
+                                        <span class="badge badge-purple" style="font-size:0.68rem;">رفعه المريض</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                        <?php if($rad->result): ?>
+                            <div style="font-size:0.82rem; color: var(--text-secondary); margin-bottom: 6px;">النتيجة:
+                                <?php echo e($rad->result); ?></div>
+                        <?php endif; ?>
+                        <?php if($rad->doctor_note): ?>
+                            <div style="font-size:0.82rem; color: var(--success); margin-bottom: 6px;">ملاحظة الطبيب:
+                                <?php echo e($rad->doctor_note); ?></div>
+                        <?php endif; ?>
+                        <?php if($rad->files->isNotEmpty()): ?>
+                            <div class="radiology-files">
+                                <?php $__currentLoopData = $rad->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span class="file-badge">📄 <?php echo e($file->original_name); ?> (<?php echo e($file->formatted_size); ?>)</span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <div class="empty-state">
+                        <div class="icon">🔬</div>
+                        <p>لا توجد أشعة أو تحاليل مسجلة.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+
+        <!-- ── Upload Section ── -->
+        <div class="card" id="upload-section">
+            <div class="card-header" @click="toggleSection('upload')">
+                <h2>📤 ارفع أشعة / تحليل</h2>
+                <span class="chevron" :class="{ collapsed: !sections.upload }">▼</span>
+            </div>
+            <div class="card-body" x-show="sections.upload" x-transition>
+                <div x-show="!uploadForm" class="upload-area" @click="uploadForm = true"
+                    @dragover.prevent="$el.classList.add('drag-over')"
+                    @dragleave.prevent="$el.classList.remove('drag-over')" @drop.prevent="handleDrop($event)">
+                    <div class="icon">📁</div>
+                    <p>اضغط هنا أو اسحب الملفات لرفعها</p>
+                    <p style="font-size:0.75rem; margin-top:4px;">صور، PDF، أشعة — حتى 10 MB</p>
+                </div>
+
+                <form x-show="uploadForm" class="upload-form" @submit.prevent="submitUpload">
+                    <div class="form-group">
+                        <label class="form-label">نوع الملف *</label>
+                        <select x-model="uploadData.type" class="form-select" required>
+                            <option value="">اختر النوع</option>
+                            <option value="xray">أشعة عادية (X-Ray)</option>
+                            <option value="ct_scan">أشعة مقطعية (CT)</option>
+                            <option value="mri">رنين مغناطيسي (MRI)</option>
+                            <option value="ultrasound">موجات صوتية (سونار)</option>
+                            <option value="lab_test">تحليل مخبري</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">عنوان / وصف *</label>
+                        <input type="text" x-model="uploadData.title" class="form-input" placeholder="مثلاً: تحليل CBC"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ملاحظات (اختياري)</label>
+                        <textarea x-model="uploadData.notes" class="form-textarea"
+                            placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الملفات *</label>
+                        <input type="file" @change="handleFileSelect($event)" multiple accept="image/*,.pdf"
+                            class="form-input" required>
+                    </div>
+
+                    <div x-show="uploadAlert" class="alert"
+                        :class="uploadAlertType === 'success' ? 'alert-success' : 'alert-error'" x-text="uploadAlert">
+                    </div>
+
+                    <div x-show="uploading" class="upload-progress">
+                        <div class="upload-progress-bar" :style="'width:' + uploadProgress + '%'"></div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top: 12px;">
+                        <button type="submit" class="btn btn-primary btn-full" :disabled="uploading">
+                            <span x-show="!uploading">📤 رفع الملف</span>
+                            <span x-show="uploading">جاري الرفع...</span>
+                        </button>
+                        <button type="button" class="btn" style="background:#f1f5f9;"
+                            @click="uploadForm = false">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Chat Widget ── -->
+    <?php if($chatEnabled): ?>
+        <div x-data="chatWidget()" id="chat-widget">
+            <button class="chat-fab" @click="toggleChat" :class="{ active: isOpen }">
+                <span x-show="!isOpen">💬</span>
+                <span x-show="isOpen">✕</span>
+            </button>
+
+            <div class="chat-panel" :class="{ open: isOpen }">
+                <div class="chat-header-bar">
+                    🏥 فريق متابعة العيادة — د. <?php echo e($doctor->name); ?>
+
+                </div>
+
+                <template x-if="escalated">
+                    <div class="escalation-banner">
+                        ⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب
+                    </div>
+                </template>
+
+                <div class="chat-messages" x-ref="chatMessages">
+                    <template x-if="messages.length === 0 && !loading">
+                        <div class="chat-msg system">
+                            أهلاً يا <?php echo e($patient->name); ?>! 😊 من هنا تقدر تتواصل معانا بخصوص أي استفسار عن علاجك
+                            ومتابعتك.
+                        </div>
+                    </template>
+
+                    <template x-for="(msg, i) in messages" :key="i">
+                        <div class="chat-msg" :class="msg.role" x-text="msg.content"></div>
+                    </template>
+
+                    <template x-if="sending">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </template>
+                </div>
+
+                <template x-if="chatClosed">
+                    <div class="chat-disabled-msg">
+                        فترة المتابعة انتهت. لو محتاج مساعدة، تواصل مع العيادة. 🏥
+                    </div>
+                </template>
+
+                <template x-if="!chatClosed">
+                    <div class="chat-input-area">
+                        <input class="chat-input" x-model="newMessage" @keydown.enter="sendMessage"
+                            placeholder="اكتب رسالتك..." :disabled="sending">
+                        <button class="chat-send" @click="sendMessage" :disabled="sending || !newMessage.trim()">
+                            ➤
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <script>
+        function portalApp() {
+            return {
+                sections: {
+                    medical: true,
+                    doctorDirections: true,
+                    appointments: true,
+                    prescriptions: false,
+                    radiologies: true,
+                    upload: false,
+                },
+                uploadForm: false,
+                uploading: false,
+                uploadProgress: 0,
+                uploadAlert: '',
+                uploadAlertType: '',
+                uploadData: { type: '', title: '', notes: '' },
+                uploadFiles: null,
+
+                toggleSection(name) {
+                    this.sections[name] = !this.sections[name];
+                },
+
+                handleFileSelect(e) {
+                    this.uploadFiles = e.target.files;
+                },
+
+                handleDrop(e) {
+                    this.uploadForm = true;
+                    this.uploadFiles = e.dataTransfer.files;
+                },
+
+                async submitUpload() {
+                    if (!this.uploadFiles || !this.uploadData.type || !this.uploadData.title) {
+                        this.uploadAlert = 'يرجى ملء جميع الحقول المطلوبة';
+                        this.uploadAlertType = 'error';
+                        return;
+                    }
+
+                    this.uploading = true;
+                    this.uploadProgress = 0;
+                    this.uploadAlert = '';
+
+                    const formData = new FormData();
+                    formData.append('type', this.uploadData.type);
+                    formData.append('title', this.uploadData.title);
+                    formData.append('notes', this.uploadData.notes || '');
+                    for (let f of this.uploadFiles) {
+                        formData.append('files[]', f);
+                    }
+
+                    try {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', '<?php echo e(route("patient-portal.upload", $token)); ?>');
+                        xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
+
+                        xhr.upload.onprogress = (e) => {
+                            if (e.lengthComputable) {
+                                this.uploadProgress = Math.round((e.loaded / e.total) * 100);
+                            }
+                        };
+
+                        xhr.onload = () => {
+                            this.uploading = false;
+                            const res = JSON.parse(xhr.responseText);
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                this.uploadAlert = res.message || 'تم الرفع بنجاح!';
+                                this.uploadAlertType = 'success';
+                                this.uploadData = { type: '', title: '', notes: '' };
+                                this.uploadFiles = null;
+                                setTimeout(() => location.reload(), 1500);
+                            } else {
+                                this.uploadAlert = res.message || 'حدث خطأ أثناء الرفع.';
+                                this.uploadAlertType = 'error';
+                            }
+                        };
+
+                        xhr.onerror = () => {
+                            this.uploading = false;
+                            this.uploadAlert = 'فشل الاتصال. حاول مرة أخرى.';
+                            this.uploadAlertType = 'error';
+                        };
+
+                        xhr.send(formData);
+                    } catch (e) {
+                        this.uploading = false;
+                        this.uploadAlert = 'حدث خطأ غير متوقع.';
+                        this.uploadAlertType = 'error';
+                    }
+                }
+            };
+        }
+
+        function chatWidget() {
+            return {
+                isOpen: false,
+                messages: [],
+                newMessage: '',
+                sending: false,
+                loading: true,
+                escalated: false,
+                chatClosed: false,
+
+                async init() {
+                    await this.loadHistory();
+                },
+
+                toggleChat() {
+                    this.isOpen = !this.isOpen;
+                    if (this.isOpen) {
+                        this.$nextTick(() => this.scrollToBottom());
+                    }
+                },
+
+                async loadHistory() {
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>');
+                        const data = await res.json();
+                        this.messages = data.messages || [];
+                        this.escalated = data.escalated || false;
+                    } catch (e) {
+                        console.error('Failed to load chat history', e);
+                    }
+                    this.loading = false;
+                },
+
+                async sendMessage() {
+                    const msg = this.newMessage.trim();
+                    if (!msg || this.sending) return;
+
+                    this.messages.push({ role: 'user', content: msg, timestamp: new Date().toISOString() });
+                    this.newMessage = '';
+                    this.sending = true;
+                    this.scrollToBottom();
+
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.send", $token)); ?>', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({ message: msg }),
+                        });
+
+                        const data = await res.json();
+
+                        if (data.reply) {
+                            this.messages.push({ role: 'assistant', content: data.reply, timestamp: new Date().toISOString() });
+                        }
+                        if (data.escalated) {
+                            this.escalated = true;
+                        }
+                        if (data.chat_closed) {
+                            this.chatClosed = true;
+                        }
+                    } catch (e) {
+                        this.messages.push({
+                            role: 'system',
+                            content: 'حصل مشكلة في الاتصال. حاول تاني.',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+
+                    this.sending = false;
+                    this.scrollToBottom();
+                },
+
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const container = this.$refs.chatMessages;
+                        if (container) container.scrollTop = container.scrollHeight;
+                    });
+                }
+            };
+        }
+    </script>
+</body>
+
+</html><?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/public/portal/show.blade.php ENDPATH**/ ?>

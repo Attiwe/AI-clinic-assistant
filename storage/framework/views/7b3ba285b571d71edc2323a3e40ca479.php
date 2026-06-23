@@ -40,12 +40,17 @@
                             </div>
                             <p class="text-xs text-red-800 bg-red-50/40 p-3.5 rounded-2xl border border-red-100/40 leading-relaxed font-medium">"<?php echo e($followup->patient_reply); ?>"</p>
                         </div>
-                        <form action="<?php echo e(route('follow-ups.review', $followup)); ?>" method="POST" class="shrink-0">
-                            <?php echo csrf_field(); ?>
-                            <button type="submit" class="w-full md:w-auto px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow-sm hover:shadow transition-all cursor-pointer">
-                                تعليم كمقروء
-                            </button>
-                        </form>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <a href="<?php echo e(route('follow-ups.show', $followup)); ?>" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm hover:shadow transition-all cursor-pointer">
+                                مراجعة والرد 💬
+                            </a>
+                            <form action="<?php echo e(route('follow-ups.review', $followup)); ?>" method="POST" class="inline">
+                                <?php echo csrf_field(); ?>
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold text-xs shadow-sm transition-all cursor-pointer">
+                                    تعليم كمقروء
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </div>
@@ -167,6 +172,96 @@
             <?php if($pending->hasPages()): ?>
                 <div class="p-6 border-t border-gray-100 flex justify-between items-center pagination">
                     <?php echo e($pending->links()); ?>
+
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Sent / Active Follow-ups -->
+        <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100/60 bg-gray-50/20 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💬</span>
+                    <h3 class="font-bold text-gray-900 text-sm">متابعات نشطة (تم الإرسال وانتظار الرد)</h3>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50/70 border-b border-gray-100 text-gray-500 text-xs font-bold uppercase tracking-wider">
+                            <th class="px-6 py-4">المريض</th>
+                            <th class="px-6 py-4">تاريخ الإرسال</th>
+                            <th class="px-6 py-4">تاريخ الزيارة الأصلية</th>
+                            <th class="px-6 py-4">حالة المتابعة</th>
+                            <th class="px-6 py-4 text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        <?php $__empty_1 = true; $__currentLoopData = $sent; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $followup): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                            <tr class="hover:bg-blue-50/10 transition-colors group">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex flex-col">
+                                        <a href="<?php echo e(route('patients.show', $followup->patient)); ?>" class="font-bold text-gray-900 hover:text-blue-600 transition-colors text-sm">
+                                            <?php echo e($followup->patient->name); ?>
+
+                                        </a>
+                                        <span class="text-xs text-gray-400 mt-0.5" dir="ltr"><?php echo e($followup->patient->phone); ?></span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-700 font-medium">
+                                    <?php echo e($followup->sent_at?->format('Y-m-d h:i A')); ?>
+
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500 font-medium">
+                                    <?php echo e($followup->appointment->appointment_date->format('Y-m-d')); ?>
+
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-100">
+                                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: currentColor;"></span>
+                                        تم الإرسال (انتظار المريض)
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="<?php echo e(route('follow-ups.show', $followup)); ?>" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white text-xs font-bold transition-all cursor-pointer">
+                                            عرض المحادثة 💬
+                                        </a>
+                                        <form action="<?php echo e(route('follow-ups.destroy', $followup)); ?>" method="POST" class="inline">
+                                            <?php echo csrf_field(); ?>
+                                            <?php echo method_field('DELETE'); ?>
+                                            <button type="button"
+                                                    onclick="openDeleteModal(this.closest('form'), 'إلغاء المتابعة', 'هل أنت متأكد من إلغاء هذه المتابعة للمريض «<?php echo e($followup->patient->name); ?>»؟')"
+                                                    class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition-all cursor-pointer">
+                                                إلغاء المتابعة
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
+                                    <div class="flex flex-col items-center justify-center gap-3">
+                                        <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
+                                            💬
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700 text-base">لا توجد متابعات نشطة مرسلة</p>
+                                            <p class="text-xs text-gray-400 mt-1">المتابعات التي يتم إرسالها وتنتظر رد المريض ستظهر هنا</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            
+            <?php if($sent->hasPages()): ?>
+                <div class="p-6 border-t border-gray-100 flex justify-between items-center pagination">
+                    <?php echo e($sent->links()); ?>
 
                 </div>
             <?php endif; ?>

@@ -6,7 +6,8 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900">تعديل بيانات الأشعة</h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    المريض: <a href="{{ route('patients.show', $radiology->patient) }}" class="text-blue-600 hover:underline font-bold">{{ $radiology->patient->name }}</a>
+                    المريض: <a href="{{ route('patients.show', $radiology->patient) }}"
+                        class="text-blue-600 hover:underline font-bold">{{ $radiology->patient->name }}</a>
                     — {{ $radiology->title }}
                 </p>
             </div>
@@ -17,21 +18,22 @@
     </x-slot>
 
     <div class="max-w-7xl mx-auto">
-        <form action="{{ route('radiologies.update', $radiology) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="{{ route('radiologies.update', $radiology) }}" method="POST" enctype="multipart/form-data"
+            class="space-y-6">
             @csrf
             @method('PUT')
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {{-- Main Form Fields --}}
                 <div class="lg:col-span-2 space-y-6">
-                    
+
                     {{-- Interactive Type Selection Card --}}
                     <div class="card">
                         <h3 class="font-bold text-gray-900 border-b pb-3 mb-5 flex items-center gap-2">
                             <span class="text-lg">🩻</span>
                             نوع الأشعة / التحليل <span class="text-red-500">*</span>
                         </h3>
-                        
+
                         <input type="hidden" name="type" id="type" value="{{ old('type', $radiology->type->value) }}">
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="type-selector">
                             @foreach($types as $type)
@@ -55,25 +57,29 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             {{-- Title --}}
                             <div>
-                                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">العنوان / الوصف <span class="text-red-500">*</span></label>
-                                <input type="text" name="title" id="title" value="{{ old('title', $radiology->title) }}" required
-                                    placeholder="مثال: أشعة صدر أمامية"
+                                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">العنوان / الوصف
+                                    <span class="text-red-500">*</span></label>
+                                <input type="text" name="title" id="title" value="{{ old('title', $radiology->title) }}"
+                                    required placeholder="مثال: أشعة صدر أمامية"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                 @error('title') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 
                             {{-- Body Part --}}
                             <div>
-                                <label for="body_part" class="block text-sm font-bold text-gray-700 mb-2">المنطقة / العضو</label>
-                                <input type="text" name="body_part" id="body_part" value="{{ old('body_part', $radiology->body_part) }}"
+                                <label for="body_part" class="block text-sm font-bold text-gray-700 mb-2">المنطقة /
+                                    العضو</label>
+                                <input type="text" name="body_part" id="body_part"
+                                    value="{{ old('body_part', $radiology->body_part) }}"
                                     placeholder="مثال: الصدر، الركبة اليمنى"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                 @error('body_part') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                                
+
                                 {{-- Quick suggestions for body part --}}
                                 <div class="mt-2 flex flex-wrap gap-1.5">
                                     @foreach(['الصدر', 'البطن', 'الركبة اليمنى', 'الركبة اليسرى', 'الظهر', 'الرأس'] as $suggestion)
-                                        <button type="button" onclick="document.getElementById('body_part').value = '{{ $suggestion }}'" 
+                                        <button type="button"
+                                            onclick="document.getElementById('body_part').value = '{{ $suggestion }}'"
                                             class="text-[10px] bg-gray-50 hover:bg-blue-50 hover:text-blue-600 px-2 py-0.5 rounded-md transition-colors border border-gray-200">
                                             {{ $suggestion }}
                                         </button>
@@ -83,32 +89,42 @@
 
                             {{-- Date --}}
                             <div>
-                                <label for="radiology_date" class="block text-sm font-bold text-gray-700 mb-2">تاريخ الأشعة <span class="text-red-500">*</span></label>
-                                <input type="date" name="radiology_date" id="radiology_date" value="{{ old('radiology_date', $radiology->radiology_date->format('Y-m-d')) }}" required max="{{ date('Y-m-d') }}"
-                                    class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" dir="ltr">
-                                @error('radiology_date') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                <label for="radiology_date" class="block text-sm font-bold text-gray-700 mb-2">تاريخ
+                                    الأشعة <span class="text-red-500">*</span></label>
+                                <input type="date" name="radiology_date" id="radiology_date"
+                                    value="{{ old('radiology_date', $radiology->radiology_date->format('Y-m-d')) }}"
+                                    required max="{{ date('Y-m-d') }}"
+                                    class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                                    dir="ltr">
+                                @error('radiology_date') <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             {{-- Appointment --}}
                             <div>
-                                <label for="appointment_id" class="block text-sm font-bold text-gray-700 mb-2">ربط بزيارة (اختياري)</label>
+                                <label for="appointment_id" class="block text-sm font-bold text-gray-700 mb-2">ربط
+                                    بزيارة (اختياري)</label>
                                 <select name="appointment_id" id="appointment_id"
                                     class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
                                     <option value="">بدون ربط بزيارة</option>
                                     @foreach($appointments as $apt)
                                         <option value="{{ $apt->id }}" {{ old('appointment_id', $radiology->appointment_id) == $apt->id ? 'selected' : '' }}>
-                                            📅 {{ $apt->appointment_date->format('Y-m-d') }} — {{ $apt->type_label }} ({{ $apt->status_label }})
+                                            📅 {{ $apt->appointment_date->format('Y-m-d') }} — {{ $apt->type_label }}
+                                            ({{ $apt->status_label }})
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('appointment_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                @error('appointment_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
 
                         {{-- Interactive Status Selection --}}
                         <div class="mt-6">
-                            <label class="block text-sm font-bold text-gray-700 mb-3">حالة النتيجة <span class="text-red-500">*</span></label>
-                            <input type="hidden" name="status" id="status" value="{{ old('status', $radiology->status->value) }}">
+                            <label class="block text-sm font-bold text-gray-700 mb-3">حالة النتيجة <span
+                                    class="text-red-500">*</span></label>
+                            <input type="hidden" name="status" id="status"
+                                value="{{ old('status', $radiology->status->value) }}">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="status-selector">
                                 <button type="button" data-value="pending"
                                     class="status-btn py-3 px-4 rounded-xl border-2 border-gray-200 bg-white text-gray-600 font-bold text-sm text-center transition-all cursor-pointer flex items-center justify-center gap-1.5">
@@ -136,7 +152,8 @@
 
                         {{-- Result --}}
                         <div>
-                            <label for="result" class="block text-sm font-bold text-gray-700 mb-2">نتيجة / تقرير الأشعة</label>
+                            <label for="result" class="block text-sm font-bold text-gray-700 mb-2">نتيجة / تقرير
+                                الأشعة</label>
                             <textarea name="result" id="result" rows="4"
                                 placeholder="اكتب نتيجة الأشعة أو التقرير الطبي هنا..."
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-y">{{ old('result', $radiology->result) }}</textarea>
@@ -145,11 +162,22 @@
 
                         {{-- Notes --}}
                         <div class="mt-5">
-                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب السرية</label>
-                            <textarea name="notes" id="notes" rows="3"
-                                placeholder="أي ملاحظات إضافية..."
+                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب
+                                السرية (لا تظهر للمريض)</label>
+                            <textarea name="notes" id="notes" rows="3" placeholder="أي ملاحظات إضافية..."
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-y">{{ old('notes', $radiology->notes) }}</textarea>
                             @error('notes') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        {{-- Doctor Note (Visible to Patient) --}}
+                        <div class="mt-5">
+                            <label for="doctor_note" class="block text-sm font-bold text-emerald-700 mb-2">
+                                💬 رد الطبيب / توجيهات للمريض (تظهر للمريض في البوابة الرقمية)
+                            </label>
+                            <textarea name="doctor_note" id="doctor_note" rows="3"
+                                placeholder="مثلاً: هذه الأشعة طبيعية تماماً ولا داعي للقلق..."
+                                class="w-full rounded-xl border border-emerald-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all resize-y">{{ old('doctor_note', $radiology->doctor_note) }}</textarea>
+                            @error('doctor_note') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
@@ -157,7 +185,7 @@
 
                 {{-- Sidebar: Existing & New Files --}}
                 <div class="lg:col-span-1 space-y-6">
-                    
+
                     {{-- Existing Files --}}
                     @if($radiology->files->isNotEmpty())
                         <div class="card">
@@ -168,25 +196,25 @@
                             <div class="space-y-2">
                                 @foreach($radiology->files as $file)
                                     <div class="bg-gray-50 rounded-xl p-2.5 flex items-center gap-2.5 border border-gray-100">
-                                        <span class="text-xl shrink-0">{{ $file->is_image ? '🖼️' : ($file->is_pdf ? '📄' : '📁') }}</span>
+                                        <span
+                                            class="text-xl shrink-0">{{ $file->is_image ? '🖼️' : ($file->is_pdf ? '📄' : '📁') }}</span>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-[10px] font-bold text-gray-700 truncate" title="{{ $file->original_name }}">{{ $file->original_name }}</p>
+                                            <p class="text-[10px] font-bold text-gray-700 truncate"
+                                                title="{{ $file->original_name }}">{{ $file->original_name }}</p>
                                             <p class="text-[9px] text-gray-400">{{ $file->formatted_size }}</p>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                             <a href="{{ route('radiology-files.download', $file) }}"
-                                                class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all text-xs" title="تحميل">
+                                                class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all text-xs"
+                                                title="تحميل">
                                                 ⬇️
                                             </a>
-                                            <form action="{{ route('radiology-files.destroy', $file) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="button"
-                                                    onclick="openDeleteModal(this.closest('form'), 'حذف الملف', 'هل أنت متأكد من حذف «{{ $file->original_name }}»؟')"
-                                                    class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-all text-xs cursor-pointer" title="حذف">
-                                                    🗑️
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                onclick="openDeleteModal(document.getElementById('delete-file-{{ $file->id }}'), 'حذف الملف', 'هل أنت متأكد من حذف «{{ $file->original_name }}»؟')"
+                                                class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-all text-xs cursor-pointer"
+                                                title="حذف">
+                                                🗑️
+                                            </button>
                                         </div>
                                     </div>
                                 @endforeach
@@ -205,9 +233,11 @@
                         <div id="dropzone"
                             class="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center hover:border-blue-400 hover:bg-blue-50/10 transition-all cursor-pointer relative">
                             <input type="file" name="new_files[]" id="new_files" multiple accept="image/*,.pdf"
-                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(this)">
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                onchange="handleFileSelect(this)">
                             <div class="flex flex-col items-center gap-3">
-                                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-xl">📤</div>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-xl">
+                                    📤</div>
                                 <div>
                                     <p class="font-bold text-gray-700 text-sm">اسحب الملفات هنا أو اضغط للاختيار</p>
                                     <p class="text-[10px] text-gray-400 mt-1">JPG, PNG, PDF (الحد الأقصى 10MB)</p>
@@ -228,7 +258,8 @@
                             <button type="submit" class="btn btn-primary w-full py-3 justify-center shadow-md">
                                 💾 حفظ التعديلات
                             </button>
-                            <a href="{{ route('radiologies.show', $radiology) }}" class="btn btn-secondary w-full py-3 justify-center">
+                            <a href="{{ route('radiologies.show', $radiology) }}"
+                                class="btn btn-secondary w-full py-3 justify-center">
                                 إلغاء
                             </a>
                         </div>
@@ -236,6 +267,16 @@
                 </div>
             </div>
         </form>
+
+        {{-- File delete forms (placed OUTSIDE the main form to avoid nested forms bug) --}}
+        @if($radiology->files->isNotEmpty())
+            @foreach($radiology->files as $file)
+                <form id="delete-file-{{ $file->id }}" action="{{ route('radiology-files.destroy', $file) }}" method="POST" class="hidden">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
+        @endif
     </div>
 
     <script>
@@ -243,7 +284,7 @@
             // Type selection logic
             const typeInput = document.getElementById('type');
             const typeCards = document.querySelectorAll('.type-card');
-            
+
             function selectType(value) {
                 typeInput.value = value;
                 typeCards.forEach(card => {
@@ -358,7 +399,7 @@
                         </div>
                     `;
                 }
-                
+
                 preview.appendChild(item);
             });
         }

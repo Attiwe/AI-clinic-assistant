@@ -99,6 +99,81 @@
                 @endif
             </div>
 
+            <!-- Patient Portal Card -->
+            <div class="card border-sky-100 bg-gradient-to-br from-white to-sky-50/20">
+                <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-2">
+                    <span class="text-lg">🌐</span>
+                    بوابة المريض الرقمية
+                </h3>
+                @if($patient->portal_token)
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-500">حالة البوابة:</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                نشطة
+                            </span>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-gray-400 block mb-1">رابط الملف الطبي الآمن:</label>
+                            <input type="text" readonly value="{{ route('patient-portal.show', $patient->portal_token) }}" id="portalLinkInput" class="w-full text-[11px] p-2 bg-gray-50 border rounded text-left font-mono" dir="ltr">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <button onclick="copyPortalLink()" class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold">
+                                📋 نسخ الرابط
+                            </button>
+                            <a href="{{ route('patient-portal.show', $patient->portal_token) }}" target="_blank" class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold text-blue-600 border-blue-100">
+                                🔗 فتح البوابة
+                            </a>
+                        </div>
+                        <div class="pt-3 border-t border-gray-100 flex flex-col gap-1.5">
+                            <form action="{{ route('patients.portal-link.revoke', $patient) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء تفعيل رابط البوابة؟ لن يتمكن المريض من الدخول للملف الطبي.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-secondary text-xs text-red-600 hover:text-red-750 border-red-200 hover:bg-red-50 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
+                                    🔒 إلغاء تفعيل البوابة
+                                </button>
+                            </form>
+                            <form action="{{ route('patients.portal-link.generate', $patient) }}" method="POST" onsubmit="return confirm('تجديد الرابط سيؤدي إلى إلغاء صلاحية الرابط القديم. هل تريد الاستمرار؟');">
+                                @csrf
+                                <button type="submit" class="btn btn-secondary text-xs text-blue-600 hover:text-blue-900 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
+                                    🔄 تجديد الرابط (تغيير الرمز)
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <div class="space-y-3 text-center py-2">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-gray-500">حالة البوابة:</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                                غير نشطة
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500 leading-relaxed text-right">
+                            بوابة المريض الرقمية تتيح له مراجعة تاريخه الطبي، والروشتات، ورفع الأشعة/التحاليل، والتواصل الآمن مع المساعد الطبي الذكي.
+                        </p>
+                        <form action="{{ route('patients.portal-link.generate', $patient) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn btn-primary w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                                🚀 تفعيل البوابة وإنشاء الرابط
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
+            <script>
+                function copyPortalLink() {
+                    var copyText = document.getElementById("portalLinkInput");
+                    if (copyText) {
+                        copyText.select();
+                        copyText.setSelectionRange(0, 99999);
+                        navigator.clipboard.writeText(copyText.value);
+                        alert("تم نسخ رابط بوابة المريض بنجاح!");
+                    }
+                }
+            </script>
+
             <!-- Medical Summary (AI/Conditions) -->
             <div class="card bg-blue-50/50 border-blue-100">
                 <h3 class="font-bold text-blue-900 border-b border-blue-200 pb-2 mb-4 flex items-center gap-2">
