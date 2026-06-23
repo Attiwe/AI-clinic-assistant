@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FollowUp extends Model
@@ -20,6 +21,7 @@ class FollowUp extends Model
         'patient_id',
         'doctor_id',
         'branch_id',
+        'type',
         'scheduled_at',
         'sent_at',
         'message_sent',
@@ -29,6 +31,7 @@ class FollowUp extends Model
         'risk_level',
         'ai_analysis',
         'requires_doctor_review',
+        'portal_chat_enabled',
         'doctor_reviewed_at',
     ];
 
@@ -43,6 +46,7 @@ class FollowUp extends Model
             'reply_received_at' => 'datetime',
             'doctor_reviewed_at' => 'datetime',
             'requires_doctor_review' => 'boolean',
+            'portal_chat_enabled' => 'boolean',
         ];
     }
 
@@ -63,6 +67,11 @@ class FollowUp extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AiConversation::class);
     }
 
     // ──────────────────────────────────────────
@@ -89,6 +98,12 @@ class FollowUp extends Model
     {
         return $query->where('status', 'pending')
             ->whereDate('scheduled_at', '<=', now());
+    }
+
+    public function scopeActiveForPortal(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['pending', 'sent', 'replied'])
+            ->where('portal_chat_enabled', true);
     }
 
     // ──────────────────────────────────────────

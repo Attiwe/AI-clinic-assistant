@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\AiConversation;
+use App\Models\AiSummary;
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\FollowUp;
+use App\Models\Prescription;
+use App\Models\Radiology;
+use App\Services\PatientPortalTokenService;
+use Illuminate\View\View;
+
+class PatientPortalController extends Controller
+{
+    public function __construct(
+        protected PatientPortalTokenService $tokenService
+    ) {}
+
+    /**
+     * GET /patient-portal/{token}
+     * Display the patient's digital medical file.
+     */
+    public function show(string $token): View
+    {
+        $patient = $this->tokenService->resolveToken($token);
+
+        if (! $patient) {
+            abort(404, 'رابط غير صالح أو منتهي الصلاحية.');
+        }
+
+        $patient->load(['medicalInfo', 'conditions']);
+
+        $doctorId = $patient->doctor_id;
+
+        // Load doctor info (bypass global scopes since this is public)
+        $doctor = Doctor::withoutGlobalScopes()->findOrFail($doctorId);
+
+        // Load appointments for this patient under this doctor
+        $appointments = Appointment::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->orderBy('appointment_date', 'desc')
+            ->orderBy('appointment_time', 'desc')
+            ->take(20)
+            ->get();
+
+        // Load prescriptions
+        $prescriptions = Prescription::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->orderBy('prescription_date', 'desc')
+            ->take(30)
+            ->get();
+
+        // Load radiologies with files
+        $radiologies = Radiology::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->with('files')
+            ->orderBy('radiology_date', 'desc')
+            ->take(20)
+            ->get();
+
+        // Load AI summaries (if shared)
+        $aiSummaries = AiSummary::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->orderBy('generated_at', 'desc')
+            ->take(3)
+            ->get();
+
+        // Check if chat is available (active follow-up with portal_chat_enabled)
+        $activeFollowUp = FollowUp::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->activeForPortal()
+            ->latest('scheduled_at')
+            ->first();
+
+        $chatEnabled = $activeFollowUp !== null;
+
+        // Load doctor replies from portal AI conversations
+        $doctorDirectives = AiConversation::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->where('context', 'patient_portal')
+            ->where('doctor_replied', true)
+            ->orderBy('updated_at', 'desc')
+            ->get()
+            ->flatMap(function ($conversation) {
+                return collect($conversation->messages ?? [])
+                    ->filter(fn ($msg) => ($msg['role'] ?? '') === 'doctor');
+            });
+
+        return view('public.portal.show', compact(
+            'patient',
+            'doctor',
+            'appointments',
+            'prescriptions',
+            'radiologies',
+            'aiSummaries',
+            'chatEnabled',
+            'activeFollowUp',
+            'doctorDirectives',
+            'token'
+        ));
+    }
+}

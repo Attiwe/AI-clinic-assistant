@@ -26,6 +26,7 @@ class RadiologyService
                 'result' => $dto->result,
                 'notes' => $dto->notes,
                 'status' => $dto->status,
+                'doctor_note' => $dto->doctor_note,
             ]);
 
             if (! empty($dto->files)) {
@@ -48,6 +49,7 @@ class RadiologyService
                 'result' => $dto->result,
                 'notes' => $dto->notes,
                 'status' => $dto->status,
+                'doctor_note' => $dto->doctor_note,
             ]);
 
             if (! empty($dto->files)) {

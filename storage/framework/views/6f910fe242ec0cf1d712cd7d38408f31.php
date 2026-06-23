@@ -202,11 +202,29 @@ unset($__errorArgs, $__bag); ?>
 
                         
                         <div class="mt-5">
-                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب السرية</label>
+                            <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب السرية (لا تظهر للمريض)</label>
                             <textarea name="notes" id="notes" rows="3"
                                 placeholder="أي ملاحظات إضافية..."
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-y"><?php echo e(old('notes')); ?></textarea>
                             <?php $__errorArgs = ['notes'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                        </div>
+
+                        
+                        <div class="mt-5">
+                            <label for="doctor_note" class="block text-sm font-bold text-emerald-700 mb-2">
+                                💬 رد الطبيب / توجيهات للمريض (تظهر للمريض في البوابة الرقمية)
+                            </label>
+                            <textarea name="doctor_note" id="doctor_note" rows="3"
+                                placeholder="مثلاً: هذه الأشعة طبيعية تماماً ولا داعي للقلق..."
+                                class="w-full rounded-xl border border-emerald-200 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all resize-y"><?php echo e(old('doctor_note')); ?></textarea>
+                            <?php $__errorArgs = ['doctor_note'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }

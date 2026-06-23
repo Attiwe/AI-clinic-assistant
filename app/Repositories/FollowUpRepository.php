@@ -50,6 +50,15 @@ class FollowUpRepository implements FollowUpRepositoryInterface
             ->paginate($perPage);
     }
 
+    public function paginateSent(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    {
+        return FollowUp::with(['patient', 'appointment'])
+            ->where('doctor_id', $doctorId)
+            ->where('status', 'sent')
+            ->orderBy('sent_at', 'desc')
+            ->paginate($perPage);
+    }
+
     public function getByRiskLevel(int $doctorId, string $riskLevel): Collection
     {
         return FollowUp::with('patient')

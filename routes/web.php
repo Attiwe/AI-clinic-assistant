@@ -29,6 +29,9 @@ use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\PatientAiChatController;
+use App\Http\Controllers\Public\PatientPortalController;
+use App\Http\Controllers\Public\PatientUploadController;
 use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
@@ -142,6 +145,26 @@ Route::middleware(['throttle:5,10'])->group(function () {
         ->name('public.booking.confirm');
 });
 
+// ──────────────────────────────────────────────────────────────────────────
+// Patient Portal — public, rate-limited, token-authenticated
+// ──────────────────────────────────────────────────────────────────────────
+Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
+    Route::get('/{token}', [PatientPortalController::class, 'show'])
+        ->name('show');
+
+    Route::middleware(['throttle:5,10'])->group(function () {
+        Route::post('/{token}/upload', [PatientUploadController::class, 'store'])
+            ->name('upload');
+    });
+
+    Route::middleware(['throttle:30,1'])->group(function () {
+        Route::post('/{token}/chat', [PatientAiChatController::class, 'send'])
+            ->name('chat.send');
+        Route::get('/{token}/chat/history', [PatientAiChatController::class, 'history'])
+            ->name('chat.history');
+    });
+});
+
 Route::middleware(['guest'])->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
 
@@ -197,6 +220,8 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
             Route::get('/export/csv', 'exportCsv')->name('export-csv');
             Route::get('/export/pdf', 'exportPdf')->name('export-pdf');
             Route::post('/quick-store', 'quickStore')->name('quick-store');
+            Route::post('/{patient}/portal-link', 'generatePortalLink')->name('portal-link.generate');
+            Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('portal-link.revoke');
         });
 
         // Patient Import
@@ -234,6 +259,8 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::post('/follow-ups/{follow_up}/reschedule', [FollowUpController::class, 'reschedule'])->name('follow-ups.reschedule');
         Route::post('/follow-ups/{follow_up}/send', [FollowUpController::class, 'sendNow'])->name('follow-ups.send');
         Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
+        Route::get('/follow-ups/{follow_up}/portal-conversations', [FollowUpController::class, 'portalConversations'])->name('follow-ups.portal-conversations');
+        Route::post('/ai-conversations/{conversation}/doctor-reply', [FollowUpController::class, 'replyToConversation'])->name('ai-conversations.doctor-reply');
         Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
 
         // Radiologies (Patient Radiology/Lab Reports)

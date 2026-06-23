@@ -28,6 +28,7 @@ class StoreRadiologyRequest extends FormRequest
             'result' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'status' => ['required', 'string', Rule::enum(RadiologyStatus::class)],
+            'doctor_note' => ['nullable', 'string', 'max:2000'],
             'files' => ['nullable', 'array', 'max:10'],
             'files.*' => ['file', 'mimes:jpg,jpeg,png,gif,webp,pdf,dicom,dcm', 'max:10240'],
         ];

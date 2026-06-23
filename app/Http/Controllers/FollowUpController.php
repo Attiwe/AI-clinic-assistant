@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\FollowUpRepositoryInterface;
 use App\Jobs\DispatchFollowUpMessageJob;
+use App\Models\AiConversation;
 use App\Models\FollowUp;
+use App\Services\AI\AIConversationManager;
 use App\Services\FollowUpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,14 +24,15 @@ class FollowUpController extends Controller
 
         $pending = $this->followUpRepository->paginatePending(auth()->id());
         $needsReview = $this->followUpRepository->paginateNeedsReview(auth()->id());
+        $sent = $this->followUpRepository->paginateSent(auth()->id());
 
-        return view('follow-ups.index', compact('pending', 'needsReview'));
+        return view('follow-ups.index', compact('pending', 'needsReview', 'sent'));
     }
 
     public function show(FollowUp $followUp)
     {
         Gate::authorize('view', $followUp);
-        $followUp->load(['patient', 'appointment']);
+        $followUp->load(['patient', 'appointment', 'aiConversations']);
 
         return view('follow-ups.show', compact('followUp'));
     }
@@ -82,5 +85,47 @@ class FollowUpController extends Controller
         $followUp->delete();
 
         return back()->with('success', 'تم إلغاء المتابعة المجدولة بنجاح.');
+    }
+
+    /**
+     * View portal conversation history for a follow-up.
+     */
+    public function portalConversations(FollowUp $followUp)
+    {
+        Gate::authorize('view', $followUp);
+
+        $conversations = AiConversation::withoutGlobalScopes()
+            ->where('follow_up_id', $followUp->id)
+            ->where('doctor_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'conversations' => $conversations,
+        ]);
+    }
+
+    /**
+     * Send doctor's reply directly to the patient portal conversation.
+     */
+    public function replyToConversation(Request $request, AiConversation $conversation)
+    {
+        if ($conversation->doctor_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'reply' => 'required|string|max:2000',
+        ]);
+
+        $conversationManager = app(AIConversationManager::class);
+        $conversationManager->addMessage($conversation, 'doctor', $request->reply);
+
+        $conversation->update([
+            'doctor_replied' => true,
+            'resolved' => true, // Resolve to spawn new AI session for next query
+        ]);
+
+        return back()->with('success', 'تم إرسال ردك إلى المريض وحفظه في المحادثة بنجاح.');
     }
 }
