@@ -16,8 +16,23 @@ class DoctorController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $filter = $request->input('filter');
+        $sort = $request->input('sort', 'created_at');
+        $direction = $request->input('direction', 'desc');
 
-        $query = Doctor::query()->withCount(['patients', 'appointments']);
+        $allowedSorts = ['name', 'clinic_name', 'subscription_plan', 'created_at', 'is_active'];
+        if (! in_array($sort, $allowedSorts)) {
+            $sort = 'created_at';
+        }
+        if (! in_array($direction, ['asc', 'desc'])) {
+            $direction = 'desc';
+        }
+
+        if ($filter === 'deleted') {
+            $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments']);
+        } else {
+            $query = Doctor::query()->withCount(['patients', 'appointments']);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -29,9 +44,11 @@ class DoctorController extends Controller
             });
         }
 
-        $doctors = $query->latest()->paginate(8)->withQueryString();
+        $query->orderBy($sort, $direction);
 
-        return view('admin.doctors.index', compact('doctors', 'search'));
+        $doctors = $query->paginate(8)->withQueryString();
+
+        return view('admin.doctors.index', compact('doctors', 'search', 'filter', 'sort', 'direction'));
     }
 
     public function show(Doctor $doctor)
@@ -198,5 +215,28 @@ class DoctorController extends Controller
         $status = $doctor->pharmacy_enabled ? 'تم تفعيل' : 'تم تعطيل';
 
         return back()->with('success', "{$status} ميزة صيدلية العيادة للدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function destroy(Doctor $doctor)
+    {
+        $name = $doctor->name;
+        $doctor->delete();
+
+        return back()->with('success', "تم حذف حساب الدكتور {$name} بنجاح.");
+    }
+
+    public function restore(Doctor $doctor)
+    {
+        $doctor->restore();
+
+        return back()->with('success', "تم استعادة حساب الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function forceDelete(Doctor $doctor)
+    {
+        $name = $doctor->name;
+        $doctor->forceDelete();
+
+        return back()->with('success', "تم حذف الدكتور {$name} نهائياً وبشكل كامل من النظام.");
     }
 }

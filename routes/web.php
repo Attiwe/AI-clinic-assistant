@@ -401,6 +401,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/doctors/pending/poll', [DoctorController::class, 'pollPending'])->name('doctors.pending.poll');
         Route::post('/doctors/{doctor}/extend', [DoctorController::class, 'extendTrial'])->name('doctors.extend-trial');
         Route::post('/doctors/{doctor}/update-plan', [DoctorController::class, 'updatePlan'])->name('doctors.update-plan');
+        Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->name('doctors.destroy');
+        Route::post('/doctors/{doctor}/restore', [DoctorController::class, 'restore'])->name('doctors.restore')->withTrashed();
+        Route::delete('/doctors/{doctor}/force-delete', [DoctorController::class, 'forceDelete'])->name('doctors.force-delete')->withTrashed();
     });
 });
 
@@ -414,7 +417,7 @@ Route::prefix('pharmacy')->name('pharmacy.')->group(function () {
         Route::post('/login', [\App\Http\Controllers\Pharmacy\AuthController::class, 'login'])->name('login.post');
     });
 
-       // Protected Pharmacy Routes
+    // Protected Pharmacy Routes
     Route::middleware('pharmacy')->group(function () {
         Route::get('/dashboard', [PharmacyController::class, 'index'])->name('dashboard');
         Route::post('/logout', [\App\Http\Controllers\Pharmacy\AuthController::class, 'logout'])->name('logout');

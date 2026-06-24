@@ -3,189 +3,213 @@
 
     <div class="mb-6">
         <a href="{{ route('admin.doctors.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-600 font-bold transition-colors">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-            العودة إلى قائمة الأطباء
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            العودة إلى قائمة الأطباء والعيادات
         </a>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {{-- Profile Card --}}
+        {{-- Left Column: Profile Card & Clinic Details --}}
         <div class="lg:col-span-1 space-y-6">
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 text-center">
-                <div class="w-24 h-24 bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-3xl mx-auto flex items-center justify-center text-4xl font-black shadow-xl shadow-blue-200 mb-5">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-150 p-8 text-center relative overflow-hidden">
+                <div class="w-24 h-24 bg-teal-600 text-white rounded-2xl mx-auto flex items-center justify-center text-4xl font-bold mb-5 select-none">
                     {{ mb_substr($doctor->name, 0, 1) }}
                 </div>
-                <h3 class="text-xl font-black text-slate-800">{{ $doctor->name }}</h3>
-                <p class="text-sm text-slate-500 font-bold mt-1">{{ $doctor->specialty }}</p>
+                <h3 class="text-lg font-black text-slate-800">{{ $doctor->name }}</h3>
+                <p class="text-xs text-slate-400 font-bold mt-1.5">{{ $doctor->specialty }}</p>
+                <p class="text-[11px] text-slate-400 font-medium mt-1 select-all" dir="ltr">{{ $doctor->email }}</p>
+                
                 <div class="mt-5 flex justify-center gap-2 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold {{ $doctor->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' : 'bg-rose-50 text-rose-700 border border-rose-200/50' }}">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-extrabold {{ $doctor->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-100/50' : 'bg-rose-50 text-rose-700 border border-rose-100/50' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $doctor->is_active ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                         {{ $doctor->is_active ? 'حساب نشط' : 'حساب معطل' }}
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold {{ $doctor->pharmacy_enabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' : 'bg-slate-50 text-slate-400 border border-slate-200/50' }}">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-extrabold {{ $doctor->pharmacy_enabled ? 'bg-teal-50 text-teal-700 border border-teal-100/50' : 'bg-slate-50 text-slate-400 border border-slate-200/50' }}">
                         🏥 {{ $doctor->pharmacy_enabled ? 'الصيدلية مفعلة' : 'الصيدلية معطلة' }}
                     </span>
                 </div>
             </div>
 
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
-                <h4 class="font-extrabold text-slate-800 text-sm mb-4 flex items-center gap-2">
-                    <span class="w-1 h-4 bg-slate-300 rounded-full"></span>
-                    تفاصيل العيادة
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-150 p-6">
+                <h4 class="font-extrabold text-slate-800 text-sm mb-4 flex items-center gap-2 text-right">
+                    <span class="w-1 h-4 bg-teal-500 rounded-full"></span>
+                    تفاصيل العيادة والاتصال
                 </h4>
-                <div class="space-y-3 text-sm">
+                <div class="space-y-3.5 text-xs text-right">
                     <div class="flex justify-between items-center py-2 border-b border-slate-50">
-                        <span class="text-slate-500 font-bold">اسم العيادة</span>
-                        <span class="font-bold text-slate-800">{{ $doctor->clinic_name }}</span>
+                        <span class="text-slate-450 font-bold">اسم العيادة</span>
+                        <span class="font-bold text-slate-700">{{ $doctor->clinic_name }}</span>
                     </div>
                     <div class="flex justify-between items-center py-2 border-b border-slate-50">
-                        <span class="text-slate-500 font-bold">العنوان</span>
-                        <span class="font-bold text-slate-800">{{ $doctor->clinic_address }}</span>
+                        <span class="text-slate-450 font-bold">العنوان التفصيلي</span>
+                        <span class="font-bold text-slate-700">{{ $doctor->clinic_address }}</span>
                     </div>
                     <div class="flex justify-between items-center py-2 border-b border-slate-50">
-                        <span class="text-slate-500 font-bold">الهاتف</span>
-                        <span class="font-bold text-slate-800" dir="ltr">{{ $doctor->phone }}</span>
+                        <span class="text-slate-450 font-bold">رقم الهاتف</span>
+                        <span class="font-bold text-slate-700" dir="ltr">{{ $doctor->phone }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                        <span class="text-slate-450 font-bold">البريد الإلكتروني</span>
+                        <span class="font-bold text-slate-700 select-all" dir="ltr">{{ $doctor->email }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                        <span class="text-slate-450 font-bold">تاريخ الانضمام</span>
+                        <span class="font-bold text-slate-700">{{ $doctor->created_at->format('Y-m-d') }}</span>
                     </div>
                     <div class="flex justify-between items-center py-2">
-                        <span class="text-slate-500 font-bold">تاريخ الانضمام</span>
-                        <span class="font-bold text-slate-800">{{ $doctor->created_at->format('Y-m-d') }}</span>
+                        <span class="text-slate-450 font-bold">تاريخ انتهاء الاشتراك</span>
+                        <span class="font-bold {{ $doctor->subscription_ends_at && $doctor->subscription_ends_at->isPast() ? 'text-rose-600' : 'text-slate-700' }}">{{ $doctor->subscription_ends_at?->format('Y-m-d') ?? 'غير محدد' }}</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Main Content --}}
+        {{-- Right Column: Main Content --}}
         <div class="lg:col-span-2 space-y-6">
-            {{-- Stats Grid --}}
+            {{-- Stats Grid with Custom Icons --}}
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-2 text-sm">👤</div>
                     <div class="text-2xl font-black text-slate-800">{{ $doctor->patients_count }}</div>
-                    <div class="text-[10px] text-slate-400 font-extrabold mt-1">مريض</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">مريض مسجل</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-2 text-sm">📅</div>
                     <div class="text-2xl font-black text-slate-800">{{ $doctor->appointments_count }}</div>
-                    <div class="text-[10px] text-slate-400 font-extrabold mt-1">موعد</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">موعد محجوز</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2 text-sm">🔄</div>
                     <div class="text-2xl font-black text-slate-800">{{ $doctor->follow_ups_count }}</div>
-                    <div class="text-[10px] text-slate-400 font-extrabold mt-1">متابعة</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">متابعة مجدولة</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 text-sm">💬</div>
                     <div class="text-2xl font-black text-slate-800">{{ $doctor->whatsapp_messages_count }}</div>
-                    <div class="text-[10px] text-slate-400 font-extrabold mt-1">رسالة WA</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">رسالة واتساب</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-100 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2 text-sm">🏥</div>
                     <div class="text-2xl font-black text-slate-800">{{ count($doctor->default_pharmacy_ids ?? []) }}</div>
-                    <div class="text-[10px] text-slate-400 font-extrabold mt-1">صيدلية</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">صيدلية شريكة</div>
                 </div>
             </div>
 
-            {{-- Subscription Management --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
-                <h4 class="font-extrabold text-slate-800 text-sm mb-5 flex items-center gap-2">
-                    <span class="w-1 h-4 bg-blue-600 rounded-full"></span>
-                    إدارة الاشتراك
+            {{-- Subscription Management Section --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-150 p-6">
+                <h4 class="font-extrabold text-slate-800 text-sm mb-5 flex items-center gap-2 text-right">
+                    <span class="w-1.5 h-4.5 bg-teal-600 rounded-full"></span>
+                    إدارة وصلاحيات الاشتراك
                 </h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {{-- Current Plan --}}
-                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col justify-between">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {{-- Current Plan Modification Form --}}
+                    <div class="p-5 bg-slate-50/50 rounded-2xl border border-slate-150 flex flex-col justify-between">
                         <div>
-                            <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">الباقة الحالية</div>
+                            <div class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 text-right">نوع الباقة وتاريخ الصلاحية</div>
                             <div class="flex items-center justify-between gap-4 mb-4">
-                                <div class="text-2xl font-black text-blue-600 uppercase">{{ $doctor->subscription_plan }}</div>
-                                <div class="text-[10px] text-slate-500 font-bold">تنتهي: {{ $doctor->subscription_ends_at?->format('Y-m-d') ?? 'N/A' }}</div>
+                                <div class="text-2xl font-black text-teal-600 uppercase">{{ $doctor->subscription_plan }}</div>
+                                <div class="text-[10px] text-slate-500 font-bold">ينتهي: {{ $doctor->subscription_ends_at?->format('Y-m-d') ?? 'غير محدد' }}</div>
                             </div>
                         </div>
-                        <form action="{{ route('admin.doctors.update-plan', $doctor) }}" method="POST" class="space-y-3">
+                        <form action="{{ route('admin.doctors.update-plan', $doctor) }}" method="POST" class="space-y-4 text-right">
                             @csrf
                             <div>
-                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">نوع الباقة</label>
-                                <select name="plan" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
-                                    <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>تجريبي</option>
-                                    <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>أساسي</option>
-                                    <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>احترافي</option>
-                                    <option value="clinic" {{ $doctor->subscription_plan === 'clinic' ? 'selected' : '' }}>عيادة متكاملة</option>
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">نوع باقة الاشتراك</label>
+                                <select name="plan" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                                    <option value="trial" {{ $doctor->subscription_plan === 'trial' ? 'selected' : '' }}>فترة تجريبية (Trial)</option>
+                                    <option value="basic" {{ $doctor->subscription_plan === 'basic' ? 'selected' : '' }}>باقة أساسية (Basic)</option>
+                                    <option value="pro" {{ $doctor->subscription_plan === 'pro' ? 'selected' : '' }}>باقة احترافية (Pro)</option>
+                                    <option value="clinic" {{ $doctor->subscription_plan === 'clinic' ? 'selected' : '' }}>باقة عيادة متكاملة (Clinic)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">دورة الفاتورة (Billing Cycle)</label>
-                                <select name="billing_cycle" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
-                                    <option value="monthly" {{ ($doctor->billing_cycle ?? 'monthly') === 'monthly' ? 'selected' : '' }}>شهري (Monthly)</option>
-                                    <option value="quarterly" {{ ($doctor->billing_cycle ?? 'monthly') === 'quarterly' ? 'selected' : '' }}>ربع سنوي - 3 أشهر (Quarterly)</option>
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">دورة الفوترة</label>
+                                <select name="billing_cycle" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                                    <option value="monthly" {{ ($doctor->billing_cycle ?? 'monthly') === 'monthly' ? 'selected' : '' }}>دفع شهري</option>
+                                    <option value="quarterly" {{ ($doctor->billing_cycle ?? 'monthly') === 'quarterly' ? 'selected' : '' }}>دفع ربع سنوي (3 أشهر)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-extrabold text-slate-400 mb-1">تاريخ نهاية الاشتراك</label>
-                                <input type="date" name="subscription_ends_at" value="{{ $doctor->subscription_ends_at?->format('Y-m-d') }}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">تاريخ نهاية صلاحية الاشتراك</label>
+                                <input type="date" name="subscription_ends_at" value="{{ $doctor->subscription_ends_at?->format('Y-m-d') }}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
                             </div>
-                            <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 rounded-xl text-xs font-bold transition-all shadow-sm">حفظ التغييرات</button>
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">حفظ تفاصيل الباقة</button>
                         </form>
                     </div>
 
-                    {{-- Extend Trial --}}
-                    <div class="p-5 bg-blue-50 rounded-2xl border border-blue-100/50">
-                        <div class="text-[10px] font-extrabold text-blue-500 uppercase tracking-wider mb-2">تمديد الفترة</div>
-                        <p class="text-xs text-blue-800 font-bold mb-3">إضافة أيام لصلاحية الحساب</p>
-                        <form action="{{ route('admin.doctors.extend-trial', $doctor) }}" method="POST" class="flex gap-2">
-                            @csrf
-                            <input type="number" name="days" value="7" min="1" class="w-20 bg-white border border-blue-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-100">
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors">تمديد</button>
-                        </form>
-                    </div>
-
-                    {{-- Clinic Pharmacy Toggle --}}
-                    <div class="p-5 bg-emerald-50 rounded-2xl border border-emerald-100/50 flex flex-col justify-between">
+                    {{-- Extend Trial Form --}}
+                    <div class="p-5 bg-slate-50/50 border border-slate-150 rounded-2xl flex flex-col justify-between text-right">
                         <div>
-                            <div class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider mb-2 flex justify-between items-center">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">تمديد صلاحية الحساب</div>
+                            <p class="text-xs text-slate-750 font-bold mb-3">إضافة أيام إضافية لصلاحية الحساب الحالي</p>
+                        </div>
+                        <form action="{{ route('admin.doctors.extend-trial', $doctor) }}" method="POST" class="space-y-4">
+                            @csrf
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">عدد الأيام المضافة</label>
+                                <input type="number" name="days" value="7" min="1" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm">تمديد الصلاحية الآن</button>
+                        </form>
+                    </div>
+
+                    {{-- Clinic Pharmacy Toggle Option --}}
+                    <div class="p-5 bg-emerald-50 rounded-2xl border border-emerald-100/50 flex flex-col justify-between text-right">
+                        <div>
+                            <div class="text-[10px] font-black text-emerald-600 uppercase tracking-wider mb-2 flex justify-between items-center">
                                 <span>صيدلية العيادة</span>
                                 @if($doctor->pharmacy_requested && !$doctor->pharmacy_enabled)
-                                    <span class="bg-rose-100 text-rose-700 text-[9px] font-black px-2 py-0.5 rounded-full animate-pulse">مطلوب التفعيل 🔔</span>
+                                    <span class="bg-rose-100 text-rose-700 text-[8px] font-black px-2 py-0.5 rounded-full animate-pulse">مطلوب التفعيل 🔔</span>
                                 @endif
                             </div>
-                            <p class="text-xs text-emerald-800 font-bold mb-4">إدارة الأدوية والمبيعات</p>
+                            <p class="text-xs text-emerald-800 font-bold mb-4">تمكين العيادة من إدارة الأدوية الخاصة بها ومبيعات المرضى.</p>
                         </div>
                         <form action="{{ route('admin.doctors.toggle-pharmacy', $doctor) }}" method="POST">
                             @csrf
-                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all {{ $doctor->pharmacy_enabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/50 shadow-sm' }}">
-                                {{ $doctor->pharmacy_enabled ? 'تعطيل الصيدلية' : 'تفعيل الصيدلية' }}
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer {{ $doctor->pharmacy_enabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/10' : 'bg-white hover:bg-slate-50 text-slate-655 border border-slate-200 shadow-sm' }}">
+                                {{ $doctor->pharmacy_enabled ? 'تعطيل الصيدلية للعيادة' : 'تمكين وتفعيل الصيدلية' }}
                             </button>
                         </form>
                     </div>
                 </div>
 
-                <div class="mt-5 pt-5 border-t border-slate-100">
+                {{-- Account Toggle Actions --}}
+                <div class="mt-6 pt-5 border-t border-slate-100">
                     <form action="{{ route('admin.doctors.toggle', $doctor) }}" method="POST">
                         @csrf
-                        <button type="submit" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition-all {{ $doctor->is_active ? 'bg-rose-50 text-rose-600 border border-rose-200/50 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:bg-emerald-100' }}">
-                            {{ $doctor->is_active ? 'تعطيل الحساب فوراً' : 'تفعيل الحساب الآن' }}
+                        <button type="submit" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition-all cursor-pointer {{ $doctor->is_active ? 'bg-rose-50 text-rose-600 border border-rose-200/50 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:bg-emerald-100' }}">
+                            {{ $doctor->is_active ? 'تعطيل وإيقاف حساب العيادة فوراً' : 'تفعيل وإعادة تشغيل الحساب الآن' }}
                         </button>
                     </form>
                 </div>
             </div>
 
-            {{-- Linked Pharmacies --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
-                <h4 class="font-extrabold text-slate-800 text-sm mb-5 flex items-center gap-2">
-                    <span class="w-1 h-4 bg-teal-600 rounded-full"></span>
-                    الصيدليات المرتبطة
+            {{-- Linked Pharmacies Table Grid --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-150 p-6">
+                <h4 class="font-extrabold text-slate-800 text-sm mb-5 flex items-center gap-2 text-right">
+                    <span class="w-1.5 h-4.5 bg-teal-600 rounded-full"></span>
+                    شبكة الصيدليات الخارجية المرتبطة
                 </h4>
                 @php
                     $linkedPharmacies = \App\Models\Pharmacy::whereIn('id', $doctor->default_pharmacy_ids ?? [])->get();
                 @endphp
                 @if($linkedPharmacies->isEmpty())
                     <div class="text-center py-8">
-                        <div class="text-4xl mb-3">🏥</div>
-                        <p class="text-xs font-bold text-slate-400">هذا الطبيب غير مرتبط بأي صيدليات حالياً</p>
+                        <div class="text-4xl mb-3 select-none">🏥</div>
+                        <p class="text-xs font-bold text-slate-400">هذا الطبيب لم يقم بربط أي صيدليات خارجية بحسابه حالياً</p>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach($linkedPharmacies as $pharmacy)
-                            <div class="p-4 bg-slate-50/50 rounded-2xl border border-slate-100 flex items-center justify-between gap-4 hover:bg-slate-100/30 transition-colors">
-                                <div>
-                                    <span class="font-bold text-slate-800 text-sm block">{{ $pharmacy->name }}</span>
-                                    <span class="text-[11px] text-slate-400 font-bold mt-0.5 block">{{ $pharmacy->address ?? 'بدون عنوان' }}</span>
+                            <div class="p-4 bg-slate-50/50 rounded-2xl border border-slate-150 flex items-center justify-between gap-4 hover:bg-slate-100/30 transition-colors text-right">
+                                <div class="min-w-0">
+                                    <span class="font-bold text-slate-800 text-sm block truncate">{{ $pharmacy->name }}</span>
+                                    <span class="text-[10px] text-slate-450 font-bold mt-1 block truncate">{{ $pharmacy->address ?? 'لا يوجد تفاصيل للعنوان' }}</span>
                                 </div>
-                                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg shrink-0" dir="ltr">{{ $pharmacy->phone ?? '-' }}</span>
+                                <span class="text-xs font-bold text-teal-600 bg-teal-50 border border-teal-100/50 px-3 py-1.5 rounded-xl shrink-0 select-all" dir="ltr">{{ $pharmacy->phone ?? '-' }}</span>
                             </div>
                         @endforeach
                     </div>
