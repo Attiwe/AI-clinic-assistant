@@ -39,7 +39,7 @@ class PatientPortalController extends Controller
         $doctor = Doctor::withoutGlobalScopes()->findOrFail($doctorId);
 
         // Load appointments for this patient under this doctor
-        $appointments = Appointment::withoutGlobalScopes()
+        $appointments = Appointment::withoutGlobalScopes(['doctor', 'branch'])
             ->where('patient_id', $patient->id)
             ->where('doctor_id', $doctorId)
             ->orderBy('appointment_date', 'desc')
@@ -73,12 +73,20 @@ class PatientPortalController extends Controller
             ->get();
 
         // Check if chat is available (active follow-up with portal_chat_enabled)
-        $activeFollowUp = FollowUp::withoutGlobalScopes()
+        $activeFollowUp = FollowUp::withoutGlobalScopes(['doctor', 'branch'])
             ->where('patient_id', $patient->id)
             ->where('doctor_id', $doctorId)
             ->activeForPortal()
             ->latest('scheduled_at')
             ->first();
+
+        // If the active follow‑up is expired we no longer archive it automatically.
+        // The follow‑up will remain visible in the portal until it is manually completed or
+        // a background job handles archiving.
+        // if ($activeFollowUp && $activeFollowUp->isExpired()) {
+        //     $activeFollowUp->delete();
+        //     $activeFollowUp = null;
+        // }
 
         $chatEnabled = $activeFollowUp !== null;
 

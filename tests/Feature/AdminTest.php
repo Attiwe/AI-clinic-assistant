@@ -162,3 +162,72 @@ it('allows admin to extend doctor trial duration', function () {
 
     Carbon::setTestNow();
 });
+
+it('allows admin to soft delete a doctor and view them in trash tab', function () {
+    $doctor = Doctor::factory()->create();
+
+    $this->actingAs($this->admin, 'admin')
+        ->delete(route('admin.doctors.destroy', $doctor))
+        ->assertRedirect(route('admin.doctors.index'));
+
+    $doctor->refresh();
+    expect($doctor->trashed())->toBeTrue();
+
+    // Verify it is NOT shown on the default list
+    $response = $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.doctors.index'));
+    $response->assertSuccessful();
+    expect($response->viewData('doctors')->pluck('id'))->not->toContain($doctor->id);
+
+    // Verify it IS shown on the trash tab
+    $trashResponse = $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.doctors.index', ['tab' => 'trash']));
+    $trashResponse->assertSuccessful();
+    expect($trashResponse->viewData('doctors')->pluck('id'))->toContain($doctor->id);
+});
+
+it('allows admin to restore a soft-deleted doctor', function () {
+    $doctor = Doctor::factory()->create();
+    $doctor->delete();
+    expect($doctor->trashed())->toBeTrue();
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.doctors.restore', $doctor->id))
+        ->assertRedirect(route('admin.doctors.index'));
+
+    $doctor->refresh();
+    expect($doctor->trashed())->toBeFalse();
+});
+
+it('allows admin to force delete a soft-deleted doctor', function () {
+    $doctor = Doctor::factory()->create();
+    $doctor->delete();
+    expect($doctor->trashed())->toBeTrue();
+
+    $this->actingAs($this->admin, 'admin')
+        ->delete(route('admin.doctors.force-delete', $doctor->id))
+        ->assertRedirect(route('admin.doctors.index', ['tab' => 'trash']));
+
+    // Verify record is completely gone
+    expect(Doctor::withTrashed()->find($doctor->id))->toBeNull();
+});
+
+it('prevents non-admins from deleting, restoring, or force-deleting a doctor', function () {
+    $doctor = Doctor::factory()->create();
+
+    // 1. Delete
+    $this->delete(route('admin.doctors.destroy', $doctor))
+        ->assertRedirect(route('admin.login'));
+    expect($doctor->fresh()->trashed())->toBeFalse();
+
+    // 2. Restore
+    $doctor->delete();
+    $this->post(route('admin.doctors.restore', $doctor->id))
+        ->assertRedirect(route('admin.login'));
+    expect($doctor->fresh()->trashed())->toBeTrue();
+
+    // 3. Force delete
+    $this->delete(route('admin.doctors.force-delete', $doctor->id))
+        ->assertRedirect(route('admin.login'));
+    expect(Doctor::withTrashed()->find($doctor->id))->not->toBeNull();
+});

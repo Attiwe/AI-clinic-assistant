@@ -16,8 +16,13 @@ class DoctorController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $tab = $request->input('tab');
 
-        $query = Doctor::query()->withCount(['patients', 'appointments']);
+        if ($tab === 'trash') {
+            $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments']);
+        } else {
+            $query = Doctor::query()->withCount(['patients', 'appointments']);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -198,5 +203,28 @@ class DoctorController extends Controller
         $status = $doctor->pharmacy_enabled ? 'تم تفعيل' : 'تم تعطيل';
 
         return back()->with('success', "{$status} ميزة صيدلية العيادة للدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function destroy(Doctor $doctor)
+    {
+        $doctor->delete();
+
+        return redirect()->route('admin.doctors.index')->with('success', "تم حذف الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function restore($id)
+    {
+        $doctor = Doctor::onlyTrashed()->findOrFail($id);
+        $doctor->restore();
+
+        return redirect()->route('admin.doctors.index')->with('success', "تم استعادة حساب الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function forceDelete($id)
+    {
+        $doctor = Doctor::onlyTrashed()->findOrFail($id);
+        $doctor->forceDelete();
+
+        return redirect()->route('admin.doctors.index', ['tab' => 'trash'])->with('success', "تم حذف الدكتور {$doctor->name} نهائياً بنجاح.");
     }
 }

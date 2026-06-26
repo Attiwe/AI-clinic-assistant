@@ -13,6 +13,7 @@ class AiEscalationService
 {
     /**
      * Emergency keywords for instant escalation (no AI call needed).
+     * Includes MediCore emergency triggers for comprehensive safety coverage.
      *
      * @var array<int, string>
      */
@@ -29,10 +30,35 @@ class AiEscalationService
         'ورم زاد', 'الجرح فتح', 'صديد', 'حرارة عالية', 'سخونية عالية',
         'الألم مش بيروح', 'مش بتحسن', 'الحالة بتوحش',
 
+        // MediCore: Anaphylaxis / Severe allergy
+        'حساسية شديدة', 'صدمة حساسية', 'تورم الحلق', 'تورم الوجه',
+
+        // MediCore: Stroke / Neurological
+        'تنميل مفاجئ', 'ضعف مفاجئ', 'وشي اتلوى', 'مش قادر أتكلم',
+        'فقدان النطق', 'شلل نصفي',
+
+        // MediCore: Drug overdose
+        'جرعة زيادة', 'أخدت جرعة كبيرة', 'جرعة مضاعفة', 'تسمم دوائي',
+
+        // MediCore: Severe burns / trauma
+        'حروق شديدة', 'حادث سير', 'إصابة بالغة', 'صدمة',
+
+        // MediCore: Pregnancy emergencies
+        'نزيف أثناء الحمل', 'طلق مبكر', 'ولادة مبكرة', 'مية الولادة نزلت',
+
+        // MediCore: Mental health crisis
+        'عايز أموت', 'بفكر في الانتحار', 'مش عايز أعيش',
+        'عايز أأذي نفسي', 'بأذي نفسي',
+
         // English emergency terms
         'emergency', 'bleeding', 'unconscious', 'seizure', 'stroke',
         'heart attack', 'can\'t breathe', 'poisoning', 'severe pain',
         'chest pain', 'collapsed',
+
+        // MediCore: English additions
+        'anaphylaxis', 'facial drooping', 'drug overdose', 'overdose',
+        'suicidal', 'self-harm', 'severe burns', 'pregnancy bleeding',
+        'sudden weakness', 'sudden numbness', 'can\'t speak',
     ];
 
     /**
@@ -151,7 +177,7 @@ class AiEscalationService
 الرسالة: "{$message}"
 
 القواعد:
-- "escalate" لو فيه: أعراض حادة، ألم شديد، نزيف، صعوبة تنفس، تدهور بعد عملية/إجراء، أعراض جديدة غير معتادة، طلب تغيير جرعة دواء، طلب تشخيص لعرض جديد، أي حاجة مش متأكد منها
+- "escalate" لو فيه: أعراض حادة، ألم شديد، نزيف، صعوبة تنفس، تدهور بعد عملية/إجراء، أعراض جديدة غير معتادة، طلب تغيير جرعة دواء، طلب تشخيص لعرض جديد، طلب بديل للعلاج أو الدواء، أي حاجة مش متأكد منها
 - "respond" لو فيه: سؤال عادي عن موعد دواء، استفسار عن أعراض متوقعة ومعروفة، سؤال عن التغذية أو الراحة، سؤال عن الموعد القادم
 
 رد بـ JSON فقط:

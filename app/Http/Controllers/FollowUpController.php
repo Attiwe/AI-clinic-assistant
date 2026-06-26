@@ -25,8 +25,33 @@ class FollowUpController extends Controller
         $pending = $this->followUpRepository->paginatePending(auth()->id());
         $needsReview = $this->followUpRepository->paginateNeedsReview(auth()->id());
         $sent = $this->followUpRepository->paginateSent(auth()->id());
+        $cancelled = $this->followUpRepository->paginateCancelled(auth()->id());
 
-        return view('follow-ups.index', compact('pending', 'needsReview', 'sent'));
+        return view('follow-ups.index', compact('pending', 'needsReview', 'sent', 'cancelled'));
+    }
+
+    /**
+     * JSON endpoint for AJAX polling of needs-review follow-ups.
+     */
+    public function needsReviewJson()
+    {
+        Gate::authorize('viewAny', FollowUp::class);
+
+        $items = $this->followUpRepository->getNeedsReview(auth()->id());
+
+        return response()->json([
+            'count' => $items->count(),
+            'items' => $items->map(fn (FollowUp $f) => [
+                'id' => $f->id,
+                'patient_name' => $f->patient->name,
+                'patient_url' => route('patients.show', $f->patient),
+                'show_url' => route('follow-ups.show', $f),
+                'review_url' => route('follow-ups.review', $f),
+                'patient_reply' => $f->patient_reply,
+                'reply_received_at' => $f->reply_received_at?->diffForHumans(),
+                'escalated' => $f->aiConversations->where('escalated_to_human', true)->isNotEmpty(),
+            ]),
+        ]);
     }
 
     public function show(FollowUp $followUp)
@@ -85,6 +110,17 @@ class FollowUpController extends Controller
         $followUp->delete();
 
         return back()->with('success', 'تم إلغاء المتابعة المجدولة بنجاح.');
+    }
+
+    public function restore(Request $request, $id)
+    {
+        $followUp = FollowUp::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+
+        Gate::authorize('update', $followUp);
+
+        $this->followUpRepository->restore($id, auth()->id());
+
+        return redirect()->route('follow-ups.index')->with('success', 'تم استعادة المتابعة بنجاح ورجوع الـ AI للمريض.');
     }
 
     /**

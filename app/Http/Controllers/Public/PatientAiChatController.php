@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Public;
 use App\Contracts\Services\AIServiceInterface;
 use App\Http\Controllers\Controller;
 use App\Models\AiConversation;
+use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\FollowUp;
+use App\Models\Radiology;
 use App\Services\AI\AIConversationManager;
 use App\Services\AI\AIPromptBuilder;
 use App\Services\AiContextBuilderService;
@@ -46,12 +48,18 @@ class PatientAiChatController extends Controller
         $doctor = Doctor::withoutGlobalScopes()->findOrFail($patient->doctor_id);
 
         // Check if chat is available (active follow-up)
-        $activeFollowUp = FollowUp::withoutGlobalScopes()
+        $activeFollowUp = FollowUp::withoutGlobalScopes(['doctor', 'branch'])
             ->where('patient_id', $patient->id)
             ->where('doctor_id', $doctor->id)
             ->activeForPortal()
             ->latest('scheduled_at')
             ->first();
+
+        // If the active follow-up is expired we no longer clear it automatically.
+        // The follow-up will remain visible in the portal until manually completed.
+        // if ($activeFollowUp && $activeFollowUp->isExpired()) {
+        //     $activeFollowUp = null;
+        // }
 
         if (! $activeFollowUp) {
             return response()->json([
@@ -178,8 +186,45 @@ class PatientAiChatController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
+        $appointmentsNotesText = Appointment::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctor->id)
+            ->whereNotNull('doctor_notes')
+            ->orderBy('id', 'desc')
+            ->pluck('doctor_notes')
+            ->implode('|');
+
+        $radiologyNotesText = Radiology::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctor->id)
+            ->whereNotNull('doctor_note')
+            ->orderBy('id', 'desc')
+            ->pluck('doctor_note')
+            ->implode('|');
+
+        $directivesHash = md5($appointmentsNotesText.'||'.$radiologyNotesText);
+
+        $activeFollowUp = FollowUp::withoutGlobalScopes(['doctor', 'branch'])
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctor->id)
+            ->activeForPortal()
+            ->latest('scheduled_at')
+            ->first();
+
+        // Follow-up remains active until manually completed.
+        // if ($activeFollowUp && $activeFollowUp->isExpired()) {
+        //     $activeFollowUp = null;
+        // }
+
+        $chatClosed = $activeFollowUp === null;
+
         if ($conversations->isEmpty()) {
-            return response()->json(['messages' => [], 'escalated' => false]);
+            return response()->json([
+                'messages' => [],
+                'escalated' => false,
+                'directives_hash' => $directivesHash,
+                'chat_closed' => $chatClosed,
+            ]);
         }
 
         // Merge messages from all conversations in chronological order
@@ -197,6 +242,8 @@ class PatientAiChatController extends Controller
             'messages' => $allMessages,
             'escalated' => $latestConversation->escalated_to_human && ! $latestConversation->doctor_replied,
             'doctor_replied' => $latestConversation->doctor_replied,
+            'directives_hash' => $directivesHash,
+            'chat_closed' => $chatClosed,
         ]);
     }
 

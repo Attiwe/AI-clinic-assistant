@@ -47,6 +47,7 @@ class Doctor extends Authenticatable
         'pharmacy_requested',
         'billing_cycle',
         'appointment_duration_minutes',
+        'follow_up_duration_days',
         'booking_slug',
     ];
 
@@ -78,6 +79,7 @@ class Doctor extends Authenticatable
             'pharmacy_enabled' => 'boolean',
             'pharmacy_requested' => 'boolean',
             'appointment_duration_minutes' => 'integer',
+            'follow_up_duration_days' => 'integer',
         ];
     }
 

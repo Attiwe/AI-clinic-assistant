@@ -63,6 +63,7 @@ it('books an appointment for a new patient and creates a patient record', functi
         'phone' => '01012345678',
         'name' => 'محمد علي',
         'address' => 'القاهرة، مصر',
+        'gender' => 'male',
         'appointment_date' => $tomorrow,
         'appointment_time' => '10:00:00',
         'type' => 'first_visit',
@@ -81,6 +82,7 @@ it('books an appointment for a new patient and creates a patient record', functi
         'phone' => '01012345678',
         'name' => 'محمد علي',
         'address' => 'القاهرة، مصر',
+        'gender' => 'male',
     ]);
 
     $this->assertDatabaseHas('appointments', [
@@ -126,6 +128,7 @@ it('rejects booking if name is missing for new patient', function () {
         'phone' => '01011223344',
         'name' => '',
         'address' => 'الجيزة',
+        'gender' => 'male',
         'appointment_date' => $tomorrow,
         'appointment_time' => '12:00:00',
     ]);
@@ -140,11 +143,27 @@ it('rejects booking if address is missing for new patient', function () {
         'phone' => '01011223344',
         'name' => 'أحمد حسن',
         'address' => '',
+        'gender' => 'male',
         'appointment_date' => $tomorrow,
         'appointment_time' => '12:00:00',
     ]);
 
     $response->assertSessionHasErrors('address');
+});
+
+it('rejects booking if gender is missing for new patient', function () {
+    $tomorrow = now()->addDay()->toDateString();
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01011223344',
+        'name' => 'أحمد حسن',
+        'address' => 'الجيزة',
+        'gender' => '',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '12:00:00',
+    ]);
+
+    $response->assertSessionHasErrors('gender');
 });
 
 it('prevents duplicate appointment on same day for same patient', function () {
@@ -183,6 +202,7 @@ it('creates a doctor notification after successful booking', function () {
         'phone' => '01033445566',
         'name' => 'علي حسن',
         'address' => 'الأسكندرية',
+        'gender' => 'male',
         'appointment_date' => $tomorrow,
         'appointment_time' => '14:00:00',
     ]);

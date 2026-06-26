@@ -113,7 +113,7 @@ class PublicBookingService
     /**
      * Create a new patient record for this doctor.
      */
-    public function createPatient(Doctor $doctor, Branch $branch, string $phone, string $name, string $address): Patient
+    public function createPatient(Doctor $doctor, Branch $branch, string $phone, string $name, string $address, ?string $gender = null): Patient
     {
         return Patient::create([
             'doctor_id' => $doctor->id,
@@ -121,6 +121,7 @@ class PublicBookingService
             'name' => $name,
             'phone' => $phone,
             'address' => $address,
+            'gender' => $gender,
         ]);
     }
 

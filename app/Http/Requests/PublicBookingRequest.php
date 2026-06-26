@@ -20,6 +20,7 @@ class PublicBookingRequest extends FormRequest
             'phone' => ['required', 'string', 'max:20'],
             'name' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', 'in:male,female'],
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
             'appointment_time' => ['required', 'date_format:H:i:s'],
             'type' => ['nullable', 'in:first_visit,follow_up'],
@@ -35,6 +36,7 @@ class PublicBookingRequest extends FormRequest
             'appointment_date.after_or_equal' => 'لا يمكن الحجز في تاريخ ماضٍ.',
             'appointment_time.required' => 'يجب اختيار وقت الموعد.',
             'appointment_time.date_format' => 'صيغة الوقت غير صحيحة.',
+            'gender.in' => 'يجب اختيار النوع بشكل صحيح (ذكر أو أنثى).',
         ];
     }
 }

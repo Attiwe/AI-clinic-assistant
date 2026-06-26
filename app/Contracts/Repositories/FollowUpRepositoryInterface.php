@@ -25,4 +25,8 @@ interface FollowUpRepositoryInterface
     public function create(array $data): FollowUp;
 
     public function update(FollowUp $followUp, array $data): FollowUp;
+
+    public function paginateCancelled(int $doctorId, int $perPage = 15): LengthAwarePaginator;
+
+    public function restore(int $id, int $doctorId): bool;
 }

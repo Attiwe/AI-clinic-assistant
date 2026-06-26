@@ -126,3 +126,27 @@ it('handles whatsapp api failure when sending follow-up', function () {
     $followUp->refresh();
     expect($followUp->status)->toBe('missed');
 });
+
+it('allows a doctor to restore a cancelled (soft-deleted) follow-up', function () {
+    $followUp = FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'status' => 'sent',
+    ]);
+
+    // Cancel (soft-delete) the follow-up
+    $followUp->delete();
+
+    // Verify it is trashed
+    expect($followUp->trashed())->toBeTrue();
+
+    // Post to restore route
+    $response = $this->post(route('follow-ups.restore', $followUp->id));
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    // Verify it is restored
+    $followUp->refresh();
+    expect($followUp->trashed())->toBeFalse();
+});
