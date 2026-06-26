@@ -64,6 +64,35 @@
                         </a>
                     </div>
                 </div>
+
+                
+                <div class="mt-4 pt-4 border-t border-blue-100/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🖨️</span>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800">رمز QR الخاص بالعيادة</h4>
+                            <p class="text-[11px] text-slate-400 font-medium">اطبع رمز الـ QR وضعه في العيادة ليسهل على المرضى الحجز</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto justify-end">
+                        <a href="<?php echo e(route('settings.qr-code.download')); ?>"
+                           class="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all hover:scale-[1.02] shadow-2xs whitespace-nowrap cursor-pointer">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            تحميل كود QR
+                        </a>
+                        <a href="<?php echo e(route('settings.qr-code.print')); ?>" target="_blank"
+                           class="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 rounded-xl text-xs font-bold transition-all hover:scale-[1.02] shadow-2xs whitespace-nowrap cursor-pointer">
+                            <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            طباعة كود QR
+                        </a>
+                    </div>
+                </div>
             </div>
             <?php endif; ?>
 

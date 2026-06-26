@@ -46,6 +46,9 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         // Settings
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/settings/qr-code/download', [SettingsController::class, 'downloadQrCode'])->name('settings.qr-code.download');
+        Route::get('/settings/qr-code/print', [SettingsController::class, 'printQrCode'])->name('settings.qr-code.print');
+        Route::get('/settings/qr-code/image', [SettingsController::class, 'qrCodeImage'])->name('settings.qr-code.image');
 
         // Pharmacies Management
         Route::middleware(['feature:external_pharmacy_connection'])->group(function () {

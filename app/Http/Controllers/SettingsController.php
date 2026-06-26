@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Traits\HasWorkingHours;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class SettingsController extends Controller
 {
-    public function edit()
+    public function edit(): View
     {
         return view('settings.edit', ['user' => auth()->user()]);
     }
@@ -38,5 +41,65 @@ class SettingsController extends Controller
         auth()->user()->update($validated);
 
         return back()->with('success', 'تم تحديث الإعدادات بنجاح.');
+    }
+
+    /**
+     * Download the doctor's booking QR Code as an SVG image.
+     */
+    public function downloadQrCode(Request $request): Response
+    {
+        $doctor = auth()->user();
+        if (! $doctor->booking_slug) {
+            abort(404);
+        }
+
+        $bookingUrl = url('/book/'.$doctor->booking_slug);
+
+        $qrCode = QrCode::format('svg')
+            ->size(400)
+            ->margin(2)
+            ->errorCorrection('H')
+            ->generate($bookingUrl);
+
+        return response($qrCode)
+            ->header('Content-Type', 'image/svg+xml')
+            ->header('Content-Disposition', 'attachment; filename="clinic-qr-code.svg"');
+    }
+
+    /**
+     * Display a print-friendly page for the QR Code.
+     */
+    public function printQrCode(Request $request): View
+    {
+        $doctor = auth()->user();
+        if (! $doctor->booking_slug) {
+            abort(404);
+        }
+
+        $bookingUrl = url('/book/'.$doctor->booking_slug);
+
+        return view('settings.qr-print', compact('doctor', 'bookingUrl'));
+    }
+
+    /**
+     * Generate the raw QR Code SVG image.
+     */
+    public function qrCodeImage(Request $request): Response
+    {
+        $doctor = auth()->user();
+        if (! $doctor->booking_slug) {
+            abort(404);
+        }
+
+        $bookingUrl = url('/book/'.$doctor->booking_slug);
+
+        $qrCode = QrCode::format('svg')
+            ->size(400)
+            ->margin(2)
+            ->errorCorrection('H')
+            ->generate($bookingUrl);
+
+        return response($qrCode)
+            ->header('Content-Type', 'image/svg+xml');
     }
 }
