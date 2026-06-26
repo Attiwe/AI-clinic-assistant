@@ -404,13 +404,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/doctors/{doctor}/extend', [DoctorController::class, 'extendTrial'])->name('doctors.extend-trial');
         Route::post('/doctors/{doctor}/update-plan', [DoctorController::class, 'updatePlan'])->name('doctors.update-plan');
         Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->name('doctors.destroy');
-<<<<<<< HEAD
-        Route::post('/doctors/{doctor}/restore', [DoctorController::class, 'restore'])->name('doctors.restore')->withTrashed();
-        Route::delete('/doctors/{doctor}/force-delete', [DoctorController::class, 'forceDelete'])->name('doctors.force-delete')->withTrashed();
-=======
         Route::post('/doctors/{doctor}/restore', [DoctorController::class, 'restore'])->name('doctors.restore');
         Route::delete('/doctors/{doctor}/force-delete', [DoctorController::class, 'forceDelete'])->name('doctors.force-delete');
->>>>>>> release-1
     });
 });
 
