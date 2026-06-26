@@ -248,7 +248,8 @@ class ClaudeService implements AIServiceInterface
             'anthropic-version' => '2023-06-01',
             'content-type' => 'application/json',
         ])
-            ->timeout(45)
+            ->connectTimeout(15)
+            ->timeout(120)
             ->post('https://api.anthropic.com/v1/messages', $payload);
 
         if ($response->failed()) {

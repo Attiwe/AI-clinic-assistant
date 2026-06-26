@@ -855,11 +855,17 @@
                             
                             <?php if(!empty($aiSummary->risk_factors)): ?>
                                 <div class="mt-4 flex flex-wrap gap-2">
-                                    <?php $__currentLoopData = $aiSummary->risk_factors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $risk): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <?php if(is_array($aiSummary->risk_factors)): ?>
+                                        <?php $__currentLoopData = $aiSummary->risk_factors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $risk): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <span
+                                                class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/30">⚠️
+                                                <?php echo e($risk); ?></span>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    <?php else: ?>
                                         <span
                                             class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/30">⚠️
-                                            <?php echo e($risk); ?></span>
-                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                            <?php echo e($aiSummary->risk_factors); ?></span>
+                                    <?php endif; ?>
                                 </div>
                             <?php endif; ?>
 
@@ -874,22 +880,36 @@
                                         ⛔ أدوية ممنوعة / خطرة على هذا المريض
                                     </h4>
                                     <div class="space-y-2">
-                                        <?php $__currentLoopData = $aiSummary->contraindicated_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                            <div
-                                                class="flex items-start gap-3 p-2.5 rounded-lg <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30'); ?>">
-                                                <span
-                                                    class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white'); ?>">
-                                                    <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير'); ?>
+                                        <?php if(is_array($aiSummary->contraindicated_medications)): ?>
+                                            <?php $__currentLoopData = $aiSummary->contraindicated_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                <?php if(is_array($med)): ?>
+                                                    <div
+                                                        class="flex items-start gap-3 p-2.5 rounded-lg <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30'); ?>">
+                                                        <span
+                                                            class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white'); ?>">
+                                                            <?php echo e(($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير'); ?>
 
-                                                </span>
-                                                <div class="flex-1 min-w-0">
-                                                    <div class="font-bold text-white text-sm"><?php echo e($med['medication'] ?? 'غير محدد'); ?>
+                                                        </span>
+                                                        <div class="flex-1 min-w-0">
+                                                            <div class="font-bold text-white text-sm"><?php echo e($med['medication'] ?? 'غير محدد'); ?>
+
+                                                            </div>
+                                                            <div class="text-xs text-slate-300 mt-0.5"><?php echo e($med['reason'] ?? ''); ?></div>
+                                                        </div>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <div class="p-2.5 rounded-lg bg-yellow-800/20 border border-yellow-600/30 text-white text-sm">
+                                                        <?php echo e($med); ?>
 
                                                     </div>
-                                                    <div class="text-xs text-slate-300 mt-0.5"><?php echo e($med['reason'] ?? ''); ?></div>
-                                                </div>
+                                                <?php endif; ?>
+                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php else: ?>
+                                            <div class="p-2.5 rounded-lg bg-yellow-800/20 border border-yellow-600/30 text-white text-sm">
+                                                <?php echo e($aiSummary->contraindicated_medications); ?>
+
                                             </div>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -905,13 +925,21 @@
                                         ⚠️ تحذيرات مهمة
                                     </h4>
                                     <ul class="space-y-1.5">
-                                        <?php $__currentLoopData = $aiSummary->warnings; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $warning): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <?php if(is_array($aiSummary->warnings)): ?>
+                                            <?php $__currentLoopData = $aiSummary->warnings; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $warning): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                <li class="text-xs text-yellow-200 flex items-start gap-2">
+                                                     <span class="text-yellow-500 mt-0.5">•</span>
+                                                     <?php echo e($warning); ?>
+
+                                                </li>
+                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php else: ?>
                                             <li class="text-xs text-yellow-200 flex items-start gap-2">
-                                                <span class="text-yellow-500 mt-0.5">•</span>
-                                                <?php echo e($warning); ?>
+                                                 <span class="text-yellow-500 mt-0.5">•</span>
+                                                 <?php echo e($aiSummary->warnings); ?>
 
                                             </li>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php endif; ?>
                                     </ul>
                                 </div>
                             <?php endif; ?>

@@ -6,6 +6,7 @@ use App\Contracts\Services\AIServiceInterface;
 use App\Exceptions\AIServiceException;
 use App\Models\Doctor;
 use App\Models\Patient;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -260,17 +261,22 @@ class OpenAIService implements AIServiceInterface
                 'HTTP-Referer' => config('app.url', 'http://localhost'),
                 'X-Title' => config('app.name', 'AI Clinic Assistant'),
             ])
-            ->connectTimeout(10)
-            ->timeout(30)
+            ->connectTimeout(15)
+            ->timeout(120)
             ->post($url, $payload);
 
         if ($response->failed()) {
+            $status = $response->status();
+            $body = $response->json();
+            $errorMsg = $body['error']['message'] ?? ($body['message'] ?? 'Unknown error');
+
             Log::channel('ai')->error('AI API Request failed', [
-                'status' => $response->status(),
-                'response' => $response->json(),
+                'status' => $status,
+                'error_message' => $errorMsg,
+                'response' => $body,
             ]);
 
-            throw new AIServiceException('فشل الاتصال بخدمة الذكاء الاصطناعي.');
+            throw new AIServiceException("فشل الاتصال بخدمة الذكاء الاصطناعي (HTTP {$status}): {$errorMsg}");
         }
 
         $data = $response->json();

@@ -834,11 +834,17 @@
                             {{-- Risk Factors --}}
                             @if(!empty($aiSummary->risk_factors))
                                 <div class="mt-4 flex flex-wrap gap-2">
-                                    @foreach($aiSummary->risk_factors as $risk)
+                                    @if(is_array($aiSummary->risk_factors))
+                                        @foreach($aiSummary->risk_factors as $risk)
+                                            <span
+                                                class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/30">⚠️
+                                                {{ $risk }}</span>
+                                        @endforeach
+                                    @else
                                         <span
                                             class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/30">⚠️
-                                            {{ $risk }}</span>
-                                    @endforeach
+                                            {{ $aiSummary->risk_factors }}</span>
+                                    @endif
                                 </div>
                             @endif
 
@@ -853,20 +859,32 @@
                                         ⛔ أدوية ممنوعة / خطرة على هذا المريض
                                     </h4>
                                     <div class="space-y-2">
-                                        @foreach($aiSummary->contraindicated_medications as $med)
-                                            <div
-                                                class="flex items-start gap-3 p-2.5 rounded-lg {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30' }}">
-                                                <span
-                                                    class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white' }}">
-                                                    {{ ($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير' }}
-                                                </span>
-                                                <div class="flex-1 min-w-0">
-                                                    <div class="font-bold text-white text-sm">{{ $med['medication'] ?? 'غير محدد' }}
+                                        @if(is_array($aiSummary->contraindicated_medications))
+                                            @foreach($aiSummary->contraindicated_medications as $med)
+                                                @if(is_array($med))
+                                                    <div
+                                                        class="flex items-start gap-3 p-2.5 rounded-lg {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-800/30 border border-red-600/30' : 'bg-yellow-800/20 border border-yellow-600/30' }}">
+                                                        <span
+                                                            class="shrink-0 mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded {{ ($med['severity'] ?? 'warning') === 'critical' ? 'bg-red-600 text-white' : 'bg-yellow-600 text-white' }}">
+                                                            {{ ($med['severity'] ?? 'warning') === 'critical' ? '🔴 ممنوع' : '🟡 تحذير' }}
+                                                        </span>
+                                                        <div class="flex-1 min-w-0">
+                                                            <div class="font-bold text-white text-sm">{{ $med['medication'] ?? 'غير محدد' }}
+                                                            </div>
+                                                            <div class="text-xs text-slate-300 mt-0.5">{{ $med['reason'] ?? '' }}</div>
+                                                        </div>
                                                     </div>
-                                                    <div class="text-xs text-slate-300 mt-0.5">{{ $med['reason'] ?? '' }}</div>
-                                                </div>
+                                                @else
+                                                    <div class="p-2.5 rounded-lg bg-yellow-800/20 border border-yellow-600/30 text-white text-sm">
+                                                        {{ $med }}
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                        @else
+                                            <div class="p-2.5 rounded-lg bg-yellow-800/20 border border-yellow-600/30 text-white text-sm">
+                                                {{ $aiSummary->contraindicated_medications }}
                                             </div>
-                                        @endforeach
+                                        @endif
                                     </div>
                                 </div>
                             @endif
@@ -882,12 +900,19 @@
                                         ⚠️ تحذيرات مهمة
                                     </h4>
                                     <ul class="space-y-1.5">
-                                        @foreach($aiSummary->warnings as $warning)
+                                        @if(is_array($aiSummary->warnings))
+                                            @foreach($aiSummary->warnings as $warning)
+                                                <li class="text-xs text-yellow-200 flex items-start gap-2">
+                                                     <span class="text-yellow-500 mt-0.5">•</span>
+                                                     {{ $warning }}
+                                                </li>
+                                            @endforeach
+                                        @else
                                             <li class="text-xs text-yellow-200 flex items-start gap-2">
-                                                <span class="text-yellow-500 mt-0.5">•</span>
-                                                {{ $warning }}
+                                                 <span class="text-yellow-500 mt-0.5">•</span>
+                                                 {{ $aiSummary->warnings }}
                                             </li>
-                                        @endforeach
+                                        @endif
                                     </ul>
                                 </div>
                             @endif

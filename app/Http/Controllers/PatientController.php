@@ -199,7 +199,13 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        GenerateAISummaryJob::dispatch($patient);
+        try {
+            GenerateAISummaryJob::dispatch($patient);
+        } catch (\Throwable $e) {
+            Log::error('AI Summary refresh failed', ['patient' => $patient->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'فشل إنشاء الملخص الذكي: '.$e->getMessage());
+        }
 
         return back()->with('success', 'جاري إنشاء الملخص الذكي، سيظهر خلال لحظات.');
     }
