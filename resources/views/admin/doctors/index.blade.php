@@ -283,71 +283,71 @@
                 </div>
             @endif
         </div>
-    </div>
 
-    {{-- Delete Modal --}}
-    <div x-show="showDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
-        <div @click.away="showDeleteModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
-            <div class="p-6 border-b border-slate-100 bg-rose-50/50 text-right">
-                <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
-                    <svg class="w-5.5 h-5.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    حذف حساب الطبيب مؤقتاً
-                </h3>
-                <p class="text-xs text-slate-500 mt-1.5">أنت على وشك نقل الطبيب لسلة المحذوفات: <strong x-text="deleteDoctorName" class="text-slate-800"></strong></p>
-            </div>
-            <div class="p-6 text-slate-650 text-xs leading-relaxed space-y-3 text-right">
-                <p>هل أنت متأكد من رغبتك في حذف هذا الطبيب من النظام؟</p>
-                <div class="bg-rose-50/30 border border-rose-100/50 rounded-2xl p-4 flex gap-3 items-start text-rose-800 text-[11px] font-semibold text-right">
-                    <span class="text-lg">⚠️</span>
-                    <span>تنبيه: سيتم إيقاف دخول الطبيب مؤقتاً ويمكن استعادته لاحقاً من تبويب سلة المحذوفات.</span>
+        {{-- Delete Modal --}}
+        <div x-show="showDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div @click.away="showDeleteModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+                <div class="p-6 border-b border-slate-100 bg-rose-50/50 text-right">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
+                        <svg class="w-5.5 h-5.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        حذف حساب الطبيب مؤقتاً
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1.5">أنت على وشك نقل الطبيب لسلة المحذوفات: <strong x-text="deleteDoctorName" class="text-slate-800"></strong></p>
                 </div>
-            </div>
-            <form :action="deleteActionUrl" method="POST" @submit="showDeleteModal = false; isLoading = true">
-                @csrf
-                @method('DELETE')
-                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
-                    <button type="button" @click="showDeleteModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10">
-                        تأكيد الحذف
-                    </button>
+                <div class="p-6 text-slate-650 text-xs leading-relaxed space-y-3 text-right">
+                    <p>هل أنت متأكد من رغبتك في حذف هذا الطبيب من النظام؟</p>
+                    <div class="bg-rose-50/30 border border-rose-100/50 rounded-2xl p-4 flex gap-3 items-start text-rose-800 text-[11px] font-semibold text-right">
+                        <span class="text-lg">⚠️</span>
+                        <span>تنبيه: سيتم إيقاف دخول الطبيب مؤقتاً ويمكن استعادته لاحقاً من تبويب سلة المحذوفات.</span>
+                    </div>
                 </div>
-            </form>
+                <form :action="deleteActionUrl" method="POST" @submit="showDeleteModal = false; isLoading = true">
+                    @csrf
+                    @method('DELETE')
+                    <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                        <button type="button" @click="showDeleteModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10">
+                            تأكيد الحذف
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
 
-    {{-- Force Delete Modal --}}
-    <div x-show="showForceDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
-        <div @click.away="showForceDeleteModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
-            <div class="p-6 border-b border-slate-100 bg-rose-50/50 text-right">
-                <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
-                    <svg class="w-5.5 h-5.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    حذف الطبيب نهائياً وبشكل كامل
-                </h3>
-                <p class="text-xs text-slate-500 mt-1.5">أنت على وشك حذف حساب الدكتور نهائياً: <strong x-text="deleteDoctorName" class="text-slate-800"></strong></p>
-            </div>
-            <div class="p-6 text-slate-650 text-xs leading-relaxed space-y-3 text-right">
-                <p>هل أنت متأكد من رغبتك في حذف هذا الطبيب بشكل نهائي وكامل من النظام؟</p>
-                <div class="bg-rose-50/30 border border-rose-100/50 rounded-2xl p-4 flex gap-3 items-start text-rose-800 text-[11px] font-semibold text-right">
-                    <span class="text-lg">🚨</span>
-                    <span>تحذير خطير جداً: هذا الإجراء نهائي ولا يمكن التراجع عنه مطلقاً. سيتم مسح الطبيب وكافة ملفاته وقاعدة بياناته نهائياً من النظام فوراً.</span>
+        {{-- Force Delete Modal --}}
+        <div x-show="showForceDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div @click.away="showForceDeleteModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+                <div class="p-6 border-b border-slate-100 bg-rose-50/50 text-right">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base">
+                        <svg class="w-5.5 h-5.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        حذف الطبيب نهائياً وبشكل كامل
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1.5">أنت على وشك حذف حساب الدكتور نهائياً: <strong x-text="deleteDoctorName" class="text-slate-800"></strong></p>
                 </div>
-            </div>
-            <form :action="deleteActionUrl" method="POST" @submit="showForceDeleteModal = false; isLoading = true">
-                @csrf
-                @method('DELETE')
-                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
-                    <button type="button" @click="showForceDeleteModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10">
-                        تأكيد الحذف النهائي
-                    </button>
+                <div class="p-6 text-slate-650 text-xs leading-relaxed space-y-3 text-right">
+                    <p>هل أنت متأكد من رغبتك في حذف هذا الطبيب بشكل نهائي وكامل من النظام؟</p>
+                    <div class="bg-rose-50/30 border border-rose-100/50 rounded-2xl p-4 flex gap-3 items-start text-rose-800 text-[11px] font-semibold text-right">
+                        <span class="text-lg">🚨</span>
+                        <span>تحذير خطير جداً: هذا الإجراء نهائي ولا يمكن التراجع عنه مطلقاً. سيتم مسح الطبيب وكافة ملفاته وقاعدة بياناته نهائياً من النظام فوراً.</span>
+                    </div>
                 </div>
-            </form>
+                <form :action="deleteActionUrl" method="POST" @submit="showForceDeleteModal = false; isLoading = true">
+                    @csrf
+                    @method('DELETE')
+                    <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                        <button type="button" @click="showForceDeleteModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10">
+                            تأكيد الحذف النهائي
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
 
     </div>
 </x-admin-layout>
+
