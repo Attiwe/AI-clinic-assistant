@@ -176,14 +176,9 @@
                     </div>
                 </div>
 
-<<<<<<< HEAD
                 {{-- Account Toggle Actions --}}
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <form action="{{ route('admin.doctors.toggle', $doctor) }}" method="POST">
-=======
                 <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3" x-data="{ showDeleteModal: false }">
                     <form action="{{ route('admin.doctors.toggle', $doctor) }}" method="POST" class="flex-1">
->>>>>>> release-1
                         @csrf
                         <button type="submit" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition-all cursor-pointer {{ $doctor->is_active ? 'bg-rose-50 text-rose-600 border border-rose-200/50 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:bg-emerald-100' }}">
                             {{ $doctor->is_active ? 'تعطيل وإيقاف حساب العيادة فوراً' : 'تفعيل وإعادة تشغيل الحساب الآن' }}

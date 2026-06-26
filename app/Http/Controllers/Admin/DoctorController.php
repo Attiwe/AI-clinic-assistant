@@ -16,7 +16,7 @@ class DoctorController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-         $filter = $request->input('filter');
+        $filter = $request->input('filter');
         $sort = $request->input('sort', 'created_at');
         $direction = $request->input('direction', 'desc');
 
@@ -29,7 +29,6 @@ class DoctorController extends Controller
         }
 
         if ($filter === 'deleted') {
- 
             $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments']);
         } else {
             $query = Doctor::query()->withCount(['patients', 'appointments']);
@@ -220,7 +219,7 @@ class DoctorController extends Controller
 
     public function destroy(Doctor $doctor)
     {
-         $name = $doctor->name;
+        $name = $doctor->name;
         $doctor->delete();
 
         return back()->with('success', "تم حذف حساب الدكتور {$name} بنجاح.");
@@ -239,9 +238,5 @@ class DoctorController extends Controller
         $doctor->forceDelete();
 
         return back()->with('success', "تم حذف الدكتور {$name} نهائياً وبشكل كامل من النظام.");
- 
-     }
- 
+    }
 }
-
-   
