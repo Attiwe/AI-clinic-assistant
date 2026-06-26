@@ -176,14 +176,54 @@
                     </div>
                 </div>
 
+<<<<<<< HEAD
                 {{-- Account Toggle Actions --}}
                 <div class="mt-6 pt-5 border-t border-slate-100">
                     <form action="{{ route('admin.doctors.toggle', $doctor) }}" method="POST">
+=======
+                <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3" x-data="{ showDeleteModal: false }">
+                    <form action="{{ route('admin.doctors.toggle', $doctor) }}" method="POST" class="flex-1">
+>>>>>>> release-1
                         @csrf
                         <button type="submit" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition-all cursor-pointer {{ $doctor->is_active ? 'bg-rose-50 text-rose-600 border border-rose-200/50 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:bg-emerald-100' }}">
                             {{ $doctor->is_active ? 'تعطيل وإيقاف حساب العيادة فوراً' : 'تفعيل وإعادة تشغيل الحساب الآن' }}
                         </button>
                     </form>
+                    
+                    <button type="button" @click="showDeleteModal = true" class="flex-1 py-3.5 rounded-2xl font-extrabold text-sm bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/10 transition-all cursor-pointer">
+                        حذف حساب الطبيب
+                    </button>
+
+                    {{-- Delete Confirmation Modal --}}
+                    <div x-show="showDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+                        <div @click.away="showDeleteModal = false" class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-slate-100 text-right" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+                            <div class="p-6 border-b border-slate-100 bg-rose-50/50 text-right">
+                                <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-base justify-start">
+                                    <svg class="w-5.5 h-5.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    تأكيد نقل الطبيب لسلة المهملات
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1.5">أنت على وشك حذف حساب الدكتور: <strong class="text-slate-800">{{ $doctor->name }}</strong></p>
+                            </div>
+                            <div class="p-6 text-slate-600 text-xs leading-relaxed text-right">
+                                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-slate-700 flex gap-2.5 items-start font-semibold">
+                                    <span class="text-lg">ℹ️</span>
+                                    <span>سيتم نقل حساب الطبيب إلى سلة المهملات (تعطيل مؤقت). ستتمكن من مراجعة الطبيب واستعادته أو حذفه نهائياً لاحقاً.</span>
+                                </div>
+                            </div>
+                            <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                                <button type="button" @click="showDeleteModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                                <form action="{{ route('admin.doctors.destroy', $doctor) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10">
+                                        تأكيد الحذف المؤقت
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

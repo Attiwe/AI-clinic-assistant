@@ -258,8 +258,10 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::post('/follow-ups/{follow_up}/review', [FollowUpController::class, 'markReviewed'])->name('follow-ups.review');
         Route::post('/follow-ups/{follow_up}/reschedule', [FollowUpController::class, 'reschedule'])->name('follow-ups.reschedule');
         Route::post('/follow-ups/{follow_up}/send', [FollowUpController::class, 'sendNow'])->name('follow-ups.send');
+        Route::post('/follow-ups/{id}/restore', [FollowUpController::class, 'restore'])->name('follow-ups.restore');
         Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
         Route::get('/follow-ups/{follow_up}/portal-conversations', [FollowUpController::class, 'portalConversations'])->name('follow-ups.portal-conversations');
+        Route::get('/follow-ups/needs-review-json', [FollowUpController::class, 'needsReviewJson'])->name('follow-ups.needs-review-json');
         Route::post('/ai-conversations/{conversation}/doctor-reply', [FollowUpController::class, 'replyToConversation'])->name('ai-conversations.doctor-reply');
         Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
 
@@ -402,8 +404,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/doctors/{doctor}/extend', [DoctorController::class, 'extendTrial'])->name('doctors.extend-trial');
         Route::post('/doctors/{doctor}/update-plan', [DoctorController::class, 'updatePlan'])->name('doctors.update-plan');
         Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->name('doctors.destroy');
+<<<<<<< HEAD
         Route::post('/doctors/{doctor}/restore', [DoctorController::class, 'restore'])->name('doctors.restore')->withTrashed();
         Route::delete('/doctors/{doctor}/force-delete', [DoctorController::class, 'forceDelete'])->name('doctors.force-delete')->withTrashed();
+=======
+        Route::post('/doctors/{doctor}/restore', [DoctorController::class, 'restore'])->name('doctors.restore');
+        Route::delete('/doctors/{doctor}/force-delete', [DoctorController::class, 'forceDelete'])->name('doctors.force-delete');
+>>>>>>> release-1
     });
 });
 

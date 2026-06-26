@@ -303,7 +303,7 @@
             transition: var(--transition);
         }
         
-        .input-wrapper input {
+        .input-wrapper input, .input-wrapper select {
             padding-right: 44px !important;
         }
         
@@ -671,6 +671,26 @@
                     </span>
                 </div>
                 @error('address') <p class="error-msg">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Gender (النوع) --}}
+            <div class="form-group" id="gender-field">
+                <label for="gender">
+                    النوع (الجنس)
+                    <span class="required" id="gender-required">*</span>
+                    <span class="optional" id="gender-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
+                </label>
+                <div class="input-wrapper">
+                    <select id="gender" name="gender">
+                        <option value="" disabled {{ !old('gender') ? 'selected' : '' }}>اختر النوع...</option>
+                        <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>ذكر</option>
+                        <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>أنثى</option>
+                    </select>
+                    <span class="input-icon">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </span>
+                </div>
+                @error('gender') <p class="error-msg">{{ $message }}</p> @enderror
             </div>
 
             {{-- Visit Type --}}

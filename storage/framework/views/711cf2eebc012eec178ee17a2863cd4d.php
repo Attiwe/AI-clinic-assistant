@@ -804,6 +804,216 @@
             color: #b91c1c;
             border: 1px solid #fca5a5;
         }
+
+        /* ── Prominent Doctor Directions Styling ── */
+        .card-prominent {
+            border: 2px solid #a7f3d0 !important;
+            background: linear-gradient(135deg, #ecfdf5, #f0fdf4) !important;
+        }
+        .card-prominent-header {
+            border-bottom-color: #bbf7d0 !important;
+        }
+        .card-prominent-title {
+            color: #065f46 !important;
+        }
+        .directive-item {
+            background: white;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border: 1px solid #d1fae5;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+        .directive-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .directive-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            color: white;
+        }
+        .directive-icon.chat {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .directive-icon.notes {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        }
+        .directive-icon.rad {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+        .directive-meta {
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .directive-meta.chat {
+            color: #065f46;
+        }
+        .directive-meta.notes {
+            color: #0c4a6e;
+        }
+        .directive-meta.rad {
+            color: #4c1d95;
+        }
+        .directive-time {
+            font-size: 0.72rem;
+            color: #6b7280;
+            margin-right: auto;
+        }
+        .directive-text {
+            font-size: 0.88rem;
+            color: #1e293b;
+            line-height: 1.7;
+            margin: 0;
+            white-space: pre-line;
+        }
+
+        /* ── Form Actions Container ── */
+        .form-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ── Responsive Rules / Media Queries ── */
+        @media (max-width: 768px) {
+            .patient-name {
+                font-size: 1.5rem;
+            }
+            .portal-header {
+                padding: 20px 16px;
+            }
+            .portal-container {
+                padding: 12px;
+            }
+            .card-header {
+                padding: 14px 16px;
+            }
+            .card-body {
+                padding: 14px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .patient-name {
+                font-size: 1.35rem;
+            }
+            .patient-meta {
+                gap: 8px;
+                font-size: 0.8rem;
+            }
+            .meta-item {
+                padding: 2px 8px;
+            }
+            .clinic-badge {
+                font-size: 0.75rem;
+                padding: 4px 10px;
+                margin-bottom: 10px;
+            }
+            .portal-header {
+                padding: 16px 12px;
+            }
+            .portal-container {
+                padding: 8px;
+                padding-bottom: 80px;
+            }
+            .card {
+                border-radius: 12px;
+                margin-bottom: 12px;
+            }
+            .card-header {
+                padding: 12px 14px;
+            }
+            .card-header h2 {
+                font-size: 0.95rem;
+                gap: 8px;
+            }
+            .card-body {
+                padding: 12px 14px;
+            }
+            .timeline-dot {
+                width: 32px;
+                height: 32px;
+                font-size: 0.95rem;
+                border-radius: 10px;
+            }
+            .timeline-item {
+                gap: 10px;
+                padding: 12px 0;
+            }
+            .timeline-title {
+                font-size: 0.85rem;
+            }
+            .timeline-desc {
+                font-size: 0.78rem;
+            }
+            .rx-item {
+                padding: 10px;
+                gap: 10px;
+                border-radius: 10px;
+            }
+            .rx-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+                border-radius: 8px;
+            }
+            .rx-name {
+                font-size: 0.85rem;
+            }
+            .rx-detail {
+                font-size: 0.78rem;
+            }
+            .radiology-item {
+                padding: 10px;
+                border-radius: 10px;
+            }
+            .radiology-header {
+                gap: 8px;
+            }
+            .upload-area {
+                padding: 20px 14px;
+                border-radius: 12px;
+            }
+            .upload-area .icon {
+                font-size: 2rem;
+            }
+            .upload-area p {
+                font-size: 0.8rem;
+            }
+            .form-actions {
+                flex-direction: column;
+            }
+            .form-actions .btn {
+                width: 100%;
+            }
+            .directive-item {
+                padding: 10px 12px;
+            }
+            .directive-text {
+                font-size: 0.82rem;
+            }
+            .chat-fab {
+                bottom: 16px;
+                left: 16px;
+                width: 48px;
+                height: 48px;
+                font-size: 1.25rem;
+            }
+            .chat-panel {
+                bottom: 74px;
+                left: 16px;
+                width: calc(100vw - 32px);
+                max-height: 420px;
+            }
+        }
     </style>
 </head>
 
@@ -894,47 +1104,47 @@
         ?>
 
         <?php if($doctorDirectives->isNotEmpty() || $latestDoctorNotes || $radiologyDoctorNotes->isNotEmpty()): ?>
-            <div class="card" style="border: 2px solid #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #f0fdf4);">
-                <div class="card-header" @click="toggleSection('doctorDirections')" style="border-bottom-color: #bbf7d0;">
-                    <h2 style="color: #065f46;">💬 توجيهات الطبيب للمريض</h2>
+            <div class="card card-prominent">
+                <div class="card-header card-prominent-header" @click="toggleSection('doctorDirections')">
+                    <h2 class="card-prominent-title">💬 توجيهات الطبيب للمريض</h2>
                     <span class="chevron" :class="{ collapsed: !sections.doctorDirections }">▼</span>
                 </div>
                 <div class="card-body" x-show="sections.doctorDirections" x-transition>
 
                     
                     <?php $__currentLoopData = $doctorDirectives; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $directive): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;">🩺</span>
-                                <span style="font-size: 0.82rem; font-weight: 700; color: #065f46;">د. <?php echo e($doctor->name); ?></span>
+                        <div class="directive-item">
+                            <div class="directive-header">
+                                <span class="directive-icon chat">🩺</span>
+                                <span class="directive-meta chat">د. <?php echo e($doctor->name); ?></span>
                                 <?php if(isset($directive['timestamp'])): ?>
-                                    <span style="font-size: 0.72rem; color: #6b7280; margin-right: auto;"><?php echo e(\Carbon\Carbon::parse($directive['timestamp'])->diffForHumans()); ?></span>
+                                    <span class="directive-time"><?php echo e(\Carbon\Carbon::parse($directive['timestamp'])->diffForHumans()); ?></span>
                                 <?php endif; ?>
                             </div>
-                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($directive['content']); ?></p>
+                            <p class="directive-text"><?php echo e($directive['content']); ?></p>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
                     
                     <?php if($latestDoctorNotes): ?>
-                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;">📋</span>
-                                <span style="font-size: 0.82rem; font-weight: 700; color: #0c4a6e;">ملاحظات الزيارة — <?php echo e($latestDoctorNotes->appointment_date?->translatedFormat('j F Y')); ?></span>
+                        <div class="directive-item">
+                            <div class="directive-header">
+                                <span class="directive-icon notes">📋</span>
+                                <span class="directive-meta notes">ملاحظات الزيارة — <?php echo e($latestDoctorNotes->appointment_date?->translatedFormat('j F Y')); ?></span>
                             </div>
-                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($latestDoctorNotes->doctor_notes); ?></p>
+                            <p class="directive-text"><?php echo e($latestDoctorNotes->doctor_notes); ?></p>
                         </div>
                     <?php endif; ?>
 
                     
                     <?php $__currentLoopData = $radiologyDoctorNotes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <div style="background: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;"><?php echo e($rad->type_icon); ?></span>
-                                <span style="font-size: 0.82rem; font-weight: 700; color: #4c1d95;">توجيه بخصوص: <?php echo e($rad->title); ?></span>
-                                <span style="font-size: 0.72rem; color: #6b7280; margin-right: auto;"><?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?></span>
+                        <div class="directive-item">
+                            <div class="directive-header">
+                                <span class="directive-icon rad"><?php echo e($rad->type_icon); ?></span>
+                                <span class="directive-meta rad">توجيه بخصوص: <?php echo e($rad->title); ?></span>
+                                <span class="directive-time"><?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?></span>
                             </div>
-                            <p style="font-size: 0.88rem; color: #1e293b; line-height: 1.7; margin: 0; white-space: pre-line;"><?php echo e($rad->doctor_note); ?></p>
+                            <p class="directive-text"><?php echo e($rad->doctor_note); ?></p>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </div>
@@ -1116,12 +1326,12 @@
                         <div class="upload-progress-bar" :style="'width:' + uploadProgress + '%'"></div>
                     </div>
 
-                    <div style="display:flex; gap:8px; margin-top: 12px;">
+                    <div class="form-actions" style="margin-top: 12px;">
                         <button type="submit" class="btn btn-primary btn-full" :disabled="uploading">
                             <span x-show="!uploading">📤 رفع الملف</span>
                             <span x-show="uploading">جاري الرفع...</span>
                         </button>
-                        <button type="button" class="btn" style="background:#f1f5f9;"
+                        <button type="button" class="btn btn-full" style="background:#f1f5f9;"
                             @click="uploadForm = false">إلغاء</button>
                     </div>
                 </form>
@@ -1293,9 +1503,15 @@
                 loading: true,
                 escalated: false,
                 chatClosed: false,
+                directivesHash: null,
 
                 async init() {
                     await this.loadHistory();
+                    
+                    // Poll chat history every 5 seconds to receive doctor instructions in real-time
+                    setInterval(() => {
+                        this.pollHistory();
+                    }, 5000);
                 },
 
                 toggleChat() {
@@ -1311,10 +1527,54 @@
                         const data = await res.json();
                         this.messages = data.messages || [];
                         this.escalated = data.escalated || false;
+                        this.directivesHash = data.directives_hash || '';
+                        this.chatClosed = data.chat_closed || false;
                     } catch (e) {
                         console.error('Failed to load chat history', e);
                     }
                     this.loading = false;
+                },
+
+                async pollHistory() {
+                    if (this.sending) return;
+
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>');
+                        if (!res.ok) return;
+
+                        const data = await res.json();
+                        const newMessages = data.messages || [];
+                        const newDirectivesHash = data.directives_hash || '';
+
+                        // If doctor's instructions (visit notes, radiology note) changed, refresh immediately
+                        if (this.directivesHash !== null && newDirectivesHash !== this.directivesHash) {
+                            location.reload();
+                            return;
+                        }
+                        this.directivesHash = newDirectivesHash;
+
+                        if (newMessages.length > this.messages.length) {
+                            const currentDoctorMsgs = this.messages.filter(m => m.role === 'doctor').length;
+                            const newDoctorMsgs = newMessages.filter(m => m.role === 'doctor').length;
+
+                            this.messages = newMessages;
+                            this.escalated = data.escalated || false;
+                            this.chatClosed = data.chat_closed || false;
+                            this.scrollToBottom();
+
+                            // If a new reply from the doctor is found in chat, reload after 2 seconds
+                            if (newDoctorMsgs > currentDoctorMsgs) {
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 2000);
+                            }
+                        } else {
+                            this.escalated = data.escalated || false;
+                            this.chatClosed = data.chat_closed || false;
+                        }
+                    } catch (e) {
+                        console.error('Failed to poll chat history', e);
+                    }
                 },
 
                 async sendMessage() {

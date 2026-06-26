@@ -137,6 +137,38 @@ it('allows patients to chat and handles normal questions contextually', function
     ]);
 });
 
+it('disables chat if the active follow-up is cancelled (soft-deleted)', function () {
+    $token = $this->tokenService->generateToken($this->patient);
+
+    // Active follow-up is created
+    $followUp = FollowUp::factory()->create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'status' => 'sent',
+        'portal_chat_enabled' => true,
+    ]);
+
+    // Soft delete the follow-up
+    $followUp->delete();
+
+    // Check trying to send a chat message
+    $response = $this->postJson(route('patient-portal.chat.send', $token), [
+        'message' => 'جرعة البنادول كام؟',
+    ]);
+
+    $response->assertSuccessful();
+    $response->assertJson([
+        'chat_closed' => true,
+    ]);
+
+    // Check getting chat history
+    $historyResponse = $this->getJson(route('patient-portal.chat.history', $token));
+    $historyResponse->assertSuccessful();
+    $historyResponse->assertJson([
+        'chat_closed' => true,
+    ]);
+});
+
 it('instantly escalates chat on emergency keywords (Layer 1)', function () {
     $token = $this->tokenService->generateToken($this->patient);
 

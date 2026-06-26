@@ -110,6 +110,13 @@ class FollowUp extends Model
     // Helpers
     // ──────────────────────────────────────────
 
+    public function isExpired(): bool
+    {
+        $durationDays = $this->doctor->follow_up_duration_days ?? 7;
+
+        return $this->scheduled_at && $this->scheduled_at->addDays($durationDays)->isPast();
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

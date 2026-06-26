@@ -25,7 +25,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface
 
     public function getNeedsReview(int $doctorId): Collection
     {
-        return FollowUp::with('patient')
+        return FollowUp::with(['patient', 'aiConversations'])
             ->where('doctor_id', $doctorId)
             ->needsReview()
             ->orderBy('reply_received_at', 'desc')
@@ -45,7 +45,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface
     {
         return FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->pending()
+            ->whereIn('status', ['pending', 'sent', 'replied'])
             ->orderBy('scheduled_at', 'asc')
             ->paginate($perPage);
     }
@@ -78,5 +78,23 @@ class FollowUpRepository implements FollowUpRepositoryInterface
         $followUp->update($data);
 
         return $followUp->fresh();
+    }
+
+    public function paginateCancelled(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    {
+        return FollowUp::onlyTrashed()
+            ->with(['patient', 'appointment'])
+            ->where('doctor_id', $doctorId)
+            ->orderBy('deleted_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function restore(int $id, int $doctorId): bool
+    {
+        $followUp = FollowUp::onlyTrashed()
+            ->where('doctor_id', $doctorId)
+            ->findOrFail($id);
+
+        return $followUp->restore();
     }
 }

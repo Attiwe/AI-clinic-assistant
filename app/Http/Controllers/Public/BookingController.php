@@ -87,7 +87,13 @@ class BookingController extends Controller
                     ->withInput()
                     ->withErrors(['address' => 'العنوان مطلوب عند تسجيل رقم هاتف جديد.']);
             }
-            $patient = $this->bookingService->createPatient($doctor, $branch, $phone, $name, $address);
+            $gender = trim($request->input('gender', ''));
+            if (empty($gender)) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['gender' => 'الجنس (النوع) مطلوب عند تسجيل رقم هاتف جديد.']);
+            }
+            $patient = $this->bookingService->createPatient($doctor, $branch, $phone, $name, $address, $gender);
         }
 
         // One appointment per day per patient per doctor

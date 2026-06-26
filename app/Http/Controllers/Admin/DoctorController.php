@@ -16,6 +16,7 @@ class DoctorController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+<<<<<<< HEAD
         $filter = $request->input('filter');
         $sort = $request->input('sort', 'created_at');
         $direction = $request->input('direction', 'desc');
@@ -29,6 +30,11 @@ class DoctorController extends Controller
         }
 
         if ($filter === 'deleted') {
+=======
+        $tab = $request->input('tab');
+
+        if ($tab === 'trash') {
+>>>>>>> release-1
             $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments']);
         } else {
             $query = Doctor::query()->withCount(['patients', 'appointments']);
@@ -219,6 +225,7 @@ class DoctorController extends Controller
 
     public function destroy(Doctor $doctor)
     {
+<<<<<<< HEAD
         $name = $doctor->name;
         $doctor->delete();
 
@@ -238,5 +245,26 @@ class DoctorController extends Controller
         $doctor->forceDelete();
 
         return back()->with('success', "تم حذف الدكتور {$name} نهائياً وبشكل كامل من النظام.");
+=======
+        $doctor->delete();
+
+        return redirect()->route('admin.doctors.index')->with('success', "تم حذف الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function restore($id)
+    {
+        $doctor = Doctor::onlyTrashed()->findOrFail($id);
+        $doctor->restore();
+
+        return redirect()->route('admin.doctors.index')->with('success', "تم استعادة حساب الدكتور {$doctor->name} بنجاح.");
+    }
+
+    public function forceDelete($id)
+    {
+        $doctor = Doctor::onlyTrashed()->findOrFail($id);
+        $doctor->forceDelete();
+
+        return redirect()->route('admin.doctors.index', ['tab' => 'trash'])->with('success', "تم حذف الدكتور {$doctor->name} نهائياً بنجاح.");
+>>>>>>> release-1
     }
 }
