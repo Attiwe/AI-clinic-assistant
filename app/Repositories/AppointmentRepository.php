@@ -126,6 +126,8 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ->where('status', 'completed');
         } elseif ($filter === 'cancelled_missed') {
             $query->whereIn('status', ['cancelled', 'missed']);
+        } elseif ($filter === 'today_registered') {
+            $query->whereDate('created_at', today());
         }
 
         // Apply search if provided

@@ -431,6 +431,82 @@
         .alert-error strong { font-weight: 800; display: block; margin-bottom: 4px; }
         .alert-error ul { margin-right: 20px; margin-top: 4px; }
 
+        /* ── BRANCH SELECTION ── */
+        .branches-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .branch-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            text-decoration: none;
+            color: var(--text);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .branch-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .branch-card.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 1px var(--primary) inset;
+        }
+
+        .branch-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .branch-card-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .branch-card.active .branch-card-title {
+            color: var(--primary-dark);
+        }
+
+        .active-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--primary);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .branch-card-detail {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .branch-card.active .branch-card-detail {
+            color: var(--primary-dark);
+            opacity: 0.85;
+        }
+
         /* ── FOOTER ── */
         .booking-footer {
             text-align: center; padding: 40px 20px;
@@ -456,6 +532,43 @@
 
         </p>
     </div>
+
+    
+    <?php if(isset($branches) && $branches->count() > 1): ?>
+        <div class="card">
+            <h2 class="card-title">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                اختر الفرع المناسب لك
+            </h2>
+            <div class="branches-selector-grid">
+                <?php $__currentLoopData = $branches; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $b): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <a href="<?php echo e(route('public.booking.show.branch', [$doctor->booking_slug, $b->id])); ?>" 
+                       class="branch-card <?php echo e($b->id === $branch->id ? 'active' : ''); ?>">
+                        <div class="branch-card-header">
+                            <span class="branch-card-title"><?php echo e($b->name); ?></span>
+                            <?php if($b->id === $branch->id): ?>
+                                <span class="active-badge">
+                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    مختار
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if($b->address): ?>
+                            <div class="branch-card-detail">
+                                📍 <?php echo e($b->address); ?>
+
+                            </div>
+                        <?php endif; ?>
+                    </a>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </div>
+        </div>
+    <?php endif; ?>
 
     
     <?php if($errors->any()): ?>

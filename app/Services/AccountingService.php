@@ -313,4 +313,68 @@ class AccountingService
 
         return $trend;
     }
+
+    /**
+     * Recalculate totals from transactions for the register's date.
+     */
+    public function recalculateRegister(DailyCashRegister $register): void
+    {
+        $doctorId = $register->doctor_id;
+        $date = $register->register_date->toDateString();
+
+        $income = Transaction::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('transaction_date', $date)
+            ->where('type', 'income')
+            ->sum('amount');
+
+        $expenses = Transaction::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('transaction_date', $date)
+            ->where('type', 'expense')
+            ->sum('amount');
+
+        $refunds = Transaction::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('transaction_date', $date)
+            ->where('type', 'refund')
+            ->sum('amount');
+
+        $cashIncome = Transaction::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('transaction_date', $date)
+            ->where('type', 'income')
+            ->where('payment_method', 'cash')
+            ->sum('amount');
+
+        $cashExpenses = Transaction::withoutGlobalScopes()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('transaction_date', $date)
+            ->where('type', 'expense')
+            ->where('payment_method', 'cash')
+            ->sum('amount');
+
+        $register->update([
+            'total_income' => (float) $income - (float) $refunds,
+            'total_expenses' => (float) $expenses,
+            'closing_balance' => (float) $register->opening_balance + (float) $income - (float) $refunds - (float) $expenses,
+            'cash_in_hand' => (float) $register->opening_balance + (float) $cashIncome - (float) $cashExpenses,
+        ]);
+    }
+
+    /**
+     * Get start and end date for a given period range.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function getDateRangeForPeriod(string $period): array
+    {
+        return match ($period) {
+            'today' => [today()->toDateString(), today()->toDateString()],
+            'week' => [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()],
+            'month' => [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
+            'year' => [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()],
+            default => [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
+        };
+    }
 }

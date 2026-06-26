@@ -5,27 +5,24 @@
     <div class="space-y-6">
         {{-- Stats --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl p-5 border border-emerald-50 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">🧾</div>
-                <div>
-                    <p class="text-xs text-gray-400 font-semibold">عدد الفواتير</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $stats['total_invoices'] }}</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-blue-50 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">💰</div>
-                <div>
-                    <p class="text-xs text-gray-400 font-semibold">إجمالي الإيرادات</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ number_format($stats['total_revenue'], 2) }}<span class="text-sm font-normal text-gray-400 mr-1">ج.م</span></p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-purple-50 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl shrink-0">💊</div>
-                <div>
-                    <p class="text-xs text-gray-400 font-semibold">وحدات مُباعة</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ number_format($stats['total_items_sold']) }}</p>
-                </div>
-            </div>
+            <x-stat-card 
+                title="عدد الفواتير" 
+                value="{{ $stats['total_invoices'] }}" 
+                icon="🧾" 
+                color="emerald" 
+            />
+            <x-stat-card 
+                title="إجمالي الإيرادات" 
+                value="{{ number_format($stats['total_revenue'], 2) }}<span class='text-sm font-normal text-gray-400 mr-1'>ج.م</span>" 
+                icon="💰" 
+                color="blue" 
+            />
+            <x-stat-card 
+                title="وحدات مُباعة" 
+                value="{{ number_format($stats['total_items_sold']) }}" 
+                icon="💊" 
+                color="purple" 
+            />
         </div>
 
         {{-- Main Card --}}

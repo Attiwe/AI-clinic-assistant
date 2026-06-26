@@ -1,10 +1,11 @@
 <?php
 
+use App\Jobs\SendNutritionPlanWhatsAppJob;
 use App\Models\Doctor;
 use App\Models\NutritionSession;
 use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
 
@@ -110,20 +111,11 @@ it('prevents another doctor from accessing patients nutrition sessions', functio
 });
 
 it('sends nutrition plan via whatsapp successfully', function () {
+    Queue::fake();
+
     $this->doctor->update([
         'whatsapp_phone_number_id' => '123456789',
         'whatsapp_access_token' => 'test_token',
-    ]);
-
-    // Mock both Graph API calls: media upload and send message
-    Http::fake([
-        'graph.facebook.com/*/media' => Http::response([
-            'id' => 'media_id_123',
-        ], 200),
-        'graph.facebook.com/*/messages' => Http::response([
-            'messaging_product' => 'whatsapp',
-            'messages' => [['id' => 'wamid.HBgL...']],
-        ], 200),
     ]);
 
     // Ensure patient has a phone
@@ -139,11 +131,15 @@ it('sends nutrition plan via whatsapp successfully', function () {
     $response->assertOk()
         ->assertJson([
             'success' => true,
-            'message' => 'تم إرسال النظام الغذائي التفصيلي للمريض عبر واتساب بنجاح.',
+            'message' => 'جاري إرسال النظام الغذائي للمريض عبر واتساب في الخلفية.',
         ]);
+
+    Queue::assertPushed(SendNutritionPlanWhatsAppJob::class);
 });
 
-it('fails sending whatsapp if credentials are missing', function () {
+it('dispatches job to send nutrition plan via whatsapp even if credentials are missing', function () {
+    Queue::fake();
+
     $this->patient->update(['phone' => '01012345678']);
     $base64Image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==';
 
@@ -151,10 +147,13 @@ it('fails sending whatsapp if credentials are missing', function () {
         'image' => $base64Image,
     ]);
 
-    $response->assertStatus(500)
+    $response->assertOk()
         ->assertJson([
-            'success' => false,
+            'success' => true,
+            'message' => 'جاري إرسال النظام الغذائي للمريض عبر واتساب في الخلفية.',
         ]);
+
+    Queue::assertPushed(SendNutritionPlanWhatsAppJob::class);
 });
 
 it('fails sending whatsapp if patient phone is missing', function () {

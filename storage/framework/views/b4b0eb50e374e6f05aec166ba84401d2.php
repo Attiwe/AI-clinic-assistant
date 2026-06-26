@@ -175,6 +175,11 @@
                             <a href="<?php echo e(route('appointments.index', ['filter' => 'active', 'search' => $search ?? ''])); ?>"
                                 data-filter="active"
                                 class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">النشطة</a>
+                            <a href="<?php echo e(route('appointments.index', ['filter' => 'today_registered', 'search' => $search ?? ''])); ?>"
+                                data-filter="today_registered"
+                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today_registered' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">مسجلو
+                                اليوم</a>
+
                             <a href="<?php echo e(route('appointments.index', ['filter' => 'today_waiting', 'search' => $search ?? ''])); ?>"
                                 data-filter="today_waiting"
                                 class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'today_waiting' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">لم
@@ -187,7 +192,7 @@
                                 data-filter="cancelled_missed"
                                 class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'cancelled_missed' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">لم
                                 يحضر / ملغي ❌</a>
-                            <a href="<?php echo e(route('appointments.index', ['filter' => 'archived', 'search' => $search ?? ''])); ?>"
+                             <a href="<?php echo e(route('appointments.index', ['filter' => 'archived', 'search' => $search ?? ''])); ?>"
                                 data-filter="archived"
                                 class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap <?php echo e($filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900'); ?>">المؤرشفة</a>
                             <a href="<?php echo e(route('appointments.index', ['filter' => 'all', 'search' => $search ?? ''])); ?>"

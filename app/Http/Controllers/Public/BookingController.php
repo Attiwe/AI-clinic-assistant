@@ -41,7 +41,9 @@ class BookingController extends Controller
 
         $slots = $this->bookingService->getAvailableSlots($doctor, $branch);
 
-        return view('public.booking.show', compact('doctor', 'branch', 'slots'));
+        $branches = $doctor->branches()->where('is_active', true)->get();
+
+        return view('public.booking.show', compact('doctor', 'branch', 'slots', 'branches'));
     }
 
     /**

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Cache;
 
 class Doctor extends Authenticatable
 {
@@ -287,15 +288,31 @@ class Doctor extends Authenticatable
         return $this->appointment_duration_minutes ?? 25;
     }
 
-    // ──────────────────────────────────────────
-    // Notifications Helpers
-    // ──────────────────────────────────────────
+    /**
+     * Check if the doctor is using the WhatsApp Business Cloud API sandbox phone ID.
+     */
+    public function isWhatsappSandbox(): bool
+    {
+        return $this->whatsapp_phone_number_id === '1088746080990893';
+    }
 
     /**
      * Get unread notifications count for topbar badge.
      */
     public function unreadNotificationsCount(): int
     {
-        return $this->notifications()->whereNull('read_at')->count();
+        return Cache::remember(
+            "doctor:{$this->id}:unread_notifications_count",
+            now()->addHour(),
+            fn () => $this->notifications()->whereNull('read_at')->count()
+        );
+    }
+
+    /**
+     * Clear unread notifications count cache.
+     */
+    public function clearUnreadNotificationsCache(): void
+    {
+        Cache::forget("doctor:{$this->id}:unread_notifications_count");
     }
 }

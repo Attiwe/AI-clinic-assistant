@@ -245,6 +245,9 @@ class Patient extends Model
     /**
      * Generate smart alert badges based on medical data.
      *
+     * WARNING: Make sure to eager-load the 'appointments' relationship before accessing
+     * this attribute to avoid N+1 query performance issues.
+     *
      * @return array<int, array{level: string, icon: string, message: string, title: string}>
      */
     public function getSmartAlertsAttribute(): array
@@ -310,7 +313,7 @@ class Patient extends Model
         }
 
         // 🟡 Warning: 3+ missed appointments
-        $missedCount = $this->appointments()->where('status', 'missed')->count();
+        $missedCount = $this->appointments->where('status', 'missed')->count();
         if ($missedCount >= 3) {
             $alerts[] = [
                 'level' => 'warning',

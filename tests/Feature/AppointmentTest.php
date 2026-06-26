@@ -171,6 +171,32 @@ it('filters appointments list by archived status', function () {
         ->assertSee($archivedApt->patient->name);
 });
 
+it('filters appointments list by registered today status', function () {
+    $patientToday = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $todayApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patientToday->id,
+        'created_at' => now(),
+    ]);
+
+    $patientPast = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $pastRegisteredApt = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $pastRegisteredPatientId = $patientPast->id,
+        'created_at' => now()->subDays(2),
+    ]);
+
+    // Registered today filter
+    $response = $this->get(route('appointments.index', ['filter' => 'today_registered']));
+
+    $response->assertSuccessful();
+    $appointments = $response->viewData('appointments');
+
+    expect($appointments->count())->toBe(1);
+    expect($appointments->first()->patient->name)->toBe($patientToday->name);
+    expect($appointments->pluck('patient_id'))->not->toContain($patientPast->id);
+});
+
 it('detects scheduling conflicts via check-conflict endpoint', function () {
     $date = now()->addDay()->format('Y-m-d');
     $time = '11:00';

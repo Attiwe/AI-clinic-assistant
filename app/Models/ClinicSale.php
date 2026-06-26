@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\BelongsToDoctor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -87,8 +88,18 @@ class ClinicSale extends Model
     }
 
     // ──────────────────────────────────────────
-    // Helpers
+    // Scopes & Helpers
     // ──────────────────────────────────────────
+
+    public function scopeForPeriod(Builder $query, string $period): Builder
+    {
+        return match ($period) {
+            'today' => $query->whereDate('sold_at', today()),
+            'week' => $query->whereBetween('sold_at', [now()->startOfWeek(), now()->endOfWeek()]),
+            'month' => $query->whereMonth('sold_at', now()->month)->whereYear('sold_at', now()->year),
+            default => $query,
+        };
+    }
 
     public function getNetAmountAttribute(): float
     {

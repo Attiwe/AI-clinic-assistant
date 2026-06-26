@@ -44,7 +44,7 @@ class SendAppointmentReminderJob implements ShouldQueue
             $waService = WhatsAppDriverFactory::forDoctor($doctor);
 
             // Sandbox mode auto-fallback
-            if ($doctor->whatsapp_phone_number_id === '1088746080990893') {
+            if ($doctor->isWhatsappSandbox()) {
                 $components = [
                     [
                         'type' => 'body',
@@ -100,5 +100,13 @@ class SendAppointmentReminderJob implements ShouldQueue
 
             throw $e;
         }
+    }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::channel('whatsapp')->error("SendAppointmentReminderJob failed for appointment {$this->appointment->id}: ".$exception->getMessage());
     }
 }

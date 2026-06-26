@@ -12,7 +12,8 @@
                 <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2.5">
                     <span>{{ $patient->name }}</span>
                     @if($patient->is_flagged)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+                        <span
+                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
                             <svg class="w-3.5 h-3.5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
                                     d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
@@ -22,13 +23,16 @@
                         </span>
                     @endif
                 </h2>
-                <p class="text-xs sm:text-sm text-gray-500 mt-1 font-semibold">رقم الملف: #{{ $patient->id }} | آخر زيارة:
-                    {{ $patient->last_visit_date?->format('Y-m-d') ?? 'جديد' }}</p>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1 font-semibold">رقم الملف: #{{ $patient->id }} | آخر
+                    زيارة:
+                    {{ $patient->last_visit_date?->format('Y-m-d') ?? 'جديد' }}
+                </p>
             </div>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <button type="button" @click="$dispatch('open-booking-modal', { patientId: '{{ $patient->id }}' })"
-                    class="btn btn-primary text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center cursor-pointer shadow-xs">حجز موعد جديد</button>
+                    class="btn btn-primary text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center cursor-pointer shadow-xs">حجز
+                    موعد جديد</button>
 
                 @if($patient->appointments->isNotEmpty())
                     @php $latestApt = $patient->appointments->first(); @endphp
@@ -39,12 +43,15 @@
                 @endif
 
                 <a href="{{ route('patients.edit', $patient) }}"
-                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">تعديل البيانات</a>
+                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">تعديل
+                    البيانات</a>
 
                 @if($patient->is_flagged)
                     <form action="{{ route('patients.unflag', $patient) }}" method="POST" class="w-full sm:w-auto">
                         @csrf
-                        <button type="submit" class="btn btn-secondary text-gray-600 hover:text-gray-900 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">إلغاء التنبيه</button>
+                        <button type="submit"
+                            class="btn btn-secondary text-gray-600 hover:text-gray-900 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">إلغاء
+                            التنبيه</button>
                     </form>
                 @else
                     <form action="{{ route('patients.flag', $patient) }}" method="POST" class="w-full sm:w-auto"
@@ -52,7 +59,8 @@
                         @csrf
                         <input type="hidden" name="reason" value="متابعة دقيقة">
                         <button type="submit"
-                            class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">تحديد كحالة حرجة</button>
+                            class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">تحديد
+                            كحالة حرجة</button>
                     </form>
                 @endif
 
@@ -61,7 +69,8 @@
                     @method('DELETE')
                     <button type="button"
                         onclick="openDeleteModal(this.closest('form'), 'أرشفة المريض', 'هل أنت متأكد من نقل ملف المريض «{{ $patient->name }}» إلى الأرشيف؟ سيتم حفظ كافة سجلاته الطبية وبياناته للرجوع إليها لاحقاً.')"
-                        class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">أرشفة المريض</button>
+                        class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">أرشفة
+                        المريض</button>
                 </form>
             </div>
         </div>
@@ -109,33 +118,42 @@
                     <div class="space-y-3">
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-gray-500">حالة البوابة:</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 نشطة
                             </span>
                         </div>
                         <div>
                             <label class="text-[10px] font-bold text-gray-400 block mb-1">رابط الملف الطبي الآمن:</label>
-                            <input type="text" readonly value="{{ route('patient-portal.show', $patient->portal_token) }}" id="portalLinkInput" class="w-full text-[11px] p-2 bg-gray-50 border rounded text-left font-mono" dir="ltr">
+                            <input type="text" readonly value="{{ route('patient-portal.show', $patient->portal_token) }}"
+                                id="portalLinkInput"
+                                class="w-full text-[11px] p-2 bg-gray-50 border rounded text-left font-mono" dir="ltr">
                         </div>
                         <div class="grid grid-cols-2 gap-2 mt-2">
-                            <button onclick="copyPortalLink()" class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold">
+                            <button onclick="copyPortalLink()"
+                                class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold">
                                 📋 نسخ الرابط
                             </button>
-                            <a href="{{ route('patient-portal.show', $patient->portal_token) }}" target="_blank" class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold text-blue-600 border-blue-100">
+                            <a href="{{ route('patient-portal.show', $patient->portal_token) }}" target="_blank"
+                                class="btn btn-secondary text-xs py-2 flex items-center justify-center gap-1 font-bold text-blue-600 border-blue-100">
                                 🔗 فتح البوابة
                             </a>
                         </div>
                         <div class="pt-3 border-t border-gray-100 flex flex-col gap-1.5">
-                            <form action="{{ route('patients.portal-link.revoke', $patient) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء تفعيل رابط البوابة؟ لن يتمكن المريض من الدخول للملف الطبي.');">
+                            <form action="{{ route('patients.portal-link.revoke', $patient) }}" method="POST"
+                                onsubmit="return confirm('هل أنت متأكد من إلغاء تفعيل رابط البوابة؟ لن يتمكن المريض من الدخول للملف الطبي.');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-secondary text-xs text-red-600 hover:text-red-750 border-red-200 hover:bg-red-50 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
+                                <button type="submit"
+                                    class="btn btn-secondary text-xs text-red-600 hover:text-red-750 border-red-200 hover:bg-red-50 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
                                     🔒 إلغاء تفعيل البوابة
                                 </button>
                             </form>
-                            <form action="{{ route('patients.portal-link.generate', $patient) }}" method="POST" onsubmit="return confirm('تجديد الرابط سيؤدي إلى إلغاء صلاحية الرابط القديم. هل تريد الاستمرار؟');">
+                            <form action="{{ route('patients.portal-link.generate', $patient) }}" method="POST"
+                                onsubmit="return confirm('تجديد الرابط سيؤدي إلى إلغاء صلاحية الرابط القديم. هل تريد الاستمرار؟');">
                                 @csrf
-                                <button type="submit" class="btn btn-secondary text-xs text-blue-600 hover:text-blue-900 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
+                                <button type="submit"
+                                    class="btn btn-secondary text-xs text-blue-600 hover:text-blue-900 w-full py-2 flex items-center justify-center gap-1 font-bold cursor-pointer">
                                     🔄 تجديد الرابط (تغيير الرمز)
                                 </button>
                             </form>
@@ -145,16 +163,19 @@
                     <div class="space-y-3 text-center py-2">
                         <div class="flex justify-between items-center text-xs mb-1">
                             <span class="text-gray-500">حالة البوابة:</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                            <span
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">
                                 غير نشطة
                             </span>
                         </div>
                         <p class="text-xs text-gray-500 leading-relaxed text-right">
-                            بوابة المريض الرقمية تتيح له مراجعة تاريخه الطبي، والروشتات، ورفع الأشعة/التحاليل، والتواصل الآمن مع المساعد الطبي الذكي.
+                            بوابة المريض الرقمية تتيح له مراجعة تاريخه الطبي، والروشتات، ورفع الأشعة/التحاليل، والتواصل
+                            الآمن مع المساعد الطبي الذكي.
                         </p>
                         <form action="{{ route('patients.portal-link.generate', $patient) }}" method="POST">
                             @csrf
-                            <button type="submit" class="btn btn-primary w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                            <button type="submit"
+                                class="btn btn-primary w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
                                 🚀 تفعيل البوابة وإنشاء الرابط
                             </button>
                         </form>
@@ -195,10 +216,12 @@
                     {{-- Chronic diseases --}}
                     @if(count($chronicDiseases) > 0)
                         <div>
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض المزمنة / الحالات</span>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">الأمراض
+                                المزمنة / الحالات</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($chronicDiseases as $disease)
-                                    <span class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
+                                    <span
+                                        class="bg-white border border-gray-200 text-gray-800 text-xs px-2.5 py-1 rounded shadow-sm font-semibold">
                                         {{ $disease }}
                                     </span>
                                 @endforeach
@@ -209,10 +232,12 @@
                     {{-- Allergies --}}
                     @if(count($allergies) > 0)
                         <div>
-                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية المفرطة</span>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسية
+                                المفرطة</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($allergies as $allergy)
-                                    <span class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
+                                    <span
+                                        class="bg-red-50 border border-red-100 text-red-700 text-xs px-2.5 py-1 rounded font-bold shadow-sm">
                                         {{ $allergy }}
                                     </span>
                                 @endforeach
@@ -223,10 +248,12 @@
                     {{-- Current Medications --}}
                     @if($mi && !empty($mi->current_medications))
                         <div>
-                            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider block mb-2">💊 الأدوية الحالية</span>
+                            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider block mb-2">💊 الأدوية
+                                الحالية</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($mi->current_medications as $med)
-                                    <span class="bg-purple-50 border border-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded font-semibold shadow-sm">{{ $med }}</span>
+                                    <span
+                                        class="bg-purple-50 border border-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded font-semibold shadow-sm">{{ $med }}</span>
                                 @endforeach
                             </div>
                         </div>
@@ -235,10 +262,12 @@
                     {{-- Previous Surgeries --}}
                     @if($mi && !empty($mi->previous_surgeries))
                         <div>
-                            <span class="text-xs font-bold text-orange-600 uppercase tracking-wider block mb-2">🏥 عمليات سابقة</span>
+                            <span class="text-xs font-bold text-orange-600 uppercase tracking-wider block mb-2">🏥 عمليات
+                                سابقة</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($mi->previous_surgeries as $surgery)
-                                    <span class="bg-orange-50 border border-orange-100 text-orange-800 text-xs px-2.5 py-1 rounded shadow-sm">{{ $surgery }}</span>
+                                    <span
+                                        class="bg-orange-50 border border-orange-100 text-orange-800 text-xs px-2.5 py-1 rounded shadow-sm">{{ $surgery }}</span>
                                 @endforeach
                             </div>
                         </div>
@@ -247,8 +276,10 @@
                     {{-- Family Medical History --}}
                     @if($mi && !empty($mi->family_medical_history))
                         <div>
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">👨‍👩‍👧 التاريخ العائلي</span>
-                            <p class="text-xs text-gray-700 bg-white border border-gray-100 rounded p-2 leading-relaxed">{{ $mi->family_medical_history }}</p>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">👨‍👩‍👧
+                                التاريخ العائلي</span>
+                            <p class="text-xs text-gray-700 bg-white border border-gray-100 rounded p-2 leading-relaxed">
+                                {{ $mi->family_medical_history }}</p>
                         </div>
                     @endif
 
@@ -257,18 +288,19 @@
                         <div class="flex flex-wrap gap-3">
                             @if($mi->smoking_status)
                                 @php
-                                    $smokingLabel = match($mi->smoking_status) {
+                                    $smokingLabel = match ($mi->smoking_status) {
                                         'never' => ['label' => 'لا يدخن', 'class' => 'bg-green-50 text-green-700 border-green-100'],
                                         'former' => ['label' => 'مدخن سابق', 'class' => 'bg-amber-50 text-amber-700 border-amber-100'],
                                         'current' => ['label' => 'مدخن', 'class' => 'bg-red-50 text-red-700 border-red-100'],
                                         default => ['label' => $mi->smoking_status, 'class' => 'bg-gray-50 text-gray-600 border-gray-100'],
                                     };
                                 @endphp
-                                <span class="text-xs px-2.5 py-1 rounded border font-semibold {{ $smokingLabel['class'] }}">🚬 {{ $smokingLabel['label'] }}</span>
+                                <span class="text-xs px-2.5 py-1 rounded border font-semibold {{ $smokingLabel['class'] }}">🚬
+                                    {{ $smokingLabel['label'] }}</span>
                             @endif
                             @if($mi->exercise_frequency)
                                 @php
-                                    $exerciseLabel = match($mi->exercise_frequency) {
+                                    $exerciseLabel = match ($mi->exercise_frequency) {
                                         'none' => 'لا يمارس رياضة',
                                         'light' => 'رياضة خفيفة',
                                         'moderate' => 'رياضة معتدلة',
@@ -276,7 +308,9 @@
                                         default => $mi->exercise_frequency,
                                     };
                                 @endphp
-                                <span class="text-xs px-2.5 py-1 rounded border bg-sky-50 text-sky-700 border-sky-100 font-semibold">🏃 {{ $exerciseLabel }}</span>
+                                <span
+                                    class="text-xs px-2.5 py-1 rounded border bg-sky-50 text-sky-700 border-sky-100 font-semibold">🏃
+                                    {{ $exerciseLabel }}</span>
                             @endif
                         </div>
                     @endif
@@ -285,31 +319,34 @@
                     @if($currentBranchSpecialty?->isDental() && $mi && !empty($mi->dental_history))
                         @php
                             $dentalLabels = [
-                                'restorations'     => ['label' => 'حشوات',           'icon' => '🦷'],
-                                'extraction'       => ['label' => 'خلع أسنان',        'icon' => '🔧'],
-                                'root_canal'       => ['label' => 'علاج عصب',         'icon' => '💉'],
-                                'crown'            => ['label' => 'تاج / جسر',        'icon' => '👑'],
-                                'orthodontics'     => ['label' => 'تقويم أسنان',       'icon' => '😁'],
-                                'implant'          => ['label' => 'زراعة أسنان',       'icon' => '🔩'],
-                                'denture'          => ['label' => 'طقم أسنان',         'icon' => '🦷'],
-                                'gum_disease'      => ['label' => 'مرض اللثة',         'icon' => '🩸'],
-                                'sensitivity'      => ['label' => 'حساسية الأسنان',    'icon' => '❄️'],
-                                'grinding'         => ['label' => 'صرير الأسنان',      'icon' => '😬'],
-                                'wisdom_extracted' => ['label' => 'خلع ضرس العقل',    'icon' => '🦷'],
-                                'whitening'        => ['label' => 'تبييض الأسنان',     'icon' => '✨'],
+                                'restorations' => ['label' => 'حشوات', 'icon' => '🦷'],
+                                'extraction' => ['label' => 'خلع أسنان', 'icon' => '🔧'],
+                                'root_canal' => ['label' => 'علاج عصب', 'icon' => '💉'],
+                                'crown' => ['label' => 'تاج / جسر', 'icon' => '👑'],
+                                'orthodontics' => ['label' => 'تقويم أسنان', 'icon' => '😁'],
+                                'implant' => ['label' => 'زراعة أسنان', 'icon' => '🔩'],
+                                'denture' => ['label' => 'طقم أسنان', 'icon' => '🦷'],
+                                'gum_disease' => ['label' => 'مرض اللثة', 'icon' => '🩸'],
+                                'sensitivity' => ['label' => 'حساسية الأسنان', 'icon' => '❄️'],
+                                'grinding' => ['label' => 'صرير الأسنان', 'icon' => '😬'],
+                                'wisdom_extracted' => ['label' => 'خلع ضرس العقل', 'icon' => '🦷'],
+                                'whitening' => ['label' => 'تبييض الأسنان', 'icon' => '✨'],
                             ];
                         @endphp
                         <div class="pt-2 border-t border-sky-100">
-                            <span class="text-xs font-bold text-sky-600 uppercase tracking-wider block mb-2">🦷 التاريخ السني</span>
+                            <span class="text-xs font-bold text-sky-600 uppercase tracking-wider block mb-2">🦷 التاريخ
+                                السني</span>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($mi->dental_history as $item)
                                     @if(isset($dentalLabels[$item]))
-                                        <span class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm flex items-center gap-1">
+                                        <span
+                                            class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm flex items-center gap-1">
                                             <span>{{ $dentalLabels[$item]['icon'] }}</span>
                                             {{ $dentalLabels[$item]['label'] }}
                                         </span>
                                     @elseif(!empty($item))
-                                        <span class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm">{{ $item }}</span>
+                                        <span
+                                            class="bg-sky-50 border border-sky-100 text-sky-800 text-xs px-2.5 py-1 rounded shadow-sm">{{ $item }}</span>
                                     @endif
                                 @endforeach
                             </div>
@@ -320,14 +357,18 @@
                     {{-- 🏋️ Physio History (Physiotherapy specialty) --}}
                     @if($currentBranchSpecialty?->isPhysio() && $mi && $mi->physio_chief_complaint)
                         <div class="pt-2 border-t border-emerald-100 space-y-2">
-                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">🏋️ التاريخ التأهيلي</span>
+                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">🏋️ التاريخ
+                                التأهيلي</span>
                             <div class="bg-white border border-emerald-100 rounded p-3 text-xs space-y-1.5">
-                                <p><span class="font-bold text-gray-600">الشكوى الرئيسية: </span><span class="text-gray-800">{{ $mi->physio_chief_complaint }}</span></p>
+                                <p><span class="font-bold text-gray-600">الشكوى الرئيسية: </span><span
+                                        class="text-gray-800">{{ $mi->physio_chief_complaint }}</span></p>
                                 @if($mi->physio_injury_date)
-                                    <p><span class="font-bold text-gray-600">تاريخ الإصابة: </span><span class="text-gray-800">{{ $mi->physio_injury_date->format('Y-m-d') }}</span></p>
+                                    <p><span class="font-bold text-gray-600">تاريخ الإصابة: </span><span
+                                            class="text-gray-800">{{ $mi->physio_injury_date->format('Y-m-d') }}</span></p>
                                 @endif
                                 @if($mi->physio_previous_treatments)
-                                    <p><span class="font-bold text-gray-600">علاجات سابقة: </span><span class="text-gray-800">{{ $mi->physio_previous_treatments }}</span></p>
+                                    <p><span class="font-bold text-gray-600">علاجات سابقة: </span><span
+                                            class="text-gray-800">{{ $mi->physio_previous_treatments }}</span></p>
                                 @endif
                             </div>
                         </div>
@@ -336,7 +377,7 @@
                     {{-- 🥗 Nutrition History (Nutrition specialty) --}}
                     @if($currentBranchSpecialty?->isNutrition() && $mi && $mi->nutrition_goal)
                         @php
-                            $nutritionGoalLabel = match($mi->nutrition_goal) {
+                            $nutritionGoalLabel = match ($mi->nutrition_goal) {
                                 'lose_weight' => 'خسارة الوزن',
                                 'gain_muscle' => 'بناء العضلات',
                                 'maintain' => 'الحفاظ على الوزن',
@@ -346,14 +387,18 @@
                             };
                         @endphp
                         <div class="pt-2 border-t border-lime-100 space-y-2">
-                            <span class="text-xs font-bold text-lime-700 uppercase tracking-wider block">🥗 الهدف التغذوي</span>
-                            <span class="inline-flex text-xs bg-lime-50 border border-lime-200 text-lime-800 px-3 py-1 rounded-full font-bold">🎯 {{ $nutritionGoalLabel }}</span>
+                            <span class="text-xs font-bold text-lime-700 uppercase tracking-wider block">🥗 الهدف
+                                التغذوي</span>
+                            <span
+                                class="inline-flex text-xs bg-lime-50 border border-lime-200 text-lime-800 px-3 py-1 rounded-full font-bold">🎯
+                                {{ $nutritionGoalLabel }}</span>
                             @if(!empty($mi->nutrition_dietary_restrictions))
                                 <div>
                                     <span class="text-xs font-semibold text-gray-500 block mb-1">نظام غذائي مُقيَّد:</span>
                                     <div class="flex flex-wrap gap-1.5">
                                         @foreach($mi->nutrition_dietary_restrictions as $r)
-                                            <span class="text-xs bg-lime-50 border border-lime-100 text-lime-700 px-2 py-0.5 rounded">{{ $r }}</span>
+                                            <span
+                                                class="text-xs bg-lime-50 border border-lime-100 text-lime-700 px-2 py-0.5 rounded">{{ $r }}</span>
                                         @endforeach
                                     </div>
                                 </div>
@@ -363,7 +408,8 @@
                                     <span class="text-xs font-semibold text-red-500 block mb-1">حساسية أطعمة:</span>
                                     <div class="flex flex-wrap gap-1.5">
                                         @foreach($mi->nutrition_food_allergies as $fa)
-                                            <span class="text-xs bg-red-50 border border-red-100 text-red-700 px-2 py-0.5 rounded font-bold">{{ $fa }}</span>
+                                            <span
+                                                class="text-xs bg-red-50 border border-red-100 text-red-700 px-2 py-0.5 rounded font-bold">{{ $fa }}</span>
                                         @endforeach
                                     </div>
                                 </div>
@@ -389,15 +435,18 @@
             @if(!empty($patient->extra_data))
                 <div class="card border-indigo-100 bg-gradient-to-br from-indigo-50/40 to-white">
                     <h3 class="font-bold text-indigo-900 border-b border-indigo-100 pb-2 mb-4 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">📊</span>
+                        <span
+                            class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">📊</span>
                         بيانات إضافية مستوردة من الملف
                     </h3>
                     <div class="grid grid-cols-1 gap-2">
                         @foreach($patient->extra_data as $field => $value)
                             @if($value !== null && $value !== '')
-                                <div class="flex items-start justify-between gap-3 py-1.5 border-b border-indigo-50/80 last:border-0">
+                                <div
+                                    class="flex items-start justify-between gap-3 py-1.5 border-b border-indigo-50/80 last:border-0">
                                     <span class="text-xs text-indigo-500 font-bold shrink-0 min-w-[80px]">{{ $field }}</span>
-                                    <span class="text-xs text-gray-800 font-medium text-left break-all">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
+                                    <span
+                                        class="text-xs text-gray-800 font-medium text-left break-all">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
                                 </div>
                             @endif
                         @endforeach
@@ -420,7 +469,8 @@
                             <div class="font-bold text-gray-900">{{ $presc->medication_name }}</div>
                             <div class="text-xs text-gray-500">{{ $presc->dosage }} - {{ $presc->frequency }}</div>
                             <div class="text-[10px] text-gray-400 mt-1">وصف بتاريخ:
-                                {{ $presc->prescription_date->format('Y-m-d') }}</div>
+                                {{ $presc->prescription_date->format('Y-m-d') }}
+                            </div>
                         </div>
                     @empty
                         <p class="text-xs text-gray-400 italic">لا توجد أدوية مسجلة سابقاً.</p>
@@ -438,19 +488,21 @@
                     @forelse($patient->radiologies()->with('files')->latest('radiology_date')->take(5)->get() as $rad)
                         <div class="text-sm border-b border-gray-50 pb-2 last:border-0">
                             <div class="flex items-center justify-between">
-                                <a href="{{ route('radiologies.show', $rad) }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors flex items-center gap-1.5">
+                                <a href="{{ route('radiologies.show', $rad) }}"
+                                    class="font-bold text-gray-900 hover:text-blue-600 transition-colors flex items-center gap-1.5">
                                     <span>{{ $rad->type_icon }}</span>
                                     {{ $rad->title }}
                                 </a>
                                 @php
-                                    $statusClass = match($rad->status->value) {
+                                    $statusClass = match ($rad->status->value) {
                                         'normal' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
                                         'abnormal' => 'bg-red-50 text-red-700 border-red-100',
                                         'pending' => 'bg-amber-50 text-amber-700 border-amber-100',
                                         default => 'bg-gray-50 text-gray-600 border-gray-100'
                                     };
                                 @endphp
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $statusClass }}">
+                                <span
+                                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $statusClass }}">
                                     {{ $rad->status_label }}
                                 </span>
                             </div>
@@ -480,47 +532,57 @@
             {{-- 🦷 Dental Chart (for dental specialty branches only) --}}
             @php $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty; @endphp
             @if($currentBranchSpecialty?->isDental())
-                <div class="card relative overflow-hidden bg-gradient-to-br from-sky-50/70 to-blue-50/30 border-sky-100/80 shadow-md shadow-sky-900/5 group hover:border-sky-300 transition-all duration-300 hover:shadow-lg">
+                <div
+                    class="card relative overflow-hidden bg-gradient-to-br from-sky-50/70 to-blue-50/30 border-sky-100/80 shadow-md shadow-sky-900/5 group hover:border-sky-300 transition-all duration-300 hover:shadow-lg">
                     {{-- Decorative SVG grid overlay representing clinical charts --}}
-                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#0284c7 1px, transparent 1px); background-size: 10px 10px;"></div>
-                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none"
+                        style="background-image: radial-gradient(#0284c7 1px, transparent 1px); background-size: 10px 10px;">
+                    </div>
+
                     <div class="flex items-center justify-between border-b border-sky-100/80 pb-3 mb-4 relative z-10">
                         <h3 class="font-bold text-sky-950 flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-sky-100/80 text-sky-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🦷</span>
+                            <span
+                                class="w-8 h-8 rounded-xl bg-sky-100/80 text-sky-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🦷</span>
                             خريطة الأسنان الذكية
                         </h3>
-                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-sky-600 bg-sky-100/50 px-2 py-0.5 rounded-full">
+                        <span
+                            class="flex items-center gap-1.5 text-[10px] font-bold text-sky-600 bg-sky-100/50 px-2 py-0.5 rounded-full">
                             <span class="relative flex h-1.5 w-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-sky-500"></span>
                             </span>
                             نظام الأسنان
                         </span>
                     </div>
-                    
+
                     @php
                         $dentalCount = $patient->dentalTeeth()->where('doctor_id', auth()->id())->count();
                         $needsTreatment = $patient->dentalTeeth()->where('doctor_id', auth()->id())
-                            ->whereNotIn('condition', ['healthy','filled','crown','implant'])->count();
+                            ->whereNotIn('condition', ['healthy', 'filled', 'crown', 'implant'])->count();
                     @endphp
-                    
+
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
                             <div class="text-2xl font-black text-sky-700">{{ $dentalCount }}</div>
                             <div class="text-[10px] text-gray-500 font-bold mt-0.5">أسنان تم فحصها</div>
                         </div>
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
-                            <div class="text-2xl font-black {{ $needsTreatment > 0 ? 'text-rose-600 animate-pulse' : 'text-emerald-600' }}">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-sky-100/50 text-center shadow-xs">
+                            <div
+                                class="text-2xl font-black {{ $needsTreatment > 0 ? 'text-rose-600 animate-pulse' : 'text-emerald-600' }}">
                                 {{ $needsTreatment }}
                             </div>
                             <div class="text-[10px] text-gray-500 font-bold mt-0.5">تحتاج تدخل علاجي</div>
                         </div>
                     </div>
-                    
+
                     <a href="{{ route('dental.chart', $patient) }}"
-                       class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all group-hover:-translate-y-0.5">
+                        class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all group-hover:-translate-y-0.5">
                         <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
                         </svg>
                         فتح وفحص ملف الأسنان
                     </a>
@@ -531,15 +593,20 @@
                     $orthoCase = $patient->orthodonticCases()->where('doctor_id', auth()->id())->first();
                 @endphp
                 @if($orthoCase)
-                    <div class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/70 to-blue-50/30 border-indigo-100/80 shadow-md shadow-indigo-900/5 group hover:border-indigo-300 transition-all duration-300 hover:shadow-lg">
-                        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#4f46e5 1px, transparent 1px); background-size: 10px 10px;"></div>
-                        
+                    <div
+                        class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/70 to-blue-50/30 border-indigo-100/80 shadow-md shadow-indigo-900/5 group hover:border-indigo-300 transition-all duration-300 hover:shadow-lg">
+                        <div class="absolute inset-0 opacity-5 pointer-events-none"
+                            style="background-image: radial-gradient(#4f46e5 1px, transparent 1px); background-size: 10px 10px;">
+                        </div>
+
                         <div class="flex items-center justify-between border-b border-indigo-100/80 pb-3 mb-4 relative z-10">
                             <h3 class="font-bold text-indigo-955 flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-indigo-100/80 text-indigo-650 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">😬</span>
+                                <span
+                                    class="w-8 h-8 rounded-xl bg-indigo-100/80 text-indigo-650 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">😬</span>
                                 ملف تقويم الأسنان النشط
                             </h3>
-                            <span class="flex items-center gap-1.5 text-[10px] font-bold border px-2.5 py-0.5 rounded-full {{ $orthoCase->status->bgClass() }}">
+                            <span
+                                class="flex items-center gap-1.5 text-[10px] font-bold border px-2.5 py-0.5 rounded-full {{ $orthoCase->status->bgClass() }}">
                                 {{ $orthoCase->status->label() }}
                             </span>
                         </div>
@@ -550,28 +617,32 @@
                                 <div class="text-[9px] text-gray-400 mt-1">نوع التقويم</div>
                             </div>
                             <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-indigo-100/50 shadow-xs">
-                                <div class="font-bold text-indigo-800">{{ number_format($orthoCase->remaining_amount, 2) }} ج.م</div>
+                                <div class="font-bold text-indigo-800">{{ number_format($orthoCase->remaining_amount, 2) }} ج.م
+                                </div>
                                 <div class="text-[9px] text-gray-400 mt-1">الرصيد المتبقي</div>
                             </div>
                         </div>
 
                         <a href="{{ route('ortho.cases.show', $orthoCase) }}"
-                           class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all bg-indigo-600 hover:bg-indigo-500 border-indigo-600 group-hover:-translate-y-0.5">
+                            class="btn btn-primary w-full text-xs font-bold py-3 text-center flex items-center justify-center gap-2 shadow-sm relative z-10 transition-all bg-indigo-600 hover:bg-indigo-500 border-indigo-600 group-hover:-translate-y-0.5">
                             ⚙️ الدخول لملف ومتابعة التقويم
                         </a>
                     </div>
                 @else
-                    <div class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/20 to-slate-50 border-gray-200/80 shadow-xs hover:border-indigo-300 transition-all duration-300">
+                    <div
+                        class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/20 to-slate-50 border-gray-200/80 shadow-xs hover:border-indigo-300 transition-all duration-300">
                         <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
                             <h3 class="font-bold text-gray-800 flex items-center gap-2">
                                 <span class="text-lg">😬</span>
                                 تقويم الأسنان
                             </h3>
-                            <span class="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-full">غير مفعل</span>
+                            <span class="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-full">غير
+                                مفعل</span>
                         </div>
-                        <p class="text-xs text-gray-500 mb-4 leading-relaxed">المريض ليس لديه ملف تقويم أسنان نشط في هذا الفرع حالياً.</p>
+                        <p class="text-xs text-gray-500 mb-4 leading-relaxed">المريض ليس لديه ملف تقويم أسنان نشط في هذا الفرع
+                            حالياً.</p>
                         <a href="{{ route('ortho.cases.create', ['patient_id' => $patient->id]) }}"
-                           class="btn btn-secondary w-full text-xs font-bold py-2.5 text-center flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50/50 border-indigo-100 hover:bg-indigo-100">
+                            class="btn btn-secondary w-full text-xs font-bold py-2.5 text-center flex items-center justify-center gap-1.5 text-indigo-700 bg-indigo-50/50 border-indigo-100 hover:bg-indigo-100">
                             ➕ بدء حالة تقويم جديدة
                         </a>
                     </div>
@@ -580,37 +651,46 @@
 
             {{-- 🏋️ Physio Sessions (for physio specialty branches only) --}}
             @if($currentBranchSpecialty?->isPhysio())
-                <div class="card relative overflow-hidden bg-gradient-to-br from-emerald-50/70 to-teal-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
+                <div
+                    class="card relative overflow-hidden bg-gradient-to-br from-emerald-50/70 to-teal-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
                     {{-- Decorative SVG grid overlay --}}
-                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#059669 1px, transparent 1px); background-size: 10px 10px;"></div>
-                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none"
+                        style="background-image: radial-gradient(#059669 1px, transparent 1px); background-size: 10px 10px;">
+                    </div>
+
                     <div class="flex items-center justify-between border-b border-emerald-100/80 pb-3 mb-4 relative z-10">
                         <h3 class="font-bold text-emerald-950 flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🏋️</span>
+                            <span
+                                class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🏋️</span>
                             جلسات العلاج الطبيعي
                         </h3>
-                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
+                        <span
+                            class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
                             <span class="relative flex h-1.5 w-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                             </span>
                             التعافي الحركي
                         </span>
                     </div>
-                    
+
                     @php
                         $sessionCount = $patient->physioSessions()->where('doctor_id', auth()->id())->count();
                         $lastSession = $patient->physioSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
                     @endphp
-                    
+
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
                             <div class="text-2xl font-black text-emerald-700">{{ $sessionCount }}</div>
                             <div class="text-[10px] text-gray-500 font-bold mt-0.5">عدد الجلسات</div>
                         </div>
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
                             @if($lastSession?->pain_scale !== null)
-                                <div class="text-2xl font-black {{ $lastSession->pain_color }}">{{ $lastSession->pain_scale }}/10</div>
+                                <div class="text-2xl font-black {{ $lastSession->pain_color }}">
+                                    {{ $lastSession->pain_scale }}/10</div>
                                 <div class="text-[10px] text-gray-500 font-bold mt-0.5">آخر مؤشر ألم</div>
                             @else
                                 <div class="text-2xl font-black text-gray-300">—</div>
@@ -618,15 +698,15 @@
                             @endif
                         </div>
                     </div>
-                    
+
                     <div class="flex gap-2 relative z-10">
                         <a href="{{ route('physio.sessions.index', $patient) }}"
-                           class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
-                           تاريخ الجلسات
+                            class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
+                            تاريخ الجلسات
                         </a>
                         <a href="{{ route('physio.sessions.create', $patient) }}"
-                           class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
-                           + جلسة جديدة
+                            class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
+                            + جلسة جديدة
                         </a>
                     </div>
                 </div>
@@ -634,53 +714,63 @@
 
             {{-- 🥗 Nutrition Sessions (for nutrition specialty branches only) --}}
             @if($currentBranchSpecialty?->isNutrition())
-                <div class="card relative overflow-hidden bg-gradient-to-br from-lime-50/70 to-emerald-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
+                <div
+                    class="card relative overflow-hidden bg-gradient-to-br from-lime-50/70 to-emerald-50/30 border-emerald-100/80 shadow-md shadow-emerald-900/5 group hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
                     {{-- Decorative SVG grid overlay --}}
-                    <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#10b981 1px, transparent 1px); background-size: 10px 10px;"></div>
-                    
+                    <div class="absolute inset-0 opacity-5 pointer-events-none"
+                        style="background-image: radial-gradient(#10b981 1px, transparent 1px); background-size: 10px 10px;">
+                    </div>
+
                     <div class="flex items-center justify-between border-b border-emerald-100/80 pb-3 mb-4 relative z-10">
                         <h3 class="font-bold text-emerald-950 flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🥗</span>
+                            <span
+                                class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center text-sm shadow-inner group-hover:scale-110 transition-transform">🥗</span>
                             متابعة التغذية العلاجية
                         </h3>
-                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
+                        <span
+                            class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2 py-0.5 rounded-full">
                             <span class="relative flex h-1.5 w-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                             </span>
                             تنسيق الجسم والوزن
                         </span>
                     </div>
-                    
+
                     @php
                         $nutritionSessionCount = $patient->nutritionSessions()->where('doctor_id', auth()->id())->count();
                         $lastNutritionSession = $patient->nutritionSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
                     @endphp
-                    
+
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs">
                             <div class="text-2xl font-black text-emerald-700">{{ $nutritionSessionCount }}</div>
                             <div class="text-[10px] text-gray-500 font-bold mt-0.5">عدد الزيارات</div>
                         </div>
-                        <div class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
+                        <div
+                            class="bg-white/80 backdrop-blur-xs rounded-xl p-3 border border-emerald-100/50 text-center shadow-xs flex flex-col justify-center items-center">
                             @if($lastNutritionSession?->weight !== null)
-                                <div class="text-xl font-black text-emerald-700">{{ $lastNutritionSession->weight }} <span class="text-[10px]">كجم</span></div>
-                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">الوزن الأخير (BMI: {{ $lastNutritionSession->bmi ?? '—' }})</div>
+                                <div class="text-xl font-black text-emerald-700">{{ $lastNutritionSession->weight }} <span
+                                        class="text-[10px]">كجم</span></div>
+                                <div class="text-[10px] text-gray-500 font-bold mt-0.5">الوزن الأخير (BMI:
+                                    {{ $lastNutritionSession->bmi ?? '—' }})</div>
                             @else
                                 <div class="text-2xl font-black text-gray-300">—</div>
                                 <div class="text-[10px] text-gray-500 font-bold mt-0.5">لا قياسات بعد</div>
                             @endif
                         </div>
                     </div>
-                    
+
                     <div class="flex gap-2 relative z-10">
                         <a href="{{ route('nutrition.sessions.index', $patient) }}"
-                           class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
-                           تاريخ المتابعة
+                            class="btn btn-secondary flex-1 text-xs font-bold py-3 text-center text-emerald-700 bg-emerald-50/80 border-emerald-100 hover:bg-emerald-100 hover:border-emerald-200 transition-all">
+                            تاريخ المتابعة
                         </a>
                         <a href="{{ route('nutrition.sessions.create', $patient) }}"
-                           class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
-                           + جلسة جديدة
+                            class="btn btn-primary flex-1 text-xs font-bold py-3 text-center shadow-sm hover:-translate-y-0.5 transition-all">
+                            + جلسة جديدة
                         </a>
                     </div>
                 </div>
@@ -878,14 +968,16 @@
                                     👁️ تفاصيل الموعد والروشتة
                                 </a>
                                 @if($apt->status === 'scheduled')
-                                    <form action="{{ route('appointments.complete', $apt) }}" method="POST" class="w-full sm:w-auto">
+                                    <form action="{{ route('appointments.complete', $apt) }}" method="POST"
+                                        class="w-full sm:w-auto">
                                         @csrf
                                         <input type="hidden" name="diagnosis" value="تم الفحص بنجاح">
                                         <button
                                             class="btn btn-secondary btn-sm text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200 w-full whitespace-nowrap text-center justify-center shadow-2xs cursor-pointer">إكمال
                                             الزيارة</button>
                                     </form>
-                                    <form action="{{ route('appointments.cancel', $apt) }}" method="POST" class="w-full sm:w-auto">
+                                    <form action="{{ route('appointments.cancel', $apt) }}" method="POST"
+                                        class="w-full sm:w-auto">
                                         @csrf
                                         <input type="hidden" name="reason" value="تم الإلغاء بناء على طلب المريض">
                                         <button

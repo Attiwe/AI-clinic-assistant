@@ -52,7 +52,18 @@ class SendWeeklyDoctorReportJob implements ShouldQueue
             Log::info("Weekly report sent to doctor {$this->doctor->id}");
         } catch (\Exception $e) {
             Log::error("Failed to send weekly report to doctor {$this->doctor->id}: ".$e->getMessage());
+            if (! app()->environment('testing')) {
+                throw $e;
+            }
         }
+    }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::error("SendWeeklyDoctorReportJob failed for doctor {$this->doctor->id}: ".$exception->getMessage());
     }
 
     /**

@@ -810,12 +810,15 @@
             border: 2px solid #a7f3d0 !important;
             background: linear-gradient(135deg, #ecfdf5, #f0fdf4) !important;
         }
+
         .card-prominent-header {
             border-bottom-color: #bbf7d0 !important;
         }
+
         .card-prominent-title {
             color: #065f46 !important;
         }
+
         .directive-item {
             background: white;
             border-radius: 12px;
@@ -824,12 +827,14 @@
             border: 1px solid #d1fae5;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
         }
+
         .directive-header {
             display: flex;
             align-items: center;
             gap: 8px;
             margin-bottom: 8px;
         }
+
         .directive-icon {
             width: 32px;
             height: 32px;
@@ -841,33 +846,42 @@
             flex-shrink: 0;
             color: white;
         }
+
         .directive-icon.chat {
             background: linear-gradient(135deg, #10b981, #059669);
         }
+
         .directive-icon.notes {
             background: linear-gradient(135deg, #0ea5e9, #0284c7);
         }
+
         .directive-icon.rad {
             background: linear-gradient(135deg, #8b5cf6, #7c3aed);
         }
+
         .directive-meta {
             font-size: 0.82rem;
             font-weight: 700;
         }
+
         .directive-meta.chat {
             color: #065f46;
         }
+
         .directive-meta.notes {
             color: #0c4a6e;
         }
+
         .directive-meta.rad {
             color: #4c1d95;
         }
+
         .directive-time {
             font-size: 0.72rem;
             color: #6b7280;
             margin-right: auto;
         }
+
         .directive-text {
             font-size: 0.88rem;
             color: #1e293b;
@@ -887,15 +901,19 @@
             .patient-name {
                 font-size: 1.5rem;
             }
+
             .portal-header {
                 padding: 20px 16px;
             }
+
             .portal-container {
                 padding: 12px;
             }
+
             .card-header {
                 padding: 14px 16px;
             }
+
             .card-body {
                 padding: 14px 16px;
             }
@@ -905,101 +923,128 @@
             .patient-name {
                 font-size: 1.35rem;
             }
+
             .patient-meta {
                 gap: 8px;
                 font-size: 0.8rem;
             }
+
             .meta-item {
                 padding: 2px 8px;
             }
+
             .clinic-badge {
                 font-size: 0.75rem;
                 padding: 4px 10px;
                 margin-bottom: 10px;
             }
+
             .portal-header {
                 padding: 16px 12px;
             }
+
             .portal-container {
                 padding: 8px;
                 padding-bottom: 80px;
             }
+
             .card {
                 border-radius: 12px;
                 margin-bottom: 12px;
             }
+
             .card-header {
                 padding: 12px 14px;
             }
+
             .card-header h2 {
                 font-size: 0.95rem;
                 gap: 8px;
             }
+
             .card-body {
                 padding: 12px 14px;
             }
+
             .timeline-dot {
                 width: 32px;
                 height: 32px;
                 font-size: 0.95rem;
                 border-radius: 10px;
             }
+
             .timeline-item {
                 gap: 10px;
                 padding: 12px 0;
             }
+
             .timeline-title {
                 font-size: 0.85rem;
             }
+
             .timeline-desc {
                 font-size: 0.78rem;
             }
+
             .rx-item {
                 padding: 10px;
                 gap: 10px;
                 border-radius: 10px;
             }
+
             .rx-icon {
                 width: 32px;
                 height: 32px;
                 font-size: 0.9rem;
                 border-radius: 8px;
             }
+
             .rx-name {
                 font-size: 0.85rem;
             }
+
             .rx-detail {
                 font-size: 0.78rem;
             }
+
             .radiology-item {
                 padding: 10px;
                 border-radius: 10px;
             }
+
             .radiology-header {
                 gap: 8px;
             }
+
             .upload-area {
                 padding: 20px 14px;
                 border-radius: 12px;
             }
+
             .upload-area .icon {
                 font-size: 2rem;
             }
+
             .upload-area p {
                 font-size: 0.8rem;
             }
+
             .form-actions {
                 flex-direction: column;
             }
+
             .form-actions .btn {
                 width: 100%;
             }
+
             .directive-item {
                 padding: 10px 12px;
             }
+
             .directive-text {
                 font-size: 0.82rem;
             }
+
             .chat-fab {
                 bottom: 16px;
                 left: 16px;
@@ -1007,6 +1052,7 @@
                 height: 48px;
                 font-size: 1.25rem;
             }
+
             .chat-panel {
                 bottom: 74px;
                 left: 16px;
@@ -1116,7 +1162,8 @@
                                 <span class="directive-icon chat">🩺</span>
                                 <span class="directive-meta chat">د. {{ $doctor->name }}</span>
                                 @if(isset($directive['timestamp']))
-                                    <span class="directive-time">{{ \Carbon\Carbon::parse($directive['timestamp'])->diffForHumans() }}</span>
+                                    <span
+                                        class="directive-time">{{ \Carbon\Carbon::parse($directive['timestamp'])->diffForHumans() }}</span>
                                 @endif
                             </div>
                             <p class="directive-text">{{ $directive['content'] }}</p>
@@ -1128,7 +1175,8 @@
                         <div class="directive-item">
                             <div class="directive-header">
                                 <span class="directive-icon notes">📋</span>
-                                <span class="directive-meta notes">ملاحظات الزيارة — {{ $latestDoctorNotes->appointment_date?->translatedFormat('j F Y') }}</span>
+                                <span class="directive-meta notes">ملاحظات الزيارة —
+                                    {{ $latestDoctorNotes->appointment_date?->translatedFormat('j F Y') }}</span>
                             </div>
                             <p class="directive-text">{{ $latestDoctorNotes->doctor_notes }}</p>
                         </div>
@@ -1203,7 +1251,8 @@
                             </div>
                             @if($rx->instructions)
                                 <div class="rx-detail" style="margin-top:2px; color: var(--primary-dark);">📝
-                                    {{ $rx->instructions }}</div>
+                                    {{ $rx->instructions }}
+                                </div>
                             @endif
                             <div class="rx-detail" style="font-size: 0.72rem; margin-top: 2px;">
                                 {{ $rx->prescription_date?->translatedFormat('j F Y') }}
@@ -1242,11 +1291,13 @@
                         </div>
                         @if($rad->result)
                             <div style="font-size:0.82rem; color: var(--text-secondary); margin-bottom: 6px;">النتيجة:
-                                {{ $rad->result }}</div>
+                                {{ $rad->result }}
+                            </div>
                         @endif
                         @if($rad->doctor_note)
                             <div style="font-size:0.82rem; color: var(--success); margin-bottom: 6px;">ملاحظة الطبيب:
-                                {{ $rad->doctor_note }}</div>
+                                {{ $rad->doctor_note }}
+                            </div>
                         @endif
                         @if($rad->files->isNotEmpty())
                             <div class="radiology-files">
@@ -1498,7 +1549,7 @@
 
                 async init() {
                     await this.loadHistory();
-                    
+
                     // Poll chat history every 5 seconds to receive doctor instructions in real-time
                     setInterval(() => {
                         this.pollHistory();

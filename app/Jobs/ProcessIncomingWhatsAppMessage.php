@@ -147,4 +147,12 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
             'ai_model_used' => $isAiReply ? config('services.ai.model') : null,
         ]);
     }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::channel('whatsapp')->error("ProcessIncomingWhatsAppMessage failed for message {$this->message->id}: ".$exception->getMessage());
+    }
 }

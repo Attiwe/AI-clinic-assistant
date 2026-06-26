@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SpecialtyType;
+use App\Traits\BelongsToDoctor;
 use App\Traits\HasWorkingHours;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Branch extends Model
 {
     /** @use HasFactory<BranchFactory> */
-    use HasFactory, HasWorkingHours, SoftDeletes;
+    use BelongsToDoctor, HasFactory, HasWorkingHours, SoftDeletes;
 
     protected $fillable = [
         'doctor_id',
@@ -78,5 +79,19 @@ class Branch extends Model
     public function aiSummaries(): HasMany
     {
         return $this->hasMany(AiSummary::class);
+    }
+
+    /**
+     * Retrieve the model for a bound value.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     * @return Model|null
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->withoutGlobalScope('doctor')
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
     }
 }

@@ -16,21 +16,27 @@ class NotificationController extends Controller
 
     public function markAllRead()
     {
-        auth()->user()->notifications()->whereNull('read_at')->update(['read_at' => now()]);
+        $doctor = auth()->user();
+        $doctor->notifications()->whereNull('read_at')->update(['read_at' => now()]);
+        $doctor->clearUnreadNotificationsCache();
 
         return back()->with('success', 'تم تحديد جميع التنبيهات كمقروءة.');
     }
 
     public function markAsRead($id)
     {
-        auth()->user()->notifications()->where('id', $id)->update(['read_at' => now()]);
+        $doctor = auth()->user();
+        $doctor->notifications()->where('id', $id)->update(['read_at' => now()]);
+        $doctor->clearUnreadNotificationsCache();
 
         return back();
     }
 
     public function destroy($id)
     {
-        auth()->user()->notifications()->where('id', $id)->delete();
+        $doctor = auth()->user();
+        $doctor->notifications()->where('id', $id)->delete();
+        $doctor->clearUnreadNotificationsCache();
 
         return back()->with('success', 'تم حذف الإشعار بنجاح.');
     }
@@ -39,7 +45,9 @@ class NotificationController extends Controller
     {
         $ids = $request->input('ids', []);
         if (! empty($ids)) {
-            auth()->user()->notifications()->whereIn('id', $ids)->delete();
+            $doctor = auth()->user();
+            $doctor->notifications()->whereIn('id', $ids)->delete();
+            $doctor->clearUnreadNotificationsCache();
 
             return back()->with('success', 'تم حذف الإشعارات المحددة بنجاح.');
         }

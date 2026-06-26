@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AccountingService;
 use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -93,47 +94,7 @@ class DailyCashRegister extends Model
      */
     public function recalculate(): void
     {
-        $doctorId = $this->doctor_id;
-        $date = $this->register_date->toDateString();
-
-        $income = Transaction::withoutGlobalScopes()
-            ->where('doctor_id', $doctorId)
-            ->whereDate('transaction_date', $date)
-            ->where('type', 'income')
-            ->sum('amount');
-
-        $expenses = Transaction::withoutGlobalScopes()
-            ->where('doctor_id', $doctorId)
-            ->whereDate('transaction_date', $date)
-            ->where('type', 'expense')
-            ->sum('amount');
-
-        $refunds = Transaction::withoutGlobalScopes()
-            ->where('doctor_id', $doctorId)
-            ->whereDate('transaction_date', $date)
-            ->where('type', 'refund')
-            ->sum('amount');
-
-        $cashIncome = Transaction::withoutGlobalScopes()
-            ->where('doctor_id', $doctorId)
-            ->whereDate('transaction_date', $date)
-            ->where('type', 'income')
-            ->where('payment_method', 'cash')
-            ->sum('amount');
-
-        $cashExpenses = Transaction::withoutGlobalScopes()
-            ->where('doctor_id', $doctorId)
-            ->whereDate('transaction_date', $date)
-            ->where('type', 'expense')
-            ->where('payment_method', 'cash')
-            ->sum('amount');
-
-        $this->update([
-            'total_income' => (float) $income - (float) $refunds,
-            'total_expenses' => (float) $expenses,
-            'closing_balance' => (float) $this->opening_balance + (float) $income - (float) $refunds - (float) $expenses,
-            'cash_in_hand' => (float) $this->opening_balance + (float) $cashIncome - (float) $cashExpenses,
-        ]);
+        app(AccountingService::class)->recalculateRegister($this);
     }
 
     /**

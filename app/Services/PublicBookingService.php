@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Log;
 class PublicBookingService
 {
     public function __construct(
-        protected WhatsAppQuotaService $quotaService
+        protected WhatsAppQuotaService $quotaService,
+        protected AvailableSlotService $availableSlotService
     ) {}
 
     /**
@@ -40,7 +41,8 @@ class PublicBookingService
                 ->first();
         }
 
-        return $doctor->defaultBranch();
+        return $doctor->branches()->where('is_active', true)->where('is_default', true)->first()
+            ?? $doctor->branches()->where('is_active', true)->first();
     }
 
     /**
@@ -51,53 +53,7 @@ class PublicBookingService
      */
     public function getAvailableSlots(Doctor $doctor, Branch $branch, int $daysAhead = 7): array
     {
-        $slots = [];
-        $workingHours = $branch->working_hours ?? $doctor->working_hours;
-
-        if (! $workingHours) {
-            return [];
-        }
-
-        $slotDurationMinutes = $doctor->appointment_duration_minutes ?: 30;
-
-        for ($d = 0; $d < $daysAhead; $d++) {
-            $date = Carbon::now('Africa/Cairo')->addDays($d);
-
-            // Skip today's past time slots by starting from now if today
-            $dayName = strtolower($date->format('l'));
-            $dayConfig = $workingHours[$dayName] ?? null;
-
-            if (! $dayConfig || ! ($dayConfig['is_open'] ?? false)) {
-                continue;
-            }
-
-            $openTime = Carbon::parse($date->format('Y-m-d').' '.$dayConfig['open'], 'Africa/Cairo');
-            $closeTime = Carbon::parse($date->format('Y-m-d').' '.$dayConfig['close'], 'Africa/Cairo');
-
-            // For today, skip slots that are already past
-            if ($d === 0) {
-                $openTime = $openTime->max(Carbon::now('Africa/Cairo')->addMinutes(15));
-            }
-
-            $daySlots = [];
-            $current = $openTime->copy();
-
-            while ($current->lt($closeTime)) {
-                $timeStr = $current->format('H:i:s');
-
-                if (! Appointment::hasConflict($doctor->id, $date->toDateString(), $timeStr, null, $branch->id)) {
-                    $daySlots[] = $timeStr;
-                }
-
-                $current->addMinutes($slotDurationMinutes);
-            }
-
-            if (! empty($daySlots)) {
-                $slots[$date->toDateString()] = $daySlots;
-            }
-        }
-
-        return $slots;
+        return $this->availableSlotService->getAvailableSlotsForBranch($doctor, $branch, $daysAhead);
     }
 
     /**

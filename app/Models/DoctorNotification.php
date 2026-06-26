@@ -25,6 +25,20 @@ class DoctorNotification extends Model
         ];
     }
 
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (DoctorNotification $notification) {
+            $notification->doctor?->clearUnreadNotificationsCache();
+        });
+
+        static::deleted(function (DoctorNotification $notification) {
+            $notification->doctor?->clearUnreadNotificationsCache();
+        });
+    }
+
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');

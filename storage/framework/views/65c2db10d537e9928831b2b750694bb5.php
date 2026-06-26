@@ -189,14 +189,9 @@
                     </div>
                 </div>
 
-<<<<<<< HEAD
                 
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <form action="<?php echo e(route('admin.doctors.toggle', $doctor)); ?>" method="POST">
-=======
                 <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3" x-data="{ showDeleteModal: false }">
                     <form action="<?php echo e(route('admin.doctors.toggle', $doctor)); ?>" method="POST" class="flex-1">
->>>>>>> release-1
                         <?php echo csrf_field(); ?>
                         <button type="submit" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition-all cursor-pointer <?php echo e($doctor->is_active ? 'bg-rose-50 text-rose-600 border border-rose-200/50 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:bg-emerald-100'); ?>">
                             <?php echo e($doctor->is_active ? 'تعطيل وإيقاف حساب العيادة فوراً' : 'تفعيل وإعادة تشغيل الحساب الآن'); ?>

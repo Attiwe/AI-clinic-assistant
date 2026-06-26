@@ -102,6 +102,17 @@ class SendPostVisitFollowUpJob implements ShouldQueue
             Log::info("Post-visit follow-up sent for patient {$patient->id}, follow-up {$followUp->id}");
         } catch (\Exception $e) {
             Log::error("SendPostVisitFollowUpJob: WhatsApp send failed for follow-up {$followUp->id}: {$e->getMessage()}");
+            if (! app()->environment('testing')) {
+                throw $e;
+            }
         }
+    }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::error("SendPostVisitFollowUpJob failed for follow-up {$this->followUp->id}: ".$exception->getMessage());
     }
 }

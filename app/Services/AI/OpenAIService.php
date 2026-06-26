@@ -87,16 +87,23 @@ class OpenAIService implements AIServiceInterface
 
         $prompt = AIPromptBuilder::buildDoctorReviewPrompt($patientData);
 
-        $payload = [
-            'model' => $this->model,
-            'messages' => [
-                ['role' => 'system', 'content' => 'You are a senior consultant physician. Always respond in valid JSON with keys: summary, risk_factors, contraindicated_medications, warnings, recommendations. Match the language of the patient data. Return ONLY valid JSON, no markdown.'],
-                ['role' => 'user', 'content' => $prompt],
-            ],
-            'temperature' => 0.2,
-        ];
+        // Cache the patient summary for 5 minutes to avoid repeated AI calls for the same patient/doctor combo
+        $cacheKey = "ai:patient_summary:{$patient->id}:{$doctor->id}";
+        $summary = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($apiKey, $prompt) {
+            $payload = [
+                'model' => $this->model,
+                'messages' => [
+                    ['role' => 'system', 'content' => 'You are a senior consultant physician. Always respond in valid JSON with keys: summary, risk_factors, contraindicated_medications, warnings, recommendations. Match the language of the patient data. Return ONLY valid JSON, no markdown. Be concise.'],
+                    ['role' => 'user', 'content' => $prompt],
+                ],
+                'max_tokens' => 800,
+                'temperature' => 0.15,
+            ];
 
-        return $this->sendRequest($apiKey, $payload);
+            return $this->sendRequest($apiKey, $payload);
+        });
+
+        return $summary;
     }
 
     /**
@@ -114,9 +121,10 @@ class OpenAIService implements AIServiceInterface
         $payload = [
             'model' => $this->model,
             'messages' => [
-                ['role' => 'system', 'content' => 'You are a clinical pharmacist. Always respond in valid JSON with keys: is_safe (bool), risk_level (safe|warning|critical), alerts (array), alternatives (array), notes (string). Match the language of the patient data. Return ONLY valid JSON, no markdown.'],
+                ['role' => 'system', 'content' => 'You are a clinical pharmacist. Always respond in valid JSON with keys: is_safe (bool), risk_level (safe|warning|critical), alerts (array), alternatives (array), notes (string). Match the language of the patient data. Return ONLY valid JSON, no markdown. Be concise.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
+            'max_tokens' => 500,
             'temperature' => 0.1,
         ];
 
@@ -175,17 +183,17 @@ class OpenAIService implements AIServiceInterface
             // Conditions tags
             'conditions' => $patient->conditions->pluck('value', 'type')->toArray(),
 
-            // Recent prescriptions
+            // Recent prescriptions (limited to reduce token usage)
             'recent_prescriptions' => $patient->prescriptions()
                 ->latest()
-                ->take(20)
+                ->take(10)
                 ->get(['medication_name', 'dosage', 'frequency', 'prescription_date'])
                 ->toArray(),
 
-            // Radiology summaries
+            // Radiology summaries (limited to reduce token usage)
             'recent_radiologies' => $patient->radiologies()
                 ->latest('radiology_date')
-                ->take(5)
+                ->take(3)
                 ->get(['type', 'title', 'result', 'status', 'radiology_date'])
                 ->toArray(),
         ];
@@ -252,7 +260,8 @@ class OpenAIService implements AIServiceInterface
                 'HTTP-Referer' => config('app.url', 'http://localhost'),
                 'X-Title' => config('app.name', 'AI Clinic Assistant'),
             ])
-            ->timeout(45)
+            ->connectTimeout(10)
+            ->timeout(30)
             ->post($url, $payload);
 
         if ($response->failed()) {

@@ -11,6 +11,7 @@ use App\Models\Appointment;
 use App\Models\Pharmacy;
 use App\Services\AccountingService;
 use App\Services\AppointmentService;
+use App\Services\AvailableSlotService;
 use App\Services\CsvExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class AppointmentController extends Controller
         protected AppointmentRepositoryInterface $appointmentRepository,
         protected AppointmentService $appointmentService,
         protected PatientRepositoryInterface $patientRepository,
-        protected CsvExportService $csvExportService
+        protected CsvExportService $csvExportService,
+        protected AvailableSlotService $availableSlotService
     ) {}
 
     public function index(Request $request)
@@ -241,61 +243,14 @@ class AppointmentController extends Controller
             'exclude_id' => 'nullable|integer',
         ]);
 
-        $date = $validated['date'];
-        $excludeId = $validated['exclude_id'] ?? null;
+        $result = $this->availableSlotService->getAvailableSlotsForDoctorAndDate(
+            auth()->user(),
+            $validated['date'],
+            $validated['exclude_id'] ?? null,
+            current_branch_id()
+        );
 
-        $doctor = auth()->user();
-        $workingHours = $doctor->working_hours;
-
-        if (! $workingHours) {
-            return response()->json([
-                'closed' => false,
-                'no_working_hours' => true,
-                'slots' => [],
-            ]);
-        }
-
-        $dayName = strtolower(date('l', strtotime($date)));
-        $dayConfig = $workingHours[$dayName] ?? null;
-
-        if (! $dayConfig || ! ($dayConfig['is_open'] ?? false)) {
-            return response()->json(['closed' => true, 'slots' => []]);
-        }
-
-        $openStr = $dayConfig['open'] ?? '09:00';
-        $closeStr = $dayConfig['close'] ?? '17:00';
-
-        $openTime = Carbon::parse($date.' '.$openStr);
-        $closeTime = Carbon::parse($date.' '.$closeStr);
-
-        $slots = [];
-        $current = $openTime->copy();
-
-        $isToday = ($date === today()->toDateString());
-        $nowTimeStr = now()->format('H:i');
-
-        while ($current->lt($closeTime)) {
-            $timeStr = $current->format('H:i');
-            $hasConflict = Appointment::hasConflict($doctor->id, $date, $timeStr, $excludeId, current_branch_id());
-            $isPastTime = $isToday && ($timeStr < $nowTimeStr);
-
-            $timeFormatted = $current->format('h:i');
-            $ampm = $current->format('A') === 'AM' ? 'ص' : 'م';
-            $formattedTime = "{$timeFormatted} {$ampm}";
-
-            $slots[] = [
-                'time' => $timeStr,
-                'formatted_time' => $formattedTime,
-                'is_available' => ! $hasConflict && ! $isPastTime,
-            ];
-
-            $current->addMinutes($doctor->appointmentDurationMinutes());
-        }
-
-        return response()->json([
-            'closed' => false,
-            'slots' => $slots,
-        ]);
+        return response()->json($result);
     }
 
     /**
@@ -361,7 +316,7 @@ class AppointmentController extends Controller
     private function getFilter(Request $request): string
     {
         $filter = $request->query('filter', 'active');
-        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed'];
+        $allowedFilters = ['active', 'archived', 'all', 'today_waiting', 'today_completed', 'cancelled_missed', 'today_registered'];
         if (! in_array($filter, $allowedFilters)) {
             $filter = 'active';
         }

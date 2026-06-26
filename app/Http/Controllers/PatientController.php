@@ -9,13 +9,13 @@ use App\DTOs\RadiologyDTO;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
 use App\Jobs\GenerateAISummaryJob;
+use App\Jobs\SendAiSummaryViaWhatsAppJob;
 use App\Models\Patient;
 use App\Services\AppointmentService;
 use App\Services\CsvExportService;
 use App\Services\PatientPortalTokenService;
 use App\Services\PatientService;
 use App\Services\RadiologyService;
-use App\Services\WhatsApp\WhatsAppDriverFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -199,7 +199,7 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        GenerateAISummaryJob::dispatch($patient, auth()->user());
+        GenerateAISummaryJob::dispatch($patient);
 
         return back()->with('success', 'جاري إنشاء الملخص الذكي، سيظهر خلال لحظات.');
     }
@@ -214,16 +214,9 @@ class PatientController extends Controller
             return back()->with('error', 'لا يوجد ملخص ذكي لإرساله.');
         }
 
-        try {
-            $driver = WhatsAppDriverFactory::forDoctor(auth()->user());
-            $driver->sendText($patient->phone, $latestSummary->summary_text);
-        } catch (\Throwable $e) {
-            Log::error('Failed to send AI summary via WhatsApp', ['error' => $e->getMessage()]);
+        SendAiSummaryViaWhatsAppJob::dispatch($patient, $latestSummary, auth()->user());
 
-            return back()->with('error', 'فشل إرسال الملخص عبر واتساب. يرجى تفعيل WhatsApp Business.');
-        }
-
-        return back()->with('success', 'تم إرسال الملخص الذكي عبر واتساب بنجاح.');
+        return back()->with('success', 'جاري إرسال الملخص الذكي عبر واتساب في الخلفية.');
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Models\OrthodonticCase;
 use App\Models\OrthodonticPayment;
 use App\Models\Transaction;
 use App\Services\AccountingService;
+use App\Services\OrthodonticService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 class OrthodonticPaymentController extends Controller
 {
     public function __construct(
-        protected AccountingService $accountingService
+        protected AccountingService $accountingService,
+        protected OrthodonticService $orthodonticService
     ) {}
 
     /**
@@ -44,7 +46,7 @@ class OrthodonticPaymentController extends Controller
                 'status' => 'paid',
             ]));
 
-            $this->recalculatePaidAmount($case);
+            $this->orthodonticService->recalculatePaidAmount($case);
         });
 
         // Record in accounting
@@ -78,7 +80,7 @@ class OrthodonticPaymentController extends Controller
                 'payment_method' => $validated['payment_method'],
             ]);
 
-            $this->recalculatePaidAmount($case);
+            $this->orthodonticService->recalculatePaidAmount($case);
         });
 
         // Record in accounting
@@ -108,20 +110,11 @@ class OrthodonticPaymentController extends Controller
             }
 
             $payment->delete();
-            $this->recalculatePaidAmount($case);
+            $this->orthodonticService->recalculatePaidAmount($case);
         });
 
         return redirect()
             ->route('ortho.cases.show', $case)
             ->with('success', 'تم حذف الدفعة وإعادة حساب الرصيد بنجاح.');
-    }
-
-    /**
-     * Recalculate paid amount from registered paid payments.
-     */
-    protected function recalculatePaidAmount(OrthodonticCase $case): void
-    {
-        $paidSum = $case->payments()->paid()->sum('amount');
-        $case->update(['paid_amount' => $paidSum]);
     }
 }

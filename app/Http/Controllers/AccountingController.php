@@ -4,14 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use App\Services\AccountingService;
+use App\Services\CsvExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountingController extends Controller
 {
     public function __construct(
-        protected AccountingService $accountingService
+        protected AccountingService $accountingService,
+        protected CsvExportService $csvExportService
     ) {}
 
     /**
@@ -25,13 +28,7 @@ class AccountingController extends Controller
         $period = $request->input('period', 'month');
 
         // Determine date range
-        [$from, $to] = match ($period) {
-            'today' => [today()->toDateString(), today()->toDateString()],
-            'week' => [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()],
-            'month' => [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
-            'year' => [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()],
-            default => [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
-        };
+        [$from, $to] = AccountingService::getDateRangeForPeriod($period);
 
         $summary = $this->accountingService->getFinancialSummary($doctorId, $from, $to);
         $pnl = $this->accountingService->getProfitAndLoss($doctorId, $from, $to);
@@ -164,7 +161,7 @@ class AccountingController extends Controller
     /**
      * Export transactions as CSV.
      */
-    public function exportTransactions(Request $request)
+    public function exportTransactions(Request $request): StreamedResponse
     {
         Gate::authorize('viewAny', Transaction::class);
 
@@ -177,33 +174,22 @@ class AccountingController extends Controller
             ->get();
 
         $filename = 'transactions_'.$from.'_to_'.$to.'.csv';
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
+        $headers = ['التاريخ', 'النوع', 'الفئة', 'المريض', 'المبلغ', 'طريقة الدفع', 'الوصف'];
 
-        $callback = function () use ($transactions) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF)); // BOM for Arabic
-
-            fputcsv($file, ['التاريخ', 'النوع', 'الفئة', 'المريض', 'المبلغ', 'طريقة الدفع', 'الوصف']);
-
-            foreach ($transactions as $t) {
-                fputcsv($file, [
-                    $t->transaction_date->format('Y-m-d'),
-                    $t->type_label,
-                    $t->category_label,
-                    $t->patient?->name ?? '—',
-                    number_format((float) $t->amount, 2),
-                    $t->payment_method_label,
-                    $t->description ?? '—',
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return $this->csvExportService->export(
+            $transactions,
+            $headers,
+            fn (Transaction $t) => [
+                $t->transaction_date->format('Y-m-d'),
+                $t->type_label,
+                $t->category_label,
+                $t->patient?->name ?? '—',
+                number_format((float) $t->amount, 2),
+                $t->payment_method_label,
+                $t->description ?? '—',
+            ],
+            $filename
+        );
     }
 
     /**

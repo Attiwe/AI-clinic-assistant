@@ -254,3 +254,33 @@ it('returns 404/403 for confirmation page with invalid details/token', function 
         'token' => $appointment->share_token,
     ]))->assertStatus(404);
 });
+
+it('shows multiple active branches and resolves active default branch when no branch_id is passed', function () {
+    $anotherActiveBranch = Branch::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'فرع الجيزة',
+        'is_active' => true,
+        'is_default' => false,
+    ]);
+
+    $inactiveBranch = Branch::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'name' => 'فرع التجمع (غير نشط)',
+        'is_active' => false,
+        'is_default' => false,
+    ]);
+
+    $response = $this->get('/book/dr-test');
+
+    $response->assertStatus(200);
+    $response->assertViewIs('public.booking.show');
+    $response->assertViewHas('doctor');
+    $response->assertViewHas('branch', function ($branch) {
+        return $branch->id === $this->branch->id;
+    }); // default active branch
+    $response->assertViewHas('branches', function ($branches) use ($anotherActiveBranch) {
+        return $branches->count() === 2
+            && $branches->pluck('id')->contains($this->branch->id)
+            && $branches->pluck('id')->contains($anotherActiveBranch->id);
+    });
+});

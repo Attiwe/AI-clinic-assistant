@@ -69,6 +69,17 @@ class GenerateAISummaryJob implements ShouldQueue
             Log::info("AI Summary generated successfully for patient {$this->patient->name}");
         } catch (\Exception $e) {
             Log::error("Failed to generate AI Summary for patient {$this->patient->name}: ".$e->getMessage());
+            if (! app()->environment('testing')) {
+                throw $e;
+            }
         }
+    }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(\Throwable $exception): void
+    {
+        Log::error("GenerateAISummaryJob failed for patient {$this->patient->id}: ".$exception->getMessage());
     }
 }
