@@ -230,14 +230,14 @@ class DoctorController extends Controller
         $name = $doctor->name;
         $doctor->delete();
 
-        return back()->with('success', "تم حذف حساب الدكتور {$name} بنجاح.");
+        return redirect()->route('admin.doctors.index')->with('success', "تم حذف حساب الدكتور {$name} بنجاح.");
     }
 
     public function restore(Doctor $doctor)
     {
         $doctor->restore();
 
-        return back()->with('success', "تم استعادة حساب الدكتور {$doctor->name} بنجاح.");
+        return redirect()->route('admin.doctors.index', ['filter' => 'deleted'])->with('success', "تم استعادة حساب الدكتور {$doctor->name} بنجاح.");
     }
 
     public function forceDelete(Doctor $doctor)
@@ -245,6 +245,6 @@ class DoctorController extends Controller
         $name = $doctor->name;
         $doctor->forceDelete();
 
-        return back()->with('success', "تم حذف الدكتور {$name} نهائياً وبشكل كامل من النظام.");
+        return redirect()->route('admin.doctors.index', ['filter' => 'deleted'])->with('success', "تم حذف الدكتور {$name} نهائياً وبشكل كامل من النظام.");
     }
 }

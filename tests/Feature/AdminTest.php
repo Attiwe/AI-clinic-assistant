@@ -195,7 +195,7 @@ it('allows admin to restore a soft-deleted doctor', function () {
     $this->actingAs($this->admin, 'admin')
         ->from(route('admin.doctors.index'))
         ->post(route('admin.doctors.restore', $doctor->id))
-        ->assertRedirect(route('admin.doctors.index'));
+        ->assertRedirect(route('admin.doctors.index', ['filter' => 'deleted']));
 
     $doctor->refresh();
     expect($doctor->trashed())->toBeFalse();
