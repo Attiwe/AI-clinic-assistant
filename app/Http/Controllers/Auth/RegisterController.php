@@ -26,6 +26,7 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.Doctor::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'clinic_name' => ['required', 'string', 'max:255'],
+            'clinic_address' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],
             'specialty' => ['required', 'string', Rule::in(array_column(SpecialtyType::cases(), 'value'))],
         ]);
@@ -35,6 +36,7 @@ class RegisterController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'clinic_name' => $request->clinic_name,
+            'clinic_address' => $request->clinic_address,
             'phone' => $request->phone,
             'specialty' => $request->specialty,
             'subscription_plan' => 'trial',
@@ -55,6 +57,7 @@ class RegisterController extends Controller
         $doctor->branches()->create([
             'name' => $doctor->clinic_name,
             'phone' => $doctor->phone,
+            'address' => $doctor->clinic_address,
             'specialty' => $doctor->specialty,
             'working_hours' => $doctor->working_hours,
             'is_active' => true,

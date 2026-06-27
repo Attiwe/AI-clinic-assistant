@@ -167,6 +167,7 @@ it('allows admin to soft delete a doctor and view them in trash tab', function (
     $doctor = Doctor::factory()->create();
 
     $this->actingAs($this->admin, 'admin')
+        ->from(route('admin.doctors.index'))
         ->delete(route('admin.doctors.destroy', $doctor))
         ->assertRedirect(route('admin.doctors.index'));
 
@@ -181,7 +182,7 @@ it('allows admin to soft delete a doctor and view them in trash tab', function (
 
     // Verify it IS shown on the trash tab
     $trashResponse = $this->actingAs($this->admin, 'admin')
-        ->get(route('admin.doctors.index', ['tab' => 'trash']));
+        ->get(route('admin.doctors.index', ['filter' => 'deleted']));
     $trashResponse->assertSuccessful();
     expect($trashResponse->viewData('doctors')->pluck('id'))->toContain($doctor->id);
 });
@@ -192,6 +193,7 @@ it('allows admin to restore a soft-deleted doctor', function () {
     expect($doctor->trashed())->toBeTrue();
 
     $this->actingAs($this->admin, 'admin')
+        ->from(route('admin.doctors.index'))
         ->post(route('admin.doctors.restore', $doctor->id))
         ->assertRedirect(route('admin.doctors.index'));
 
@@ -205,8 +207,9 @@ it('allows admin to force delete a soft-deleted doctor', function () {
     expect($doctor->trashed())->toBeTrue();
 
     $this->actingAs($this->admin, 'admin')
+        ->from(route('admin.doctors.index', ['filter' => 'deleted']))
         ->delete(route('admin.doctors.force-delete', $doctor->id))
-        ->assertRedirect(route('admin.doctors.index', ['tab' => 'trash']));
+        ->assertRedirect(route('admin.doctors.index', ['filter' => 'deleted']));
 
     // Verify record is completely gone
     expect(Doctor::withTrashed()->find($doctor->id))->toBeNull();

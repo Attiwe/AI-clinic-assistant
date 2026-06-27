@@ -43,6 +43,7 @@ it('registers a new doctor with trial subscription and pending status', function
         'password_confirmation' => 'password',
         'phone' => '01012345678',
         'clinic_name' => 'عيادة الاختبار',
+        'clinic_address' => 'عنوان العيادة بالتفصيل',
         'specialty' => 'cardiology',
     ])->assertRedirect(route('approval.pending'));
 

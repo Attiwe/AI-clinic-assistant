@@ -78,7 +78,11 @@ class DoctorController extends Controller
         ]);
 
         try {
-            Mail::to($doctor->email)->send(new DoctorApprovedMail($doctor));
+            if (app()->environment('local')) {
+                Mail::to($doctor->email)->send(new DoctorApprovedMail($doctor));
+            } else {
+                Mail::to($doctor->email)->queue(new DoctorApprovedMail($doctor));
+            }
         } catch (\Exception $e) {
             logger()->error("Failed to send approval email to doctor {$doctor->email}: ".$e->getMessage());
         }
@@ -107,7 +111,11 @@ class DoctorController extends Controller
         ]);
 
         try {
-            Mail::to($doctor->email)->send(new DoctorRejectedMail($doctor, $request->rejection_reason));
+            if (app()->environment('local')) {
+                Mail::to($doctor->email)->send(new DoctorRejectedMail($doctor, $request->rejection_reason));
+            } else {
+                Mail::to($doctor->email)->queue(new DoctorRejectedMail($doctor, $request->rejection_reason));
+            }
         } catch (\Exception $e) {
             logger()->error("Failed to send rejection email to doctor {$doctor->email}: ".$e->getMessage());
         }

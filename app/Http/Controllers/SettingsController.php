@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Traits\HasWorkingHours;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -13,6 +16,33 @@ class SettingsController extends Controller
     public function edit(): View
     {
         return view('settings.edit', ['user' => auth()->user()]);
+    }
+
+    public function editPassword(): View
+    {
+        return view('settings.password', ['user' => auth()->user()]);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ], [
+            'current_password.required' => 'حقل كلمة المرور الحالية مطلوب.',
+            'current_password.current_password' => 'كلمة المرور الحالية غير صحيحة.',
+            'password.required' => 'حقل كلمة المرور الجديدة مطلوب.',
+            'password.confirmed' => 'تأكيد كلمة المرور الجديدة غير متطابق.',
+        ], [
+            'current_password' => 'كلمة المرور الحالية',
+            'password' => 'كلمة المرور الجديدة',
+        ]);
+
+        auth()->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'تم تغيير كلمة المرور بنجاح.');
     }
 
     public function update(Request $request)

@@ -88,6 +88,16 @@
                         </svg>
                         <span>الأشعة والتحاليل</span>
                     </a>
+
+                    <a href="{{ route('branches.index') }}"
+                        class="sidebar-link {{ request()->routeIs('branches.*') ? 'active' : '' }}" id="nav-branches">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                        <span>الفروع والعيادات</span>
+                    </a>
+
                     @if(current_branch()?->specialty?->isPhysio())
                         <a href="{{ route('physio.sessions.global-index') }}"
                             class="sidebar-link {{ request()->routeIs('physio.sessions.global-index') || request()->routeIs('physio.sessions.show') || request()->routeIs('physio.sessions.edit') || request()->routeIs('physio.sessions.index') ? 'active' : '' }}"
@@ -102,7 +112,7 @@
                             {{-- Collapse Toggle Button --}}
                             <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)"
                                 type="button"
-                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-emerald-600/90 hover:text-emerald-700 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
                                 <span class="flex items-center gap-1">
                                     <span>صيدلية العيادة</span>
                                 </span>
@@ -152,21 +162,13 @@
                             </div>
                         </div>
                     @endif
-                    <a href="{{ route('branches.index') }}"
-                        class="sidebar-link {{ request()->routeIs('branches.*') ? 'active' : '' }}" id="nav-branches">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                        <span>الفروع والعيادات</span>
-                    </a>
 
                     {{-- ── الحسابات ── --}}
                     <div x-data="{ open: @json(request()->routeIs('accounting.*') || request()->routeIs('expenses.*') || request()->routeIs('cash-register.*')) ? true : (localStorage.getItem('sidebar_accounting_open') === 'true') }" class="space-y-1">
                         {{-- Collapse Toggle Button --}}
                         <button @click="open = !open; localStorage.setItem('sidebar_accounting_open', open)"
                             type="button"
-                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-violet-600/90 hover:text-violet-750 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
                             <span class="flex items-center gap-1">
                                 <span>الحسابات</span>
                             </span>
@@ -208,17 +210,46 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('settings.edit') }}"
-                        class="sidebar-link {{ request()->routeIs('settings.edit') ? 'active' : '' }}"
-                        id="nav-settings">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span>الإعدادات</span>
-                    </a>
+                    {{-- ── الإعدادات ── --}}
+                    <div x-data="{ open: @json(request()->routeIs('settings.edit') || request()->routeIs('settings.password.edit') || request()->routeIs('settings.pharmacies.*')) ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }" class="space-y-1">
+                        {{-- Collapse Toggle Button --}}
+                        <button @click="open = !open; localStorage.setItem('sidebar_settings_open', open)"
+                            type="button"
+                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                            <span class="flex items-center gap-1">
+                                <span>الإعدادات</span>
+                            </span>
+                            <svg class="w-3 h-3 transition-transform duration-200"
+                                 :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        {{-- Collapsible Links --}}
+                        <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                            <a href="{{ route('settings.edit') }}"
+                                class="sidebar-link {{ request()->routeIs('settings.edit') ? 'active' : '' }}"
+                                id="nav-settings">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>إعدادات العيادة</span>
+                            </a>
+
+                            <a href="{{ route('settings.password.edit') }}"
+                                class="sidebar-link {{ request()->routeIs('settings.password.edit') ? 'active' : '' }}"
+                                id="nav-change-password">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                <span>تغيير كلمة المرور</span>
+                            </a>
+                        </div>
+                    </div>
                 </nav>
 
                 {{-- Subscription Badge --}}

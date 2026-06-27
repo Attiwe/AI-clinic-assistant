@@ -2,6 +2,7 @@
 
 use App\Models\Doctor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -48,4 +49,40 @@ it('validates appointment duration range', function () {
         'reminder_minutes_before' => 60,
         'appointment_duration_minutes' => 121, // invalid
     ])->assertSessionHasErrors('appointment_duration_minutes');
+});
+
+it('can view settings password edit form', function () {
+    $this->get(route('settings.password.edit'))
+        ->assertSuccessful()
+        ->assertSee('تغيير كلمة المرور الخاصة بحسابك')
+        ->assertSee($this->doctor->email);
+});
+
+it('cannot update password with incorrect current password', function () {
+    $this->put(route('settings.password.update'), [
+        'current_password' => 'wrong-password',
+        'password' => 'new-password123',
+        'password_confirmation' => 'new-password123',
+    ])->assertSessionHasErrors('current_password');
+});
+
+it('cannot update password if confirmation does not match', function () {
+    $this->put(route('settings.password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password123',
+        'password_confirmation' => 'different-password',
+    ])->assertSessionHasErrors('password');
+});
+
+it('can successfully update doctor password', function () {
+    $this->put(route('settings.password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password123',
+        'password_confirmation' => 'new-password123',
+    ])->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $this->doctor->refresh();
+
+    expect(Hash::check('new-password123', $this->doctor->password))->toBeTrue();
 });

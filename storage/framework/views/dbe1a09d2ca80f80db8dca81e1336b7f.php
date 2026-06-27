@@ -91,8 +91,23 @@ unset($__errorArgs, $__bag); ?>
                         <div class="text-right">
                             <label for="clinic_name" class="block text-sm font-semibold text-gray-700 mb-1.5">اسم العيادة <span class="text-red-500">*</span></label>
                             <input type="text" id="clinic_name" name="clinic_name" value="<?php echo e(old('clinic_name')); ?>" required 
-                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-808 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
                             <?php $__errorArgs = ['clinic_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                        </div>
+
+                        <!-- Clinic Address -->
+                        <div class="text-right">
+                            <label for="clinic_address" class="block text-sm font-semibold text-gray-700 mb-1.5">عنوان العيادة <span class="text-red-500">*</span></label>
+                            <input type="text" id="clinic_address" name="clinic_address" value="<?php echo e(old('clinic_address')); ?>" required 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-808 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all" placeholder="مثال: شارع الجلاء، طنطا">
+                            <?php $__errorArgs = ['clinic_address'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }

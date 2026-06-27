@@ -77,8 +77,16 @@
                         <div class="text-right">
                             <label for="clinic_name" class="block text-sm font-semibold text-gray-700 mb-1.5">اسم العيادة <span class="text-red-500">*</span></label>
                             <input type="text" id="clinic_name" name="clinic_name" value="{{ old('clinic_name') }}" required 
-                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-808 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
                             @error('clinic_name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <!-- Clinic Address -->
+                        <div class="text-right">
+                            <label for="clinic_address" class="block text-sm font-semibold text-gray-700 mb-1.5">عنوان العيادة <span class="text-red-500">*</span></label>
+                            <input type="text" id="clinic_address" name="clinic_address" value="{{ old('clinic_address') }}" required 
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-808 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all" placeholder="مثال: شارع الجلاء، طنطا">
+                            @error('clinic_address')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Medical Specialty -->

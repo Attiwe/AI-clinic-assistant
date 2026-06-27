@@ -92,25 +92,15 @@
                         <span>بمجرد التفعيل، سيتمكن الطبيب من تسجيل الدخول إلى عيادته واستخدام كامل المميزات. سيصل له بريد إلكتروني تلقائي بالتفعيل.</span>
                     </div>
                 </div>
-                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
-                    <button @click="showApproveModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
-                    <button @click="
-                        processing = true;
-                        fetch('<?php echo e(route('admin.doctors.approve', ':id')); ?>'.replace(':id', approveDoctorId), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>' } })
-                        .then(r => r.json()).then(d => {
-                            if (d.success) {
-                                showApproveModal = false;
-                                const el = document.getElementById('pending-row-'+approveDoctorId);
-                                el?.remove();
-                                const remaining = document.querySelectorAll('[id^=pending-row-]').length;
-                                if (remaining === 0) { window.location.reload(); }
-                            }
-                        })
-                        .catch(() => alert('حدث خطأ')).finally(() => processing = false);
-                    " :disabled="processing" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-teal-500/10 disabled:opacity-50 cursor-pointer">
-                        تأكيد القبول والتفعيل
-                    </button>
-                </div>
+                <form :action="'<?php echo e(route('admin.doctors.approve', ':id')); ?>'.replace(':id', approveDoctorId)" method="POST" @submit="processing = true">
+                    <?php echo csrf_field(); ?>
+                    <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                        <button type="button" @click="showApproveModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                        <button type="submit" :disabled="processing" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-teal-500/10 disabled:opacity-50 cursor-pointer">
+                            تأكيد القبول والتفعيل
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 
@@ -124,29 +114,19 @@
                     </h3>
                     <p class="text-xs text-slate-500 mt-1.5">سيتم إرسال بريد إلكتروني للدكتور: <strong x-text="rejectDoctorName" class="text-slate-800"></strong></p>
                 </div>
-                <div class="p-6 text-right">
-                    <label class="block text-xs font-bold text-slate-500 mb-2 mr-1">سبب الرفض (اختياري)</label>
-                    <textarea x-model="rejectionReason" rows="3" placeholder="اكتب سبب الرفض هنا ليتم إرساله في البريد الإلكتروني..." class="w-full border border-slate-200 rounded-2xl p-4 text-xs focus:ring-4 focus:ring-rose-100 focus:border-rose-500 outline-none resize-none transition-all placeholder-slate-400"></textarea>
-                </div>
-                <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
-                    <button @click="showRejectModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
-                    <button @click="
-                        processing = true;
-                        fetch('<?php echo e(route('admin.doctors.reject', ':id')); ?>'.replace(':id', rejectDoctorId), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>' }, body: JSON.stringify({ rejection_reason: rejectionReason }) })
-                        .then(r => r.json()).then(d => {
-                            if (d.success) {
-                                showRejectModal = false;
-                                const el = document.getElementById('pending-row-'+rejectDoctorId);
-                                el?.remove();
-                                const remaining = document.querySelectorAll('[id^=pending-row-]').length;
-                                if (remaining === 0) { window.location.reload(); }
-                            }
-                        })
-                        .catch(() => alert('حدث خطأ')).finally(() => processing = false);
-                    " :disabled="processing" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10 disabled:opacity-50 cursor-pointer">
-                        تأكيد الرفض
-                    </button>
-                </div>
+                <form :action="'<?php echo e(route('admin.doctors.reject', ':id')); ?>'.replace(':id', rejectDoctorId)" method="POST" @submit="processing = true">
+                    <?php echo csrf_field(); ?>
+                    <div class="p-6 text-right">
+                        <label class="block text-xs font-bold text-slate-500 mb-2 mr-1">سبب الرفض (اختياري)</label>
+                        <textarea name="rejection_reason" x-model="rejectionReason" rows="3" placeholder="اكتب سبب الرفض هنا ليتم إرساله في البريد الإلكتروني..." class="w-full border border-slate-200 rounded-2xl p-4 text-xs focus:ring-4 focus:ring-rose-100 focus:border-rose-500 outline-none resize-none transition-all placeholder-slate-400"></textarea>
+                    </div>
+                    <div class="p-6 bg-slate-50 flex items-center gap-3 justify-end border-t border-slate-100">
+                        <button type="button" @click="showRejectModal = false" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">إلغاء</button>
+                        <button type="submit" :disabled="processing" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/10 disabled:opacity-50 cursor-pointer">
+                            تأكيد الرفض
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

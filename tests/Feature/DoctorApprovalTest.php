@@ -30,6 +30,7 @@ it('creates a pending doctor upon registration and dispatches notifications', fu
         'password_confirmation' => 'password',
         'phone' => '01012345678',
         'clinic_name' => 'عيادة الاختبار',
+        'clinic_address' => 'عنوان العيادة بالتفصيل',
         'specialty' => 'cardiology',
     ])->assertRedirect(route('approval.pending'));
 
@@ -84,7 +85,7 @@ it('allows admin to approve a doctor, updates status and sends email', function 
     expect($pendingDoctor->approved_at)->not->toBeNull();
     expect($pendingDoctor->is_active)->toBeTrue();
 
-    Mail::assertSent(DoctorApprovedMail::class, function ($mail) use ($pendingDoctor) {
+    Mail::assertQueued(DoctorApprovedMail::class, function ($mail) use ($pendingDoctor) {
         return $mail->hasTo($pendingDoctor->email) && $mail->doctor->id === $pendingDoctor->id;
     });
 });
@@ -106,7 +107,7 @@ it('allows admin to reject a doctor, updates status and sends email with reason'
     expect($pendingDoctor->rejection_reason)->toBe('المستندات غير مكتملة');
     expect($pendingDoctor->is_active)->toBeFalse();
 
-    Mail::assertSent(DoctorRejectedMail::class, function ($mail) use ($pendingDoctor) {
+    Mail::assertQueued(DoctorRejectedMail::class, function ($mail) use ($pendingDoctor) {
         return $mail->hasTo($pendingDoctor->email) &&
             $mail->doctor->id === $pendingDoctor->id &&
             $mail->reason === 'المستندات غير مكتملة';
