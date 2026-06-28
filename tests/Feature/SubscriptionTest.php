@@ -2,6 +2,7 @@
 
 use App\Models\Branch;
 use App\Models\Doctor;
+use App\Models\Pharmacy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -94,14 +95,64 @@ it('allows active trial doctor to access all features', function () {
         ->and($doctor->hasFeature('ai'))->toBeTrue();
 });
 
-it('prevents basic plan doctor from creating more than 2 branches', function () {
+it('prevents basic plan doctor from creating more than 1 branch', function () {
     $doctor = Doctor::factory()->create([
         'subscription_plan' => 'basic',
     ]);
 
+    // Create 1 branch explicitly (factory creates it)
+    Branch::factory()->count(1)->create(['doctor_id' => $doctor->id]);
+
+    expect($doctor->branches()->count())->toBe(1);
+
+    $this->actingAs($doctor);
+
+    // Try to create a second branch via POST
+    $response = $this->post(route('branches.store'), [
+        'name' => 'الفرع الثاني',
+        'is_active' => true,
+    ]);
+
+    $response->assertRedirect(route('branches.index'));
+    $response->assertSessionHas('error');
+    expect($doctor->branches()->count())->toBe(1);
+});
+
+it('allows basic plan doctor to access external pharmacy connection, but restricts clinic pharmacy or sales', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'basic',
+        'pharmacy_enabled' => true,
+    ]);
+
+    $this->actingAs($doctor);
+
+    // Assert hasFeature
+    expect($doctor->hasFeature('external_pharmacy_connection'))->toBeTrue()
+        ->and($doctor->hasFeature('pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeFalse()
+        ->and($doctor->hasFeature('sales'))->toBeFalse();
+
+    // Assert middleware permits/blocks access
+    $this->get(route('settings.pharmacies.index'))->assertSuccessful();
+    $this->get(route('clinic-medicines.index'))->assertForbidden();
+    $this->get(route('clinic-sales.index'))->assertForbidden();
+});
+
+it('allows pro plan doctor to access all features but limits branches to 2', function () {
+    $doctor = Doctor::factory()->create([
+        'subscription_plan' => 'pro',
+        'subscription_ends_at' => now()->addMonth(),
+        'pharmacy_enabled' => true,
+    ]);
+
+    expect($doctor->hasFeature('pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeTrue()
+        ->and($doctor->hasFeature('sales'))->toBeTrue()
+        ->and($doctor->hasFeature('external_pharmacy_connection'))->toBeTrue()
+        ->and($doctor->maxBranches())->toBe(2);
+
     // Create 2 branches explicitly
     Branch::factory()->count(2)->create(['doctor_id' => $doctor->id]);
-
     expect($doctor->branches()->count())->toBe(2);
 
     $this->actingAs($doctor);
@@ -117,27 +168,9 @@ it('prevents basic plan doctor from creating more than 2 branches', function () 
     expect($doctor->branches()->count())->toBe(2);
 });
 
-it('restricts basic plan doctor from accessing pharmacy connection, clinic pharmacy, or sales', function () {
+it('allows clinic plan doctor to access all features and have unlimited branches', function () {
     $doctor = Doctor::factory()->create([
-        'subscription_plan' => 'basic',
-    ]);
-
-    $this->actingAs($doctor);
-
-    // Assert hasFeature returns false
-    expect($doctor->hasFeature('pharmacy'))->toBeFalse()
-        ->and($doctor->hasFeature('clinic_pharmacy'))->toBeFalse()
-        ->and($doctor->hasFeature('sales'))->toBeFalse();
-
-    // Assert middleware blocks access
-    $this->get(route('settings.pharmacies.index'))->assertForbidden();
-    $this->get(route('clinic-medicines.index'))->assertForbidden();
-    $this->get(route('clinic-sales.index'))->assertForbidden();
-});
-
-it('allows pro plan doctor to access all features and have unlimited branches', function () {
-    $doctor = Doctor::factory()->create([
-        'subscription_plan' => 'pro',
+        'subscription_plan' => 'clinic',
         'subscription_ends_at' => now()->addMonth(),
         'pharmacy_enabled' => true,
     ]);
@@ -150,5 +183,58 @@ it('allows pro plan doctor to access all features and have unlimited branches', 
 
     // Can create unlimited branches
     Branch::factory()->count(5)->create(['doctor_id' => $doctor->id]);
-    expect($doctor->branches()->count())->toBe(5); // 5 created via factory
+    expect($doctor->branches()->count())->toBe(5);
+});
+
+it('enforces pharmacy limits on Starter, Pro, and Clinic plans', function () {
+    // 1. Starter (basic): 1 pharmacy limit
+    $starterDoc = Doctor::factory()->create([
+        'subscription_plan' => 'basic',
+        'pharmacy_enabled' => true,
+    ]);
+    Pharmacy::factory()->create(['doctor_id' => $starterDoc->id]);
+
+    $this->actingAs($starterDoc);
+    $response = $this->post(route('settings.pharmacies.store'), [
+        'name' => 'صيدلية ثانية',
+        'email' => 'p2@example.com',
+        'password' => 'secret123',
+    ]);
+    $response->assertRedirect(route('settings.pharmacies.index'));
+    $response->assertSessionHas('error');
+    expect(Pharmacy::withoutGlobalScopes()->where('doctor_id', $starterDoc->id)->count())->toBe(1);
+
+    // 2. Pro: 2 pharmacies limit
+    $proDoc = Doctor::factory()->create([
+        'subscription_plan' => 'pro',
+        'pharmacy_enabled' => true,
+    ]);
+    Pharmacy::factory()->count(2)->create(['doctor_id' => $proDoc->id]);
+
+    $this->actingAs($proDoc);
+    $response = $this->post(route('settings.pharmacies.store'), [
+        'name' => 'صيدلية ثالثة',
+        'email' => 'p3@example.com',
+        'password' => 'secret123',
+    ]);
+    $response->assertRedirect(route('settings.pharmacies.index'));
+    $response->assertSessionHas('error');
+    expect(Pharmacy::withoutGlobalScopes()->where('doctor_id', $proDoc->id)->count())->toBe(2);
+
+    // 3. Clinic: unlimited pharmacies
+    $clinicDoc = Doctor::factory()->create([
+        'subscription_plan' => 'clinic',
+        'pharmacy_enabled' => true,
+    ]);
+    Pharmacy::factory()->count(3)->create(['doctor_id' => $clinicDoc->id]);
+
+    $this->actingAs($clinicDoc);
+    $response = $this->post(route('settings.pharmacies.store'), [
+        'name' => 'صيدلية رابعة',
+        'email' => 'p4@example.com',
+        'password' => 'secret123',
+    ]);
+    $response->assertRedirect(route('settings.pharmacies.index'));
+    $response->assertSessionHas('created_pharmacy');
+    expect(Pharmacy::withoutGlobalScopes()->where('doctor_id', $clinicDoc->id)->count())->toBe(4);
 });

@@ -16,9 +16,13 @@ class DoctorPharmacyController extends Controller
     {
         Gate::authorize('viewAny', Pharmacy::class);
 
+        $doctor = auth()->user();
         $pharmacies = Pharmacy::orderBy('name', 'asc')->paginate(10);
+        $maxPharmacies = $doctor->maxPharmacies();
+        $pharmaciesCount = Pharmacy::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count();
+        $limitReached = $maxPharmacies !== null && $pharmaciesCount >= $maxPharmacies;
 
-        return view('settings.pharmacies.index', compact('pharmacies'));
+        return view('settings.pharmacies.index', compact('pharmacies', 'maxPharmacies', 'limitReached'));
     }
 
     /**
@@ -26,7 +30,15 @@ class DoctorPharmacyController extends Controller
      */
     public function store(Request $request)
     {
-        Gate::authorize('create', Pharmacy::class);
+        if (Gate::denies('create', Pharmacy::class)) {
+            $doctor = auth()->user();
+            $max = $doctor->maxPharmacies();
+            if ($max !== null) {
+                return redirect()->route('settings.pharmacies.index')
+                    ->with('error', "عذراً، لقد وصلت للحد الأقصى المسموح به للباقة الحالية وهو {$max} صيدلية فقط. يرجى ترقية اشتراكك لإضافة المزيد.");
+            }
+            abort(403);
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -40,8 +52,8 @@ class DoctorPharmacyController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'address' => $validated['address'],
-            'phone' => $validated['phone'],
+            'address' => $validated['address'] ?? null,
+            'phone' => $validated['phone'] ?? null,
             'details' => [],
         ]);
 

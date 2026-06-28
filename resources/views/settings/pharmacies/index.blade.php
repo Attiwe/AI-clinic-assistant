@@ -94,6 +94,32 @@
                             <span>➕</span> تسجيل صيدلية جديدة
                         </h3>
                     </div>
+
+                    @if(session('error'))
+                        <div class="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-bold">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    @if($limitReached)
+                        <div class="p-6 text-center space-y-4">
+                            <div class="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto border border-amber-100/50">
+                                <span class="text-2xl">⚠️</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-gray-800 text-sm">تم الوصول للحد الأقصى</p>
+                                <p class="text-xs text-gray-500 mt-1">باقتك الحالية تسمح بـ {{ $maxPharmacies }} صيدلية فقط.</p>
+                            </div>
+                            @php
+                                $adminWhatsapp = '201150629726';
+                                $message = rawurlencode("مرحباً، أنا الدكتور " . auth()->user()->name . "، أرغب في ترقية اشتراكي لإضافة صيدليات أكثر.");
+                                $whatsappUrl = "https://wa.me/{$adminWhatsapp}?text={$message}";
+                            @endphp
+                            <a href="{{ $whatsappUrl }}" target="_blank" class="btn btn-primary w-full text-center block text-sm py-2.5 rounded-xl">
+                                ترقية الاشتراك 🚀
+                            </a>
+                        </div>
+                    @else
                     <form method="POST" action="{{ route('settings.pharmacies.store') }}" class="p-6 space-y-4">
                         @csrf
 
@@ -131,6 +157,7 @@
                             💾 إنشاء الحساب وتوليد الرابط
                         </button>
                     </form>
+                    @endif
                 </div>
             </div>
 

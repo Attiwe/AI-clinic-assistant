@@ -180,20 +180,42 @@ class DoctorController extends Controller
             'billing_cycle' => 'nullable|in:monthly,quarterly',
         ]);
 
+        $oldPlan = $doctor->subscription_plan;
+        $newPlan = $request->plan;
+        $oldCycle = $doctor->billing_cycle ?? 'monthly';
+        $newCycle = $request->billing_cycle ?? $doctor->billing_cycle ?? 'monthly';
+
         $planData = [
-            'subscription_plan' => $request->plan,
-            'billing_cycle' => $request->billing_cycle ?? $doctor->billing_cycle ?? 'monthly',
+            'subscription_plan' => $newPlan,
+            'billing_cycle' => $newCycle,
         ];
 
-        if ($request->has('subscription_ends_at')) {
-            $planData['subscription_ends_at'] = $request->subscription_ends_at;
-        } elseif ($request->plan !== 'trial' && ! $doctor->subscription_ends_at) {
-            $planData['subscription_ends_at'] = now()->addMonth();
+        if ($request->filled('subscription_ends_at')) {
+            $oldEndsAt = $doctor->subscription_ends_at?->format('Y-m-d');
+            $dateInputMatchesOld = $request->subscription_ends_at === $oldEndsAt;
+
+            if (($oldPlan !== $newPlan || $oldCycle !== $newCycle) && $dateInputMatchesOld) {
+                if ($newPlan === 'trial') {
+                    $planData['subscription_ends_at'] = now()->addDays(14);
+                } elseif ($newCycle === 'quarterly') {
+                    $planData['subscription_ends_at'] = now()->addMonths(3);
+                } else {
+                    $planData['subscription_ends_at'] = now()->addMonth();
+                }
+            } else {
+                $planData['subscription_ends_at'] = $request->subscription_ends_at;
+            }
+        } else {
+            if ($newPlan === 'trial') {
+                $planData['subscription_ends_at'] = now()->addDays(14);
+            } elseif ($newCycle === 'quarterly') {
+                $planData['subscription_ends_at'] = now()->addMonths(3);
+            } else {
+                $planData['subscription_ends_at'] = now()->addMonth();
+            }
         }
 
-        if ($request->plan === 'basic') {
-            $planData['pharmacy_enabled'] = false;
-        } elseif (in_array($request->plan, ['trial', 'pro', 'clinic'])) {
+        if (in_array($request->plan, ['trial', 'basic', 'pro', 'clinic'])) {
             $planData['pharmacy_enabled'] = true;
         }
 
@@ -201,9 +223,9 @@ class DoctorController extends Controller
 
         $planLabels = [
             'trial' => 'تجريبي',
-            'basic' => 'أساسي',
-            'pro' => 'احترافي',
-            'clinic' => 'عيادة متكاملة',
+            'basic' => 'Starter',
+            'pro' => 'Pro',
+            'clinic' => 'Clinic',
         ];
 
         return back()->with('success', "تم تغيير الباقة إلى {$planLabels[$request->plan]} وتحديث تاريخ نهاية الاشتراك بنجاح.");

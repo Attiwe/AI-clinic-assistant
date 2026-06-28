@@ -30,28 +30,32 @@ class SubscriptionController extends Controller
                 $featuresList = [
                     'إدارة المرضى والمواعيد',
                     'التقارير الطبية والروشتات الإلكترونية',
-                    'إضافة حتى فرعين/عيادتين فقط ⚠️',
+                    'إضافة فرع/عيادة واحدة فقط ⚠️',
+                    'ربط صيدلية واحدة فقط ⚠️',
                     'لا تشمل صيدلية العيادة ❌',
                     'لا تشمل مبيعات العيادة والأدوية ❌',
                     'لا تشمل الاتصال بالصيدليات الخارجية ❌',
                 ];
-            } elseif ($key === 'pro' || $key === 'clinic') {
+            } elseif ($key === 'pro') {
                 $featuresList = [
-                    'جميع مميزات الباقة الأساسية',
-                    'إضافة فروع وعيادات غير محدودة',
+                    'جميع مميزات باقة Starter',
+                    'إضافة حتى فرعين/عيادتين ⚠️',
+                    'ربط حتى صيدليتين ⚠️',
                     'تفعيل صيدلية العيادة بالكامل ✅',
                     'إدارة مبيعات العيادة ومخازن الأدوية ✅',
                     'الاتصال والربط مع الصيدليات الخارجية ✅',
                     'دعم فني متكامل ومميز',
                 ];
-            }
-
-            // Avoid adding legacy 'clinic' separately if user is already showing 'pro',
-            // or merge them. Let's merge them: if pro is shown, clinic is redundant,
-            // but let's check: if $user->subscription_plan is clinic, show it under pro card or let it display normally.
-            // Actually, we can skip showing 'clinic' key to avoid duplicate cards on the UI (pro and clinic are identical).
-            if ($key === 'clinic') {
-                continue;
+            } elseif ($key === 'clinic') {
+                $featuresList = [
+                    'جميع مميزات باقة Pro',
+                    'إضافة فروع وعيادات غير محدودة ✅',
+                    'ربط صيدليات غير محدودة ✅',
+                    'تفعيل صيدلية العيادة بالكامل ✅',
+                    'إدارة مبيعات العيادة ومخازن الأدوية ✅',
+                    'الاتصال والربط مع الصيدليات الخارجية ✅',
+                    'دعم فني متكامل ومميز VIP',
+                ];
             }
 
             $plans[$key] = [
@@ -62,8 +66,9 @@ class SubscriptionController extends Controller
                 'original_prices' => $plan['original_prices'] ?? null,
                 'features' => $featuresList,
                 'max_branches' => $plan['max_branches'],
-                'highlight' => ($key === 'pro') ? ($user->subscription_plan === 'pro' || $user->subscription_plan === 'clinic') : ($user->subscription_plan === $key),
-                'badge' => (($key === 'pro') && ($user->subscription_plan === 'pro' || $user->subscription_plan === 'clinic')) || ($user->subscription_plan === $key) ? 'خطتك الحالية' : null,
+                'max_pharmacies' => $plan['max_pharmacies'],
+                'highlight' => ($key === 'pro') ? ($user->subscription_plan === 'pro') : (($key === 'clinic') ? ($user->subscription_plan === 'clinic') : ($user->subscription_plan === $key)),
+                'badge' => ($user->subscription_plan === $key || ($key === 'pro' && $user->subscription_plan === 'pro') || ($key === 'clinic' && $user->subscription_plan === 'clinic')) ? 'خطتك الحالية' : null,
             ];
         }
 

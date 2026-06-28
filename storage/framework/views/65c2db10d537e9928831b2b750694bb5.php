@@ -130,23 +130,23 @@
                             <?php echo csrf_field(); ?>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">نوع باقة الاشتراك</label>
-                                <select name="plan" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                                <select name="plan" id="plan-select" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
                                     <option value="trial" <?php echo e($doctor->subscription_plan === 'trial' ? 'selected' : ''); ?>>فترة تجريبية (Trial)</option>
-                                    <option value="basic" <?php echo e($doctor->subscription_plan === 'basic' ? 'selected' : ''); ?>>باقة أساسية (Basic)</option>
-                                    <option value="pro" <?php echo e($doctor->subscription_plan === 'pro' ? 'selected' : ''); ?>>باقة احترافية (Pro)</option>
-                                    <option value="clinic" <?php echo e($doctor->subscription_plan === 'clinic' ? 'selected' : ''); ?>>باقة عيادة متكاملة (Clinic)</option>
+                                    <option value="basic" <?php echo e($doctor->subscription_plan === 'basic' ? 'selected' : ''); ?>>باقة Starter (Basic)</option>
+                                    <option value="pro" <?php echo e($doctor->subscription_plan === 'pro' ? 'selected' : ''); ?>>باقة Pro (Pro)</option>
+                                    <option value="clinic" <?php echo e($doctor->subscription_plan === 'clinic' ? 'selected' : ''); ?>>باقة Clinic (Clinic)</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">دورة الفوترة</label>
-                                <select name="billing_cycle" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                                <select name="billing_cycle" id="billing-cycle-select" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
                                     <option value="monthly" <?php echo e(($doctor->billing_cycle ?? 'monthly') === 'monthly' ? 'selected' : ''); ?>>دفع شهري</option>
                                     <option value="quarterly" <?php echo e(($doctor->billing_cycle ?? 'monthly') === 'quarterly' ? 'selected' : ''); ?>>دفع ربع سنوي (3 أشهر)</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1.5 mr-1">تاريخ نهاية صلاحية الاشتراك</label>
-                                <input type="date" name="subscription_ends_at" value="<?php echo e($doctor->subscription_ends_at?->format('Y-m-d')); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
+                                <input type="date" name="subscription_ends_at" id="subscription-ends-at-input" value="<?php echo e($doctor->subscription_ends_at?->format('Y-m-d')); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500">
                             </div>
                             <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">حفظ تفاصيل الباقة</button>
                         </form>
@@ -266,6 +266,42 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const planSelect = document.getElementById('plan-select');
+            const billingCycleSelect = document.getElementById('billing-cycle-select');
+            const endsAtInput = document.getElementById('subscription-ends-at-input');
+
+            if (planSelect && billingCycleSelect && endsAtInput) {
+                function updateDate() {
+                    const plan = planSelect.value;
+                    const cycle = billingCycleSelect.value;
+                    const today = new Date();
+
+                    if (plan === 'trial') {
+                        today.setDate(today.getDate() + 14);
+                    } else if (cycle === 'quarterly') {
+                        today.setMonth(today.getMonth() + 3);
+                    } else {
+                        today.setMonth(today.getMonth() + 1);
+                    }
+
+                    const yyyy = today.getFullYear();
+                    let mm = today.getMonth() + 1; // Months start at 0
+                    let dd = today.getDate();
+
+                    if (dd < 10) dd = '0' + dd;
+                    if (mm < 10) mm = '0' + mm;
+
+                    endsAtInput.value = yyyy + '-' + mm + '-' + dd;
+                }
+
+                planSelect.addEventListener('change', updateDate);
+                billingCycleSelect.addEventListener('change', updateDate);
+            }
+        });
+    </script>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal91fdd17964e43374ae18c674f95cdaa3)): ?>

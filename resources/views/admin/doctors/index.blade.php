@@ -168,7 +168,7 @@
                                                 'clinic' => 'bg-purple-50 text-purple-700 border-purple-250/50',
                                                 default => 'bg-slate-50 text-slate-500 border-slate-200/50',
                                             };
-                                            $planLabel = ['trial' => 'تجريبي', 'basic' => 'أساسي', 'pro' => 'احترافي', 'clinic' => 'متكامل'][$doc->subscription_plan] ?? $doc->subscription_plan;
+                                            $planLabel = ['trial' => 'تجريبي', 'basic' => 'Starter', 'pro' => 'Pro', 'clinic' => 'Clinic'][$doc->subscription_plan] ?? $doc->subscription_plan;
                                         @endphp
                                         <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-extrabold border {{ $planStyle }}">
                                             {{ $planLabel }}

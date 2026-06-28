@@ -18,9 +18,9 @@ class DashboardController extends Controller
      */
     private const PLAN_PRICES = [
         'trial' => 0,
-        'basic' => 299,
-        'pro' => 599,
-        'clinic' => 1499,
+        'basic' => 999,
+        'pro' => 1499,
+        'clinic' => 2499,
     ];
 
     public function index()

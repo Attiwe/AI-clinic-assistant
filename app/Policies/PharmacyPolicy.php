@@ -17,9 +17,16 @@ class PharmacyPolicy
 
     /**
      * Determine whether the doctor can create a pharmacy.
+     * Enforces the subscription plan's pharmacy limit.
      */
     public function create(Doctor $doctor): bool
     {
+        $max = $doctor->maxPharmacies();
+
+        if ($max !== null && Pharmacy::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count() >= $max) {
+            return false;
+        }
+
         return true;
     }
 

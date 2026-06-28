@@ -192,6 +192,11 @@ class Doctor extends Authenticatable
         return $this->subscription_plan === 'basic';
     }
 
+    public function isStarter(): bool
+    {
+        return $this->isBasic();
+    }
+
     public function isPro(): bool
     {
         return in_array($this->subscription_plan, ['pro', 'clinic']);
@@ -223,6 +228,13 @@ class Doctor extends Authenticatable
         $plan = $this->subscription_plan ?? 'trial';
 
         return config("subscriptions.plans.{$plan}.max_branches");
+    }
+
+    public function maxPharmacies(): ?int
+    {
+        $plan = $this->subscription_plan ?? 'trial';
+
+        return config("subscriptions.plans.{$plan}.max_pharmacies");
     }
 
     public function isSubscriptionActive(): bool

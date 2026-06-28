@@ -241,9 +241,9 @@
             <?php
                 $plans = [
                     ['key' => 'trial_doctors', 'label' => 'فترة تجريبية', 'price' => 'مجاناً', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
-                    ['key' => 'basic_doctors', 'label' => 'باقة أساسية', 'price' => '299 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
-                    ['key' => 'pro_doctors', 'label' => 'باقة احترافية', 'price' => '599 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
-                    ['key' => 'clinic_doctors', 'label' => 'عيادة متكاملة', 'price' => '1,499 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                    ['key' => 'basic_doctors', 'label' => 'باقة Starter', 'price' => '999 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                    ['key' => 'pro_doctors', 'label' => 'باقة Pro', 'price' => '1,499 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                    ['key' => 'clinic_doctors', 'label' => 'باقة Clinic', 'price' => '2,499 ج.م/شهر', 'bg' => 'bg-white', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
                 ];
             ?>
             <?php $__currentLoopData = $plans; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $plan): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -415,7 +415,7 @@
                         <div class="text-left shrink-0 ml-3">
                             <?php
                                 $planColors = ['trial' => 'bg-amber-50 text-amber-700 border-amber-200/50', 'basic' => 'bg-blue-50 text-blue-700 border-blue-200/50', 'pro' => 'bg-emerald-50 text-emerald-700 border-emerald-200/50', 'clinic' => 'bg-purple-50 text-purple-700 border-purple-200/50'];
-                                $planLabels = ['trial' => 'تجريبي', 'basic' => 'أساسي', 'pro' => 'احترافي', 'clinic' => 'متكامل'];
+                                $planLabels = ['trial' => 'تجريبي', 'basic' => 'Starter', 'pro' => 'Pro', 'clinic' => 'Clinic'];
                             ?>
                             <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-extrabold border <?php echo e($planColors[$doc->subscription_plan] ?? 'bg-slate-50 text-slate-500 border-slate-200'); ?>">
                                 <?php echo e($planLabels[$doc->subscription_plan] ?? $doc->subscription_plan); ?>
@@ -439,9 +439,9 @@
             <div class="space-y-3">
                 <?php
                     $revenueItems = [
-                        ['plan' => 'الباقة الأساسية', 'count' => $stats['basic_doctors'], 'price' => 299, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
-                        ['plan' => 'الباقة الاحترافية', 'count' => $stats['pro_doctors'], 'price' => 599, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
-                        ['plan' => 'باقة العيادة المتكاملة', 'count' => $stats['clinic_doctors'], 'price' => 1499, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                        ['plan' => 'باقة Starter', 'count' => $stats['basic_doctors'], 'price' => 999, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                        ['plan' => 'باقة Pro', 'count' => $stats['pro_doctors'], 'price' => 1499, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
+                        ['plan' => 'باقة Clinic', 'count' => $stats['clinic_doctors'], 'price' => 2499, 'color' => 'bg-slate-50/50', 'border' => 'border-slate-150', 'text' => 'text-teal-600'],
                     ];
                 ?>
                 <?php $__currentLoopData = $revenueItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
