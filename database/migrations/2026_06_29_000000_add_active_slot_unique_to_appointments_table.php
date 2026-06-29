@@ -15,20 +15,26 @@ return new class extends Migration
         $driver = Schema::getConnection()->getDriverName();
 
         // 1. Safely drop existing index and column if they exist (prevents Duplicate Column errors)
-        if (Schema::hasColumn('appointments', 'active_slot_unique')) {
+        if ($driver === 'mysql') {
             try {
-                Schema::table('appointments', function (Blueprint $table) use ($driver) {
-                    if ($driver === 'mysql') {
-                        try {
-                            $table->dropUnique('uq_active_doctor_slot');
-                        } catch (Exception $e) {
-                            // Ignore if index doesn't exist
-                        }
-                    }
-                    $table->dropColumn('active_slot_unique');
-                });
-            } catch (Exception $e) {
-                // Ignore if dropping fails
+                DB::statement('ALTER TABLE appointments DROP INDEX uq_active_doctor_slot');
+            } catch (Throwable $e) {
+                // Ignore if index doesn't exist
+            }
+            try {
+                DB::statement('ALTER TABLE appointments DROP COLUMN active_slot_unique');
+            } catch (Throwable $e) {
+                // Ignore if column doesn't exist
+            }
+        } else {
+            if (Schema::hasColumn('appointments', 'active_slot_unique')) {
+                try {
+                    Schema::table('appointments', function (Blueprint $table) {
+                        $table->dropColumn('active_slot_unique');
+                    });
+                } catch (Throwable $e) {
+                    // Ignore if dropping fails
+                }
             }
         }
 
