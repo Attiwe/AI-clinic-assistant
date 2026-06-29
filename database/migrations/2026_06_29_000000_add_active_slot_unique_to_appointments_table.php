@@ -46,19 +46,28 @@ return new class extends Migration
             ");
         }
 
-        Schema::table('appointments', function (Blueprint $table) use ($driver) {
+        // Add the column as a standard nullable string column
+        Schema::table('appointments', function (Blueprint $table) {
+            $table->string('active_slot_unique')->nullable();
+        });
 
-            if ($driver === 'sqlite') {
-                $table->string('active_slot_unique')
-                    ->virtualAs("CASE WHEN status IN ('scheduled', 'confirmed') AND deleted_at IS NULL THEN doctor_id || '_' || appointment_date || '_' || appointment_time ELSE NULL END")
-                    ->nullable();
-            } else {
-                $table->string('active_slot_unique')
-                    ->stored()
-                    ->virtualAs("CASE WHEN status IN ('scheduled', 'confirmed') AND deleted_at IS NULL THEN CONCAT(doctor_id, '_', appointment_date, '_', appointment_time) ELSE NULL END")
-                    ->nullable();
-            }
+        // Populate existing active appointments to prevent index collision
+        if ($driver === 'mysql') {
+            DB::statement("
+                UPDATE appointments 
+                SET active_slot_unique = CONCAT(doctor_id, '_', appointment_date, '_', SUBSTRING(appointment_time, 1, 5))
+                WHERE status IN ('scheduled', 'confirmed') AND deleted_at IS NULL
+            ");
+        } else {
+            DB::statement("
+                UPDATE appointments 
+                SET active_slot_unique = doctor_id || '_' || appointment_date || '_' || substr(appointment_time, 1, 5)
+                WHERE status IN ('scheduled', 'confirmed') AND deleted_at IS NULL
+            ");
+        }
 
+        // Create the UNIQUE index
+        Schema::table('appointments', function (Blueprint $table) {
             $table->unique('active_slot_unique', 'uq_active_doctor_slot');
         });
     }
@@ -69,13 +78,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('appointments', function (Blueprint $table) {
-            $driver = Schema::getConnection()->getDriverName();
-            if ($driver !== 'sqlite') {
-                $table->dropUnique('uq_active_doctor_slot');
-                $table->dropColumn('active_slot_unique');
-            } else {
-                $table->dropColumn('active_slot_unique');
-            }
+            $table->dropUnique('uq_active_doctor_slot');
+            $table->dropColumn('active_slot_unique');
         });
     }
 };

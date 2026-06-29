@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\BelongsToDoctor;
+use Carbon\Carbon;
 use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,26 @@ class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
     use BelongsToDoctor, HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::saving(function (Appointment $appointment) {
+            if ($appointment->deleted_at !== null || ! in_array($appointment->status, ['scheduled', 'confirmed'])) {
+                $appointment->active_slot_unique = null;
+            } else {
+                $dateStr = $appointment->appointment_date instanceof Carbon
+                    ? $appointment->appointment_date->toDateString()
+                    : (string) $appointment->appointment_date;
+
+                $timeStr = $appointment->appointment_time;
+                if ($timeStr) {
+                    $timeStr = date('H:i', strtotime($timeStr));
+                }
+
+                $appointment->active_slot_unique = "{$appointment->doctor_id}_{$dateStr}_{$timeStr}";
+            }
+        });
+    }
 
     protected $fillable = [
         'doctor_id',
