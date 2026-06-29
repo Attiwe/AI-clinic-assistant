@@ -11,12 +11,11 @@ cmds = [
 [phases.deploy]
 cmds = [
     "php artisan config:cache",
-    "php artisan event:generate",
     "php artisan route:cache",
     "php artisan view:cache",
     "php artisan migrate --force --no-interaction",
-    "php artisan storage:link --force"
+     "php artisan storage:link --force"
 ]
 
 [start]
-cmd = "php -S 0.0.0.0:$PORT -t public"
+cmd = "php artisan serve --host=0.0.0.0 --port=$PORT"
