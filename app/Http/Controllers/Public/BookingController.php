@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Exceptions\DuplicateBookingException;
+use App\Exceptions\SlotUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PublicBookingRequest;
 use App\Models\Appointment;
+use App\Services\IdempotencyService;
 use App\Services\PublicBookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class BookingController extends Controller
 {
     public function __construct(
-        protected PublicBookingService $bookingService
+        protected PublicBookingService $bookingService,
+        protected IdempotencyService $idempotencyService
     ) {}
 
     /**
@@ -44,6 +49,112 @@ class BookingController extends Controller
         $branches = $doctor->branches()->where('is_active', true)->get();
 
         return view('public.booking.show', compact('doctor', 'branch', 'slots', 'branches'));
+    }
+
+    /**
+     * GET /book/{doctor_slug}/check-active
+     * AJAX endpoint to check if the patient has an active booking.
+     */
+    public function checkActive(Request $request, string $doctorSlug)
+    {
+        $doctor = $this->bookingService->findDoctorBySlug($doctorSlug);
+        if (! $doctor) {
+            return response()->json(['error' => 'Doctor not found'], 404);
+        }
+
+        $phone = $request->query('phone');
+        $date = $request->query('appointment_date');
+
+        if (empty($phone) || empty($date)) {
+            return response()->json(['error' => 'Phone and date are required'], 400);
+        }
+
+        $patient = $this->bookingService->findPatientByPhone($doctor, $phone);
+
+        if (! $patient) {
+            return response()->json(['has_active' => false]);
+        }
+
+        $appointment = $this->bookingService->getActiveAppointmentForDate($doctor, $patient, $date);
+
+        if (! $appointment) {
+            return response()->json(['has_active' => false]);
+        }
+
+        // Mask patient name for security/privacy reasons (e.g. أح*** م***)
+        $maskedName = '';
+        if ($patient->name) {
+            $words = explode(' ', trim($patient->name));
+            $maskedWords = array_map(function ($word) {
+                $len = mb_strlen($word);
+                if ($len <= 2) {
+                    return mb_substr($word, 0, 1).'*';
+                }
+
+                return mb_substr($word, 0, 1).str_repeat('*', $len - 2).mb_substr($word, -1);
+            }, $words);
+            $maskedName = implode(' ', $maskedWords);
+        }
+
+        return response()->json([
+            'has_active' => true,
+            'appointment' => [
+                'id' => $appointment->id,
+                'patient_name_masked' => $maskedName,
+                'date' => $appointment->appointment_date->toDateString(),
+                'date_formatted' => Carbon::parse($appointment->appointment_date)->locale('ar')->isoFormat('dddd D MMMM'),
+                'time' => $appointment->appointment_time,
+                'time_formatted' => Carbon::parse($appointment->appointment_time)->format('h:i A'),
+                'status' => $appointment->status,
+                'status_label' => $appointment->status_label,
+                'share_token' => $appointment->share_token,
+            ],
+            'urls' => [
+                'view' => route('public.booking.confirm', [
+                    'doctor_slug' => $doctor->booking_slug,
+                    'appointment' => $appointment->id,
+                    'token' => $appointment->share_token,
+                ]),
+                'cancel' => route('public.booking.cancel', [
+                    'doctor_slug' => $doctor->booking_slug,
+                    'appointment' => $appointment->id,
+                    'token' => $appointment->share_token,
+                ]),
+            ],
+        ]);
+    }
+
+    /**
+     * POST /book/{doctor_slug}/cancel/{appointment}/{token}
+     * Cancel an active booking.
+     */
+    public function cancel(Request $request, string $doctorSlug, Appointment $appointment, string $token)
+    {
+        $doctor = $this->bookingService->findDoctorBySlug($doctorSlug);
+        if (! $doctor || $appointment->doctor_id !== $doctor->id) {
+            return response()->json(['error' => 'Doctor or appointment mismatch'], 404);
+        }
+
+        if ($appointment->share_token !== $token) {
+            return response()->json(['error' => 'Unauthorized token'], 403);
+        }
+
+        if (! in_array($appointment->status, ['scheduled', 'confirmed'])) {
+            return response()->json(['error' => 'Appointment is not active'], 422);
+        }
+
+        try {
+            $this->bookingService->cancel($appointment, 'تم إلغاء الموعد بواسطة المريض عبر بوابة الحجز الإلكتروني.');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إلغاء موعدك بنجاح.',
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Failed to cancel public booking ID {$appointment->id}: ".$e->getMessage());
+
+            return response()->json(['error' => 'حدث خطأ أثناء إلغاء الموعد.'], 500);
+        }
     }
 
     /**
@@ -98,37 +209,71 @@ class BookingController extends Controller
             $patient = $this->bookingService->createPatient($doctor, $branch, $phone, $name, $address, $gender);
         }
 
-        // One appointment per day per patient per doctor
-        if ($this->bookingService->hasAppointmentOnDate($doctor, $patient, $date)) {
-            return back()
-                ->withInput()
-                ->withErrors(['appointment_date' => 'لديك موعد آخر بالفعل في نفس اليوم عند هذا الطبيب.']);
+        // Idempotency check key
+        $idempotencyKey = $request->input('idempotency_key');
+        if (! $idempotencyKey) {
+            $idempotencyKey = md5($patient->id.'_'.$date.'_'.$time);
         }
 
         try {
-            $appointment = $this->bookingService->book(
-                doctor: $doctor,
-                branch: $branch,
-                patient: $patient,
-                date: $date,
-                time: $time,
-                type: $request->input('type'),
-                notes: $request->input('notes'),
-            );
-        } catch (\RuntimeException $e) {
-            if ($e->getMessage() === 'slot_taken') {
-                return back()
-                    ->withInput()
-                    ->withErrors(['appointment_time' => 'عذراً، هذا الموعد تم حجزه للتو. اختر وقتاً آخر.']);
-            }
-            throw $e;
-        }
+            $redirectUrl = $this->idempotencyService->handle($idempotencyKey, function () use ($request, $doctor, $branch, $patient, $date, $time) {
+                // If rescheduling mode
+                if ($request->filled('reschedule_appointment_id')) {
+                    $oldAppointment = Appointment::findOrFail($request->input('reschedule_appointment_id'));
+                    if ($oldAppointment->share_token !== $request->input('reschedule_token') || $oldAppointment->doctor_id !== $doctor->id) {
+                        abort(403);
+                    }
 
-        return redirect()->route('public.booking.confirm', [
-            'doctor_slug' => $doctor->booking_slug,
-            'appointment' => $appointment->id,
-            'token' => $appointment->share_token,
-        ]);
+                    $appointment = $this->bookingService->reschedule(
+                        oldAppointment: $oldAppointment,
+                        doctor: $doctor,
+                        branch: $branch,
+                        patient: $patient,
+                        date: $date,
+                        time: $time,
+                        type: $request->input('type'),
+                        notes: $request->input('notes'),
+                    );
+                } else {
+                    $appointment = $this->bookingService->book(
+                        doctor: $doctor,
+                        branch: $branch,
+                        patient: $patient,
+                        date: $date,
+                        time: $time,
+                        type: $request->input('type'),
+                        notes: $request->input('notes'),
+                    );
+                }
+
+                return route('public.booking.confirm', [
+                    'doctor_slug' => $doctor->booking_slug,
+                    'appointment' => $appointment->id,
+                    'token' => $appointment->share_token,
+                ]);
+            });
+
+            if ($redirectUrl === null) {
+                return back()->withInput()->withErrors(['appointment_time' => 'طلبك قيد المعالجة حالياً. يرجى الانتظار.']);
+            }
+
+            return redirect($redirectUrl);
+
+        } catch (DuplicateBookingException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['appointment_date' => $e->getMessage()]);
+        } catch (SlotUnavailableException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['appointment_time' => $e->getMessage()]);
+        } catch (\Exception $e) {
+            Log::error('Failed booking appointment: '.$e->getMessage());
+
+            return back()
+                ->withInput()
+                ->withErrors(['appointment_time' => 'حدث خطأ غير متوقع أثناء الحجز. يرجى المحاولة مرة أخرى.']);
+        }
     }
 
     /**

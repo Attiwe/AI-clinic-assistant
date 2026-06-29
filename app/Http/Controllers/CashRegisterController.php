@@ -20,7 +20,8 @@ class CashRegisterController extends Controller
      */
     public function index(Request $request): View
     {
-        $registers = DailyCashRegister::orderByDesc('register_date')
+        $registers = DailyCashRegister::where('branch_id', current_branch_id())
+            ->orderByDesc('register_date')
             ->paginate(15);
 
         return view('cash-register.index', compact('registers'));
@@ -36,6 +37,7 @@ class CashRegisterController extends Controller
 
         // Get today's transactions for detail view
         $transactions = Transaction::with('patient')
+            ->where('branch_id', current_branch_id())
             ->whereDate('transaction_date', today())
             ->orderBy('created_at')
             ->get();

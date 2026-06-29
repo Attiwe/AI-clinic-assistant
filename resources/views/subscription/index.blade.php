@@ -59,14 +59,9 @@
                                     <span class="text-sm font-black text-slate-800">{{ number_format($plan['prices']['monthly']) }} ج.م</span>
                                 </div>
                                 <div class="flex items-center justify-between text-xs font-bold text-blue-600 border-t border-dashed border-slate-200 pt-1.5">
-                                    <span>عرض 3 أشهر:</span>
+                                    <span>دفع ربع سنوي:</span>
                                     <span class="text-sm font-black text-blue-700">{{ number_format($plan['prices']['quarterly']) }} ج.م</span>
                                 </div>
-                                @if(isset($plan['original_prices']) && isset($plan['prices']))
-                                    <div class="text-[9px] font-black text-emerald-600 text-left mt-1">
-                                        وفر {{ number_format($plan['original_prices']['quarterly'] - $plan['prices']['quarterly']) }} ج.م عند الدفع ربع السنوي 🎉
-                                    </div>
-                                @endif
                             </div>
                         @endif
                     </div>

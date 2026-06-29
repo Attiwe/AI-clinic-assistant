@@ -32,10 +32,6 @@ return [
             ],
             'prices' => [
                 'monthly' => 999,
-                'quarterly' => 2499,
-            ],
-            'original_prices' => [
-                'monthly' => 999,
                 'quarterly' => 2997,
             ],
         ],
@@ -54,10 +50,6 @@ return [
             ],
             'prices' => [
                 'monthly' => 1499,
-                'quarterly' => 3749,
-            ],
-            'original_prices' => [
-                'monthly' => 1499,
                 'quarterly' => 4497,
             ],
         ],
@@ -75,10 +67,6 @@ return [
                 'accounting',
             ],
             'prices' => [
-                'monthly' => 2499,
-                'quarterly' => 6249,
-            ],
-            'original_prices' => [
                 'monthly' => 2499,
                 'quarterly' => 7497,
             ],

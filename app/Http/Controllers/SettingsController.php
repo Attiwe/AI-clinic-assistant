@@ -15,7 +15,10 @@ class SettingsController extends Controller
 {
     public function edit(): View
     {
-        return view('settings.edit', ['user' => auth()->user()]);
+        $user = auth()->user();
+        $branches = $user->branches()->where('is_active', true)->get();
+
+        return view('settings.edit', compact('user', 'branches'));
     }
 
     public function editPassword(): View
@@ -63,12 +66,36 @@ class SettingsController extends Controller
             unset($validated['whatsapp_access_token']);
         }
 
-        // Transform working_hours array checkboxes to bools
+        $doctor = auth()->user();
+
+        // Update working hours for each branch individually
         if (isset($validated['working_hours'])) {
-            $validated['working_hours'] = HasWorkingHours::transformWorkingHours($validated['working_hours']);
+            foreach ($validated['working_hours'] as $branchId => $hoursData) {
+                $branch = $doctor->branches()->find($branchId);
+                if ($branch) {
+                    $transformedHours = HasWorkingHours::transformWorkingHours($hoursData);
+                    $branch->update(['working_hours' => $transformedHours]);
+
+                    // Update doctor's own working_hours if it is the default branch for profile consistency
+                    if ($branch->is_default) {
+                        $doctor->working_hours = $transformedHours;
+                    }
+                }
+            }
+            unset($validated['working_hours']);
         }
 
-        auth()->user()->update($validated);
+        $doctor->update($validated);
+
+        // Sync name, address, and phone details to the default branch
+        $defaultBranch = $doctor->branches()->where('is_default', true)->first();
+        if ($defaultBranch) {
+            $defaultBranch->update([
+                'name' => $validated['clinic_name'] ?? $defaultBranch->name,
+                'address' => $validated['clinic_address'] ?? $defaultBranch->address,
+                'phone' => $validated['phone'] ?? $defaultBranch->phone,
+            ]);
+        }
 
         return back()->with('success', 'تم تحديث الإعدادات بنجاح.');
     }

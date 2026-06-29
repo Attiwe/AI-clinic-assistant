@@ -199,11 +199,10 @@ unset($__errorArgs, $__bag); ?>
 
             <!-- Section: Working Hours -->
             <div>
-                <h3 class="text-lg font-bold text-gray-900 border-b pb-2 mb-4">أوقات العمل</h3>
-                <p class="text-sm text-gray-500 mb-4">حدد أوقات العمل لتتمكن خدمة الذكاء الاصطناعي من الإجابة على
-                    استفسارات المرضى.</p>
+                <h3 class="text-lg font-bold text-gray-900 border-b pb-2 mb-4">أوقات العمل للفروع والعيادات</h3>
+                <p class="text-sm text-gray-500 mb-6">حدد أوقات العمل لكل عيادة/فرع على حدة لتظهر بشكل دقيق للمرضى في صفحة الحجز الإلكتروني.</p>
 
-                <div class="space-y-3">
+                <div class="space-y-6">
                     <?php
                         $days = [
                             'saturday' => 'السبت',
@@ -214,30 +213,62 @@ unset($__errorArgs, $__bag); ?>
                             'thursday' => 'الخميس',
                             'friday' => 'الجمعة'
                         ];
-                        $workingHours = $user->working_hours ?? [];
                     ?>
 
-                    <?php $__currentLoopData = $days; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $arDay): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <?php $__currentLoopData = $branches; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $branch): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <?php
-                            $dayData = $workingHours[$key] ?? ['is_open' => false, 'open' => '', 'close' => ''];
+                            $isDefault = $branch->is_default;
                         ?>
-                        <div
-                            class="flex flex-col sm:flex-row sm:items-center gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                            <label class="flex items-center gap-2 w-32 cursor-pointer">
-                                <input type="checkbox" name="working_hours[<?php echo e($key); ?>][is_open]" value="1" <?php echo e($dayData['is_open'] ? 'checked' : ''); ?> class="w-4 h-4 rounded text-blue-600">
-                                <span class="font-medium text-gray-700"><?php echo e($arDay); ?></span>
-                            </label>
-
-                            <div class="flex flex-wrap items-center gap-3 flex-1">
+                        <div class="bg-white rounded-2xl border border-gray-150 shadow-sm overflow-hidden mb-4">
+                            <!-- Accordion Header -->
+                            <button type="button" 
+                                    class="w-full text-right p-5 bg-gray-50/50 hover:bg-gray-50 flex items-center justify-between transition-colors focus:outline-none cursor-pointer"
+                                    onclick="toggleAccordion('branch-hours-<?php echo e($branch->id); ?>')">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-sm text-gray-500">من</span>
-                                    <input type="time" name="working_hours[<?php echo e($key); ?>][open]" value="<?php echo e($dayData['open']); ?>"
-                                        class="form-input py-1.5 w-28" dir="ltr">
+                                    <span class="text-lg">🏢</span>
+                                    <span class="text-md font-bold text-gray-900">مواعيد عمل: <?php echo e($branch->name); ?></span>
+                                    <?php if($branch->is_default): ?>
+                                        <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-md">الفرع الرئيسي</span>
+                                    <?php endif; ?>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-sm text-gray-500">إلى</span>
-                                    <input type="time" name="working_hours[<?php echo e($key); ?>][close]"
-                                        value="<?php echo e($dayData['close']); ?>" class="form-input py-1.5 w-28" dir="ltr">
+                                <svg class="w-5 h-5 text-gray-400 transform transition-transform duration-200 <?php echo e($isDefault ? 'rotate-180' : ''); ?>" 
+                                     id="arrow-branch-hours-<?php echo e($branch->id); ?>" 
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <!-- Accordion Content -->
+                            <div id="branch-hours-<?php echo e($branch->id); ?>" class="<?php echo e($isDefault ? '' : 'hidden'); ?> p-5 border-t border-gray-100 space-y-3">
+                                <div class="space-y-3">
+                                    <?php
+                                        $workingHours = $branch->working_hours ?? [];
+                                    ?>
+
+                                    <?php $__currentLoopData = $days; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $arDay): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <?php
+                                            $dayData = $workingHours[$key] ?? ['is_open' => false, 'open' => '', 'close' => ''];
+                                        ?>
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                            <label class="flex items-center gap-2 w-32 cursor-pointer">
+                                                <input type="checkbox" name="working_hours[<?php echo e($branch->id); ?>][<?php echo e($key); ?>][is_open]" value="1" <?php echo e($dayData['is_open'] ? 'checked' : ''); ?> class="w-4 h-4 rounded text-blue-600">
+                                                <span class="font-medium text-gray-700"><?php echo e($arDay); ?></span>
+                                            </label>
+
+                                            <div class="flex flex-wrap items-center gap-3 flex-1">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-sm text-gray-500">من</span>
+                                                    <input type="time" name="working_hours[<?php echo e($branch->id); ?>][<?php echo e($key); ?>][open]" value="<?php echo e($dayData['open']); ?>"
+                                                        class="form-input py-1.5 w-28" dir="ltr">
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-sm text-gray-500">إلى</span>
+                                                    <input type="time" name="working_hours[<?php echo e($branch->id); ?>][<?php echo e($key); ?>][close]"
+                                                        value="<?php echo e($dayData['close']); ?>" class="form-input py-1.5 w-28" dir="ltr">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                 </div>
                             </div>
                         </div>
@@ -297,6 +328,20 @@ unset($__errorArgs, $__bag); ?>
                     document.getElementById('settings-check-icon').classList.add('hidden');
                 }, 2000);
             });
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const arrow = document.getElementById('arrow-' + id);
+            if (!content || !arrow) return;
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
         }
     </script>
  <?php echo $__env->renderComponent(); ?>

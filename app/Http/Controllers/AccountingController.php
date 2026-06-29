@@ -47,6 +47,7 @@ class AccountingController extends Controller
 
         // Recent transactions
         $recentTransactions = Transaction::with('patient')
+            ->where('branch_id', current_branch_id())
             ->orderByDesc('transaction_date')
             ->orderByDesc('created_at')
             ->take(10)
@@ -79,6 +80,7 @@ class AccountingController extends Controller
         $search = $request->input('search');
 
         $query = Transaction::with('patient')
+            ->where('branch_id', current_branch_id())
             ->whereBetween('transaction_date', [$from, $to])
             ->orderByDesc('transaction_date')
             ->orderByDesc('created_at');
@@ -101,7 +103,8 @@ class AccountingController extends Controller
         $transactions = $query->paginate(15)->withQueryString();
 
         // Calculate totals for filtered results
-        $totalsQuery = Transaction::whereBetween('transaction_date', [$from, $to]);
+        $totalsQuery = Transaction::where('branch_id', current_branch_id())
+            ->whereBetween('transaction_date', [$from, $to]);
         if ($type) {
             $totalsQuery->where('type', $type);
         }
@@ -169,6 +172,7 @@ class AccountingController extends Controller
         $to = $request->input('to', now()->endOfMonth()->toDateString());
 
         $transactions = Transaction::with('patient')
+            ->where('branch_id', current_branch_id())
             ->whereBetween('transaction_date', [$from, $to])
             ->orderByDesc('transaction_date')
             ->get();
@@ -208,6 +212,7 @@ class AccountingController extends Controller
         $summary = $this->accountingService->getFinancialSummary($doctorId, $from, $to);
 
         $transactions = Transaction::with('patient')
+            ->where('branch_id', current_branch_id())
             ->whereBetween('transaction_date', [$from, $to])
             ->orderBy('transaction_date')
             ->orderBy('created_at')

@@ -279,8 +279,11 @@ class AccountingService
         $startDate = now()->subDays($days - 1)->toDateString();
         $endDate = now()->toDateString();
 
+        $branchId = current_branch_id();
+
         $incomeTrend = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->where('type', 'income')
             ->whereBetween('transaction_date', [$startDate, $endDate])
             ->selectRaw('DATE(transaction_date) as date, SUM(amount) as total')
@@ -289,6 +292,7 @@ class AccountingService
 
         $expenseTrend = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->where('type', 'expense')
             ->whereBetween('transaction_date', [$startDate, $endDate])
             ->selectRaw('DATE(transaction_date) as date, SUM(amount) as total')
@@ -322,26 +326,32 @@ class AccountingService
         $doctorId = $register->doctor_id;
         $date = $register->register_date->toDateString();
 
+        $branchId = $register->branch_id;
+
         $income = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereDate('transaction_date', $date)
             ->where('type', 'income')
             ->sum('amount');
 
         $expenses = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereDate('transaction_date', $date)
             ->where('type', 'expense')
             ->sum('amount');
 
         $refunds = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereDate('transaction_date', $date)
             ->where('type', 'refund')
             ->sum('amount');
 
         $cashIncome = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereDate('transaction_date', $date)
             ->where('type', 'income')
             ->where('payment_method', 'cash')
@@ -349,6 +359,7 @@ class AccountingService
 
         $cashExpenses = Transaction::withoutGlobalScopes()
             ->where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->whereDate('transaction_date', $date)
             ->where('type', 'expense')
             ->where('payment_method', 'cash')

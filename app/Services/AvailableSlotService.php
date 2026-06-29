@@ -101,17 +101,21 @@ class AvailableSlotService
             $openTime = Carbon::parse($date->format('Y-m-d').' '.$dayConfig['open'], 'Africa/Cairo');
             $closeTime = Carbon::parse($date->format('Y-m-d').' '.$dayConfig['close'], 'Africa/Cairo');
 
-            if ($d === 0) {
-                $openTime = $openTime->max(Carbon::now('Africa/Cairo')->addMinutes(15));
-            }
-
             $daySlots = [];
             $current = $openTime->copy();
+
+            $minTime = Carbon::now('Africa/Cairo');
+            if ($d === 0) {
+                $minTime->addMinutes(15);
+            }
 
             while ($current->lt($closeTime)) {
                 $timeStr = $current->format('H:i:s');
 
-                if (! Appointment::hasConflict($doctor->id, $date->toDateString(), $timeStr, null, $branch->id)) {
+                // Only allow slots that are in the future (at least 15 mins from now if today)
+                $isPastOrTooClose = ($d === 0) && $current->lte($minTime);
+
+                if (! $isPastOrTooClose && ! Appointment::hasConflict($doctor->id, $date->toDateString(), $timeStr, null, $branch->id)) {
                     $daySlots[] = $timeStr;
                 }
 

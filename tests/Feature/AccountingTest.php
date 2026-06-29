@@ -315,3 +315,51 @@ it('can update appointment payment status via route', function () {
 
     expect(Transaction::where('type', 'income')->count())->toBe(1);
 });
+
+it('scopes transactions and financial summaries to the active branch', function () {
+    // Create another branch
+    $otherBranch = Branch::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'is_default' => false,
+    ]);
+
+    // Create transaction in active branch
+    Transaction::create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+        'type' => 'income',
+        'category' => 'appointment_fee',
+        'amount' => 100,
+        'payment_method' => 'cash',
+        'transaction_date' => now()->toDateString(),
+    ]);
+
+    // Create transaction in other branch
+    Transaction::create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $otherBranch->id,
+        'type' => 'income',
+        'category' => 'appointment_fee',
+        'amount' => 500,
+        'payment_method' => 'cash',
+        'transaction_date' => now()->toDateString(),
+    ]);
+
+    // Ensure session is set to the main active branch
+    session(['current_branch_id' => $this->branch->id]);
+
+    // Visit dashboard and verify financial calculations only include the active branch's transactions
+    $response = $this->get(route('accounting.dashboard'));
+    $response->assertOk();
+
+    $summary = $response->viewData('summary');
+    expect((float) $summary['total_income'])->toBe(100.0); // 100 from active branch, NOT 600
+
+    // Visit transactions list and verify transactions from other branch are not shown
+    $response = $this->get(route('accounting.transactions'));
+    $response->assertOk();
+
+    $transactions = $response->viewData('transactions');
+    expect($transactions->count())->toBe(1)
+        ->and((float) $transactions->first()->amount)->toBe(100.0);
+});

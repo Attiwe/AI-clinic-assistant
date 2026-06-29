@@ -30,8 +30,10 @@ class ClinicSaleController extends Controller
         $search = $request->input('search', '');
 
         $doctorId = auth()->id();
+        $branchId = current_branch_id();
 
         $query = ClinicSale::where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->forPeriod($period)
             ->with(['patient', 'items.medicine'])
             ->orderByDesc('sold_at');
@@ -47,13 +49,15 @@ class ClinicSaleController extends Controller
 
         // Stats for the full period
         $statsQuery = ClinicSale::where('doctor_id', $doctorId)
+            ->where('branch_id', $branchId)
             ->forPeriod($period);
 
         $stats = [
             'total_invoices' => $statsQuery->count(),
             'total_revenue' => $statsQuery->sum(DB::raw('total_amount - discount')),
-            'total_items_sold' => ClinicSaleItem::whereHas('sale', function ($q) use ($period, $doctorId) {
+            'total_items_sold' => ClinicSaleItem::whereHas('sale', function ($q) use ($period, $doctorId, $branchId) {
                 $q->where('doctor_id', $doctorId)
+                    ->where('branch_id', $branchId)
                     ->forPeriod($period);
             })->sum('quantity'),
         ];

@@ -63,7 +63,6 @@ class SubscriptionController extends Controller
                 'price' => $key === 'trial' ? 'مجاناً' : number_format($plan['prices']['monthly']).' ج.م',
                 'period' => $key === 'trial' ? '14 يوم' : 'شهرياً',
                 'prices' => $plan['prices'],
-                'original_prices' => $plan['original_prices'] ?? null,
                 'features' => $featuresList,
                 'max_branches' => $plan['max_branches'],
                 'max_pharmacies' => $plan['max_pharmacies'],

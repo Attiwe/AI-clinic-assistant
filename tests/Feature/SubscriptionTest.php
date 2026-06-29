@@ -9,9 +9,18 @@ uses(RefreshDatabase::class);
 
 it('shows subscription page for authenticated user', function () {
     $doctor = Doctor::factory()->create();
-    $this->actingAs($doctor)
+    $response = $this->actingAs($doctor)
         ->get(route('subscription.index'))
         ->assertSuccessful();
+
+    // Verify updated quarterly pricing are displayed
+    $response->assertSee('2,997');
+    $response->assertSee('4,497');
+    $response->assertSee('7,497');
+
+    // Verify discount badge / save texts are not displayed
+    $response->assertDontSee('وفر');
+    $response->assertDontSee('عند الدفع ربع السنوي');
 });
 
 it('redirects to subscription when trial expired', function () {

@@ -5,6 +5,7 @@ use App\Models\Branch;
 use App\Models\Doctor;
 use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -283,4 +284,140 @@ it('shows multiple active branches and resolves active default branch when no br
             && $branches->pluck('id')->contains($this->branch->id)
             && $branches->pluck('id')->contains($anotherActiveBranch->id);
     });
+});
+
+it('protects check-active endpoint and masks patient names', function () {
+    $patient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01055667788',
+        'name' => 'أحمد محمد علي',
+    ]);
+
+    $tomorrow = now()->addDay()->toDateString();
+
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient->id,
+        'branch_id' => $this->branch->id,
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '09:00:00',
+        'status' => 'scheduled',
+    ]);
+
+    $response = $this->getJson(route('public.booking.check-active', [
+        'doctor_slug' => 'dr-test',
+        'phone' => '01055667788',
+        'appointment_date' => $tomorrow,
+    ]));
+
+    $response->assertStatus(200);
+    $response->assertJson([
+        'has_active' => true,
+    ]);
+
+    $this->assertEquals('أ**د م**د ع*ي', $response->json('appointment.patient_name_masked'));
+    $response->assertJsonMissing(['patient_name' => 'أحمد محمد علي']);
+});
+
+it('enforces idempotency key to prevent duplicate booking submissions', function () {
+    $tomorrow = now()->addDay()->toDateString();
+    $idempotencyKey = Str::uuid()->toString();
+
+    $payload = [
+        'phone' => '01011223344',
+        'name' => 'كامل ياسين',
+        'address' => 'القاهرة',
+        'gender' => 'male',
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '10:00:00',
+        'idempotency_key' => $idempotencyKey,
+    ];
+
+    // First request
+    $response1 = $this->post('/book/dr-test', $payload);
+    $appointment1 = Appointment::latest()->first();
+
+    $response1->assertRedirect(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment1->id,
+        'token' => $appointment1->share_token,
+    ]));
+
+    // Second request with same idempotency key
+    $response2 = $this->post('/book/dr-test', $payload);
+
+    $response2->assertRedirect(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $appointment1->id,
+        'token' => $appointment1->share_token,
+    ]));
+
+    // Verify only one appointment exists in the DB
+    $this->assertEquals(1, Appointment::where('doctor_id', $this->doctor->id)->count());
+});
+
+it('allows public cancellation with a valid share token', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $appointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient->id,
+        'branch_id' => $this->branch->id,
+        'status' => 'scheduled',
+    ]);
+
+    $response = $this->postJson(route('public.booking.cancel', [
+        'doctor_slug' => 'dr-test',
+        'appointment' => $appointment->id,
+        'token' => $appointment->share_token,
+    ]));
+
+    $response->assertStatus(200);
+    $response->assertJson([
+        'success' => true,
+    ]);
+
+    $this->assertEquals('cancelled', $appointment->fresh()->status);
+});
+
+it('allows public rescheduling of an active booking', function () {
+    $patient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01055667788',
+    ]);
+
+    $tomorrow = now()->addDay()->toDateString();
+    $dayAfter = now()->addDays(2)->toDateString();
+
+    $oldAppointment = Appointment::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient->id,
+        'branch_id' => $this->branch->id,
+        'appointment_date' => $tomorrow,
+        'appointment_time' => '09:00:00',
+        'status' => 'scheduled',
+    ]);
+
+    $response = $this->post('/book/dr-test', [
+        'phone' => '01055667788',
+        'appointment_date' => $dayAfter,
+        'appointment_time' => '10:00:00',
+        'reschedule_appointment_id' => $oldAppointment->id,
+        'reschedule_token' => $oldAppointment->share_token,
+    ]);
+
+    $newAppointment = Appointment::orderBy('id', 'desc')->first();
+    $response->assertRedirect(route('public.booking.confirm', [
+        'doctor_slug' => $this->doctor->booking_slug,
+        'appointment' => $newAppointment->id,
+        'token' => $newAppointment->share_token,
+    ]));
+
+    $this->assertEquals('rescheduled', $oldAppointment->fresh()->status);
+    $this->assertDatabaseHas('appointments', [
+        'id' => $newAppointment->id,
+        'appointment_date' => $dayAfter.' 00:00:00',
+        'appointment_time' => '10:00:00',
+        'rescheduled_from' => $oldAppointment->id,
+        'status' => 'scheduled',
+    ]);
 });

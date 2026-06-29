@@ -25,8 +25,9 @@ class ExpenseController extends Controller
 
         $period = $request->input('period', 'month');
         $category = $request->input('category');
+        $branchId = current_branch_id();
 
-        $query = Expense::orderByDesc('expense_date');
+        $query = Expense::where('branch_id', $branchId)->orderByDesc('expense_date');
 
         match ($period) {
             'today' => $query->whereDate('expense_date', today()),
@@ -43,7 +44,7 @@ class ExpenseController extends Controller
         $expenses = $query->paginate(15)->withQueryString();
 
         // Period stats
-        $statsQuery = Expense::query();
+        $statsQuery = Expense::where('branch_id', $branchId);
         match ($period) {
             'today' => $statsQuery->whereDate('expense_date', today()),
             'week' => $statsQuery->whereBetween('expense_date', [now()->startOfWeek(), now()->endOfWeek()]),
@@ -55,7 +56,7 @@ class ExpenseController extends Controller
         $stats = [
             'total' => (float) $statsQuery->sum('amount'),
             'count' => $statsQuery->count(),
-            'recurring_count' => Expense::where('recurring', true)->count(),
+            'recurring_count' => Expense::where('branch_id', $branchId)->where('recurring', true)->count(),
         ];
 
         return view('expenses.index', compact('expenses', 'stats', 'period', 'category'));

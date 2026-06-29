@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +9,17 @@
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
 
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         :root {
             --primary: #0d9488;
@@ -60,34 +68,41 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .doctor-header-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: 4px;
             background: var(--primary);
         }
 
         .clinic-logo {
-            width: 80px; height: 80px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             object-fit: cover;
             margin: 0 auto 12px;
             display: block;
             border: 2px solid var(--primary-light);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
+
         .clinic-logo-placeholder {
-            width: 80px; height: 80px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             background: var(--primary-light);
             color: var(--primary);
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             margin: 0 auto 12px;
             font-size: 32px;
             border: 2px solid var(--primary-light);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
 
         .header-doctor-name {
@@ -96,6 +111,7 @@
             color: var(--text);
             margin-bottom: 6px;
         }
+
         .header-specialty {
             display: inline-block;
             background: var(--primary-light);
@@ -127,6 +143,7 @@
             padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
         }
+
         .card-title svg {
             color: var(--primary);
             flex-shrink: 0;
@@ -145,37 +162,61 @@
             gap: 12px;
             padding: 10px 0;
         }
-        
+
         .info-item:not(:last-child) {
             border-bottom: 1px dashed var(--border);
         }
 
         .info-item-icon {
             color: var(--primary);
-            display: flex; 
-            align-items: center; 
+            display: flex;
+            align-items: center;
             justify-content: center;
             flex-shrink: 0;
             margin-top: 2px;
         }
-        .info-item-icon svg { width: 20px; height: 20px; }
-        
+
+        .info-item-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
         .info-item-content {
             display: flex;
             flex-direction: column;
             gap: 2px;
         }
-        
-        .info-item-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-        .info-item-value { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+
+        .info-item-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .info-item-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+        }
 
         .open-badge {
-            display: inline-flex; align-items: center;
-            padding: 2px 8px; border-radius: 6px;
-            font-size: 0.75rem; font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
-        .open-badge.open { background: #d1fae5; color: #065f46; }
-        .open-badge.closed { background: #fee2e2; color: #991b1b; }
+
+        .open-badge.open {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .open-badge.closed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
 
         /* ── SLOT PICKER ── */
         .days-tabs {
@@ -187,7 +228,10 @@
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
-        .days-tabs::-webkit-scrollbar { display: none; }
+
+        .days-tabs::-webkit-scrollbar {
+            display: none;
+        }
 
         .day-tab {
             flex-shrink: 0;
@@ -204,17 +248,28 @@
             align-items: center;
             gap: 2px;
         }
+
         .day-tab:hover {
             border-color: var(--primary);
             background: var(--primary-light);
         }
+
         .day-tab.active {
             border-color: var(--primary);
             background: var(--primary);
             color: #fff;
         }
-        .day-tab .day-name { font-size: 0.85rem; font-weight: 800; }
-        .day-tab .day-date { font-size: 0.75rem; opacity: 0.9; }
+
+        .day-tab .day-name {
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .day-tab .day-date {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
         .day-tab .day-slots-count {
             font-size: 0.7rem;
             background: var(--primary-light);
@@ -224,13 +279,19 @@
             margin-top: 4px;
             font-weight: 700;
         }
+
         .day-tab.active .day-slots-count {
-            background: rgba(255,255,255,0.25);
+            background: rgba(255, 255, 255, 0.25);
             color: #fff;
         }
 
-        .slots-panel { display: none; }
-        .slots-panel.active { display: block; }
+        .slots-panel {
+            display: none;
+        }
+
+        .slots-panel.active {
+            display: block;
+        }
 
         .slots-grid {
             display: grid;
@@ -251,11 +312,13 @@
             text-align: center;
             color: var(--text);
         }
+
         .slot-btn:hover {
             border-color: var(--primary);
             color: var(--primary);
             background: var(--primary-light);
         }
+
         .slot-btn.selected {
             border-color: var(--primary);
             background: var(--primary);
@@ -273,7 +336,10 @@
         }
 
         /* ── FORM ── */
-        .form-group { margin-bottom: 20px; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+
         label {
             display: block;
             font-size: 0.88rem;
@@ -281,8 +347,18 @@
             margin-bottom: 8px;
             color: var(--text);
         }
-        label .required { color: var(--danger); margin-right: 2px; }
-        label .optional { color: var(--text-muted); font-weight: 500; font-size: 0.8rem; margin-right: 4px; }
+
+        label .required {
+            color: var(--danger);
+            margin-right: 2px;
+        }
+
+        label .optional {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+            margin-right: 4px;
+        }
 
         .input-wrapper {
             position: relative;
@@ -291,7 +367,10 @@
             width: 100%;
         }
 
-        input[type=text], input[type=tel], select, textarea {
+        input[type=text],
+        input[type=tel],
+        select,
+        textarea {
             width: 100%;
             padding: 12px 16px;
             border: 1px solid var(--border);
@@ -302,11 +381,12 @@
             background: var(--surface);
             transition: var(--transition);
         }
-        
-        .input-wrapper input, .input-wrapper select {
+
+        .input-wrapper input,
+        .input-wrapper select {
             padding-right: 44px !important;
         }
-        
+
         .input-icon {
             position: absolute;
             right: 14px;
@@ -316,18 +396,25 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         .input-icon svg {
             width: 20px;
             height: 20px;
         }
 
-        input:focus, select:focus, textarea:focus {
+        input:focus,
+        select:focus,
+        textarea:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
         }
-        textarea { resize: vertical; min-height: 100px; padding-top: 12px; }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            padding-top: 12px;
+        }
 
         .error-msg {
             color: var(--danger);
@@ -340,7 +427,11 @@
         }
 
         /* ── VISIT TYPE ── */
-        .visit-type-group { display: flex; gap: 12px; }
+        .visit-type-group {
+            display: flex;
+            gap: 12px;
+        }
+
         .visit-type-btn {
             flex: 1;
             padding: 12px;
@@ -359,10 +450,12 @@
             justify-content: center;
             gap: 8px;
         }
+
         .visit-type-btn:hover {
             border-color: var(--primary);
             background: var(--primary-light);
         }
+
         .visit-type-btn.selected {
             border-color: var(--primary);
             background: var(--primary-light);
@@ -389,15 +482,23 @@
             gap: 8px;
             box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
         }
+
         .btn-submit:hover {
             background: var(--primary-dark);
             transform: translateY(-1px);
             box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
         }
+
         .btn-submit:active {
             transform: translateY(0);
         }
-        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
 
         /* ── SELECTED SLOT DISPLAY ── */
         .selected-slot-display {
@@ -411,12 +512,29 @@
             margin-bottom: 20px;
             animation: fadeIn 0.3s ease;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-5px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .selected-slot-display svg { color: var(--primary); flex-shrink: 0; }
-        .selected-slot-text { font-weight: 700; color: var(--primary-dark); font-size: 0.95rem; }
+
+        .selected-slot-display svg {
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .selected-slot-text {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+        }
 
         /* ── ALERT ── */
         .alert-error {
@@ -428,8 +546,17 @@
             font-size: 0.88rem;
             margin-bottom: 20px;
         }
-        .alert-error strong { font-weight: 800; display: block; margin-bottom: 4px; }
-        .alert-error ul { margin-right: 20px; margin-top: 4px; }
+
+        .alert-error strong {
+            font-weight: 800;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .alert-error ul {
+            margin-right: 20px;
+            margin-top: 4px;
+        }
 
         /* ── BRANCH SELECTION ── */
         .branches-selector-grid {
@@ -509,395 +636,680 @@
 
         /* ── FOOTER ── */
         .booking-footer {
-            text-align: center; padding: 40px 20px;
-            color: var(--text-muted); font-size: 0.8rem;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
             font-weight: 500;
         }
     </style>
 </head>
+
 <body>
 
-<div class="booking-body">
+    <div class="booking-body">
 
-    {{-- Doctor Header Card --}}
-    <div class="doctor-header-card">
-        @if($doctor->clinic_logo)
-            <img src="{{ asset('storage/'.$doctor->clinic_logo) }}" alt="{{ $doctor->clinic_name }}" class="clinic-logo">
-        @else
-            <div class="clinic-logo-placeholder">🏥</div>
+        {{-- Doctor Header Card --}}
+        <div class="doctor-header-card">
+            @if($doctor->clinic_logo)
+                <img src="{{ asset('storage/' . $doctor->clinic_logo) }}" alt="{{ $doctor->clinic_name }}"
+                    class="clinic-logo">
+            @else
+                <div class="clinic-logo-placeholder">🏥</div>
+            @endif
+            <h1 class="header-doctor-name">{{ $doctor->name }}</h1>
+            <p class="header-specialty">
+                {{ $doctor->specialty ?? ($branch->specialty?->label() ?? '') }}
+            </p>
+        </div>
+
+        {{-- BRANCH SELECTION CARD --}}
+        @if(isset($branches) && $branches->count() > 1)
+            <div class="card">
+                <h2 class="card-title">
+                    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    اختر الفرع المناسب لك
+                </h2>
+                <div class="branches-selector-grid">
+                    @foreach($branches as $b)
+                        <a href="{{ route('public.booking.show.branch', [$doctor->booking_slug, $b->id]) }}"
+                            class="branch-card {{ $b->id === $branch->id ? 'active' : '' }}">
+                            <div class="branch-card-header">
+                                <span class="branch-card-title">{{ $b->name }}</span>
+                                @if($b->id === $branch->id)
+                                    <span class="active-badge">
+                                        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        مختار
+                                    </span>
+                                @endif
+                            </div>
+                            @if($b->address)
+                                <div class="branch-card-detail">
+                                    📍 {{ $b->address }}
+                                </div>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </div>
         @endif
-        <h1 class="header-doctor-name">{{ $doctor->name }}</h1>
-        <p class="header-specialty">
-            {{ $doctor->specialty ?? ($branch->specialty?->label() ?? '') }}
-        </p>
-    </div>
 
-    {{-- BRANCH SELECTION CARD --}}
-    @if(isset($branches) && $branches->count() > 1)
+        {{-- ERROR MESSAGES --}}
+        @if ($errors->any())
+            <div class="alert-error">
+                <strong>يرجى مراجعة الأخطاء التالية:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        {{-- BRANCH INFO CARD --}}
         <div class="card">
             <h2 class="card-title">
                 <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                اختر الفرع المناسب لك
+                {{ $branch->name }}
             </h2>
-            <div class="branches-selector-grid">
-                @foreach($branches as $b)
-                    <a href="{{ route('public.booking.show.branch', [$doctor->booking_slug, $b->id]) }}" 
-                       class="branch-card {{ $b->id === $branch->id ? 'active' : '' }}">
-                        <div class="branch-card-header">
-                            <span class="branch-card-title">{{ $b->name }}</span>
-                            @if($b->id === $branch->id)
-                                <span class="active-badge">
-                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    مختار
-                                </span>
+
+            <div class="branch-info-list">
+                <div class="info-item">
+                    <div class="info-item-icon">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <div class="info-item-content">
+                        <div class="info-item-label">العنوان</div>
+                        <div class="info-item-value">{{ $branch->address ?? '—' }}</div>
+                    </div>
+                </div>
+
+                @if($branch->phone)
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">التليفون</div>
+                            <div class="info-item-value" dir="ltr">{{ $branch->phone }}</div>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="info-item">
+                    <div class="info-item-icon">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="info-item-content">
+                        <div class="info-item-label">حالة العيادة الآن</div>
+                        <div style="margin-top:4px;">
+                            @if($branch->isOpenNow())
+                                <span class="open-badge open">مفتوحة الآن</span>
+                            @else
+                                <span class="open-badge closed">مغلقة الآن</span>
                             @endif
                         </div>
-                        @if($b->address)
-                            <div class="branch-card-detail">
-                                📍 {{ $b->address }}
+                    </div>
+                </div>
+
+                @php
+                    $todayHours = $branch->getTodayHours() ?? $doctor->getTodayHours();
+                @endphp
+                @if($todayHours && ($todayHours['is_open'] ?? false))
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">مواعيد اليوم</div>
+                            <div class="info-item-value">
+                                {{ \Carbon\Carbon::parse($todayHours['open'])->format('h:i A') }}
+                                —
+                                {{ \Carbon\Carbon::parse($todayHours['close'])->format('h:i A') }}
                             </div>
-                        @endif
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
-    {{-- ERROR MESSAGES --}}
-    @if ($errors->any())
-        <div class="alert-error">
-            <strong>يرجى مراجعة الأخطاء التالية:</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- BRANCH INFO CARD --}}
-    <div class="card">
-        <h2 class="card-title">
-            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            {{ $branch->name }}
-        </h2>
-
-        <div class="branch-info-list">
-            <div class="info-item">
-                <div class="info-item-icon">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                </div>
-                <div class="info-item-content">
-                    <div class="info-item-label">العنوان</div>
-                    <div class="info-item-value">{{ $branch->address ?? '—' }}</div>
-                </div>
-            </div>
-
-            @if($branch->phone)
-            <div class="info-item">
-                <div class="info-item-icon">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                </div>
-                <div class="info-item-content">
-                    <div class="info-item-label">التليفون</div>
-                    <div class="info-item-value" dir="ltr">{{ $branch->phone }}</div>
-                </div>
-            </div>
-            @endif
-
-            <div class="info-item">
-                <div class="info-item-icon">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div class="info-item-content">
-                    <div class="info-item-label">حالة العيادة الآن</div>
-                    <div style="margin-top:4px;">
-                        @if($branch->isOpenNow())
-                            <span class="open-badge open">مفتوحة الآن</span>
-                        @else
-                            <span class="open-badge closed">مغلقة الآن</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            @php
-                $todayHours = $branch->getTodayHours() ?? $doctor->getTodayHours();
-            @endphp
-            @if($todayHours && ($todayHours['is_open'] ?? false))
-            <div class="info-item">
-                <div class="info-item-icon">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                </div>
-                <div class="info-item-content">
-                    <div class="info-item-label">مواعيد اليوم</div>
-                    <div class="info-item-value">
-                        {{ \Carbon\Carbon::parse($todayHours['open'])->format('h:i A') }}
-                        —
-                        {{ \Carbon\Carbon::parse($todayHours['close'])->format('h:i A') }}
-                    </div>
-                </div>
-            </div>
-            @endif
-        </div>
-    </div>
-
-    {{-- SLOT PICKER --}}
-    <form id="booking-form"
-          method="POST"
-          action="{{ isset($branch) ? route('public.booking.store.branch', [$doctor->booking_slug, $branch->id]) : route('public.booking.store', $doctor->booking_slug) }}">
-        @csrf
-
-        <div class="card">
-            <h2 class="card-title">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                اختر موعدك
-            </h2>
-
-            @if(empty($slots))
-                <div class="no-slots-msg">
-                    <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="margin:0 auto 12px;display:block;color:#94a3b8"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    لا توجد مواعيد متاحة خلال الأيام القادمة. يرجى التواصل مع العيادة مباشرةً.
-                </div>
-            @else
-                {{-- Day Tabs --}}
-                <div class="days-tabs" id="days-tabs">
-                    @foreach($slots as $date => $times)
-                        @php
-                            $dateObj = \Carbon\Carbon::parse($date)->locale('ar');
-                            $isFirst = $loop->first;
-                        @endphp
-                        <button type="button"
-                                class="day-tab {{ $isFirst ? 'active' : '' }}"
-                                data-date="{{ $date }}"
-                                onclick="switchDay('{{ $date }}')">
-                            <div class="day-name">{{ $dateObj->isoFormat('ddd') }}</div>
-                            <div class="day-date">{{ $dateObj->isoFormat('D MMM') }}</div>
-                            <span class="day-slots-count">{{ count($times) }}</span>
-                        </button>
-                    @endforeach
-                </div>
-
-                {{-- Slot Panels --}}
-                @foreach($slots as $date => $times)
-                    <div class="slots-panel {{ $loop->first ? 'active' : '' }}" id="panel-{{ $date }}">
-                        <div class="slots-grid">
-                            @foreach($times as $time)
-                                <button type="button"
-                                        class="slot-btn {{ old('appointment_time') === $time && old('appointment_date') === $date ? 'selected' : '' }}"
-                                        data-time="{{ $time }}"
-                                        data-date="{{ $date }}"
-                                        onclick="selectSlot(this, '{{ $date }}', '{{ $time }}')">
-                                    {{ \Carbon\Carbon::parse($time)->format('h:i A') }}
-                                </button>
-                            @endforeach
                         </div>
                     </div>
-                @endforeach
+                @endif
+            </div>
+        </div>
 
-                {{-- Hidden inputs for selected slot --}}
-                <input type="hidden" name="appointment_date" id="selected_date" value="{{ old('appointment_date') }}">
-                <input type="hidden" name="appointment_time" id="selected_time" value="{{ old('appointment_time') }}">
+        {{-- SLOT PICKER --}}
+        <form id="booking-form" method="POST"
+            action="{{ isset($branch) ? route('public.booking.store.branch', [$doctor->booking_slug, $branch->id]) : route('public.booking.store', $doctor->booking_slug) }}">
+            @csrf
 
-                {{-- Selected slot display --}}
-                <div class="selected-slot-display" id="slot-display" style="{{ old('appointment_date') ? '' : 'display:none;' }}">
-                    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span class="selected-slot-text" id="slot-display-text">
-                        @if(old('appointment_date') && old('appointment_time'))
-                            {{ \Carbon\Carbon::parse(old('appointment_date'))->locale('ar')->isoFormat('dddd D MMMM') }}
-                            —
-                            {{ \Carbon\Carbon::parse(old('appointment_time'))->format('h:i A') }}
-                        @endif
-                    </span>
+            @if ($errors->any())
+                <div class="alert-danger"
+                    style="background: #fecaca; border: 1px solid #ef4444; color: #b91c1c; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; font-size: 0.9rem;">
+                    <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            style="flex-shrink: 0;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span>برجاء استكمال الحقول التالية لإتمام الحجز:</span>
+                    </div>
+                    <ul style="margin-right: 24px; list-style-type: disc; margin-top: 5px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-
-                @error('appointment_time')
-                    <p class="error-msg">{{ $message }}</p>
-                @enderror
-                @error('appointment_date')
-                    <p class="error-msg">{{ $message }}</p>
-                @enderror
             @endif
-        </div>
 
-        {{-- PATIENT FORM --}}
-        <div class="card">
-            <h2 class="card-title">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                بياناتك
-            </h2>
+            <div class="card">
+                <h2 class="card-title">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    اختر موعدك
+                </h2>
 
-            {{-- Phone --}}
-            <div class="form-group">
-                <label for="phone">رقم الهاتف <span class="required">*</span></label>
-                <div class="input-wrapper">
-                    <input type="tel" id="phone" name="phone"
-                           value="{{ old('phone') }}"
-                           placeholder="01xxxxxxxxx"
-                           dir="ltr"
-                           required
-                           oninput="onPhoneInput(this.value)">
-                    <span class="input-icon">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    </span>
-                </div>
-                @error('phone') <p class="error-msg">{{ $message }}</p> @enderror
+                @if(empty($slots))
+                    <div class="no-slots-msg">
+                        <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            style="margin:0 auto 12px;display:block;color:#94a3b8">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        لا توجد مواعيد متاحة خلال الأيام القادمة. يرجى التواصل مع العيادة مباشرةً.
+                    </div>
+                @else
+                    {{-- Day Tabs --}}
+                    <div class="days-tabs" id="days-tabs">
+                        @foreach($slots as $date => $times)
+                            @php
+                                $dateObj = \Carbon\Carbon::parse($date)->locale('ar');
+                                $isFirst = $loop->first;
+                            @endphp
+                            <button type="button" class="day-tab {{ $isFirst ? 'active' : '' }}" data-date="{{ $date }}"
+                                onclick="switchDay('{{ $date }}')">
+                                <div class="day-name">{{ $dateObj->isoFormat('ddd') }}</div>
+                                <div class="day-date">{{ $dateObj->isoFormat('D MMM') }}</div>
+                                <span class="day-slots-count">{{ count($times) }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    {{-- Slot Panels --}}
+                    @foreach($slots as $date => $times)
+                        <div class="slots-panel {{ $loop->first ? 'active' : '' }}" id="panel-{{ $date }}">
+                            <div class="slots-grid">
+                                @foreach($times as $time)
+                                    <button type="button"
+                                        class="slot-btn {{ old('appointment_time') === $time && old('appointment_date') === $date ? 'selected' : '' }}"
+                                        data-time="{{ $time }}" data-date="{{ $date }}"
+                                        onclick="selectSlot(this, '{{ $date }}', '{{ $time }}')">
+                                        {{ \Carbon\Carbon::parse($time)->format('h:i A') }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
+                    {{-- Hidden inputs for selected slot --}}
+                    <input type="hidden" name="appointment_date" id="selected_date" value="{{ old('appointment_date') }}">
+                    <input type="hidden" name="appointment_time" id="selected_time" value="{{ old('appointment_time') }}">
+                    <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                    <input type="hidden" name="reschedule_appointment_id" id="reschedule_appointment_id" value="">
+                    <input type="hidden" name="reschedule_token" id="reschedule_token" value="">
+
+                    {{-- Selected slot display --}}
+                    <div class="selected-slot-display" id="slot-display"
+                        style="{{ old('appointment_date') ? '' : 'display:none;' }}">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="selected-slot-text" id="slot-display-text">
+                            @if(old('appointment_date') && old('appointment_time'))
+                                {{ \Carbon\Carbon::parse(old('appointment_date'))->locale('ar')->isoFormat('dddd D MMMM') }}
+                                —
+                                {{ \Carbon\Carbon::parse(old('appointment_time'))->format('h:i A') }}
+                            @endif
+                        </span>
+                    </div>
+
+                    @error('appointment_time')
+                        <p class="error-msg">{{ $message }}</p>
+                    @enderror
+                    @error('appointment_date')
+                        <p class="error-msg">{{ $message }}</p>
+                    @enderror
+                @endif
             </div>
 
-            {{-- Name (conditionally shown) --}}
-            <div class="form-group" id="name-field">
-                <label for="name">
-                    الاسم الكامل
-                    <span class="required" id="name-required">*</span>
-                    <span class="optional" id="name-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
-                </label>
-                <div class="input-wrapper">
-                    <input type="text" id="name" name="name"
-                           value="{{ old('name') }}"
-                           placeholder="مثال: أحمد محمد">
-                    <span class="input-icon">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    </span>
-                </div>
-                @error('name') <p class="error-msg">{{ $message }}</p> @enderror
-            </div>
+            {{-- PATIENT FORM --}}
+            <div class="card">
+                <h2 class="card-title">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    بياناتك
+                </h2>
 
-            {{-- Address (conditionally shown) --}}
-            <div class="form-group" id="address-field">
-                <label for="address">
-                    العنوان
-                    <span class="required" id="address-required">*</span>
-                    <span class="optional" id="address-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
-                </label>
-                <div class="input-wrapper">
-                    <input type="text" id="address" name="address"
-                           value="{{ old('address') }}"
-                           placeholder="مثال: القاهرة، مدينة نصر">
-                    <span class="input-icon">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    </span>
+                {{-- Phone --}}
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="01xxxxxxxxx"
+                            dir="ltr" required oninput="onPhoneInput(this.value)">
+                        <span class="input-icon">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                        </span>
+                    </div>
+                    @error('phone') <p class="error-msg">{{ $message }}</p> @enderror
                 </div>
-                @error('address') <p class="error-msg">{{ $message }}</p> @enderror
-            </div>
 
-            {{-- Gender (النوع) --}}
-            <div class="form-group" id="gender-field">
-                <label for="gender">
-                    النوع (الجنس)
-                    <span class="required" id="gender-required">*</span>
-                    <span class="optional" id="gender-optional" style="display:none">— سيتم ملء بياناتك تلقائياً</span>
-                </label>
-                <div class="input-wrapper">
-                    <select id="gender" name="gender">
-                        <option value="" disabled {{ !old('gender') ? 'selected' : '' }}>اختر النوع...</option>
-                        <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>ذكر</option>
-                        <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>أنثى</option>
-                    </select>
-                    <span class="input-icon">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    </span>
+                {{-- Name (conditionally shown) --}}
+                <div class="form-group" id="name-field">
+                    <label for="name">
+                        الاسم الكامل
+                        <span class="required" id="name-required">*</span>
+                        <span class="optional" id="name-optional" style="display:none">— سيتم ملء بياناتك
+                            تلقائياً</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" id="name" name="name" value="{{ old('name') }}"
+                            placeholder="مثال: أحمد محمد">
+                        <span class="input-icon">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </span>
+                    </div>
+                    @error('name') <p class="error-msg">{{ $message }}</p> @enderror
                 </div>
-                @error('gender') <p class="error-msg">{{ $message }}</p> @enderror
-            </div>
 
-            {{-- Visit Type --}}
-            <div class="form-group">
-                <label>نوع الزيارة <span class="optional">(اختياري)</span></label>
-                <div class="visit-type-group">
-                    <button type="button" class="visit-type-btn {{ old('type', 'first_visit') === 'first_visit' ? 'selected' : '' }}"
+                {{-- Address (conditionally shown) --}}
+                <div class="form-group" id="address-field">
+                    <label for="address">
+                        العنوان
+                        <span class="required" id="address-required">*</span>
+                        <span class="optional" id="address-optional" style="display:none">— سيتم ملء بياناتك
+                            تلقائياً</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" id="address" name="address" value="{{ old('address') }}"
+                            placeholder="مثال: القاهرة، مدينة نصر">
+                        <span class="input-icon">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    @error('address') <p class="error-msg">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- Gender (النوع) --}}
+                <div class="form-group" id="gender-field">
+                    <label for="gender">
+                        النوع (الجنس)
+                        <span class="required" id="gender-required">*</span>
+                        <span class="optional" id="gender-optional" style="display:none">— سيتم ملء بياناتك
+                            تلقائياً</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <select id="gender" name="gender">
+                            <option value="" disabled {{ !old('gender') ? 'selected' : '' }}>اختر النوع...</option>
+                            <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>ذكر</option>
+                            <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>أنثى</option>
+                        </select>
+                        <span class="input-icon">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </span>
+                    </div>
+                    @error('gender') <p class="error-msg">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- Visit Type --}}
+                <div class="form-group">
+                    <label>نوع الزيارة <span class="optional">(اختياري)</span></label>
+                    <div class="visit-type-group">
+                        <button type="button"
+                            class="visit-type-btn {{ old('type', 'first_visit') === 'first_visit' ? 'selected' : '' }}"
                             onclick="selectVisitType('first_visit', this)">
-                        🩺 أول زيارة
-                    </button>
-                    <button type="button" class="visit-type-btn {{ old('type') === 'follow_up' ? 'selected' : '' }}"
+                            🩺 أول زيارة
+                        </button>
+                        <button type="button" class="visit-type-btn {{ old('type') === 'follow_up' ? 'selected' : '' }}"
                             onclick="selectVisitType('follow_up', this)">
-                        🔄 متابعة
+                            🔄 متابعة
+                        </button>
+                    </div>
+                    <input type="hidden" name="type" id="visit_type" value="{{ old('type', 'first_visit') }}">
+                </div>
+
+                {{-- Notes --}}
+                <div class="form-group">
+                    <label for="notes">ملاحظة للطبيب <span class="optional">(اختياري)</span></label>
+                    <textarea id="notes" name="notes"
+                        placeholder="يمكنك ذكر الشكوى الرئيسية أو أي ملاحظة تريد إيصالها للطبيب...">{{ old('notes') }}</textarea>
+                    @error('notes') <p class="error-msg">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Active Booking Card -->
+                <div id="active-booking-card" class="card"
+                    style="display: none; border-color: var(--primary); background: var(--primary-light); padding: 18px; margin-bottom: 20px;">
+                    <h3 class="card-title"
+                        style="color: var(--primary-dark); font-size: 1rem; border-bottom: 1px solid rgba(13, 148, 136, 0.15); margin-bottom: 12px; padding-bottom: 8px;">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        لديك حجز بالفعل مع هذا الطبيب في هذا اليوم.
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; font-weight: 500;">
+                        يمكنك تعديل موعدك الحالي أو إلغاؤه قبل إنشاء حجز جديد.
+                    </p>
+                    <div
+                        style="background: var(--surface); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 15px; font-size: 0.9rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                            <span style="font-weight: 600; color: var(--text-muted);">التاريخ:</span>
+                            <span id="active-booking-date" style="font-weight: 700; color: var(--text);">—</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                            <span style="font-weight: 600; color: var(--text-muted);">الوقت:</span>
+                            <span id="active-booking-time" style="font-weight: 700; color: var(--text);">—</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: var(--text-muted);">حالة الحجز:</span>
+                            <span id="active-booking-status" class="open-badge open"
+                                style="padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">—</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a id="btn-active-view" href="#" target="_blank" class="visit-type-btn"
+                            style="text-decoration: none; font-size: 0.8rem; padding: 10px; background: var(--surface);">
+                            👁️ عرض
+                        </a>
+                        <button type="button" id="btn-active-reschedule" class="visit-type-btn"
+                            style="font-size: 0.8rem; padding: 10px; color: var(--primary-dark); background: var(--surface);">
+                            📅 تعديل
+                        </button>
+                        <button type="button" id="btn-active-cancel" class="visit-type-btn"
+                            style="font-size: 0.8rem; padding: 10px; color: var(--danger); background: var(--surface);">
+                            ❌ إلغاء
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rescheduling Banner -->
+                <div id="reschedule-banner" class="selected-slot-display"
+                    style="display: none; background: #fffbeb; border: 1px solid #f59e0b; justify-content: space-between; align-items: center; padding: 12px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#d97706"
+                            style="flex-shrink: 0;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span style="color: #b45309; font-weight: 700; font-size: 0.85rem;">
+                            أنت تقوم الآن بتعديل موعدك الحالي. يرجى اختيار موعد جديد وتأكيد الحجز.
+                        </span>
+                    </div>
+                    <button type="button" id="btn-cancel-reschedule" class="visit-type-btn"
+                        style="background: var(--surface); padding: 4px 10px; font-size: 0.75rem; min-width: auto; border-color: #d97706; color: #b45309; font-weight: 700; flex-shrink: 0;">
+                        إلغاء التعديل
                     </button>
                 </div>
-                <input type="hidden" name="type" id="visit_type" value="{{ old('type', 'first_visit') }}">
+
+                <button type="submit" class="btn-submit" id="submit-btn">
+                    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    تأكيد الحجز
+                </button>
             </div>
 
-            {{-- Notes --}}
-            <div class="form-group">
-                <label for="notes">ملاحظة للطبيب <span class="optional">(اختياري)</span></label>
-                <textarea id="notes" name="notes" placeholder="يمكنك ذكر الشكوى الرئيسية أو أي ملاحظة تريد إيصالها للطبيب...">{{ old('notes') }}</textarea>
-                @error('notes') <p class="error-msg">{{ $message }}</p> @enderror
-            </div>
+        </form>
 
-            <button type="submit" class="btn-submit" id="submit-btn">
-                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                تأكيد الحجز
-            </button>
-        </div>
+    </div>
 
-    </form>
+    <div class="booking-footer">
+        مدعوم بواسطة نظام AI Clinic Assistant 🏥
+    </div>
 
-</div>
-
-<div class="booking-footer">
-    مدعوم بواسطة نظام AI Clinic Assistant 🏥
-</div>
-
-<script>
-    // ── Day tab switching ──
-    function switchDay(date) {
-        document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.slots-panel').forEach(p => p.classList.remove('active'));
-        document.querySelector(`[data-date="${date}"].day-tab`)?.classList.add('active');
-        document.getElementById(`panel-${date}`)?.classList.add('active');
-    }
-
-    // ── Slot selection ──
-    function selectSlot(btn, date, time) {
-        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        document.getElementById('selected_date').value = date;
-        document.getElementById('selected_time').value = time;
-
-        // Format display
-        const dateStr = new Date(date).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
-        const timeObj = new Date('1970-01-01T' + time);
-        const timeStr = timeObj.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
-        document.getElementById('slot-display-text').textContent = dateStr + ' — ' + timeStr;
-        document.getElementById('slot-display').style.display = 'flex';
-    }
-
-    // ── Visit type selection ──
-    function selectVisitType(value, btn) {
-        document.querySelectorAll('.visit-type-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        document.getElementById('visit_type').value = value;
-    }
-
-    // ── Phone input: when user types, show/hide name field guidance ──
-    // (server-side decides if patient exists; client-side just UX)
-    function onPhoneInput(val) {
-        // No AJAX lookup for simplicity — server handles it
-    }
-
-    // ── Form submit validation ──
-    document.getElementById('booking-form')?.addEventListener('submit', function(e) {
-        const date = document.getElementById('selected_date')?.value;
-        const time = document.getElementById('selected_time')?.value;
-        const phone = document.getElementById('phone')?.value;
-        if (!date || !time) {
-            e.preventDefault();
-            alert('يرجى اختيار موعد أولاً.');
-            return;
+    <script>
+        // ── Day tab switching ──
+        function switchDay(date) {
+            document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.slots-panel').forEach(p => p.classList.remove('active'));
+            document.querySelector(`[data-date="${date}"].day-tab`)?.classList.add('active');
+            document.getElementById(`panel-${date}`)?.classList.add('active');
         }
-        if (!phone) {
-            e.preventDefault();
-            alert('يرجى إدخال رقم الهاتف.');
-            return;
+
+        // ── Slot selection ──
+        function selectSlot(btn, date, time) {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('selected_date').value = date;
+            document.getElementById('selected_time').value = time;
+
+            // Format display
+            const dateStr = new Date(date).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+            const timeObj = new Date('1970-01-01T' + time);
+            const timeStr = timeObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('slot-display-text').textContent = dateStr + ' — ' + timeStr;
+            document.getElementById('slot-display').style.display = 'flex';
+
+            // Check active booking
+            checkActiveBooking();
         }
-        document.getElementById('submit-btn').disabled = true;
-        document.getElementById('submit-btn').textContent = 'جارٍ الحجز...';
-    });
-</script>
+
+        // ── Visit type selection ──
+        function selectVisitType(value, btn) {
+            document.querySelectorAll('.visit-type-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('visit_type').value = value;
+        }
+
+        // ── Phone input: when user types, show/hide name field guidance ──
+        // (server-side decides if patient exists; client-side just UX)
+        function onPhoneInput(val) {
+            // No AJAX lookup for simplicity — server handles it
+        }
+
+        // ── Form submit validation ──
+        document.getElementById('booking-form')?.addEventListener('submit', function (e) {
+            const date = document.getElementById('selected_date')?.value;
+            const time = document.getElementById('selected_time')?.value;
+            const phone = document.getElementById('phone')?.value;
+            if (!date || !time) {
+                e.preventDefault();
+                alert('يرجى اختيار موعد أولاً.');
+                return;
+            }
+            if (!phone) {
+                e.preventDefault();
+                alert('يرجى إدخال رقم الهاتف.');
+                return;
+            }
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').textContent = 'جارٍ الحجز...';
+        });
+
+        // ── Check active booking via AJAX ──
+        let activeBookingCheckTimeout = null;
+
+        function checkActiveBooking() {
+            const phone = document.getElementById('phone')?.value;
+            const date = document.getElementById('selected_date')?.value;
+            const doctorSlug = "{{ $doctor->booking_slug }}";
+
+            if (!phone || !date) {
+                hideActiveBookingCard();
+                return;
+            }
+
+            clearTimeout(activeBookingCheckTimeout);
+            activeBookingCheckTimeout = setTimeout(() => {
+                const url = `/book/${doctorSlug}/check-active?phone=${encodeURIComponent(phone)}&appointment_date=${encodeURIComponent(date)}`;
+
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.has_active) {
+                            showActiveBookingCard(data.appointment, data.urls);
+                        } else {
+                            if (!document.getElementById('reschedule_appointment_id').value) {
+                                hideActiveBookingCard();
+                            }
+                        }
+                    })
+                    .catch(err => console.error('Error checking active booking:', err));
+            }, 300);
+        }
+
+        function showActiveBookingCard(appointment, urls) {
+            document.getElementById('active-booking-date').textContent = appointment.date_formatted;
+            document.getElementById('active-booking-time').textContent = appointment.time_formatted;
+            document.getElementById('active-booking-status').textContent = appointment.status_label;
+
+            // Show status badge color correctly
+            const statusBadge = document.getElementById('active-booking-status');
+            if (appointment.status === 'confirmed') {
+                statusBadge.style.background = '#d1fae5';
+                statusBadge.style.color = '#065f46';
+            } else {
+                statusBadge.style.background = '#fef3c7';
+                statusBadge.style.color = '#d97706';
+            }
+
+            document.getElementById('btn-active-view').setAttribute('href', urls.view);
+            document.getElementById('btn-active-cancel').setAttribute('data-url', urls.cancel);
+
+            const rescheduleBtn = document.getElementById('btn-active-reschedule');
+            rescheduleBtn.setAttribute('data-id', appointment.id);
+            rescheduleBtn.setAttribute('data-token', appointment.share_token);
+
+            document.getElementById('active-booking-card').style.display = 'block';
+            document.getElementById('submit-btn').style.display = 'none';
+
+            // Hide selected slot message while displaying active booking card
+            document.getElementById('slot-display').style.display = 'none';
+        }
+
+        function hideActiveBookingCard() {
+            document.getElementById('active-booking-card').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'flex';
+
+            if (document.getElementById('selected_date').value) {
+                document.getElementById('slot-display').style.display = 'flex';
+            }
+        }
+
+        // Attach listeners
+        document.getElementById('phone')?.addEventListener('input', checkActiveBooking);
+
+        // Reschedule action
+        document.getElementById('btn-active-reschedule')?.addEventListener('click', function () {
+            const id = this.getAttribute('data-id');
+            const token = this.getAttribute('data-token');
+
+            document.getElementById('reschedule_appointment_id').value = id;
+            document.getElementById('reschedule_token').value = token;
+
+            document.getElementById('reschedule-banner').style.display = 'flex';
+            document.getElementById('active-booking-card').style.display = 'none';
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.style.display = 'flex';
+            submitBtn.innerHTML = `
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 6H16"/></svg>
+            تأكيد تعديل الموعد
+        `;
+        });
+
+        // Cancel reschedule
+        document.getElementById('btn-cancel-reschedule')?.addEventListener('click', function () {
+            document.getElementById('reschedule_appointment_id').value = '';
+            document.getElementById('reschedule_token').value = '';
+
+            document.getElementById('reschedule-banner').style.display = 'none';
+            document.getElementById('active-booking-card').style.display = 'block';
+            document.getElementById('submit-btn').style.display = 'none';
+        });
+
+        // Cancel Booking AJAX action
+        document.getElementById('btn-active-cancel')?.addEventListener('click', function () {
+            if (!confirm('هل أنت متأكد من رغبتك في إلغاء هذا الموعد؟')) {
+                return;
+            }
+
+            const cancelUrl = this.getAttribute('data-url');
+            this.disabled = true;
+            const oldText = this.textContent;
+            this.textContent = 'جاري الإلغاء...';
+
+            fetch(cancelUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        window.location.reload();
+                    } else {
+                        alert(data.error || 'حدث خطأ أثناء إلغاء الموعد.');
+                        this.disabled = false;
+                        this.textContent = oldText;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error cancelling booking:', err);
+                    alert('حدث خطأ أثناء الاتصال بالخادم.');
+                    this.disabled = false;
+                    this.textContent = oldText;
+                });
+        });
+    </script>
 
 </body>
+
 </html>

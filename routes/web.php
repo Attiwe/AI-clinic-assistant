@@ -103,6 +103,12 @@ Route::middleware(['throttle:30,1'])->group(function () {
     Route::get('/book/{doctor_slug}', [BookingController::class, 'show'])
         ->name('public.booking.show');
 
+    Route::get('/book/{doctor_slug}/check-active', [BookingController::class, 'checkActive'])
+        ->name('public.booking.check-active');
+
+    Route::post('/book/{doctor_slug}/cancel/{appointment}/{token}', [BookingController::class, 'cancel'])
+        ->name('public.booking.cancel');
+
     Route::get('/book/{doctor_slug}/{branch_id}', [BookingController::class, 'show'])
         ->name('public.booking.show.branch');
 
