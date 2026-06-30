@@ -30,6 +30,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Guard: skip patient/appointment seeding if this doctor already has patients.
+        // This makes the seeder safe to run on production without causing duplicates.
+        if ($doctor->patients()->exists()) {
+            return;
+        }
+
         $patients = Patient::factory()->count(10)->create([
             'doctor_id' => $doctor->id,
             'phone' => '01150629726',
@@ -56,6 +62,9 @@ class DatabaseSeeder extends Seeder
             'تحسنت بنسبة كبيرة شكراً',
             'لسه محتاج متابعة، النبض عالي',
         ];
+
+        // Unique time slots pool to avoid duplicate slot violations on the same day.
+        $timeSlotsPool = ['09:00:00', '09:30:00', '10:00:00', '10:30:00', '11:00:00', '11:30:00', '12:00:00', '14:00:00', '14:30:00', '15:00:00'];
 
         foreach ($patients as $i => $patient) {
             $completedApt = Appointment::create([
@@ -101,16 +110,21 @@ class DatabaseSeeder extends Seeder
                     'doctor_id' => $doctor->id,
                     'scheduled_at' => now()->addDays(rand(1, 5)),
                     'status' => 'pending',
-                 'risk_level' => 'normal',
-                  ]);
+                    'risk_level' => 'normal',
+                ]);
             }
 
             if (fake()->boolean(50)) {
+                // Use a unique date per patient (offset by patient index) to avoid
+                // duplicate slot constraint (uq_active_doctor_slot) violations.
+                $futureDate = now()->addDays(1 + $i);
+                $timeSlot = $timeSlotsPool[$i % count($timeSlotsPool)];
+
                 Appointment::create([
                     'doctor_id' => $doctor->id,
                     'patient_id' => $patient->id,
-                    'appointment_date' => now()->addDays(rand(1, 7)),
-                    'appointment_time' => fake()->randomElement(['11:00:00', '13:30:00', '16:00:00', '19:00:00']),
+                    'appointment_date' => $futureDate,
+                    'appointment_time' => $timeSlot,
                     'status' => 'scheduled',
                     'type' => 'follow_up',
                 ]);
