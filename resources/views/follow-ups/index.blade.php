@@ -29,12 +29,12 @@
             <div class="p-6 bg-gradient-to-r from-rose-500/10 to-orange-500/5 border-b border-rose-100 flex items-center justify-between">
                 <h3 class="font-extrabold text-rose-950 flex items-center gap-3">
                     <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-rose-500 text-white text-base shadow-md">🔔</span>
-                    <span id="needsReviewTitle">ردود عاجلة تحتاج مراجعتك ({{ $needsReview->total() }})</span>
+                    <span id="needsReviewTitle">ردود عاجلة تحتاج مراجعتك ({{ $unreadCount }})</span>
                 </h3>
             </div>
             <div id="needsReviewBody" class="divide-y divide-rose-50/60">
                 @forelse($needsReview as $followup)
-                    <div class="p-6 hover:bg-rose-50/10 transition-colors duration-200 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="p-6 transition-colors duration-200 flex flex-col md:flex-row md:items-center justify-between gap-6 {{ $followup->doctor_reviewed_at ? 'bg-slate-50/50 opacity-75 hover:bg-slate-50' : 'hover:bg-rose-50/10' }}">
                         <div class="space-y-3 flex-1">
                             <div class="flex items-center gap-3 flex-wrap">
                                 <a href="{{ route('patients.show', $followup->patient) }}" class="font-extrabold text-gray-900 hover:text-blue-600 transition-colors text-sm">
@@ -55,12 +55,18 @@
                             <a href="{{ route('follow-ups.show', $followup) }}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer">
                                 مراجعة والرد 💬
                             </a>
-                            <form action="{{ route('follow-ups.review', $followup) }}" method="POST" class="inline">
-                                @csrf
-                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-150 text-gray-700 border border-gray-200/85 font-extrabold text-xs shadow-sm hover:shadow transition-all duration-200 cursor-pointer">
-                                    تعليم كمقروء
-                                </button>
-                            </form>
+                            @if(!$followup->doctor_reviewed_at)
+                                <form action="{{ route('follow-ups.review', $followup) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-150 text-gray-700 border border-gray-200/85 font-extrabold text-xs shadow-sm hover:shadow transition-all duration-200 cursor-pointer">
+                                        تعليم كمقروء
+                                    </button>
+                                </form>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-3xs">
+                                    ✅ تمت المراجعة
+                                </span>
+                            @endif
                         </div>
                     </div>
                 @empty
@@ -273,6 +279,90 @@
         </div>
         @endif
 
+        <!-- Replied Follow-ups / Chat History -->
+        <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+            <div class="p-6 border-b border-gray-100/60 bg-gray-50/30 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500 text-white text-base shadow-md">💬</span>
+                    <h3 class="font-extrabold text-gray-900 text-sm">سجل الردود والمحادثات المستلمة</h3>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50/50 border-b border-gray-100 text-gray-500 text-xs font-bold uppercase tracking-wider">
+                            <th class="px-6 py-4">المريض</th>
+                            <th class="px-6 py-4">آخر رد من المريض</th>
+                            <th class="px-6 py-4">تاريخ استلام الرد</th>
+                            <th class="px-6 py-4">حالة المراجعة</th>
+                            <th class="px-6 py-4 text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @forelse($replied as $followup)
+                            <tr class="hover:bg-blue-50/5 transition-colors duration-155">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex flex-col">
+                                        <a href="{{ route('patients.show', $followup->patient) }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors text-sm">
+                                            {{ $followup->patient->name }}
+                                        </a>
+                                        <span class="text-xs text-gray-400 mt-0.5" dir="ltr">{{ $followup->patient->phone }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-xs text-gray-700 font-medium truncate max-w-xs">"{{ $followup->patient_reply }}"</p>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-750 font-medium">
+                                    {{ $followup->reply_received_at?->format('Y-m-d h:i A') }}
+                                    <span class="text-[10px] text-gray-400 block mt-0.5">{{ $followup->reply_received_at?->diffForHumans() }}</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @if($followup->doctor_reviewed_at)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            ✅ تمت المراجعة
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-100 shadow-3xs animate-pulse">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                            غير مقروء
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="{{ route('follow-ups.show', $followup) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-650 hover:text-white font-extrabold text-xs border border-blue-100 transition-all duration-200 cursor-pointer shadow-3xs">
+                                            عرض المحادثة والرد 💬
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
+                                    <div class="flex flex-col items-center justify-center gap-3">
+                                        <div class="w-16 h-16 rounded-3xl bg-blue-50/30 flex items-center justify-center border border-blue-100/20 shadow-inner text-xl">
+                                            💬
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700 text-base">لا توجد ردود مستلمة بعد</p>
+                                            <p class="text-xs text-gray-400 mt-1">المحادثات والردود المستلمة من المرضى ستظهر هنا لتتمكن من مراجعتها في أي وقت</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($replied->hasPages())
+                <div class="p-6 border-t border-gray-100 flex justify-between items-center pagination bg-gray-50/20">
+                    {{ $replied->links() }}
+                </div>
+            @endif
+        </div>
+
         <!-- Cancelled Follow-ups -->
         <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden" x-data="{ isOpen: false }">
             <div class="p-6 border-b border-gray-100/60 bg-gray-50/20 flex justify-between items-center cursor-pointer select-none" @click="isOpen = !isOpen">
@@ -382,7 +472,7 @@
         const POLL_URL = @json(route('follow-ups.needs-review-json'));
         const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
 
-        let lastKnownCount = {{ $needsReview->total() }};
+        let lastKnownCount = {{ $unreadCount }};
         let lastKnownIds = @json($needsReview->pluck('id')->toArray());
 
         function playAlertSound() {
@@ -401,8 +491,21 @@
                 escalatedBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-3xs">⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب</span>`;
             }
 
+            let reviewAction = '';
+            let rowClass = 'hover:bg-rose-50/10';
+            if (item.is_reviewed) {
+                rowClass = 'bg-slate-50/50 opacity-75 hover:bg-slate-50';
+                reviewAction = `<span class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-3xs">✅ تمت المراجعة</span>`;
+            } else {
+                reviewAction = `
+                <form action="${item.review_url}" method="POST" class="inline">
+                    <input type="hidden" name="_token" value="${CSRF_TOKEN}">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-150 text-gray-700 border border-gray-200/85 font-extrabold text-xs shadow-sm hover:shadow transition-all duration-200 cursor-pointer">تعليم كمقروء</button>
+                </form>`;
+            }
+
             return `
-            <div class="p-6 hover:bg-rose-50/10 transition-colors duration-200 flex flex-col md:flex-row md:items-center justify-between gap-6 animate-fadeIn">
+            <div class="p-6 transition-colors duration-200 flex flex-col md:flex-row md:items-center justify-between gap-6 animate-fadeIn ${rowClass}">
                 <div class="space-y-3 flex-1">
                     <div class="flex items-center gap-3 flex-wrap">
                         <a href="${item.patient_url}" class="font-extrabold text-gray-900 hover:text-blue-600 transition-colors text-sm">${item.patient_name}</a>
@@ -413,10 +516,7 @@
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
                     <a href="${item.show_url}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer">مراجعة والرد 💬</a>
-                    <form action="${item.review_url}" method="POST" class="inline">
-                        <input type="hidden" name="_token" value="${CSRF_TOKEN}">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-150 text-gray-700 border border-gray-200/85 font-extrabold text-xs shadow-sm hover:shadow transition-all duration-200 cursor-pointer">تعليم كمقروء</button>
-                    </form>
+                    ${reviewAction}
                 </div>
             </div>`;
         }

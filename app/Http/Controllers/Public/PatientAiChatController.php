@@ -55,11 +55,14 @@ class PatientAiChatController extends Controller
             ->latest('scheduled_at')
             ->first();
 
-        // If the active follow-up is expired we no longer clear it automatically.
-        // The follow-up will remain visible in the portal until manually completed.
-        // if ($activeFollowUp && $activeFollowUp->isExpired()) {
-        //     $activeFollowUp = null;
-        // }
+        // If the active follow-up is expired, return a closed message.
+        if ($activeFollowUp && $activeFollowUp->isExpired()) {
+            return response()->json([
+                'reply' => 'عذراً، فترة المتابعة انتهت. لو محتاج مساعدة، تواصل مع العيادة لحجز موعد جديد. 🏥',
+                'escalated' => false,
+                'chat_closed' => true,
+            ]);
+        }
 
         if (! $activeFollowUp) {
             return response()->json([
@@ -218,12 +221,7 @@ class PatientAiChatController extends Controller
             ->latest('scheduled_at')
             ->first();
 
-        // Follow-up remains active until manually completed.
-        // if ($activeFollowUp && $activeFollowUp->isExpired()) {
-        //     $activeFollowUp = null;
-        // }
-
-        $chatClosed = $activeFollowUp === null;
+        $chatClosed = $activeFollowUp === null || $activeFollowUp->isExpired();
 
         if ($conversations->isEmpty()) {
             return response()->json([
@@ -231,7 +229,7 @@ class PatientAiChatController extends Controller
                 'escalated' => false,
                 'directives_hash' => $directivesHash,
                 'chat_closed' => $chatClosed,
-            ]);
+            ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
         // Merge messages from all conversations in chronological order
@@ -251,7 +249,7 @@ class PatientAiChatController extends Controller
             'doctor_replied' => $latestConversation->doctor_replied,
             'directives_hash' => $directivesHash,
             'chat_closed' => $chatClosed,
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     /**

@@ -126,6 +126,31 @@
                     بوابة المريض الرقمية
                 </h3>
                 <?php if($patient->portal_token): ?>
+                    <?php
+                        $portalUrl = route('patient-portal.show', $patient->portal_token);
+                        
+                        $whatsappText = "مرحباً يا " . $patient->name . "،\n\n";
+                        $whatsappText .= "هذا هو رابط ملفك الطبي الآمن (بوابة المريض الرقمية) الخاص بك:\n";
+                        $whatsappText .= $portalUrl . "\n\n";
+                        $whatsappText .= "يمكنك من خلال البوابة:\n";
+                        $whatsappText .= "• مراجعة تاريخك الطبي والروشتات 📝\n";
+                        $whatsappText .= "• رفع صور الأشعة والتحاليل والملفات الطبية 📤\n";
+                        $whatsappText .= "• التحدث مباشرة مع المساعد الطبي الذكي للعيادة للاستفسارات 🤖\n\n";
+                        $whatsappText .= "مع تمنياتنا لك بالشفاء العاجل! 🌸";
+
+                        $encodedWhatsappText = rawurlencode($whatsappText);
+                        
+                        $rawPhone = preg_replace('/[^0-9]/', '', $patient->phone);
+                        if (str_starts_with($rawPhone, '00')) {
+                            $rawPhone = substr($rawPhone, 2);
+                        }
+                        if (str_starts_with($rawPhone, '0') && strlen($rawPhone) === 11) {
+                            $rawPhone = '2' . $rawPhone;
+                        } elseif (!str_starts_with($rawPhone, '2') && strlen($rawPhone) === 10) {
+                            $rawPhone = '20' . $rawPhone;
+                        }
+                        $waPhone = $rawPhone;
+                    ?>
                     <div class="space-y-3">
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-gray-500">حالة البوابة:</span>
@@ -150,6 +175,10 @@
                                 🔗 فتح البوابة
                             </a>
                         </div>
+                        <a href="https://wa.me/<?php echo e($waPhone); ?>?text=<?php echo e($encodedWhatsappText); ?>" target="_blank"
+                            class="w-full btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2.5 flex items-center justify-center gap-1.5 font-bold rounded-xl shadow-md shadow-emerald-600/10 transition-all cursor-pointer">
+                            📲 إرسال الرابط عبر واتساب
+                        </a>
                         <div class="pt-3 border-t border-gray-100 flex flex-col gap-1.5">
                             <form action="<?php echo e(route('patients.portal-link.revoke', $patient)); ?>" method="POST"
                                 onsubmit="return confirm('هل أنت متأكد من إلغاء تفعيل رابط البوابة؟ لن يتمكن المريض من الدخول للملف الطبي.');">

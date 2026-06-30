@@ -85,8 +85,7 @@ class FollowUp extends Model
 
     public function scopeNeedsReview(Builder $query): Builder
     {
-        return $query->where('requires_doctor_review', true)
-            ->whereNull('doctor_reviewed_at');
+        return $query->where('requires_doctor_review', true);
     }
 
     public function scopeCritical(Builder $query): Builder

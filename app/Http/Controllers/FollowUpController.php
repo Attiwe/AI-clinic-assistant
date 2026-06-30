@@ -25,9 +25,15 @@ class FollowUpController extends Controller
         $pending = $this->followUpRepository->paginatePending(auth()->id());
         $needsReview = $this->followUpRepository->paginateNeedsReview(auth()->id());
         $sent = $this->followUpRepository->paginateSent(auth()->id());
+        $replied = $this->followUpRepository->paginateReplied(auth()->id());
         $cancelled = $this->followUpRepository->paginateCancelled(auth()->id());
 
-        return view('follow-ups.index', compact('pending', 'needsReview', 'sent', 'cancelled'));
+        $unreadCount = FollowUp::where('doctor_id', auth()->id())
+            ->where('requires_doctor_review', true)
+            ->whereNull('doctor_reviewed_at')
+            ->count();
+
+        return view('follow-ups.index', compact('pending', 'needsReview', 'sent', 'replied', 'cancelled', 'unreadCount'));
     }
 
     /**
@@ -40,7 +46,7 @@ class FollowUpController extends Controller
         $items = $this->followUpRepository->getNeedsReview(auth()->id());
 
         return response()->json([
-            'count' => $items->count(),
+            'count' => $items->whereNull('doctor_reviewed_at')->count(),
             'items' => $items->map(fn (FollowUp $f) => [
                 'id' => $f->id,
                 'patient_name' => $f->patient->name,
@@ -50,6 +56,7 @@ class FollowUpController extends Controller
                 'patient_reply' => $f->patient_reply,
                 'reply_received_at' => $f->reply_received_at?->diffForHumans(),
                 'escalated' => $f->aiConversations->where('escalated_to_human', true)->isNotEmpty(),
+                'is_reviewed' => $f->doctor_reviewed_at !== null,
             ]),
         ]);
     }

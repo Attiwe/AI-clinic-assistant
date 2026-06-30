@@ -1610,7 +1610,7 @@
                 sending: false,
                 loading: true,
                 escalated: false,
-                chatClosed: false,
+                chatClosed: @json($chatClosed ?? false),
                 directivesHash: null,
 
                 async init() {
@@ -1631,7 +1631,7 @@
 
                 async loadHistory() {
                     try {
-                        const res = await fetch('{{ route("patient-portal.chat.history", $token) }}');
+                        const res = await fetch('{{ route("patient-portal.chat.history", $token) }}?_t=' + Date.now());
                         const data = await res.json();
                         this.messages = data.messages || [];
                         this.escalated = data.escalated || false;
@@ -1647,7 +1647,7 @@
                     if (this.sending) return;
 
                     try {
-                        const res = await fetch('{{ route("patient-portal.chat.history", $token) }}');
+                        const res = await fetch('{{ route("patient-portal.chat.history", $token) }}?_t=' + Date.now());
                         if (!res.ok) return;
 
                         const data = await res.json();

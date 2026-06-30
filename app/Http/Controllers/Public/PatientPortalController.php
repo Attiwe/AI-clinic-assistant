@@ -89,6 +89,7 @@ class PatientPortalController extends Controller
         // }
 
         $chatEnabled = $activeFollowUp !== null;
+        $chatClosed = $activeFollowUp && $activeFollowUp->isExpired();
 
         // Load doctor replies from portal AI conversations
         $doctorDirectives = AiConversation::withoutGlobalScopes()
@@ -111,6 +112,7 @@ class PatientPortalController extends Controller
             'radiologies',
             'aiSummaries',
             'chatEnabled',
+            'chatClosed',
             'activeFollowUp',
             'doctorDirectives',
             'token'

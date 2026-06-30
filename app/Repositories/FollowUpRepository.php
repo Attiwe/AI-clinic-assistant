@@ -45,7 +45,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface
     {
         return FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->whereIn('status', ['pending', 'sent', 'replied'])
+            ->where('status', 'pending')
             ->orderBy('scheduled_at', 'asc')
             ->paginate($perPage);
     }
@@ -56,6 +56,15 @@ class FollowUpRepository implements FollowUpRepositoryInterface
             ->where('doctor_id', $doctorId)
             ->where('status', 'sent')
             ->orderBy('sent_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function paginateReplied(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    {
+        return FollowUp::with(['patient', 'appointment'])
+            ->where('doctor_id', $doctorId)
+            ->where('status', 'replied')
+            ->orderBy('reply_received_at', 'desc')
             ->paginate($perPage);
     }
 

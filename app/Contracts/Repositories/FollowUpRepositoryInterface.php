@@ -20,6 +20,8 @@ interface FollowUpRepositoryInterface
 
     public function paginateSent(int $doctorId, int $perPage = 15): LengthAwarePaginator;
 
+    public function paginateReplied(int $doctorId, int $perPage = 15): LengthAwarePaginator;
+
     public function getByRiskLevel(int $doctorId, string $riskLevel): Collection;
 
     public function create(array $data): FollowUp;
