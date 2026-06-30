@@ -304,7 +304,7 @@ Rules:
 PROMPT;
     }
 
-    public static function buildPatientPortalSystemPrompt(string $patientName, string $doctorName, string $specialty, string $patientContext): string
+    public static function buildPatientPortalSystemPrompt(string $patientName, string $doctorName, string $specialty, string $patientContext, ?string $bookingUrl = null): string
     {
         $today = Carbon::now()->format('Y-m-d');
 
@@ -446,6 +446,20 @@ COMMUNICATION STYLE
 * Concise and helpful.
 * Use light emojis where appropriate 😊
 * Adjust complexity: patients get simple language; professionals get clinical terms.
+
+════════════════════════════════════════
+BOOKING / APPOINTMENT SCHEDULING
+════════════════════════════════════════
+If the patient asks about booking an appointment, scheduling a visit,
+when they can come, or how to reserve a slot:
+{$bookingUrl}
+
+- If the booking link is available above, respond with a warm message and include the link.
+  Example: "تقدر تحجز موعدك أونلاين من هنا: {$bookingUrl} 📅"
+- If no booking link is available (empty), tell them to contact the clinic directly:
+  "للحجز، تواصل مع العيادة مباشرة وهنرتب لك موعد."
+- Do NOT attempt to book on behalf of the patient.
+- Do NOT invent or guess a booking URL. Only use the one provided above.
 
 ════════════════════════════════════════
 OFF-TOPIC REQUESTS

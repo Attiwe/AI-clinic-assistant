@@ -211,7 +211,7 @@
                     </div>
 
                     {{-- ── الإعدادات ── --}}
-                    <div x-data="{ open: @json(request()->routeIs('settings.edit') || request()->routeIs('settings.password.edit') || request()->routeIs('settings.pharmacies.*')) ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }" class="space-y-1">
+                    <div x-data="{ open: @json(request()->routeIs('settings.edit') || request()->routeIs('settings.password.edit') || request()->routeIs('settings.pharmacies.*') || request()->routeIs('subscription.*')) ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }" class="space-y-1">
                         {{-- Collapse Toggle Button --}}
                         <button @click="open = !open; localStorage.setItem('sidebar_settings_open', open)"
                             type="button"
@@ -247,6 +247,16 @@
                                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>
                                 <span>تغيير كلمة المرور</span>
+                            </a>
+
+                            <a href="{{ route('subscription.index') }}"
+                                class="sidebar-link {{ request()->routeIs('subscription.*') ? 'active' : '' }}"
+                                id="nav-subscription">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                                <span>الاشتراكات</span>
                             </a>
                         </div>
                     </div>

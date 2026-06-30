@@ -396,16 +396,7 @@
                         <span class="text-xl mb-1 group-hover:scale-110 transition-transform">⚙️</span>
                         <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الإعدادات</span>
                     </a>
-                    @if(auth()->user()->hasFeature('clinic_pharmacy'))
-                        <a href="{{ route('clinic-sales.create') }}" class="flex flex-col items-center justify-center p-3.5 bg-emerald-50/40 border border-emerald-100 hover:border-emerald-200 hover:bg-emerald-50/60 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
-                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">💰</span>
-                            <span class="text-[11px] font-bold text-emerald-700">تسجيل بيع</span>
-                        </a>
-                        <a href="{{ route('clinic-medicines.create') }}" class="flex flex-col items-center justify-center p-3.5 bg-blue-50/40 border border-blue-100 hover:border-blue-200 hover:bg-blue-50/60 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
-                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">💊</span>
-                            <span class="text-[11px] font-bold text-blue-700">إضافة دواء</span>
-                        </a>
-                    @endif
+
                 </div>
             </div>
 

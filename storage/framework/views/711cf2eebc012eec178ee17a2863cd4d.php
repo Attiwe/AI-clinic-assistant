@@ -659,6 +659,17 @@
             max-width: 95%;
         }
 
+        .chat-msg a {
+            color: inherit;
+            text-decoration: underline;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .chat-msg a:hover {
+            opacity: 0.85;
+        }
+
         .chat-input-area {
             display: flex;
             gap: 8px;
@@ -1340,7 +1351,7 @@
                     @dragleave.prevent="$el.classList.remove('drag-over')" @drop.prevent="handleDrop($event)">
                     <div class="icon">📁</div>
                     <p>اضغط هنا أو اسحب الملفات لرفعها</p>
-                    <p style="font-size:0.75rem; margin-top:4px;">صور، PDF، أشعة — حتى 10 MB</p>
+                    <p style="font-size:0.75rem; margin-top:4px;">حد أقصى: 5 صور أو ملف PDF واحد — حتى 10 MB</p>
                 </div>
 
                 <form x-show="uploadForm" class="upload-form" @submit.prevent="submitUpload">
@@ -1368,8 +1379,9 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">الملفات *</label>
-                        <input type="file" @change="handleFileSelect($event)" multiple accept="image/*,.pdf"
+                        <input type="file" @change="handleFileSelect($event)" multiple accept="image/jpeg,image/png,image/gif,image/webp,.pdf"
                             class="form-input" required>
+                        <p x-show="uploadFiles" class="upload-file-info" x-text="fileSelectionSummary" style="font-size:0.8rem; color: var(--text-secondary); margin-top:4px;"></p>
                     </div>
 
                     <div x-show="uploadAlert" class="alert"
@@ -1423,7 +1435,7 @@
                     </template>
 
                     <template x-for="(msg, i) in messages" :key="i">
-                        <div class="chat-msg" :class="msg.role" x-text="msg.content"></div>
+                        <div class="chat-msg" :class="msg.role" x-html="linkify(msg.content)"></div>
                     </template>
 
                     <template x-if="sending">
@@ -1473,18 +1485,72 @@
                 uploadAlertType: '',
                 uploadData: { type: '', title: '', notes: '' },
                 uploadFiles: null,
+                fileSelectionSummary: '',
 
                 toggleSection(name) {
                     this.sections[name] = !this.sections[name];
                 },
 
+                validateFiles(files) {
+                    if (!files || files.length === 0) return false;
+
+                    const fileList = Array.from(files);
+                    const pdfFiles = fileList.filter(f => f.name.toLowerCase().endsWith('.pdf'));
+                    const imageFiles = fileList.filter(f => !f.name.toLowerCase().endsWith('.pdf'));
+
+                    // No mixing PDF with images
+                    if (pdfFiles.length > 0 && imageFiles.length > 0) {
+                        this.uploadAlert = 'لا يمكن رفع صور و PDF معاً. ارفع إما صور (حتى 5) أو ملف PDF واحد فقط.';
+                        this.uploadAlertType = 'error';
+                        return false;
+                    }
+
+                    // Max 1 PDF
+                    if (pdfFiles.length > 1) {
+                        this.uploadAlert = 'يمكنك رفع ملف PDF واحد فقط.';
+                        this.uploadAlertType = 'error';
+                        return false;
+                    }
+
+                    // Max 5 images
+                    if (imageFiles.length > 5) {
+                        this.uploadAlert = 'الحد الأقصى للصور هو 5 صور.';
+                        this.uploadAlertType = 'error';
+                        return false;
+                    }
+
+                    this.uploadAlert = '';
+
+                    // Update summary text
+                    if (pdfFiles.length === 1) {
+                        this.fileSelectionSummary = '📄 ملف PDF واحد';
+                    } else {
+                        this.fileSelectionSummary = `🖼️ ${imageFiles.length} ${imageFiles.length === 1 ? 'صورة' : 'صور'} (الحد الأقصى 5)`;
+                    }
+
+                    return true;
+                },
+
                 handleFileSelect(e) {
-                    this.uploadFiles = e.target.files;
+                    const files = e.target.files;
+                    if (this.validateFiles(files)) {
+                        this.uploadFiles = files;
+                    } else {
+                        e.target.value = '';
+                        this.uploadFiles = null;
+                        this.fileSelectionSummary = '';
+                    }
                 },
 
                 handleDrop(e) {
                     this.uploadForm = true;
-                    this.uploadFiles = e.dataTransfer.files;
+                    const files = e.dataTransfer.files;
+                    if (this.validateFiles(files)) {
+                        this.uploadFiles = files;
+                    } else {
+                        this.uploadFiles = null;
+                        this.fileSelectionSummary = '';
+                    }
                 },
 
                 async submitUpload() {
@@ -1679,6 +1745,21 @@
                         const container = this.$refs.chatMessages;
                         if (container) container.scrollTop = container.scrollHeight;
                     });
+                },
+
+                linkify(text) {
+                    if (!text) return '';
+                    // Escape HTML first to prevent XSS
+                    const escaped = text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                    // Convert URLs to clickable links
+                    return escaped.replace(
+                        /(https?:\/\/[^\s<>"']+)/gi,
+                        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+                    );
                 }
             };
         }

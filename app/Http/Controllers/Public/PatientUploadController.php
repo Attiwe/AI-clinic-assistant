@@ -31,12 +31,35 @@ class PatientUploadController extends Controller
         }
 
         $request->validate([
-            'files' => 'required|array|min:1|max:5',
+            'files' => 'required|array|min:1',
             'files.*' => 'required|file|max:10240|mimes:jpg,jpeg,png,gif,webp,pdf,dicom',
             'type' => 'required|string|in:xray,ct_scan,mri,ultrasound,lab_test,other',
             'title' => 'required|string|max:255',
             'notes' => 'nullable|string|max:1000',
         ]);
+
+        // Enforce upload limits: max 5 images OR 1 PDF (no mixing)
+        $files = $request->file('files');
+        $pdfFiles = collect($files)->filter(fn ($f) => strtolower($f->getClientOriginalExtension()) === 'pdf');
+        $imageFiles = collect($files)->filter(fn ($f) => strtolower($f->getClientOriginalExtension()) !== 'pdf');
+
+        if ($pdfFiles->isNotEmpty() && $imageFiles->isNotEmpty()) {
+            return response()->json([
+                'message' => 'لا يمكن رفع صور و PDF معاً. ارفع إما صور (حتى 5) أو ملف PDF واحد فقط.',
+            ], 422);
+        }
+
+        if ($pdfFiles->count() > 1) {
+            return response()->json([
+                'message' => 'يمكنك رفع ملف PDF واحد فقط.',
+            ], 422);
+        }
+
+        if ($imageFiles->count() > 5) {
+            return response()->json([
+                'message' => 'الحد الأقصى للصور هو 5 صور.',
+            ], 422);
+        }
 
         $doctor = Doctor::withoutGlobalScopes()->findOrFail($patient->doctor_id);
 

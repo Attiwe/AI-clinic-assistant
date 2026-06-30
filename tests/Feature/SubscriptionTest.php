@@ -70,8 +70,6 @@ it('shows pharmacy links and stats when pharmacy feature is enabled', function (
     $response->assertSee('الصيدليات المرتبطة');
     $response->assertSee('أدوية العيادة');
     $response->assertSee('مبيعات العيادة');
-    $response->assertSee('تسجيل بيع');
-    $response->assertSee('إضافة دواء');
 });
 
 it('hides pharmacy links and stats when pharmacy feature is disabled', function () {
@@ -86,8 +84,6 @@ it('hides pharmacy links and stats when pharmacy feature is disabled', function 
     $response->assertDontSee('الصيدليات المرتبطة');
     $response->assertDontSee('أدوية العيادة');
     $response->assertDontSee('مبيعات العيادة');
-    $response->assertDontSee('تسجيل بيع');
-    $response->assertDontSee('إضافة دواء');
 });
 
 it('allows active trial doctor to access all features', function () {

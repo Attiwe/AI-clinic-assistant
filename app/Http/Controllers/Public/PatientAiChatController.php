@@ -123,11 +123,18 @@ class PatientAiChatController extends Controller
         // ── Safe: Generate AI response with full patient context ──
         try {
             $patientContext = $this->contextBuilder->buildPortalContext($patient);
+
+            // Generate the booking URL if the doctor has a booking slug
+            $bookingUrl = $doctor->booking_slug
+                ? url('/book/'.$doctor->booking_slug)
+                : null;
+
             $systemPrompt = AIPromptBuilder::buildPatientPortalSystemPrompt(
                 $patient->name,
                 $doctor->name,
                 $doctor->specialty ?? '',
-                $patientContext
+                $patientContext,
+                $bookingUrl
             );
 
             // Build conversation history for context
