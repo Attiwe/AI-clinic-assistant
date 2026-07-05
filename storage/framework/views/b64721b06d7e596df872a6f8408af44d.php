@@ -8,11 +8,25 @@
     <meta name="description" content="مساعد العيادة الذكي — نظام إدارة العيادات بالذكاء الاصطناعي">
     <title><?php echo e($title ?? 'مساعد العيادة الذكي'); ?> — AI Clinic Assistant</title>
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <?php if(request()->routeIs('dashboard')): ?>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <?php echo $__env->yieldPushContent('head-scripts'); ?>
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
+    <?php
+        // Pre-compute sidebar data once to avoid repeated auth()/query calls throughout the layout
+        $doctor = auth()->user();
+        $activeBranch = current_branch();
+        $allBranches = $doctor?->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get() ?? collect();
+        $unreadCount = $doctor?->unreadNotificationsCount() ?? 0;
+        $doctorIsOnTrial = $doctor?->isOnTrial() ?? false;
+        $hasPharmacyFeature = $doctor?->hasFeature('external_pharmacy_connection') ?? false;
+        $hasClinicPharmacy = $doctor?->hasFeature('clinic_pharmacy') ?? false;
+        $hasSalesFeature = $doctor?->hasFeature('sales') ?? false;
+    ?>
     <div class="flex min-h-screen" id="app-layout" x-data>
         
         <aside id="sidebar"
@@ -89,6 +103,16 @@
                         <span>الأشعة والتحاليل</span>
                     </a>
 
+                    <a href="<?php echo e(route('service-requests.index')); ?>"
+                        class="sidebar-link <?php echo e(request()->routeIs('service-requests.*') ? 'active' : ''); ?>"
+                        id="nav-service-requests">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span>طلبات الخدمات الخارجية</span>
+                    </a>
+
                     <a href="<?php echo e(route('branches.index')); ?>"
                         class="sidebar-link <?php echo e(request()->routeIs('branches.*') ? 'active' : ''); ?>" id="nav-branches">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -98,7 +122,7 @@
                         <span>الفروع والعيادات</span>
                     </a>
 
-                    <?php if(current_branch()?->specialty?->isPhysio()): ?>
+                    <?php if($activeBranch?->specialty?->isPhysio()): ?>
                         <a href="<?php echo e(route('physio.sessions.global-index')); ?>"
                             class="sidebar-link <?php echo e(request()->routeIs('physio.sessions.global-index') || request()->routeIs('physio.sessions.show') || request()->routeIs('physio.sessions.edit') || request()->routeIs('physio.sessions.index') ? 'active' : ''); ?>"
                             id="nav-physio-sessions">
@@ -107,7 +131,7 @@
                         </a>
                     <?php endif; ?>
 
-                    <?php if(auth()->user()->hasFeature('external_pharmacy_connection') || auth()->user()->hasFeature('clinic_pharmacy') || auth()->user()->hasFeature('sales')): ?>
+                    <?php if($hasPharmacyFeature || $hasClinicPharmacy || $hasSalesFeature): ?>
                         <div x-data="{ open: <?php echo json_encode(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*'), 15, 512) ?> ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }" class="space-y-1">
                             
                             <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)"
@@ -124,7 +148,7 @@
 
                             
                             <div x-show="open" x-transition.duration.200ms class="space-y-1">
-                                <?php if(auth()->user()->hasFeature('external_pharmacy_connection')): ?>
+                                <?php if($hasPharmacyFeature): ?>
                                     <a href="<?php echo e(route('settings.pharmacies.index')); ?>"
                                         class="sidebar-link-pharmacy <?php echo e(request()->routeIs('settings.pharmacies.*') ? 'active' : ''); ?>"
                                         id="nav-pharmacies">
@@ -136,7 +160,7 @@
                                     </a>
                                 <?php endif; ?>
 
-                                <?php if(auth()->user()->hasFeature('clinic_pharmacy')): ?>
+                                <?php if($hasClinicPharmacy): ?>
                                     <a href="<?php echo e(route('clinic-medicines.index')); ?>"
                                         class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-medicines.*') ? 'active' : ''); ?>"
                                         id="nav-clinic-medicines">
@@ -148,7 +172,7 @@
                                     </a>
                                 <?php endif; ?>
 
-                                <?php if(auth()->user()->hasFeature('sales')): ?>
+                                <?php if($hasSalesFeature): ?>
                                     <a href="<?php echo e(route('clinic-sales.index')); ?>"
                                         class="sidebar-link-pharmacy <?php echo e(request()->routeIs('clinic-sales.*') ? 'active' : ''); ?>"
                                         id="nav-clinic-sales">
@@ -263,11 +287,11 @@
                 </nav>
 
                 
-                <?php if(auth()->user()->isOnTrial()): ?>
+                <?php if($doctorIsOnTrial): ?>
                     <div class="px-4 py-3 border-t border-gray-100">
                         <div class="bg-amber-50 rounded-lg p-3 text-center">
                             <p class="text-xs text-amber-600 font-medium">فترة تجريبية</p>
-                            <p class="text-lg font-bold text-amber-700"><?php echo e(auth()->user()->trialDaysRemaining()); ?> يوم</p>
+                            <p class="text-lg font-bold text-amber-700"><?php echo e($doctor->trialDaysRemaining()); ?> يوم</p>
                             <a href="<?php echo e(route('subscription.index')); ?>" class="text-xs text-blue-600 hover:underline">ترقية
                                 الخطة</a>
                         </div>
@@ -310,28 +334,24 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                 </svg>
-                                <?php if(auth()->user()->unreadNotificationsCount() > 0): ?>
+                                <?php if($unreadCount > 0): ?>
                                     <span
-                                        class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold"><?php echo e(auth()->user()->unreadNotificationsCount()); ?></span>
+                                        class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold"><?php echo e($unreadCount); ?></span>
                                 <?php endif; ?>
                             </a>
                         </div>
 
-                        
-                        <?php
-                            $allBranches = auth()->user()->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
-                            $activeBranch = current_branch();
-                        ?>
-                        <?php if($allBranches->count() > 0): ?>
+                        <?php echo e(-- Branch Switcher Dropdown — uses $allBranches and $activeBranch from top <?php block --}}
+                        @if($allBranches->count() > 0)
                             <div class="relative" x-data="{ open: false }" id="branch-switcher">
                                 <button @click="open = !open" @click.outside="open = false"
                                     class="flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
                                     id="branch-switcher-btn">
-                                    
-                                    <?php if($activeBranch && $activeBranch->logo): ?>
-                                        <img src="<?php echo e(asset('storage/' . $activeBranch->logo)); ?>" alt="<?php echo e($activeBranch->name); ?>"
+                                    {{-- Branch Icon --}}
+                                    @if($activeBranch && $activeBranch->logo)
+                                        <img src="{{ asset('storage/' . $activeBranch->logo) }}" alt="{{ $activeBranch->name }}"
                                             class="w-6 h-6 rounded-lg object-cover">
-                                    <?php else: ?>
+                                    @else
                                         <div
                                             class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
                                             <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
@@ -340,11 +360,10 @@
                                                     d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                             </svg>
                                         </div>
-                                    <?php endif; ?>
+                                    @endif
                                     <span
                                         class="text-sm font-semibold text-gray-700 max-w-[120px] truncate hidden sm:block">
-                                        <?php echo e($activeBranch ? $activeBranch->name : 'اختر الفرع'); ?>
-
+                                        {{ $activeBranch ? $activeBranch->name : 'اختر الفرع' }}
                                     </span>
                                     <svg class="w-4 h-4 text-gray-400 transition-transform"
                                         :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"
@@ -354,7 +373,7 @@
                                     </svg>
                                 </button>
 
-                                
+                                {{-- Dropdown Panel --}}
                                 <div x-show="open" x-transition:enter="transition ease-out duration-150"
                                     x-transition:enter-start="opacity-0 scale-95 translate-y-1"
                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
@@ -370,51 +389,50 @@
                                     </div>
 
                                     <div class="max-h-64 overflow-y-auto">
-                                        <?php $__currentLoopData = $allBranches; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $branchItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                            <form method="POST" action="<?php echo e(route('branches.switch', $branchItem)); ?>">
-                                                <?php echo csrf_field(); ?>
+                                        @foreach($allBranches as $branchItem)
+                                            <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
+                                                @csrf
                                                 <button type="submit"
-                                                    class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right <?php echo e($activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : ''); ?>"
-                                                    id="switch-to-branch-<?php echo e($branchItem->id); ?>">
-                                                    <?php if($branchItem->logo): ?>
-                                                        <img src="<?php echo e(asset('storage/' . $branchItem->logo)); ?>"
+                                                    class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right {{ $activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : '' }}"
+                                                    id="switch-to-branch-{{ $branchItem->id }}">
+                                                    @if($branchItem->logo)
+                                                        <img src="{{ asset('storage/' . $branchItem->logo) }}"
                                                             class="w-8 h-8 rounded-lg object-cover shrink-0">
-                                                    <?php else: ?>
+                                                    @else
                                                         <div
                                                             class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
                                                             <span
-                                                                class="text-white text-xs font-bold"><?php echo e(mb_substr($branchItem->name, 0, 1)); ?></span>
+                                                                class="text-white text-xs font-bold">{{ mb_substr($branchItem->name, 0, 1) }}</span>
                                                         </div>
-                                                    <?php endif; ?>
+                                                    @endif
                                                     <div class="flex-1 min-w-0 text-right">
                                                         <p class="text-sm font-semibold text-gray-800 truncate">
-                                                            <?php echo e($branchItem->name); ?></p>
-                                                        <?php if($branchItem->specialty): ?>
+                                                            {{ $branchItem->name }}</p>
+                                                        @if($branchItem->specialty)
                                                             <p class="text-xs text-gray-400 truncate">
-                                                                <?php echo e($branchItem->specialty->icon()); ?> <?php echo e($branchItem->specialty->label()); ?>
-
+                                                                {{ $branchItem->specialty->icon() }} {{ $branchItem->specialty->label() }}
                                                             </p>
-                                                        <?php endif; ?>
+                                                        @endif
                                                     </div>
-                                                    <?php if($activeBranch && $activeBranch->id === $branchItem->id): ?>
+                                                    @if($activeBranch && $activeBranch->id === $branchItem->id)
                                                         <svg class="w-4 h-4 text-blue-500 shrink-0" fill="currentColor"
                                                             viewBox="0 0 20 20">
                                                             <path fill-rule="evenodd"
                                                                 d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
                                                                 clip-rule="evenodd" />
                                                         </svg>
-                                                    <?php endif; ?>
-                                                    <?php if($branchItem->is_default): ?>
+                                                    @endif
+                                                    @if($branchItem->is_default)
                                                         <span
                                                             class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold shrink-0">افتراضي</span>
-                                                    <?php endif; ?>
+                                                    @endif
                                                 </button>
                                             </form>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        @endforeach
                                     </div>
 
                                     <div class="border-t border-gray-50 px-4 py-3">
-                                        <a href="<?php echo e(route('branches.index')); ?>"
+                                        <a href="{{ route('branches.index') }}"
                                             class="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold"
                                             id="manage-branches-link">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -428,31 +446,31 @@
                                     </div>
                                 </div>
                             </div>
-                        <?php endif; ?>
+                        @endif
 
-                        
+                        {{-- Doctor Name & Specialty --}}
                         <div class="flex items-center gap-1.5 sm:gap-2.5">
                             <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
                                 <span
-                                    class="text-xs sm:text-sm font-black text-blue-600"><?php echo e(mb_substr(auth()->user()->name, 0, 1)); ?></span>
+                                    class="text-xs sm:text-sm font-black text-blue-600">{{ mb_substr($doctor->name, 0, 1) }}</span>
                             </div>
                             <div class="hidden sm:flex flex-col text-right">
-                                <span class="text-xs font-bold text-gray-800 leading-tight"><?php echo e(auth()->user()->name); ?></span>
-                                <?php if(auth()->user()->specialtyType()): ?>
+                                <span class="text-xs font-bold text-gray-800 leading-tight">{{ $doctor->name }}</span>
+                                @if($doctor->specialtyType())
                                     <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span><?php echo e(auth()->user()->specialtyType()->icon()); ?></span>
-                                        <span><?php echo e(auth()->user()->specialtyType()->label()); ?></span>
+                                        <span>{{ $doctor->specialtyType()->icon() }}</span>
+                                        <span>{{ $doctor->specialtyType()->label() }}</span>
                                     </span>
-                                <?php elseif(auth()->user()->specialty): ?>
+                                @elseif($doctor->specialty)
                                     <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span><?php echo e(auth()->user()->specialty); ?></span>
+                                        <span>{{ $doctor->specialty }}</span>
                                     </span>
-                                <?php endif; ?>
+                                @endif
                             </div>
                         </div>
-                        
-                        <form method="POST" action="<?php echo e(route('logout')); ?>">
-                            <?php echo csrf_field(); ?>
+                        {{-- Logout --}}
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
                             <button type="submit"
                                 class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
                                 id="logout-btn">
@@ -466,43 +484,43 @@
                 </div>
             </header>
 
-            
+            {{-- Flash Messages --}}
             <div class="px-4 lg:px-8">
-                <?php if(session('success')): ?>
+                @if(session('success'))
                     <div class="alert alert-success mt-4 animate-fadeIn" id="flash-success">
                         <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span><?php echo e(session('success')); ?></span>
+                        <span>{{ session('success') }}</span>
                     </div>
-                <?php endif; ?>
-                <?php if(session('error')): ?>
+                @endif
+                @if(session('error'))
                     <div class="alert alert-error mt-4 animate-fadeIn" id="flash-error">
                         <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span><?php echo e(session('error')); ?></span>
+                        <span>{{ session('error') }}</span>
                     </div>
-                <?php endif; ?>
-                <?php if(session('warning')): ?>
+                @endif
+                @if(session('warning'))
                     <div class="alert alert-warning mt-4 animate-fadeIn" id="flash-warning">
                         <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
                                 clip-rule="evenodd" />
                         </svg>
-                        <span><?php echo e(session('warning')); ?></span>
+                        <span>{{ session('warning') }}</span>
                     </div>
-                <?php endif; ?>
+                @endif
             </div>
 
-            
+            {{-- Page Content --}}
             <main class="flex-1 p-4 lg:p-8">
-                <?php
+                @php
                     $routeName = request()->route()?->getName();
                     $breadcrumbsArray = [];
 
@@ -636,7 +654,7 @@
                 ?>
 
                 <?php if($hasCustomSlot): ?>
-                    <?php echo e($breadcrumbs); ?>
+                    {{ $breadcrumbs); ?>
 
                 <?php elseif(!empty($breadcrumbsArray)): ?>
                     <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none" aria-label="Breadcrumb">
@@ -910,94 +928,199 @@
 
 
 
-    <!-- Realtime Float Alert Container for Doctor -->
+    <!-- Toast container — SSE notifications are appended here -->
     <div id="doctor-toast-container" class="fixed top-5 left-5 z-50 space-y-3 max-w-sm w-full pointer-events-none">
     </div>
 
+    <!-- Real-Time Doctor Notifications via Server-Sent Events (SSE) -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            let knownNotificationIds = new Set();
-            let isFirstLoad = true;
+            // Track which notification IDs we've already shown a toast for
+            const shownToastIds = new Set();
+            let isFirstConnect = true;
 
-            async function syncDoctorNotifications() {
-                try {
-                    const response = await fetch("<?php echo e(route('notifications.sync')); ?>");
-                    if (!response.ok) return;
-                    const data = await response.json();
+            // ── Bell badge helper ──────────────────────────────────────
+            function updateBellBadge(unreadCount) {
+                const bellBtn = document.getElementById('notifications-btn');
+                if (!bellBtn) { return; }
 
-                    // Update bell count badge
-                    const badge = document.querySelector('#notification-bell span');
-                    const bellBtn = document.getElementById('notifications-btn');
-                    if (data.unread_count > 0) {
-                        if (badge) {
-                            badge.innerText = data.unread_count;
-                            badge.style.display = 'flex';
-                        } else if (bellBtn) {
-                            const span = document.createElement('span');
-                            span.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
-                            span.innerText = data.unread_count;
-                            bellBtn.appendChild(span);
-                        }
-                    } else if (badge) {
-                        badge.remove();
+                let badge = bellBtn.querySelector('span');
+                if (unreadCount > 0) {
+                    if (badge) {
+                        badge.innerText = unreadCount;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge = document.createElement('span');
+                        badge.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
+                        badge.innerText = unreadCount;
+                        bellBtn.appendChild(badge);
                     }
-
-                    // Process notifications
-                    if (data.notifications && data.notifications.length > 0) {
-                        data.notifications.forEach(n => {
-                            if (!knownNotificationIds.has(n.id)) {
-                                knownNotificationIds.add(n.id);
-
-                                // Show toast alert if not first load and notification is unread
-                                if (!isFirstLoad && !n.is_read) {
-                                    // Play sound
-                                    try {
-                                        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
-                                        audio.play();
-                                    } catch (e) { }
-
-                                    // Create toast element
-                                    const toast = document.createElement('div');
-                                    toast.className = 'bg-white border border-gray-150 shadow-xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 hover:shadow-2xl';
-                                    toast.style.direction = 'rtl';
-
-                                    toast.innerHTML = `
-                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-lg">🔔</div>
-                                        <div class="flex-1">
-                                            <h4 class="text-xs font-bold text-gray-900">${n.title}</h4>
-                                            <p class="text-[11px] text-gray-600 mt-1">${n.body}</p>
-                                        </div>
-                                        <button type="button" onclick="this.closest('.transition-all').remove()" class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                                        </button>
-                                    `;
-
-                                    document.getElementById('doctor-toast-container').appendChild(toast);
-
-                                    // Animate in
-                                    setTimeout(() => {
-                                        toast.classList.remove('translate-y-2', 'opacity-0');
-                                    }, 50);
-
-                                    // Auto-dismiss after 6 seconds
-                                    setTimeout(() => {
-                                        toast.classList.add('opacity-0', 'translate-y-2');
-                                        setTimeout(() => toast.remove(), 300);
-                                    }, 6000);
-                                }
-                            }
-                        });
-                    }
-                    isFirstLoad = false;
-                } catch (e) {
-                    console.error("Doctor notifications sync error:", e);
+                } else if (badge) {
+                    badge.remove();
                 }
             }
 
-            // Start polling every 5 seconds
-            setInterval(syncDoctorNotifications, 5000);
-            // Run initial check
-            syncDoctorNotifications();
+            // ── Toast helper ───────────────────────────────────────────
+            function showToast(notification) {
+                if (shownToastIds.has(notification.id)) { return; }
+                shownToastIds.add(notification.id);
+
+                // Play a subtle notification sound
+                try {
+                    const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
+                    audio.volume = 0.5;
+                    audio.play();
+                } catch (_) {}
+
+                const iconMap = {
+                    completed: '✅',
+                    accepted:  '👍',
+                    rejected:  '❌',
+                    scheduled: '📅',
+                    started:   '▶️',
+                    cancelled: '🚫',
+                };
+                const priorityColors = {
+                    critical: 'border-red-400 bg-red-50',
+                    high:     'border-orange-400 bg-orange-50',
+                    normal:   'border-gray-200 bg-white',
+                };
+                const bodyText   = notification.body   ?? '';
+                const titleText  = notification.title  ?? 'إشعار جديد';
+                const priority   = notification.priority ?? 'normal';
+                const changeType = bodyText.includes('مكتمل') || bodyText.includes('النتائج') ? 'completed'
+                                 : bodyText.includes('قبول') ? 'accepted'
+                                 : bodyText.includes('رفض')  ? 'rejected'
+                                 : bodyText.includes('موعد') ? 'scheduled'
+                                 : bodyText.includes('بدأ')  ? 'started'
+                                 : bodyText.includes('إلغاء') ? 'cancelled' : 'normal';
+
+                const icon  = iconMap[changeType] ?? '🔔';
+                const color = priorityColors[priority] ?? priorityColors.normal;
+
+                const toast = document.createElement('div');
+                toast.className = `border shadow-2xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto
+                                   transition-all duration-300 transform translate-y-3 opacity-0 hover:shadow-xl
+                                   cursor-pointer ${color}`;
+                toast.style.direction = 'rtl';
+                toast.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center shrink-0 text-xl shadow-sm border border-gray-100">${icon}</div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-xs font-bold text-gray-900 truncate">${titleText}</h4>
+                        <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed line-clamp-2">${bodyText}</p>
+                        <p class="text-[10px] text-gray-400 mt-1">${notification.created_at_human ?? 'الآن'}</p>
+                    </div>
+                    <button type="button"
+                        onclick="event.stopPropagation(); this.closest('[data-toast]').remove()"
+                        class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                `;
+                toast.setAttribute('data-toast', notification.id);
+
+                document.getElementById('doctor-toast-container').appendChild(toast);
+
+                // Animate in
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        toast.classList.remove('translate-y-3', 'opacity-0');
+                    });
+                });
+
+                // Auto-dismiss after 7 seconds
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                    setTimeout(() => toast.remove(), 350);
+                }, 7000);
+            }
+
+            // ── Process a batch of notifications from the server ───────
+            function processNotifications(data) {
+                if (data.unread_count !== undefined) {
+                    updateBellBadge(data.unread_count);
+                }
+                if (Array.isArray(data.notifications)) {
+                    data.notifications.forEach(n => {
+                        if (!n.is_read) {
+                            showToast(n);
+                        }
+                    });
+                }
+            }
+
+            // ── SSE Connection ─────────────────────────────────────────
+            let sseActive = false;
+            let fallbackTimer = null;
+
+            function startSSE() {
+                if (!window.EventSource) {
+                    startFallbackPolling();
+                    return;
+                }
+
+                const es = new EventSource("<?php echo e(route('notifications.stream')); ?>");
+                sseActive = true;
+
+                es.addEventListener('connected', async () => {
+                    // On first connect: seed shownToastIds so we don't re-toast old notifications
+                    isFirstConnect = false;
+                    clearFallbackPolling();
+                    try {
+                        const resp = await fetch("<?php echo e(route('notifications.sync')); ?>");
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            updateBellBadge(data.unread_count ?? 0);
+                            if (Array.isArray(data.notifications)) {
+                                data.notifications.forEach(n => shownToastIds.add(n.id));
+                            }
+                        }
+                    } catch (_) {}
+                });
+
+                es.addEventListener('notification', (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        processNotifications(data);
+                    } catch (_) {}
+                });
+
+                es.onerror = () => {
+                    // SSE dropped — reconnect in 3 seconds (browser also auto-reconnects)
+                    sseActive = false;
+                    es.close();
+                    setTimeout(startSSE, 3000);
+                };
+            }
+
+            // ── Fallback Polling (if SSE unavailable / blocked) ────────
+            function startFallbackPolling() {
+                if (fallbackTimer) { return; }
+                fallbackPollingRound();
+                fallbackTimer = setInterval(fallbackPollingRound, 30000);
+            }
+
+            function clearFallbackPolling() {
+                if (fallbackTimer) {
+                    clearInterval(fallbackTimer);
+                    fallbackTimer = null;
+                }
+            }
+
+            async function fallbackPollingRound() {
+                try {
+                    const resp = await fetch("<?php echo e(route('notifications.sync')); ?>");
+                    if (!resp.ok) { return; }
+                    const data = await resp.json();
+                    processNotifications(data);
+                } catch (_) {}
+            }
+
+            // ── Boot ───────────────────────────────────────────────────
+            // Start SSE directly — skip initial sync fetch to avoid extra DB query on page load.
+            // The SSE 'connected' handler seeds existing notification IDs to prevent re-toasting.
+            startSSE();
         });
     </script>
 </body>

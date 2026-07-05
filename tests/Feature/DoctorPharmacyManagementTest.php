@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\Doctor;
 use App\Models\Pharmacy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,4 +90,37 @@ it('allows doctors to save default pharmacies', function () {
 
     $this->doctor->refresh();
     expect($this->doctor->default_pharmacy_ids)->toEqual([$pharmacy1->id, $pharmacy2->id]);
+});
+
+it('isolates pharmacies by branch', function () {
+    $branch1 = Branch::factory()->create(['doctor_id' => $this->doctor->id]);
+    $branch2 = Branch::factory()->create(['doctor_id' => $this->doctor->id]);
+
+    $pharmacy1 = Pharmacy::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $branch1->id,
+        'name' => 'صيدلية الفرع الأول',
+    ]);
+
+    $pharmacy2 = Pharmacy::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $branch2->id,
+        'name' => 'صيدلية الفرع الثاني',
+    ]);
+
+    $this->actingAs($this->doctor);
+
+    // Set branch 1 in session
+    session(['current_branch_id' => $branch1->id]);
+
+    // Should see pharmacy 1 but not pharmacy 2
+    $this->assertTrue(Pharmacy::where('id', $pharmacy1->id)->exists());
+    $this->assertFalse(Pharmacy::where('id', $pharmacy2->id)->exists());
+
+    // Switch to branch 2
+    session(['current_branch_id' => $branch2->id]);
+
+    // Should see pharmacy 2 but not pharmacy 1
+    $this->assertFalse(Pharmacy::where('id', $pharmacy1->id)->exists());
+    $this->assertTrue(Pharmacy::where('id', $pharmacy2->id)->exists());
 });

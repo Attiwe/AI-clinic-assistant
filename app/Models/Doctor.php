@@ -8,6 +8,7 @@ use App\Traits\HasWorkingHours;
 use Database\Factories\DoctorFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -171,6 +172,18 @@ class Doctor extends Authenticatable
     public function cashRegisters(): HasMany
     {
         return $this->hasMany(DailyCashRegister::class, 'doctor_id');
+    }
+
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class, 'doctor_id');
+    }
+
+    public function favoriteProviders(): BelongsToMany
+    {
+        return $this->belongsToMany(MedicalProvider::class, 'doctor_provider_favorites', 'doctor_id', 'provider_id')
+            ->withPivot('notes')
+            ->withTimestamps();
     }
 
     // ──────────────────────────────────────────

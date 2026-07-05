@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureDoctorApproved;
 use App\Http\Middleware\EnsureFeatureAccess;
 use App\Http\Middleware\EnsurePharmacyEnabled;
 use App\Http\Middleware\PharmacyMiddleware;
+use App\Http\Middleware\ProviderMiddleware;
 use App\Http\Middleware\SubscriptionCheck;
 use App\Http\Middleware\TenantScope;
 use App\Models\DoctorNotification;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'approved' => EnsureDoctorApproved::class,
             'admin' => AdminMiddleware::class,
             'pharmacy' => PharmacyMiddleware::class,
+            'provider' => ProviderMiddleware::class,
             'pharmacy_enabled' => EnsurePharmacyEnabled::class,
             'branch' => EnsureBranchBelongsToDoctor::class,
             'feature' => EnsureFeatureAccess::class,

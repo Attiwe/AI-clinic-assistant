@@ -23,6 +23,7 @@ use App\Http\Controllers\PatientImportController;
 use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
+use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
@@ -181,6 +182,7 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
         Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');
+        Route::get('/notifications/stream', [NotificationController::class, 'stream'])->name('notifications.stream');
 
         // ── Clinic Medicines (Doctor's own stock) ──
         Route::middleware(['feature:clinic_pharmacy'])->group(function () {
@@ -226,5 +228,31 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
                 Route::post('/close', [CashRegisterController::class, 'close'])->name('close');
             });
         });
+
+        // ======================================== Service Requests (Medical Provider Integration) ===============================================
+        Route::prefix('service-requests')->name('service-requests.')->controller(ServiceRequestController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/providers-directory', 'providersDirectory')->name('providers.directory');
+            Route::get('/providers/create', 'createProvider')->name('providers.create-provider');
+            Route::post('/providers', 'storeProvider')->name('providers.store-provider');
+            Route::get('/providers/{provider}', 'showProvider')->name('providers.show-provider');
+            Route::get('/providers/{provider}/edit', 'editProvider')->name('providers.edit-provider');
+            Route::put('/providers/{provider}', 'updateProvider')->name('providers.update-provider');
+            Route::post('/providers/{provider}/toggle-active', 'toggleActiveProvider')->name('providers.toggle-active-provider');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{serviceRequest}', 'show')->name('show');
+            Route::get('/{serviceRequest}/edit', 'edit')->name('edit');
+            Route::put('/{serviceRequest}', 'update')->name('update');
+            Route::delete('/{serviceRequest}', 'destroy')->name('destroy');
+            Route::post('/{serviceRequest}/send', 'send')->name('send');
+            Route::post('/{serviceRequest}/cancel', 'cancel')->name('cancel');
+            Route::get('/files/{file}/download', 'downloadFile')->name('files.download');
+        });
+
+        // Provider Directory
+        Route::get('/providers/search', [ServiceRequestController::class, 'searchProviders'])->name('providers.search');
+        Route::post('/providers/{provider}/favorite', [ServiceRequestController::class, 'toggleFavorite'])->name('providers.favorite');
+        Route::get('/providers/{provider}/catalog', [ServiceRequestController::class, 'getProviderCatalog'])->name('providers.catalog');
     });
 });

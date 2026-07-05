@@ -29,9 +29,9 @@ class DoctorController extends Controller
         }
 
         if ($filter === 'deleted') {
-            $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments']);
+            $query = Doctor::onlyTrashed()->withCount(['patients', 'appointments', 'favoriteProviders']);
         } else {
-            $query = Doctor::query()->withCount(['patients', 'appointments']);
+            $query = Doctor::query()->withCount(['patients', 'appointments', 'favoriteProviders']);
         }
 
         if ($search) {
@@ -53,7 +53,7 @@ class DoctorController extends Controller
 
     public function show(Doctor $doctor)
     {
-        $doctor->loadCount(['patients', 'appointments', 'followUps', 'whatsappMessages']);
+        $doctor->loadCount(['patients', 'appointments', 'followUps', 'whatsappMessages', 'favoriteProviders']);
 
         return view('admin.doctors.show', compact('doctor'));
     }

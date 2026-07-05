@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\DispatchFollowUpMessageJob;
+use App\Jobs\ExpireStaleServiceRequests;
 use App\Jobs\SendAppointmentReminderJob;
 use App\Jobs\SendWeeklyDoctorReportJob;
 use App\Models\Appointment;
@@ -82,3 +83,6 @@ Schedule::call(function () {
         })
         ->update(['status' => 'missed']);
 })->everyFiveMinutes();
+
+// ── Expire stale service requests (pending_acceptance past expires_at) ──
+Schedule::job(new ExpireStaleServiceRequests)->hourly();

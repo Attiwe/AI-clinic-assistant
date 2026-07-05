@@ -141,11 +141,16 @@
                 </div>
 
                 <!-- Footer -->
-                <div class="text-center">
+                <div class="text-center space-y-3">
                     <p class="text-sm text-gray-500">
                         ليس لديك حساب؟
                         <a href="{{ route('register') }}" class="text-[#0D9488] font-bold hover:text-[#0F766E] transition-colors hover:underline">سجل عيادتك الآن مجاناً</a>
                     </p>
+                    <div class="flex items-center justify-center gap-4 text-xs text-gray-400 pt-2 border-t border-gray-100">
+                        <a href="{{ route('pharmacy.login') }}" class="hover:text-[#0D9488] font-bold transition-colors">بوابة الصيدليات</a>
+                        <span>•</span>
+                        <a href="{{ route('provider.login') }}" class="hover:text-blue-600 font-bold transition-colors">بوابة مراكز الأشعة والتحاليل</a>
+                    </div>
                 </div>
             </div>
 

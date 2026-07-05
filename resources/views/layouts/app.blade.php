@@ -8,11 +8,25 @@
     <meta name="description" content="مساعد العيادة الذكي — نظام إدارة العيادات بالذكاء الاصطناعي">
     <title>{{ $title ?? 'مساعد العيادة الذكي' }} — AI Clinic Assistant</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    @if(request()->routeIs('dashboard'))
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    @endif
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    @stack('head-scripts')
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
+    @php
+        // Pre-compute sidebar data once to avoid repeated auth()/query calls throughout the layout
+        $doctor = auth()->user();
+        $activeBranch = current_branch();
+        $allBranches = $doctor?->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get() ?? collect();
+        $unreadCount = $doctor?->unreadNotificationsCount() ?? 0;
+        $doctorIsOnTrial = $doctor?->isOnTrial() ?? false;
+        $hasPharmacyFeature = $doctor?->hasFeature('external_pharmacy_connection') ?? false;
+        $hasClinicPharmacy = $doctor?->hasFeature('clinic_pharmacy') ?? false;
+        $hasSalesFeature = $doctor?->hasFeature('sales') ?? false;
+    @endphp
     <div class="flex min-h-screen" id="app-layout" x-data>
         {{-- Sidebar --}}
         <aside id="sidebar"
@@ -89,6 +103,16 @@
                         <span>الأشعة والتحاليل</span>
                     </a>
 
+                    <a href="{{ route('service-requests.index') }}"
+                        class="sidebar-link {{ request()->routeIs('service-requests.*') ? 'active' : '' }}"
+                        id="nav-service-requests">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span>طلبات الخدمات الخارجية</span>
+                    </a>
+
                     <a href="{{ route('branches.index') }}"
                         class="sidebar-link {{ request()->routeIs('branches.*') ? 'active' : '' }}" id="nav-branches">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -98,7 +122,7 @@
                         <span>الفروع والعيادات</span>
                     </a>
 
-                    @if(current_branch()?->specialty?->isPhysio())
+                    @if($activeBranch?->specialty?->isPhysio())
                         <a href="{{ route('physio.sessions.global-index') }}"
                             class="sidebar-link {{ request()->routeIs('physio.sessions.global-index') || request()->routeIs('physio.sessions.show') || request()->routeIs('physio.sessions.edit') || request()->routeIs('physio.sessions.index') ? 'active' : '' }}"
                             id="nav-physio-sessions">
@@ -107,7 +131,7 @@
                         </a>
                     @endif
 
-                    @if(auth()->user()->hasFeature('external_pharmacy_connection') || auth()->user()->hasFeature('clinic_pharmacy') || auth()->user()->hasFeature('sales'))
+                    @if($hasPharmacyFeature || $hasClinicPharmacy || $hasSalesFeature)
                         <div x-data="{ open: @json(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*')) ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }" class="space-y-1">
                             {{-- Collapse Toggle Button --}}
                             <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)"
@@ -124,7 +148,7 @@
 
                             {{-- Collapsible Links --}}
                             <div x-show="open" x-transition.duration.200ms class="space-y-1">
-                                @if(auth()->user()->hasFeature('external_pharmacy_connection'))
+                                @if($hasPharmacyFeature)
                                     <a href="{{ route('settings.pharmacies.index') }}"
                                         class="sidebar-link-pharmacy {{ request()->routeIs('settings.pharmacies.*') ? 'active' : '' }}"
                                         id="nav-pharmacies">
@@ -136,7 +160,7 @@
                                     </a>
                                 @endif
 
-                                @if(auth()->user()->hasFeature('clinic_pharmacy'))
+                                @if($hasClinicPharmacy)
                                     <a href="{{ route('clinic-medicines.index') }}"
                                         class="sidebar-link-pharmacy {{ request()->routeIs('clinic-medicines.*') ? 'active' : '' }}"
                                         id="nav-clinic-medicines">
@@ -148,7 +172,7 @@
                                     </a>
                                 @endif
 
-                                @if(auth()->user()->hasFeature('sales'))
+                                @if($hasSalesFeature)
                                     <a href="{{ route('clinic-sales.index') }}"
                                         class="sidebar-link-pharmacy {{ request()->routeIs('clinic-sales.*') ? 'active' : '' }}"
                                         id="nav-clinic-sales">
@@ -263,11 +287,11 @@
                 </nav>
 
                 {{-- Subscription Badge --}}
-                @if(auth()->user()->isOnTrial())
+                @if($doctorIsOnTrial)
                     <div class="px-4 py-3 border-t border-gray-100">
                         <div class="bg-amber-50 rounded-lg p-3 text-center">
                             <p class="text-xs text-amber-600 font-medium">فترة تجريبية</p>
-                            <p class="text-lg font-bold text-amber-700">{{ auth()->user()->trialDaysRemaining() }} يوم</p>
+                            <p class="text-lg font-bold text-amber-700">{{ $doctor->trialDaysRemaining() }} يوم</p>
                             <a href="{{ route('subscription.index') }}" class="text-xs text-blue-600 hover:underline">ترقية
                                 الخطة</a>
                         </div>
@@ -310,18 +334,14 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                 </svg>
-                                @if(auth()->user()->unreadNotificationsCount() > 0)
+                                @if($unreadCount > 0)
                                     <span
-                                        class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">{{ auth()->user()->unreadNotificationsCount() }}</span>
+                                        class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">{{ $unreadCount }}</span>
                                 @endif
                             </a>
                         </div>
 
-                        {{-- Branch Switcher Dropdown --}}
-                        @php
-                            $allBranches = auth()->user()->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
-                            $activeBranch = current_branch();
-                        @endphp
+                        {{-- Branch Switcher Dropdown — uses $allBranches and $activeBranch from top @php block --}}
                         @if($allBranches->count() > 0)
                             <div class="relative" x-data="{ open: false }" id="branch-switcher">
                                 <button @click="open = !open" @click.outside="open = false"
@@ -432,18 +452,18 @@
                         <div class="flex items-center gap-1.5 sm:gap-2.5">
                             <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
                                 <span
-                                    class="text-xs sm:text-sm font-black text-blue-600">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                                    class="text-xs sm:text-sm font-black text-blue-600">{{ mb_substr($doctor->name, 0, 1) }}</span>
                             </div>
                             <div class="hidden sm:flex flex-col text-right">
-                                <span class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()->name }}</span>
-                                @if(auth()->user()->specialtyType())
+                                <span class="text-xs font-bold text-gray-800 leading-tight">{{ $doctor->name }}</span>
+                                @if($doctor->specialtyType())
                                     <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ auth()->user()->specialtyType()->icon() }}</span>
-                                        <span>{{ auth()->user()->specialtyType()->label() }}</span>
+                                        <span>{{ $doctor->specialtyType()->icon() }}</span>
+                                        <span>{{ $doctor->specialtyType()->label() }}</span>
                                     </span>
-                                @elseif(auth()->user()->specialty)
+                                @elseif($doctor->specialty)
                                     <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ auth()->user()->specialty }}</span>
+                                        <span>{{ $doctor->specialty }}</span>
                                     </span>
                                 @endif
                             </div>
@@ -887,94 +907,199 @@
 
 
 
-    <!-- Realtime Float Alert Container for Doctor -->
+    <!-- Toast container — SSE notifications are appended here -->
     <div id="doctor-toast-container" class="fixed top-5 left-5 z-50 space-y-3 max-w-sm w-full pointer-events-none">
     </div>
 
+    <!-- Real-Time Doctor Notifications via Server-Sent Events (SSE) -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            let knownNotificationIds = new Set();
-            let isFirstLoad = true;
+            // Track which notification IDs we've already shown a toast for
+            const shownToastIds = new Set();
+            let isFirstConnect = true;
 
-            async function syncDoctorNotifications() {
-                try {
-                    const response = await fetch("{{ route('notifications.sync') }}");
-                    if (!response.ok) return;
-                    const data = await response.json();
+            // ── Bell badge helper ──────────────────────────────────────
+            function updateBellBadge(unreadCount) {
+                const bellBtn = document.getElementById('notifications-btn');
+                if (!bellBtn) { return; }
 
-                    // Update bell count badge
-                    const badge = document.querySelector('#notification-bell span');
-                    const bellBtn = document.getElementById('notifications-btn');
-                    if (data.unread_count > 0) {
-                        if (badge) {
-                            badge.innerText = data.unread_count;
-                            badge.style.display = 'flex';
-                        } else if (bellBtn) {
-                            const span = document.createElement('span');
-                            span.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
-                            span.innerText = data.unread_count;
-                            bellBtn.appendChild(span);
-                        }
-                    } else if (badge) {
-                        badge.remove();
+                let badge = bellBtn.querySelector('span');
+                if (unreadCount > 0) {
+                    if (badge) {
+                        badge.innerText = unreadCount;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge = document.createElement('span');
+                        badge.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
+                        badge.innerText = unreadCount;
+                        bellBtn.appendChild(badge);
                     }
-
-                    // Process notifications
-                    if (data.notifications && data.notifications.length > 0) {
-                        data.notifications.forEach(n => {
-                            if (!knownNotificationIds.has(n.id)) {
-                                knownNotificationIds.add(n.id);
-
-                                // Show toast alert if not first load and notification is unread
-                                if (!isFirstLoad && !n.is_read) {
-                                    // Play sound
-                                    try {
-                                        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
-                                        audio.play();
-                                    } catch (e) { }
-
-                                    // Create toast element
-                                    const toast = document.createElement('div');
-                                    toast.className = 'bg-white border border-gray-150 shadow-xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 hover:shadow-2xl';
-                                    toast.style.direction = 'rtl';
-
-                                    toast.innerHTML = `
-                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-lg">🔔</div>
-                                        <div class="flex-1">
-                                            <h4 class="text-xs font-bold text-gray-900">${n.title}</h4>
-                                            <p class="text-[11px] text-gray-600 mt-1">${n.body}</p>
-                                        </div>
-                                        <button type="button" onclick="this.closest('.transition-all').remove()" class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                                        </button>
-                                    `;
-
-                                    document.getElementById('doctor-toast-container').appendChild(toast);
-
-                                    // Animate in
-                                    setTimeout(() => {
-                                        toast.classList.remove('translate-y-2', 'opacity-0');
-                                    }, 50);
-
-                                    // Auto-dismiss after 6 seconds
-                                    setTimeout(() => {
-                                        toast.classList.add('opacity-0', 'translate-y-2');
-                                        setTimeout(() => toast.remove(), 300);
-                                    }, 6000);
-                                }
-                            }
-                        });
-                    }
-                    isFirstLoad = false;
-                } catch (e) {
-                    console.error("Doctor notifications sync error:", e);
+                } else if (badge) {
+                    badge.remove();
                 }
             }
 
-            // Start polling every 5 seconds
-            setInterval(syncDoctorNotifications, 5000);
-            // Run initial check
-            syncDoctorNotifications();
+            // ── Toast helper ───────────────────────────────────────────
+            function showToast(notification) {
+                if (shownToastIds.has(notification.id)) { return; }
+                shownToastIds.add(notification.id);
+
+                // Play a subtle notification sound
+                try {
+                    const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
+                    audio.volume = 0.5;
+                    audio.play();
+                } catch (_) {}
+
+                const iconMap = {
+                    completed: '✅',
+                    accepted:  '👍',
+                    rejected:  '❌',
+                    scheduled: '📅',
+                    started:   '▶️',
+                    cancelled: '🚫',
+                };
+                const priorityColors = {
+                    critical: 'border-red-400 bg-red-50',
+                    high:     'border-orange-400 bg-orange-50',
+                    normal:   'border-gray-200 bg-white',
+                };
+                const bodyText   = notification.body   ?? '';
+                const titleText  = notification.title  ?? 'إشعار جديد';
+                const priority   = notification.priority ?? 'normal';
+                const changeType = bodyText.includes('مكتمل') || bodyText.includes('النتائج') ? 'completed'
+                                 : bodyText.includes('قبول') ? 'accepted'
+                                 : bodyText.includes('رفض')  ? 'rejected'
+                                 : bodyText.includes('موعد') ? 'scheduled'
+                                 : bodyText.includes('بدأ')  ? 'started'
+                                 : bodyText.includes('إلغاء') ? 'cancelled' : 'normal';
+
+                const icon  = iconMap[changeType] ?? '🔔';
+                const color = priorityColors[priority] ?? priorityColors.normal;
+
+                const toast = document.createElement('div');
+                toast.className = `border shadow-2xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto
+                                   transition-all duration-300 transform translate-y-3 opacity-0 hover:shadow-xl
+                                   cursor-pointer ${color}`;
+                toast.style.direction = 'rtl';
+                toast.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center shrink-0 text-xl shadow-sm border border-gray-100">${icon}</div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-xs font-bold text-gray-900 truncate">${titleText}</h4>
+                        <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed line-clamp-2">${bodyText}</p>
+                        <p class="text-[10px] text-gray-400 mt-1">${notification.created_at_human ?? 'الآن'}</p>
+                    </div>
+                    <button type="button"
+                        onclick="event.stopPropagation(); this.closest('[data-toast]').remove()"
+                        class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                `;
+                toast.setAttribute('data-toast', notification.id);
+
+                document.getElementById('doctor-toast-container').appendChild(toast);
+
+                // Animate in
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        toast.classList.remove('translate-y-3', 'opacity-0');
+                    });
+                });
+
+                // Auto-dismiss after 7 seconds
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                    setTimeout(() => toast.remove(), 350);
+                }, 7000);
+            }
+
+            // ── Process a batch of notifications from the server ───────
+            function processNotifications(data) {
+                if (data.unread_count !== undefined) {
+                    updateBellBadge(data.unread_count);
+                }
+                if (Array.isArray(data.notifications)) {
+                    data.notifications.forEach(n => {
+                        if (!n.is_read) {
+                            showToast(n);
+                        }
+                    });
+                }
+            }
+
+            // ── SSE Connection ─────────────────────────────────────────
+            let sseActive = false;
+            let fallbackTimer = null;
+
+            function startSSE() {
+                if (!window.EventSource) {
+                    startFallbackPolling();
+                    return;
+                }
+
+                const es = new EventSource("{{ route('notifications.stream') }}");
+                sseActive = true;
+
+                es.addEventListener('connected', async () => {
+                    // On first connect: seed shownToastIds so we don't re-toast old notifications
+                    isFirstConnect = false;
+                    clearFallbackPolling();
+                    try {
+                        const resp = await fetch("{{ route('notifications.sync') }}");
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            updateBellBadge(data.unread_count ?? 0);
+                            if (Array.isArray(data.notifications)) {
+                                data.notifications.forEach(n => shownToastIds.add(n.id));
+                            }
+                        }
+                    } catch (_) {}
+                });
+
+                es.addEventListener('notification', (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        processNotifications(data);
+                    } catch (_) {}
+                });
+
+                es.onerror = () => {
+                    // SSE dropped — reconnect in 3 seconds (browser also auto-reconnects)
+                    sseActive = false;
+                    es.close();
+                    setTimeout(startSSE, 3000);
+                };
+            }
+
+            // ── Fallback Polling (if SSE unavailable / blocked) ────────
+            function startFallbackPolling() {
+                if (fallbackTimer) { return; }
+                fallbackPollingRound();
+                fallbackTimer = setInterval(fallbackPollingRound, 30000);
+            }
+
+            function clearFallbackPolling() {
+                if (fallbackTimer) {
+                    clearInterval(fallbackTimer);
+                    fallbackTimer = null;
+                }
+            }
+
+            async function fallbackPollingRound() {
+                try {
+                    const resp = await fetch("{{ route('notifications.sync') }}");
+                    if (!resp.ok) { return; }
+                    const data = await resp.json();
+                    processNotifications(data);
+                } catch (_) {}
+            }
+
+            // ── Boot ───────────────────────────────────────────────────
+            // Start SSE directly — skip initial sync fetch to avoid extra DB query on page load.
+            // The SSE 'connected' handler seeds existing notification IDs to prevent re-toasting.
+            startSSE();
         });
     </script>
 </body>

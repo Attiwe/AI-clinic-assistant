@@ -57,6 +57,14 @@ class DoctorPharmacyController extends Controller
             'details' => [],
         ]);
 
+        // Auto-link the newly created pharmacy to the doctor's defaults
+        $doctor = auth()->user();
+        $defaults = $doctor->default_pharmacy_ids ?? [];
+        if (! in_array($pharmacy->id, $defaults)) {
+            $defaults[] = $pharmacy->id;
+            $doctor->update(['default_pharmacy_ids' => $defaults]);
+        }
+
         $loginUrl = route('pharmacy.login');
 
         // Store the details in session to display the sharing details box on the next load
@@ -70,14 +78,20 @@ class DoctorPharmacyController extends Controller
             ]);
     }
 
-    /**
-     * Remove the specified pharmacy from storage.
-     */
     public function destroy(Pharmacy $pharmacy)
     {
         Gate::authorize('delete', $pharmacy);
 
+        $pharmacyId = $pharmacy->id;
         $pharmacy->delete();
+
+        // Clean up from doctor's defaults
+        $doctor = auth()->user();
+        $defaults = $doctor->default_pharmacy_ids ?? [];
+        if (in_array($pharmacyId, $defaults)) {
+            $defaults = array_values(array_filter($defaults, fn ($id) => $id != $pharmacyId));
+            $doctor->update(['default_pharmacy_ids' => $defaults]);
+        }
 
         return redirect()->route('settings.pharmacies.index')
             ->with('success', 'تم إزالة الصيدلية بنجاح.');

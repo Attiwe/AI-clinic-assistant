@@ -18,7 +18,7 @@ class PatientRepository implements PatientRepositoryInterface
     public function paginateForDoctor(int $doctorId, int $perPage = 9, string $filter = 'all', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
-            ->with(['conditions', 'appointments', 'radiologies', 'medicalInfo'])
+            ->with(['conditions', 'medicalInfo'])
             ->latest()
             ->paginate($perPage);
     }
@@ -26,7 +26,7 @@ class PatientRepository implements PatientRepositoryInterface
     public function searchForDoctor(int $doctorId, string $term, int $perPage = 9, string $filter = 'all', ?string $appointmentStatus = null): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($doctorId, $filter, $appointmentStatus)
-            ->with(['conditions', 'appointments', 'radiologies', 'medicalInfo'])
+            ->with(['conditions', 'medicalInfo'])
             ->search($term)
             ->latest()
             ->paginate($perPage);

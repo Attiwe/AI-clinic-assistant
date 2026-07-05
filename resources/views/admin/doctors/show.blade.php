@@ -69,7 +69,7 @@
         {{-- Right Column: Main Content --}}
         <div class="lg:col-span-2 space-y-6">
             {{-- Stats Grid with Custom Icons --}}
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-4">
                 <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
                     <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-2 text-sm">👤</div>
                     <div class="text-2xl font-black text-slate-800">{{ $doctor->patients_count }}</div>
@@ -94,6 +94,11 @@
                     <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2 text-sm">🏥</div>
                     <div class="text-2xl font-black text-slate-800">{{ count($doctor->default_pharmacy_ids ?? []) }}</div>
                     <div class="text-[9px] text-slate-400 font-extrabold mt-1">صيدلية شريكة</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-150 text-center shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-2 text-sm">🔬</div>
+                    <div class="text-2xl font-black text-slate-800">{{ $doctor->favorite_providers_count ?? 0 }}</div>
+                    <div class="text-[9px] text-slate-400 font-extrabold mt-1">مزود خدمات طبية</div>
                 </div>
             </div>
 
@@ -245,6 +250,33 @@
                                     <span class="text-[10px] text-slate-450 font-bold mt-1 block truncate">{{ $pharmacy->address ?? 'لا يوجد تفاصيل للعنوان' }}</span>
                                 </div>
                                 <span class="text-xs font-bold text-teal-600 bg-teal-50 border border-teal-100/50 px-3 py-1.5 rounded-xl shrink-0 select-all" dir="ltr">{{ $pharmacy->phone ?? '-' }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            {{-- Linked Medical Providers --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-150 p-6 mt-6">
+                <h4 class="font-extrabold text-slate-800 text-sm mb-5 flex items-center gap-2 text-right">
+                    <span class="w-1.5 h-4.5 bg-rose-600 rounded-full"></span>
+                    مزودو الخدمات الطبية المرتبطة بها ({{ $doctor->favoriteProviders->count() }})
+                </h4>
+
+                @if($doctor->favoriteProviders->isEmpty())
+                    <p class="text-xs text-slate-400 font-bold text-center py-6">لا يوجد مزودي خدمات مضافين أو مفضلين لهذا الطبيب.</p>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($doctor->favoriteProviders as $provider)
+                            <div class="p-4 bg-slate-50/50 rounded-2xl border border-slate-150 flex items-center justify-between gap-4 hover:bg-slate-100/30 transition-colors text-right">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-base shrink-0">{{ $provider->type->icon() }}</span>
+                                        <span class="font-bold text-slate-800 text-sm truncate">{{ $provider->name }}</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-450 font-bold mt-1 block truncate">📍 {{ $provider->city }} — {{ $provider->address ?? 'لا يوجد تفاصيل للعنوان' }}</span>
+                                </div>
+                                <span class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100/50 px-3 py-1.5 rounded-xl shrink-0 select-all" dir="ltr">{{ $provider->phone ?? '-' }}</span>
                             </div>
                         @endforeach
                     </div>

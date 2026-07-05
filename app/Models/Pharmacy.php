@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,6 +16,7 @@ class Pharmacy extends Authenticatable
 
     protected $fillable = [
         'doctor_id',
+        'branch_id',
         'name',
         'email',
         'password',
@@ -57,5 +59,10 @@ class Pharmacy extends Authenticatable
     public function unreadNotificationsCount(): int
     {
         return $this->notifications()->unread()->count();
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
     }
 }

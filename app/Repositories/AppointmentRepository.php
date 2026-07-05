@@ -53,7 +53,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $this->autoMarkMissed($doctorId);
 
         return $this->buildFilteredQuery($doctorId, $filter, $search)
-            ->with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
+            ->with(['patient.conditions'])
             ->paginate($perPage);
     }
 
@@ -97,7 +97,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $this->autoMarkMissed($doctorId);
 
         return $this->buildFilteredQuery($doctorId, $filter, $search)
-            ->with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
+            ->with(['patient.conditions'])
             ->get();
     }
 
@@ -147,6 +147,12 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function autoMarkMissed(int $doctorId): void
     {
+        // Only run once every 15 minutes per doctor to avoid redundant UPDATE queries
+        $cacheKey = "auto_mark_missed:{$doctorId}";
+        if (cache()->has($cacheKey)) {
+            return;
+        }
+
         // Apply a 30-minute grace period: only mark as missed if the appointment time
         // was at least 30 minutes ago. This prevents a race condition where a doctor
         // edits an appointment and the next page load immediately re-marks it as missed.
@@ -162,5 +168,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     });
             })
             ->update(['status' => 'missed']);
+
+        cache()->put($cacheKey, true, now()->addMinutes(15));
     }
 }
