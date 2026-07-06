@@ -279,6 +279,12 @@ unset($__errorArgs, $__bag); ?>
                                             <p class="text-[9px] text-gray-400"><?php echo e($file->formatted_size); ?></p>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
+                                            <a href="<?php echo e(route('radiology-files.view', $file)); ?>"
+                                                target="_blank"
+                                                class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-all text-xs"
+                                                title="عرض الملف">
+                                                👁️
+                                            </a>
                                             <a href="<?php echo e(route('radiology-files.download', $file)); ?>"
                                                 class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all text-xs"
                                                 title="تحميل">

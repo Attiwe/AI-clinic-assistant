@@ -10,7 +10,9 @@ use App\Models\Doctor;
 use App\Models\FollowUp;
 use App\Models\Prescription;
 use App\Models\Radiology;
+use App\Models\RadiologyFile;
 use App\Services\PatientPortalTokenService;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PatientPortalController extends Controller
@@ -117,5 +119,36 @@ class PatientPortalController extends Controller
             'doctorDirectives',
             'token'
         ));
+    }
+
+    /**
+     * Download a radiology/lab file securely from the patient portal.
+     */
+    public function downloadFile(string $token, int $fileId)
+    {
+        $patient = $this->tokenService->resolveToken($token);
+
+        if (! $patient) {
+            abort(404, 'رابط غير صالح أو منتهي الصلاحية.');
+        }
+
+        $file = RadiologyFile::findOrFail($fileId);
+
+        // Safety check: ensure file belongs to the token owner patient
+        if ($file->radiology->patient_id !== $patient->id) {
+            abort(403, 'غير مصرح لك بتحميل هذا الملف.');
+        }
+
+        // Try local disk first
+        if (Storage::disk('local')->exists($file->file_path)) {
+            return Storage::disk('local')->download($file->file_path, $file->original_name);
+        }
+
+        // Try public disk fallback
+        if (Storage::disk('public')->exists($file->file_path)) {
+            return Storage::disk('public')->download($file->file_path, $file->original_name);
+        }
+
+        abort(404, 'الملف غير موجود على الخادم.');
     }
 }

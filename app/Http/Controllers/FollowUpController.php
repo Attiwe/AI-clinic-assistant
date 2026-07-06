@@ -75,6 +75,17 @@ class FollowUpController extends Controller
 
         $this->followUpService->markReviewed($followUp);
 
+        // Also mark any related unread doctor notification as read
+        auth()->user()->notifications()
+            ->where('type', 'ai_escalation')
+            ->whereNull('read_at')
+            ->where(function ($q) use ($followUp) {
+                $q->where('data->follow_up_id', $followUp->id)
+                    ->orWhere('data->conversation_id', $followUp->aiConversations()->first()?->id);
+            })
+            ->update(['read_at' => now()]);
+        auth()->user()->clearUnreadNotificationsCache();
+
         return back()->with('success', 'تم مراجعة رد المريض.');
     }
 
@@ -168,6 +179,25 @@ class FollowUpController extends Controller
             'doctor_replied' => true,
             'resolved' => true, // Resolve to spawn new AI session for next query
         ]);
+
+        // Mark the follow-up as reviewed
+        if ($conversation->follow_up_id) {
+            $followUp = $conversation->followUp;
+            if ($followUp) {
+                $this->followUpService->markReviewed($followUp);
+
+                // Also mark any related unread doctor notification as read
+                auth()->user()->notifications()
+                    ->where('type', 'ai_escalation')
+                    ->whereNull('read_at')
+                    ->where(function ($q) use ($followUp, $conversation) {
+                        $q->where('data->follow_up_id', $followUp->id)
+                            ->orWhere('data->conversation_id', $conversation->id);
+                    })
+                    ->update(['read_at' => now()]);
+                auth()->user()->clearUnreadNotificationsCache();
+            }
+        }
 
         return back()->with('success', 'تم إرسال ردك إلى المريض وحفظه في المحادثة بنجاح.');
     }

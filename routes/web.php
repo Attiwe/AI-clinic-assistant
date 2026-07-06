@@ -129,6 +129,9 @@ Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
     Route::get('/{token}', [PatientPortalController::class, 'show'])
         ->name('show');
 
+    Route::get('/{token}/download/{file}', [PatientPortalController::class, 'downloadFile'])
+        ->name('download-file');
+
     Route::middleware(['throttle:5,10'])->group(function () {
         Route::post('/{token}/upload', [PatientUploadController::class, 'store'])
             ->name('upload');
@@ -147,3 +150,4 @@ require __DIR__.'/auth.php';
 require __DIR__.'/doctor.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/pharmacy.php';
+require __DIR__.'/service_provider.php';

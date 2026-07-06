@@ -556,6 +556,19 @@
                         + إضافة أشعة
                     </a>
                 </div>
+
+                @if(auth()->user()->hasFeature('service_providers'))
+                    <div class="mt-2 pt-2 border-t border-dashed border-slate-100 flex items-center gap-2">
+                        <a href="{{ route('medical-requests.index', $patient) }}"
+                            class="btn btn-secondary w-full text-[10px] font-bold py-1.5 text-center text-indigo-600 border-indigo-200 hover:bg-indigo-50">
+                            📋 الطلبات الخارجية
+                        </a>
+                        <a href="{{ route('medical-requests.create', $patient) }}"
+                            class="btn btn-primary bg-indigo-600 hover:bg-indigo-700 w-full text-[10px] font-bold py-1.5 text-center text-white">
+                            + طلب فحص خارجي
+                        </a>
+                    </div>
+                @endif
             </div>
 
             {{-- 🦷 Dental Chart (for dental specialty branches only) --}}

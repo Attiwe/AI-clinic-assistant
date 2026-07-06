@@ -9,7 +9,9 @@ use App\Http\Controllers\ClinicMedicineController;
 use App\Http\Controllers\ClinicSaleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DentalToothController;
+use App\Http\Controllers\DoctorMedicalRequestController;
 use App\Http\Controllers\DoctorPharmacyController;
+use App\Http\Controllers\DoctorServiceProviderController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NotificationController;
@@ -58,6 +60,14 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
             Route::post('/settings/pharmacies', [DoctorPharmacyController::class, 'store'])->name('settings.pharmacies.store');
             Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
             Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
+        });
+
+        // Service Providers Management
+        Route::middleware(['feature:service_providers'])->group(function () {
+            Route::get('/settings/service-providers', [DoctorServiceProviderController::class, 'index'])->name('settings.service-providers.index');
+            Route::post('/settings/service-providers', [DoctorServiceProviderController::class, 'store'])->name('settings.service-providers.store');
+            Route::delete('/settings/service-providers/{serviceProvider}', [DoctorServiceProviderController::class, 'destroy'])->name('settings.service-providers.destroy');
+            Route::post('/settings/service-providers/default', [DoctorServiceProviderController::class, 'saveDefault'])->name('settings.service-providers.default');
         });
 
         // ======================================== Patients ===============================================
@@ -126,7 +136,20 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::put('/radiologies/{radiology}', [RadiologyController::class, 'update'])->name('radiologies.update');
         Route::delete('/radiologies/{radiology}', [RadiologyController::class, 'destroy'])->name('radiologies.destroy');
         Route::get('/radiology-files/{radiologyFile}/download', [RadiologyController::class, 'download'])->name('radiology-files.download');
+        Route::get('/radiology-files/{radiologyFile}/view', [RadiologyController::class, 'viewFile'])->name('radiology-files.view');
         Route::delete('/radiology-files/{radiologyFile}', [RadiologyController::class, 'deleteFile'])->name('radiology-files.destroy');
+
+        // Medical Requests (Outer Centers Integration)
+        Route::get('/medical-requests', [DoctorMedicalRequestController::class, 'globalIndex'])->name('medical-requests.global-index');
+        Route::get('/medical-requests/create', [DoctorMedicalRequestController::class, 'create'])->name('medical-requests.create-global');
+        Route::post('/medical-requests', [DoctorMedicalRequestController::class, 'store'])->name('medical-requests.store-global');
+        Route::get('/patients/{patient}/medical-requests', [DoctorMedicalRequestController::class, 'index'])->name('medical-requests.index');
+        Route::get('/patients/{patient}/medical-requests/create', [DoctorMedicalRequestController::class, 'create'])->name('medical-requests.create');
+        Route::post('/patients/{patient}/medical-requests', [DoctorMedicalRequestController::class, 'store'])->name('medical-requests.store');
+        Route::get('/medical-requests/{request}', [DoctorMedicalRequestController::class, 'show'])->name('medical-requests.show');
+        Route::post('/medical-requests/{request}/cancel', [DoctorMedicalRequestController::class, 'cancel'])->name('medical-requests.cancel');
+        Route::get('/medical-request-attachments/{attachment}/download', [DoctorMedicalRequestController::class, 'download'])->name('medical-requests.download');
+        Route::get('/medical-request-attachments/{attachment}/view', [DoctorMedicalRequestController::class, 'viewAttachment'])->name('medical-requests.view-attachment');
 
         // Dental (أسنان)
         Route::get('/dental', [DentalToothController::class, 'index'])->name('dental.index');
@@ -178,6 +201,7 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
         Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::get('/notifications/{id}/click', [NotificationController::class, 'click'])->name('notifications.click');
         Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
         Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');

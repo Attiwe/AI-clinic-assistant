@@ -44,6 +44,7 @@ class Doctor extends Authenticatable
         'rejection_reason',
         'reminder_minutes_before',
         'default_pharmacy_ids',
+        'default_service_provider_ids',
         'pharmacy_enabled',
         'pharmacy_requested',
         'billing_cycle',
@@ -77,6 +78,7 @@ class Doctor extends Authenticatable
             'rejected_at' => 'datetime',
             'reminder_minutes_before' => 'integer',
             'default_pharmacy_ids' => 'array',
+            'default_service_provider_ids' => 'array',
             'pharmacy_enabled' => 'boolean',
             'pharmacy_requested' => 'boolean',
             'appointment_duration_minutes' => 'integer',
@@ -173,6 +175,16 @@ class Doctor extends Authenticatable
         return $this->hasMany(DailyCashRegister::class, 'doctor_id');
     }
 
+    public function serviceProviders(): HasMany
+    {
+        return $this->hasMany(ServiceProvider::class, 'doctor_id');
+    }
+
+    public function medicalRequests(): HasMany
+    {
+        return $this->hasMany(MedicalRequest::class, 'doctor_id');
+    }
+
     // ──────────────────────────────────────────
     // Subscription Helpers
     // ──────────────────────────────────────────
@@ -235,6 +247,13 @@ class Doctor extends Authenticatable
         $plan = $this->subscription_plan ?? 'trial';
 
         return config("subscriptions.plans.{$plan}.max_pharmacies");
+    }
+
+    public function maxServiceProviders(): ?int
+    {
+        $plan = $this->subscription_plan ?? 'trial';
+
+        return config("subscriptions.plans.{$plan}.max_service_providers");
     }
 
     public function isSubscriptionActive(): bool
@@ -318,6 +337,14 @@ class Doctor extends Authenticatable
             now()->addHour(),
             fn () => $this->notifications()->whereNull('read_at')->count()
         );
+    }
+
+    /**
+     * Get the count of follow-ups that require doctor review.
+     */
+    public function unreadFollowupsCount(): int
+    {
+        return $this->followUps()->where('requires_doctor_review', true)->count();
     }
 
     /**

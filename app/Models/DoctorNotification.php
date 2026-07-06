@@ -14,7 +14,7 @@ class DoctorNotification extends Model
 
     protected $fillable = [
         'doctor_id', 'branch_id', 'type', 'title', 'body',
-        'data', 'priority', 'read_at',
+        'data', 'unique_notification_key', 'priority', 'read_at',
     ];
 
     protected function casts(): array

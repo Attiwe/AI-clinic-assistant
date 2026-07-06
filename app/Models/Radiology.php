@@ -20,6 +20,8 @@ class Radiology extends Model
         'doctor_id',
         'branch_id',
         'appointment_id',
+        'service_provider_id',
+        'medical_request_id',
         'type',
         'title',
         'body_part',
@@ -65,6 +67,16 @@ class Radiology extends Model
     public function files(): HasMany
     {
         return $this->hasMany(RadiologyFile::class);
+    }
+
+    public function serviceProvider(): BelongsTo
+    {
+        return $this->belongsTo(ServiceProvider::class);
+    }
+
+    public function medicalRequest(): BelongsTo
+    {
+        return $this->belongsTo(MedicalRequest::class);
     }
 
     // ──────────────────────────────────────────

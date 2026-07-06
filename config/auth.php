@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\Doctor;
 use App\Models\Pharmacy;
+use App\Models\ServiceProvider;
 
 return [
 
@@ -52,6 +53,10 @@ return [
             'driver' => 'session',
             'provider' => 'pharmacies',
         ],
+        'service_provider' => [
+            'driver' => 'session',
+            'provider' => 'service_providers',
+        ],
     ],
 
     /*
@@ -69,7 +74,7 @@ return [
     |
     | Supported: "database", "eloquent"
     |
-    */
+    |*/
 
     'providers' => [
         'users' => [
@@ -85,6 +90,11 @@ return [
         'pharmacies' => [
             'driver' => 'eloquent',
             'model' => Pharmacy::class,
+        ],
+
+        'service_providers' => [
+            'driver' => 'eloquent',
+            'model' => ServiceProvider::class,
         ],
 
         // 'users' => [

@@ -1313,7 +1313,9 @@
                         @if($rad->files->isNotEmpty())
                             <div class="radiology-files">
                                 @foreach($rad->files as $file)
-                                    <span class="file-badge">📄 {{ $file->original_name }} ({{ $file->formatted_size }})</span>
+                                    <a href="{{ route('patient-portal.download-file', [$token, $file->id]) }}" class="file-badge" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
+                                        📄 {{ $file->original_name }} ({{ $file->formatted_size }}) ⬇️
+                                    </a>
                                 @endforeach
                             </div>
                         @endif

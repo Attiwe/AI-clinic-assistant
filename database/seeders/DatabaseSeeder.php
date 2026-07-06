@@ -14,7 +14,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
 
-        $this->call([AdminSeeder::class]);
+        $this->call([
+            AdminSeeder::class,
+            ProviderTypeSeeder::class,
+        ]);
 
         $doctor = Doctor::updateOrCreate(
             ['email' => 'admin@gmail.com'],

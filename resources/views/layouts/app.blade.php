@@ -10,6 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
 <body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
@@ -78,6 +79,14 @@
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                         </svg>
                         <span>المتابعات</span>
+                        @php
+                            $unreadFollowupsCount = auth()->user()->unreadFollowupsCount();
+                        @endphp
+                        @if($unreadFollowupsCount > 0)
+                            <span class="mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold" id="sidebar-followups-count">
+                                {{ $unreadFollowupsCount }}
+                            </span>
+                        @endif
                     </a>
                     <a href="{{ route('radiologies.global-index') }}"
                         class="sidebar-link {{ request()->routeIs('radiologies.*') ? 'active' : '' }}"
@@ -126,7 +135,7 @@
                             <div x-show="open" x-transition.duration.200ms class="space-y-1">
                                 @if(auth()->user()->hasFeature('external_pharmacy_connection'))
                                     <a href="{{ route('settings.pharmacies.index') }}"
-                                        class="sidebar-link-pharmacy {{ request()->routeIs('settings.pharmacies.*') ? 'active' : '' }}"
+                                        class="sidebar-link {{ request()->routeIs('settings.pharmacies.*') ? 'active' : '' }}"
                                         id="nav-pharmacies">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -138,7 +147,7 @@
 
                                 @if(auth()->user()->hasFeature('clinic_pharmacy'))
                                     <a href="{{ route('clinic-medicines.index') }}"
-                                        class="sidebar-link-pharmacy {{ request()->routeIs('clinic-medicines.*') ? 'active' : '' }}"
+                                        class="sidebar-link {{ request()->routeIs('clinic-medicines.*') ? 'active' : '' }}"
                                         id="nav-clinic-medicines">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -150,7 +159,7 @@
 
                                 @if(auth()->user()->hasFeature('sales'))
                                     <a href="{{ route('clinic-sales.index') }}"
-                                        class="sidebar-link-pharmacy {{ request()->routeIs('clinic-sales.*') ? 'active' : '' }}"
+                                        class="sidebar-link {{ request()->routeIs('clinic-sales.*') ? 'active' : '' }}"
                                         id="nav-clinic-sales">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -159,6 +168,58 @@
                                         <span>مبيعات العيادة</span>
                                     </a>
                                 @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    @if(auth()->user()->hasFeature('service_providers'))
+                        <div x-data="{ open: @json(request()->routeIs('settings.service-providers.*') || request()->routeIs('medical-requests.*')) ? true : (localStorage.getItem('sidebar_sp_open') === 'true') }" class="space-y-1">
+                            {{-- Collapse Toggle Button --}}
+                            <button @click="open = !open; localStorage.setItem('sidebar_sp_open', open)"
+                                type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>مراكز الفحوصات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200"
+                                     :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            {{-- Collapsible Links --}}
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="{{ route('medical-requests.create-global') }}"
+                                    class="sidebar-link {{ request()->routeIs('medical-requests.create-global') ? 'active' : '' }}"
+                                    id="nav-medical-requests-create">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>طلب فحص خارجي</span>
+                                </a>
+
+                                <a href="{{ route('medical-requests.global-index') }}"
+                                    class="sidebar-link {{ request()->routeIs('medical-requests.global-index') || (request()->routeIs('medical-requests.show') && !request()->routeIs('medical-requests.create-global')) ? 'active' : '' }}"
+                                    id="nav-medical-requests">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                    </svg>
+                                    <span>الطلبات المرسلة</span>
+                                </a>
+
+                                <a href="{{ route('settings.service-providers.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('settings.service-providers.*') ? 'active' : '' }}"
+                                    id="nav-settings-service-providers">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إدارة المراكز</span>
+                                </a>
                             </div>
                         </div>
                     @endif
@@ -917,6 +978,26 @@
                         }
                     } else if (badge) {
                         badge.remove();
+                    }
+
+                    // Update sidebar followups count badge
+                    const followupsBadge = document.getElementById('sidebar-followups-count');
+                    const followupsLink = document.getElementById('nav-followups');
+                    if (data.unread_followups_count !== undefined) {
+                        if (data.unread_followups_count > 0) {
+                            if (followupsBadge) {
+                                followupsBadge.innerText = data.unread_followups_count;
+                                followupsBadge.style.display = 'inline-flex';
+                            } else if (followupsLink) {
+                                const span = document.createElement('span');
+                                span.id = 'sidebar-followups-count';
+                                span.className = 'mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold';
+                                span.innerText = data.unread_followups_count;
+                                followupsLink.appendChild(span);
+                            }
+                        } else if (followupsBadge) {
+                            followupsBadge.remove();
+                        }
                     }
 
                     // Process notifications

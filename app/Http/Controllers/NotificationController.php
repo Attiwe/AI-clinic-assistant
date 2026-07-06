@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiConversation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -55,6 +56,44 @@ class NotificationController extends Controller
         return back()->with('error', 'يرجى تحديد إشعارات أولاً لحذفها.');
     }
 
+    public function click($id)
+    {
+        $doctor = auth()->user();
+        $notification = $doctor->notifications()->findOrFail($id);
+
+        if (is_null($notification->read_at)) {
+            $notification->update(['read_at' => now()]);
+            $doctor->clearUnreadNotificationsCache();
+        }
+
+        $redirectUrl = route('dashboard');
+
+        if ($notification->type === 'ai_escalation') {
+            if (! empty($notification->data) && ! empty($notification->data['follow_up_id'])) {
+                $redirectUrl = route('follow-ups.show', $notification->data['follow_up_id']);
+            } elseif (! empty($notification->data) && ! empty($notification->data['conversation_id'])) {
+                $conv = AiConversation::find($notification->data['conversation_id']);
+                if ($conv && $conv->follow_up_id) {
+                    $redirectUrl = route('follow-ups.show', $conv->follow_up_id);
+                } else {
+                    $redirectUrl = route('follow-ups.index');
+                }
+            } else {
+                $redirectUrl = route('follow-ups.index');
+            }
+        } elseif (in_array($notification->type, ['new_online_booking', 'appointment_booked'])) {
+            $redirectUrl = route('appointments.index');
+        } elseif ($notification->type === 'medical_request_status_changed') {
+            if (! empty($notification->data) && ! empty($notification->data['request_id'])) {
+                $redirectUrl = route('medical-requests.show', $notification->data['request_id']);
+            } else {
+                $redirectUrl = route('medical-requests.global-index');
+            }
+        }
+
+        return redirect($redirectUrl);
+    }
+
     public function sync(): JsonResponse
     {
         $doctor = auth()->user();
@@ -66,6 +105,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'unread_count' => $doctor->unreadNotificationsCount(),
+            'unread_followups_count' => $doctor->unreadFollowupsCount(),
             'notifications' => $notifications->map(fn ($n) => [
                 'id' => $n->id,
                 'title' => $n->title,

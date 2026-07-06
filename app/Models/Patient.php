@@ -124,6 +124,11 @@ class Patient extends Model
         return $this->hasMany(Radiology::class);
     }
 
+    public function medicalRequests(): HasMany
+    {
+        return $this->hasMany(MedicalRequest::class);
+    }
+
     public function aiConversations(): HasMany
     {
         return $this->hasMany(AiConversation::class);

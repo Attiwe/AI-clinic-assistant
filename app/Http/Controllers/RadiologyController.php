@@ -175,6 +175,24 @@ class RadiologyController extends Controller
         );
     }
 
+    public function viewFile(RadiologyFile $radiologyFile)
+    {
+        $radiology = $radiologyFile->radiology;
+        Gate::authorize('view', $radiology);
+
+        if (! $radiologyFile->existsOnDisk()) {
+            return back()->with('error', 'الملف غير موجود.');
+        }
+
+        return Storage::disk('local')->response(
+            $radiologyFile->file_path,
+            $radiologyFile->original_name,
+            [
+                'Content-Disposition' => 'inline; filename="'.$radiologyFile->original_name.'"',
+            ]
+        );
+    }
+
     public function deleteFile(RadiologyFile $radiologyFile)
     {
         $radiology = $radiologyFile->radiology;

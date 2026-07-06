@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\AiConversation;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\DoctorNotification;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,4 +151,99 @@ it('allows a doctor to restore a cancelled (soft-deleted) follow-up', function (
     // Verify it is restored
     $followUp->refresh();
     expect($followUp->trashed())->toBeFalse();
+});
+
+it('calculates doctor unread followups count correctly', function () {
+    expect($this->doctor->unreadFollowupsCount())->toBe(0);
+
+    FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'requires_doctor_review' => true,
+    ]);
+
+    expect($this->doctor->unreadFollowupsCount())->toBe(1);
+
+    FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'requires_doctor_review' => false,
+    ]);
+
+    expect($this->doctor->unreadFollowupsCount())->toBe(1);
+});
+
+it('redirects to the correct follow-up when clicking an ai_escalation notification and marks it as read', function () {
+    $followUp = FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'requires_doctor_review' => true,
+    ]);
+
+    $notification = DoctorNotification::create([
+        'doctor_id' => $this->doctor->id,
+        'type' => 'ai_escalation',
+        'title' => 'حالة تحتاج مراجعة فورية',
+        'body' => 'Test body',
+        'data' => [
+            'patient_id' => $this->patient->id,
+            'follow_up_id' => $followUp->id,
+        ],
+        'priority' => 'high',
+    ]);
+
+    expect($notification->read_at)->toBeNull();
+
+    $response = $this->get(route('notifications.click', $notification->id));
+
+    $response->assertRedirect(route('follow-ups.show', $followUp));
+    expect($notification->fresh()->read_at)->not->toBeNull();
+});
+
+it('marks follow-up as reviewed and notifications as read when doctor replies to conversation', function () {
+    $followUp = FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'appointment_id' => $this->appointment->id,
+        'requires_doctor_review' => true,
+    ]);
+
+    $conversation = AiConversation::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'follow_up_id' => $followUp->id,
+        'session_id' => 'test-session-123',
+        'started_at' => now(),
+        'messages' => [],
+    ]);
+
+    $notification = DoctorNotification::create([
+        'doctor_id' => $this->doctor->id,
+        'type' => 'ai_escalation',
+        'title' => 'حالة تحتاج مراجعة فورية',
+        'body' => 'Test body',
+        'data' => [
+            'patient_id' => $this->patient->id,
+            'conversation_id' => $conversation->id,
+            'follow_up_id' => $followUp->id,
+        ],
+        'priority' => 'high',
+    ]);
+
+    expect($followUp->requires_doctor_review)->toBeTrue();
+    expect($notification->read_at)->toBeNull();
+
+    $response = $this->post(route('ai-conversations.doctor-reply', $conversation->id), [
+        'reply' => 'هذا هو رد الطبيب التجريبي',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    expect($followUp->fresh()->requires_doctor_review)->toBeFalse();
+    expect($followUp->fresh()->doctor_reviewed_at)->not->toBeNull();
+    expect($notification->fresh()->read_at)->not->toBeNull();
 });

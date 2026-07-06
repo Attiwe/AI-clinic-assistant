@@ -226,3 +226,47 @@ it('filters global radiologies by status', function () {
         ->assertSee('أشعة معلقة')
         ->assertDontSee('أشعة طبيعية');
 });
+
+it('allows downloading a radiology file', function () {
+    Storage::fake('local');
+    $radiology = Radiology::factory()->create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+    ]);
+
+    $file = UploadedFile::fake()->create('report.pdf', 300, 'application/pdf');
+    $path = $file->store('radiology');
+
+    $radiologyFile = $radiology->files()->create([
+        'file_path' => $path,
+        'original_name' => 'report.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 300 * 1024,
+    ]);
+
+    $response = $this->get(route('radiology-files.download', $radiologyFile));
+    $response->assertSuccessful();
+    $response->assertHeader('Content-Disposition', 'attachment; filename=report.pdf');
+});
+
+it('allows viewing a radiology file inline', function () {
+    Storage::fake('local');
+    $radiology = Radiology::factory()->create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+    ]);
+
+    $file = UploadedFile::fake()->create('report.pdf', 300, 'application/pdf');
+    $path = $file->store('radiology');
+
+    $radiologyFile = $radiology->files()->create([
+        'file_path' => $path,
+        'original_name' => 'report.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 300 * 1024,
+    ]);
+
+    $response = $this->get(route('radiology-files.view', $radiologyFile));
+    $response->assertSuccessful();
+    $response->assertHeader('Content-Disposition', 'inline; filename="report.pdf"');
+});

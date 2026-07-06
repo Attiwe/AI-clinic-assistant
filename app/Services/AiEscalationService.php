@@ -154,6 +154,7 @@ class AiEscalationService
             'data' => [
                 'patient_id' => $patient->id,
                 'conversation_id' => $conversation->id,
+                'follow_up_id' => $conversation->follow_up_id,
                 'patient_message' => mb_substr($patientMessage, 0, 500),
             ],
             'priority' => 'high',

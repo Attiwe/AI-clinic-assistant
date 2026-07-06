@@ -52,7 +52,9 @@
                                             };
                                         @endphp
                                         {!! $typeIcon !!}
-                                        <span class="font-bold {{ $priorityColor }}">{{ $notification->title }}</span>
+                                        <a href="{{ route('notifications.click', $notification->id) }}" class="font-bold {{ $priorityColor }} hover:underline hover:text-blue-650 transition-colors">
+                                            {{ $notification->title }}
+                                        </a>
                                         @if(is_null($notification->read_at))
                                             <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded">جديد</span>
                                         @endif
@@ -62,8 +64,15 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
+                                @if($notification->type === 'ai_escalation')
+                                    <a href="{{ route('notifications.click', $notification->id) }}" class="text-indigo-600 text-xs font-bold hover:underline">عرض المتابعة</a>
+                                @elseif(in_array($notification->type, ['new_online_booking', 'appointment_booked']))
+                                    <a href="{{ route('notifications.click', $notification->id) }}" class="text-green-600 text-xs font-bold hover:underline">عرض المواعيد</a>
+                                @elseif($notification->type === 'medical_request_status_changed')
+                                    <a href="{{ route('notifications.click', $notification->id) }}" class="text-blue-600 text-xs font-bold hover:underline">عرض الفحص</a>
+                                @endif
                                 @if(!is_null($notification->data) && isset($notification->data['patient_id']))
-                                    <a href="{{ route('patients.show', $notification->data['patient_id']) }}" class="text-blue-600 text-xs hover:underline">عرض المريض</a>
+                                    <a href="{{ route('patients.show', $notification->data['patient_id']) }}" class="text-blue-650 text-xs hover:underline">عرض المريض</a>
                                 @endif
                                 @if(is_null($notification->read_at))
                                     <button type="button" onclick="event.preventDefault(); document.getElementById('read-form-{{ $notification->id }}').submit();" class="text-gray-400 hover:text-blue-600 p-1" title="تحديد كمقروء">

@@ -1324,7 +1324,9 @@
                         <?php if($rad->files->isNotEmpty()): ?>
                             <div class="radiology-files">
                                 <?php $__currentLoopData = $rad->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <span class="file-badge">📄 <?php echo e($file->original_name); ?> (<?php echo e($file->formatted_size); ?>)</span>
+                                    <a href="<?php echo e(route('patient-portal.download-file', [$token, $file->id])); ?>" class="file-badge" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
+                                        📄 <?php echo e($file->original_name); ?> (<?php echo e($file->formatted_size); ?>) ⬇️
+                                    </a>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
                         <?php endif; ?>
