@@ -6,6 +6,7 @@ use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\PatientAiChatController;
 use App\Http\Controllers\Public\PatientPortalController;
 use App\Http\Controllers\Public\PatientUploadController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use App\Jobs\ProcessIncomingWhatsAppMessage;
 use App\Models\Doctor;
 use App\Models\Patient;
@@ -92,6 +93,9 @@ Route::get('/', function () {
 // WhatsApp Webhooks — Cloud API (Official Meta)
 Route::get('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'verify']);
 Route::post('webhook/whatsapp/cloud', [CloudApiWebhookController::class, 'handle']);
+
+// WhatsApp Webhook — Meta WhatsApp Cloud API (الجديد)
+Route::match(['GET', 'POST'], '/webhook/whatsapp', [WhatsAppWebhookController::class, 'handle']);
 
 // Public digital prescription share route (accessible by patients without auth)
 Route::get('/prescription/share/{appointment}/{token}', [PrescriptionController::class, 'share'])->name('prescriptions.share');
