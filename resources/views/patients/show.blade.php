@@ -95,6 +95,10 @@
                             dir="ltr">{{ $patient->blood_type ?? '-' }}</span></li>
                     <li class="flex justify-between"><span class="text-gray-500">رقم الهاتف:</span> <span
                             class="font-medium text-gray-900" dir="ltr">{{ $patient->phone }}</span></li>
+                    @if($patient->referred_by_doctor)
+                    <li class="flex justify-between"><span class="text-gray-500">الطبيب المرشِح:</span> <span
+                            class="font-medium text-indigo-700">{{ $patient->referred_by_doctor }}</span></li>
+                    @endif
                 </ul>
 
                 @if($patient->appointments->isNotEmpty())

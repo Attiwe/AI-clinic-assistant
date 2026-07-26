@@ -44,68 +44,81 @@
                         </svg>
                         <span>لوحة التحكم</span>
                     </a>
-                    <a href="{{ route('patients.index') }}"
-                        class="sidebar-link {{ request()->routeIs('patients.*') && !request()->routeIs('patients.import') ? 'active' : '' }}"
-                        id="nav-patients">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span>المرضى</span>
-                    </a>
-                    <a href="{{ route('patients.import') }}"
-                        class="sidebar-link {{ request()->routeIs('patients.import') ? 'active' : '' }}"
-                        id="nav-import">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        <span>استيراد المرضى</span>
-                    </a>
-                    <a href="{{ route('appointments.index') }}"
-                        class="sidebar-link {{ request()->routeIs('appointments.*') ? 'active' : '' }}"
-                        id="nav-appointments">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <span>المواعيد</span>
-                    </a>
-                    <a href="{{ route('follow-ups.index') }}"
-                        class="sidebar-link {{ request()->routeIs('follow-ups.*') ? 'active' : '' }}"
-                        id="nav-followups">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                        </svg>
-                        <span>المتابعات</span>
-                        @php
-                            $unreadFollowupsCount = auth()->user()->unreadFollowupsCount();
-                        @endphp
-                        @if($unreadFollowupsCount > 0)
-                            <span class="mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold" id="sidebar-followups-count">
-                                {{ $unreadFollowupsCount }}
-                            </span>
-                        @endif
-                    </a>
-                    <a href="{{ route('radiologies.global-index') }}"
-                        class="sidebar-link {{ request()->routeIs('radiologies.*') ? 'active' : '' }}"
-                        id="nav-radiologies">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <span>الأشعة والتحاليل</span>
-                    </a>
+                    @if(staff_can('patients.view'))
+                        <a href="{{ route('patients.index') }}"
+                            class="sidebar-link {{ request()->routeIs('patients.*') && !request()->routeIs('patients.import') ? 'active' : '' }}"
+                            id="nav-patients">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>المرضى</span>
+                        </a>
+                    @endif
+                    @if(staff_can('patients.create'))
+                        <a href="{{ route('patients.import') }}"
+                            class="sidebar-link {{ request()->routeIs('patients.import') ? 'active' : '' }}"
+                            id="nav-import">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>استيراد المرضى</span>
+                        </a>
+                    @endif
+                    @if(staff_can('appointments.view'))
+                        <a href="{{ route('appointments.index') }}"
+                            class="sidebar-link {{ request()->routeIs('appointments.*') ? 'active' : '' }}"
+                            id="nav-appointments">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>المواعيد</span>
+                        </a>
+                    @endif
+                    @if(staff_can('follow_ups.view'))
+                        <a href="{{ route('follow-ups.index') }}"
+                            class="sidebar-link {{ request()->routeIs('follow-ups.*') ? 'active' : '' }}"
+                            id="nav-followups">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            <span>المتابعات</span>
+                            @php
+                                $unreadFollowupsCount = current_user()->unreadFollowupsCount();
+                            @endphp
+                            @if($unreadFollowupsCount > 0)
+                                <span class="mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold"
+                                    id="sidebar-followups-count">
+                                    {{ $unreadFollowupsCount }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
+                    @if(staff_can('radiologies.view'))
+                        <a href="{{ route('radiologies.global-index') }}"
+                            class="sidebar-link {{ request()->routeIs('radiologies.*') ? 'active' : '' }}"
+                            id="nav-radiologies">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>الأشعة والتحاليل</span>
+                        </a>
+                    @endif
 
-                    <a href="{{ route('branches.index') }}"
-                        class="sidebar-link {{ request()->routeIs('branches.*') ? 'active' : '' }}" id="nav-branches">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                        <span>الفروع والعيادات</span>
-                    </a>
+                    @if(is_doctor())
+                        <a href="{{ route('branches.index') }}"
+                            class="sidebar-link {{ request()->routeIs('branches.*') ? 'active' : '' }}" id="nav-branches">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                            <span>الفروع والعيادات</span>
+                        </a>
+                    @endif
 
                     @if(current_branch()?->specialty?->isPhysio())
                         <a href="{{ route('physio.sessions.global-index') }}"
@@ -116,24 +129,25 @@
                         </a>
                     @endif
 
-                    @if(auth()->user()->hasFeature('external_pharmacy_connection') || auth()->user()->hasFeature('clinic_pharmacy') || auth()->user()->hasFeature('sales'))
-                        <div x-data="{ open: @json(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*')) ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }" class="space-y-1">
+                    @if(current_doctor()?->hasFeature('external_pharmacy_connection') || current_doctor()?->hasFeature('clinic_pharmacy') || current_doctor()?->hasFeature('sales'))
+                        <div x-data="{ open: @json(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*')) ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }"
+                            class="space-y-1">
                             {{-- Collapse Toggle Button --}}
-                            <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)"
-                                type="button"
+                            <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)" type="button"
                                 class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
                                 <span class="flex items-center gap-1">
                                     <span>صيدلية العيادة</span>
                                 </span>
-                                <svg class="w-3 h-3 transition-transform duration-200"
-                                     :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>
 
                             {{-- Collapsible Links --}}
                             <div x-show="open" x-transition.duration.200ms class="space-y-1">
-                                @if(auth()->user()->hasFeature('external_pharmacy_connection'))
+                                @if(staff_can('clinic_pharmacy.view') && current_doctor()?->hasFeature('external_pharmacy_connection'))
                                     <a href="{{ route('settings.pharmacies.index') }}"
                                         class="sidebar-link {{ request()->routeIs('settings.pharmacies.*') ? 'active' : '' }}"
                                         id="nav-pharmacies">
@@ -145,7 +159,7 @@
                                     </a>
                                 @endif
 
-                                @if(auth()->user()->hasFeature('clinic_pharmacy'))
+                                @if(staff_can('clinic_pharmacy.view') && current_doctor()?->hasFeature('clinic_pharmacy'))
                                     <a href="{{ route('clinic-medicines.index') }}"
                                         class="sidebar-link {{ request()->routeIs('clinic-medicines.*') ? 'active' : '' }}"
                                         id="nav-clinic-medicines">
@@ -157,7 +171,7 @@
                                     </a>
                                 @endif
 
-                                @if(auth()->user()->hasFeature('sales'))
+                                @if(staff_can('sales.view') && current_doctor()?->hasFeature('sales'))
                                     <a href="{{ route('clinic-sales.index') }}"
                                         class="sidebar-link {{ request()->routeIs('clinic-sales.*') ? 'active' : '' }}"
                                         id="nav-clinic-sales">
@@ -172,18 +186,19 @@
                         </div>
                     @endif
 
-                    @if(auth()->user()->hasFeature('service_providers'))
-                        <div x-data="{ open: @json(request()->routeIs('settings.service-providers.*') || request()->routeIs('medical-requests.*')) ? true : (localStorage.getItem('sidebar_sp_open') === 'true') }" class="space-y-1">
+                    @if(staff_can('medical_requests.view') && current_doctor()?->hasFeature('service_providers'))
+                        <div x-data="{ open: @json(request()->routeIs('settings.service-providers.*') || request()->routeIs('medical-requests.*')) ? true : (localStorage.getItem('sidebar_sp_open') === 'true') }"
+                            class="space-y-1">
                             {{-- Collapse Toggle Button --}}
-                            <button @click="open = !open; localStorage.setItem('sidebar_sp_open', open)"
-                                type="button"
+                            <button @click="open = !open; localStorage.setItem('sidebar_sp_open', open)" type="button"
                                 class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
                                 <span class="flex items-center gap-1">
                                     <span>مراكز الفحوصات</span>
                                 </span>
-                                <svg class="w-3 h-3 transition-transform duration-200"
-                                     :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>
 
@@ -225,110 +240,134 @@
                     @endif
 
                     {{-- ── الحسابات ── --}}
-                    <div x-data="{ open: @json(request()->routeIs('accounting.*') || request()->routeIs('expenses.*') || request()->routeIs('cash-register.*')) ? true : (localStorage.getItem('sidebar_accounting_open') === 'true') }" class="space-y-1">
-                        {{-- Collapse Toggle Button --}}
-                        <button @click="open = !open; localStorage.setItem('sidebar_accounting_open', open)"
-                            type="button"
-                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
-                            <span class="flex items-center gap-1">
-                                <span>الحسابات</span>
-                            </span>
-                            <svg class="w-3 h-3 transition-transform duration-200"
-                                 :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
+                    @if(staff_can('accounting.view') || staff_can('expenses.view') || staff_can('cash_register.view'))
+                        <div x-data="{ open: @json(request()->routeIs('accounting.*') || request()->routeIs('expenses.*') || request()->routeIs('cash-register.*')) ? true : (localStorage.getItem('sidebar_accounting_open') === 'true') }"
+                            class="space-y-1">
+                            {{-- Collapse Toggle Button --}}
+                            <button @click="open = !open; localStorage.setItem('sidebar_accounting_open', open)"
+                                type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>الحسابات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
 
-                        {{-- Collapsible Links --}}
-                        <div x-show="open" x-transition.duration.200ms class="space-y-1">
-                            <a href="{{ route('accounting.dashboard') }}"
-                                class="sidebar-link {{ request()->routeIs('accounting.*') ? 'active' : '' }}"
-                                id="nav-accounting">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <span>لوحة الحسابات</span>
-                            </a>
-                            <a href="{{ route('expenses.index') }}"
-                                class="sidebar-link {{ request()->routeIs('expenses.*') ? 'active' : '' }}"
-                                id="nav-expenses">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                                <span>المصروفات</span>
-                            </a>
-                            <a href="{{ route('cash-register.today') }}"
-                                class="sidebar-link {{ request()->routeIs('cash-register.*') ? 'active' : '' }}"
-                                id="nav-cash-register">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                </svg>
-                                <span>الخزينة</span>
-                            </a>
+                            {{-- Collapsible Links --}}
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                @if(staff_can('accounting.view'))
+                                    <a href="{{ route('accounting.dashboard') }}"
+                                        class="sidebar-link {{ request()->routeIs('accounting.*') ? 'active' : '' }}"
+                                        id="nav-accounting">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span>لوحة الحسابات</span>
+                                    </a>
+                                @endif
+                                @if(staff_can('expenses.view'))
+                                    <a href="{{ route('expenses.index') }}"
+                                        class="sidebar-link {{ request()->routeIs('expenses.*') ? 'active' : '' }}"
+                                        id="nav-expenses">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                        </svg>
+                                        <span>المصروفات</span>
+                                    </a>
+                                @endif
+                                @if(staff_can('cash_register.view'))
+                                    <a href="{{ route('cash-register.today') }}"
+                                        class="sidebar-link {{ request()->routeIs('cash-register.*') ? 'active' : '' }}"
+                                        id="nav-cash-register">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                        </svg>
+                                        <span>الخزينة</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                     {{-- ── الإعدادات ── --}}
-                    <div x-data="{ open: @json(request()->routeIs('settings.edit') || request()->routeIs('settings.password.edit') || request()->routeIs('settings.pharmacies.*') || request()->routeIs('subscription.*')) ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }" class="space-y-1">
-                        {{-- Collapse Toggle Button --}}
-                        <button @click="open = !open; localStorage.setItem('sidebar_settings_open', open)"
-                            type="button"
-                            class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
-                            <span class="flex items-center gap-1">
-                                <span>الإعدادات</span>
-                            </span>
-                            <svg class="w-3 h-3 transition-transform duration-200"
-                                 :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-
-                        {{-- Collapsible Links --}}
-                        <div x-show="open" x-transition.duration.200ms class="space-y-1">
-                            <a href="{{ route('settings.edit') }}"
-                                class="sidebar-link {{ request()->routeIs('settings.edit') ? 'active' : '' }}"
-                                id="nav-settings">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    @if(is_doctor())
+                        <div x-data="{ open: @json(request()->routeIs('settings.edit') || request()->routeIs('settings.password.edit') || request()->routeIs('settings.pharmacies.*') || request()->routeIs('subscription.*') || request()->routeIs('staff.*')) ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }"
+                            class="space-y-1">
+                            {{-- Collapse Toggle Button --}}
+                            <button @click="open = !open; localStorage.setItem('sidebar_settings_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>الإعدادات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
                                 </svg>
-                                <span>إعدادات العيادة</span>
-                            </a>
+                            </button>
 
-                            <a href="{{ route('settings.password.edit') }}"
-                                class="sidebar-link {{ request()->routeIs('settings.password.edit') ? 'active' : '' }}"
-                                id="nav-change-password">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                                <span>تغيير كلمة المرور</span>
-                            </a>
+                            {{-- Collapsible Links --}}
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="{{ route('settings.edit') }}"
+                                    class="sidebar-link {{ request()->routeIs('settings.edit') ? 'active' : '' }}"
+                                    id="nav-settings">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إعدادات العيادة</span>
+                                </a>
 
-                            <a href="{{ route('subscription.index') }}"
-                                class="sidebar-link {{ request()->routeIs('subscription.*') ? 'active' : '' }}"
-                                id="nav-subscription">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                </svg>
-                                <span>الاشتراكات</span>
-                            </a>
+                                <a href="{{ route('staff.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('staff.*') ? 'active' : '' }}" id="nav-staff">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إدارة الموظفين</span>
+                                </a>
+
+                                <a href="{{ route('settings.password.edit') }}"
+                                    class="sidebar-link {{ request()->routeIs('settings.password.edit') ? 'active' : '' }}"
+                                    id="nav-change-password">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <span>تغيير كلمة المرور</span>
+                                </a>
+
+                                @if(is_doctor())
+                                    <a href="{{ route('subscription.index') }}"
+                                        class="sidebar-link {{ request()->routeIs('subscription.*') ? 'active' : '' }}"
+                                        id="nav-subscription">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                        </svg>
+                                        <span>الاشتراكات</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </nav>
 
                 {{-- Subscription Badge --}}
-                @if(auth()->user()->isOnTrial())
+                @if(is_doctor() && current_doctor() && current_doctor()->isOnTrial())
                     <div class="px-4 py-3 border-t border-gray-100">
                         <div class="bg-amber-50 rounded-lg p-3 text-center">
                             <p class="text-xs text-amber-600 font-medium">فترة تجريبية</p>
-                            <p class="text-lg font-bold text-amber-700">{{ auth()->user()->trialDaysRemaining() }} يوم</p>
+                            <p class="text-lg font-bold text-amber-700">{{ current_doctor()->trialDaysRemaining() }} يوم</p>
                             <a href="{{ route('subscription.index') }}" class="text-xs text-blue-600 hover:underline">ترقية
                                 الخطة</a>
                         </div>
@@ -358,159 +397,183 @@
                                     d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
-                        <h2 class="text-sm sm:text-lg font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-none" title="{{ strip_tags($header ?? 'لوحة التحكم') }}">{{ $header ?? 'لوحة التحكم' }}</h2>
+                        <h2 class="text-sm sm:text-lg font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-none"
+                            title="{{ strip_tags($header ?? 'لوحة التحكم') }}">{{ $header ?? 'لوحة التحكم' }}</h2>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-3">
                         {{-- Notifications --}}
-                        <div class="relative" id="notification-bell">
-                            <a href="{{ route('notifications.index') }}"
-                                class="p-2 rounded-lg hover:bg-gray-100 relative inline-flex items-center"
-                                id="notifications-btn">
-                                <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                </svg>
-                                @if(auth()->user()->unreadNotificationsCount() > 0)
-                                    <span
-                                        class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">{{ auth()->user()->unreadNotificationsCount() }}</span>
-                                @endif
-                            </a>
-                        </div>
-
-                        {{-- Branch Switcher Dropdown --}}
-                        @php
-                            $allBranches = auth()->user()->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
-                            $activeBranch = current_branch();
-                        @endphp
-                        @if($allBranches->count() > 0)
-                            <div class="relative" x-data="{ open: false }" id="branch-switcher">
-                                <button @click="open = !open" @click.outside="open = false"
-                                    class="flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
-                                    id="branch-switcher-btn">
-                                    {{-- Branch Icon --}}
-                                    @if($activeBranch && $activeBranch->logo)
-                                        <img src="{{ asset('storage/' . $activeBranch->logo) }}" alt="{{ $activeBranch->name }}"
-                                            class="w-6 h-6 rounded-lg object-cover">
-                                    @else
-                                        <div
-                                            class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-                                            <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
-                                                stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                            </svg>
-                                        </div>
-                                    @endif
-                                    <span
-                                        class="text-sm font-semibold text-gray-700 max-w-[120px] truncate hidden sm:block">
-                                        {{ $activeBranch ? $activeBranch->name : 'اختر الفرع' }}
-                                    </span>
-                                    <svg class="w-4 h-4 text-gray-400 transition-transform"
-                                        :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"
+                        @if(is_doctor())
+                            <div class="relative" id="notification-bell">
+                                <a href="{{ route('notifications.index') }}"
+                                    class="p-2 rounded-lg hover:bg-gray-100 relative inline-flex items-center"
+                                    id="notifications-btn">
+                                    <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24"
                                         stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 9l-7 7-7-7" />
+                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                     </svg>
-                                </button>
-
-                                {{-- Dropdown Panel --}}
-                                <div x-show="open" x-transition:enter="transition ease-out duration-150"
-                                    x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-                                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                                    x-transition:leave="transition ease-in duration-100"
-                                    x-transition:leave-start="opacity-100 scale-100"
-                                    x-transition:leave-end="opacity-0 scale-95"
-                                    class="absolute left-0 mt-2 w-64 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 overflow-hidden"
-                                    style="display:none;">
-
-                                    <div class="px-4 pt-3 pb-2">
-                                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">الفروع
-                                            والعيادات</p>
-                                    </div>
-
-                                    <div class="max-h-64 overflow-y-auto">
-                                        @foreach($allBranches as $branchItem)
-                                            <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
-                                                @csrf
-                                                <button type="submit"
-                                                    class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right {{ $activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : '' }}"
-                                                    id="switch-to-branch-{{ $branchItem->id }}">
-                                                    @if($branchItem->logo)
-                                                        <img src="{{ asset('storage/' . $branchItem->logo) }}"
-                                                            class="w-8 h-8 rounded-lg object-cover shrink-0">
-                                                    @else
-                                                        <div
-                                                            class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
-                                                            <span
-                                                                class="text-white text-xs font-bold">{{ mb_substr($branchItem->name, 0, 1) }}</span>
-                                                        </div>
-                                                    @endif
-                                                    <div class="flex-1 min-w-0 text-right">
-                                                        <p class="text-sm font-semibold text-gray-800 truncate">
-                                                            {{ $branchItem->name }}</p>
-                                                        @if($branchItem->specialty)
-                                                            <p class="text-xs text-gray-400 truncate">
-                                                                {{ $branchItem->specialty->icon() }} {{ $branchItem->specialty->label() }}
-                                                            </p>
-                                                        @endif
-                                                    </div>
-                                                    @if($activeBranch && $activeBranch->id === $branchItem->id)
-                                                        <svg class="w-4 h-4 text-blue-500 shrink-0" fill="currentColor"
-                                                            viewBox="0 0 20 20">
-                                                            <path fill-rule="evenodd"
-                                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                                clip-rule="evenodd" />
-                                                        </svg>
-                                                    @endif
-                                                    @if($branchItem->is_default)
-                                                        <span
-                                                            class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold shrink-0">افتراضي</span>
-                                                    @endif
-                                                </button>
-                                            </form>
-                                        @endforeach
-                                    </div>
-
-                                    <div class="border-t border-gray-50 px-4 py-3">
-                                        <a href="{{ route('branches.index') }}"
-                                            class="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold"
-                                            id="manage-branches-link">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                            إدارة الفروع
-                                        </a>
-                                    </div>
-                                </div>
+                                    @if(current_doctor() && current_doctor()->unreadNotificationsCount() > 0)
+                                        <span
+                                            class="absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">{{ current_doctor()->unreadNotificationsCount() }}</span>
+                                    @endif
+                                </a>
                             </div>
                         @endif
 
-                        {{-- Doctor Name & Specialty --}}
+                        {{-- Branch Switcher Dropdown (Doctor) or Active Branch display (Staff) --}}
+                        @if(is_doctor())
+                            @php
+                                $allBranches = current_doctor() ? current_doctor()->branches()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get() : collect();
+                                $activeBranch = current_branch();
+                            @endphp
+                            @if($allBranches->count() > 0)
+                                <div class="relative" x-data="{ open: false }" id="branch-switcher">
+                                    <button @click="open = !open" @click.outside="open = false"
+                                        class="flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
+                                        id="branch-switcher-btn">
+                                        {{-- Branch Icon --}}
+                                        @if($activeBranch && $activeBranch->logo)
+                                            <img src="{{ asset('storage/' . $activeBranch->logo) }}" alt="{{ $activeBranch->name }}"
+                                                class="w-6 h-6 rounded-lg object-cover">
+                                        @else
+                                            <div
+                                                class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                                                <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
+                                                    stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                            </div>
+                                        @endif
+                                        <span
+                                            class="text-sm font-semibold text-gray-700 max-w-[120px] truncate hidden sm:block">
+                                            {{ $activeBranch ? $activeBranch->name : 'اختر الفرع' }}
+                                        </span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform"
+                                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+
+                                    {{-- Dropdown Panel --}}
+                                    <div x-show="open" x-transition:enter="transition ease-out duration-150"
+                                        x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                        x-transition:leave="transition ease-in duration-100"
+                                        x-transition:leave-start="opacity-100 scale-100"
+                                        x-transition:leave-end="opacity-0 scale-95"
+                                        class="absolute left-0 mt-2 w-64 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 overflow-hidden"
+                                        style="display:none;">
+
+                                        <div class="px-4 pt-3 pb-2">
+                                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">الفروع
+                                                والعيادات</p>
+                                        </div>
+
+                                        <div class="max-h-64 overflow-y-auto">
+                                            @foreach($allBranches as $branchItem)
+                                                <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right {{ $activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : '' }}"
+                                                        id="switch-to-branch-{{ $branchItem->id }}">
+                                                        @if($branchItem->logo)
+                                                            <img src="{{ asset('storage/' . $branchItem->logo) }}"
+                                                                class="w-8 h-8 rounded-lg object-cover shrink-0">
+                                                        @else
+                                                            <div
+                                                                class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
+                                                                <span
+                                                                    class="text-white text-xs font-bold">{{ mb_substr($branchItem->name, 0, 1) }}</span>
+                                                            </div>
+                                                        @endif
+                                                        <div class="flex-1 min-w-0 text-right">
+                                                            <p class="text-sm font-semibold text-gray-800 truncate">
+                                                                {{ $branchItem->name }}
+                                                            </p>
+                                                            @if($branchItem->specialty)
+                                                                <p class="text-xs text-gray-400 truncate">
+                                                                    {{ $branchItem->specialty->icon() }}
+                                                                    {{ $branchItem->specialty->label() }}
+                                                                </p>
+                                                            @endif
+                                                        </div>
+                                                        @if($activeBranch && $activeBranch->id === $branchItem->id)
+                                                            <svg class="w-4 h-4 text-blue-500 shrink-0" fill="currentColor"
+                                                                viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd"
+                                                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                                    clip-rule="evenodd" />
+                                                            </svg>
+                                                        @endif
+                                                        @if($branchItem->is_default)
+                                                            <span
+                                                                class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold shrink-0">افتراضي</span>
+                                                        @endif
+                                                    </button>
+                                                </form>
+                                            @endforeach
+                                        </div>
+
+                                        <div class="border-t border-gray-50 px-4 py-3">
+                                            <a href="{{ route('branches.index') }}"
+                                                class="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold"
+                                                id="manage-branches-link">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31c(2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                إدارة الفروع
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        @else
+                            @if($activeBranch = current_branch())
+                                <div
+                                    class="px-3 py-2 bg-slate-50 border border-slate-200/50 rounded-xl text-xs font-bold text-gray-700 flex items-center gap-1.5 shadow-2xs">
+                                    🏢 {{ $activeBranch->name }}
+                                </div>
+                            @endif
+                        @endif
+
+                        {{-- Doctor/Staff Name & Specialty --}}
                         <div class="flex items-center gap-1.5 sm:gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
+                            <div
+                                class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
                                 <span
-                                    class="text-xs sm:text-sm font-black text-blue-600">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                                    class="text-xs sm:text-sm font-black text-blue-600">{{ mb_substr(current_user()?->name ?? '', 0, 1) }}</span>
                             </div>
                             <div class="hidden sm:flex flex-col text-right">
-                                <span class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()->name }}</span>
-                                @if(auth()->user()->specialtyType())
-                                    <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ auth()->user()->specialtyType()->icon() }}</span>
-                                        <span>{{ auth()->user()->specialtyType()->label() }}</span>
+                                <span
+                                    class="text-xs font-bold text-gray-800 leading-tight">{{ current_user()?->name }}</span>
+                                @if(is_staff())
+                                    <span
+                                        class="text-[9px] font-bold text-purple-600 mt-0.5 flex items-center gap-1 bg-purple-50/50 px-1.5 py-0.5 rounded-md border border-purple-100/30">
+                                        <span>💼</span>
+                                        <span>{{ current_user()?->job_title ?? 'موظف' }}</span>
                                     </span>
-                                @elseif(auth()->user()->specialty)
-                                    <span class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ auth()->user()->specialty }}</span>
+                                @elseif(current_user() && method_exists(current_user(), 'specialtyType') && current_user()->specialtyType())
+                                    <span
+                                        class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        <span>{{ current_user()->specialtyType()->icon() }}</span>
+                                        <span>{{ current_user()->specialtyType()->label() }}</span>
+                                    </span>
+                                @elseif(current_user() && isset(current_user()->specialty))
+                                    <span
+                                        class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        <span>{{ current_user()->specialty }}</span>
                                     </span>
                                 @endif
                             </div>
                         </div>
                         {{-- Logout --}}
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ is_staff() ? route('staff.logout') : route('logout') }}">
                             @csrf
                             <button type="submit"
                                 class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
@@ -697,25 +760,31 @@
                 @if($hasCustomSlot)
                     {{ $breadcrumbs }}
                 @elseif(!empty($breadcrumbsArray))
-                    <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none" aria-label="Breadcrumb">
-                        <ol class="inline-flex items-center space-x-1 space-x-reverse md:space-x-2 md:space-x-reverse w-full">
+                    <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none"
+                        aria-label="Breadcrumb">
+                        <ol
+                            class="inline-flex items-center space-x-1 space-x-reverse md:space-x-2 md:space-x-reverse w-full">
                             @foreach($breadcrumbsArray as $index => $item)
                                 <li class="inline-flex items-center">
                                     @if($index > 0)
-                                        <svg class="w-3 h-3 text-gray-400 ml-1.5 mr-0.5 sm:ml-2 sm:mr-1 shrink-0 transform scale-x-[-1]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                                        <svg class="w-3 h-3 text-gray-400 ml-1.5 mr-0.5 sm:ml-2 sm:mr-1 shrink-0 transform scale-x-[-1]"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                d="M9 5l7 7-7 7" />
                                         </svg>
                                     @endif
 
                                     @if($item['url'] && $index < count($breadcrumbsArray) - 1)
-                                        <a href="{{ $item['url'] }}" class="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200">
+                                        <a href="{{ $item['url'] }}"
+                                            class="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200">
                                             @if($index === 0)
                                                 <span class="ml-1 text-xs sm:text-sm">🏠</span>
                                             @endif
                                             <span>{{ $item['label'] }}</span>
                                         </a>
                                     @else
-                                        <span class="inline-flex items-center text-gray-850 font-bold truncate max-w-[150px] sm:max-w-none">
+                                        <span
+                                            class="inline-flex items-center text-gray-850 font-bold truncate max-w-[150px] sm:max-w-none">
                                             @if($index === 0)
                                                 <span class="ml-1 text-xs sm:text-sm">🏠</span>
                                             @endif

@@ -8,7 +8,8 @@ return [
             'name' => 'تجريبي',
             'max_branches' => null,
             'max_pharmacies' => null,
-            'max_service_providers' => null,
+            'max_medical_centers' => null,
+            'max_staff_per_branch' => null,
             'features' => [
                 'pharmacy',
                 'clinic_pharmacy',
@@ -17,6 +18,7 @@ return [
                 'service_providers',
                 'ai',
                 'accounting',
+                'staff_management',
             ],
             'prices' => [
                 'monthly' => 0,
@@ -28,10 +30,13 @@ return [
             'name' => 'Starter',
             'max_branches' => 1,
             'max_pharmacies' => 1,
-            'max_service_providers' => 1,
+            'max_medical_centers' => 2,
+            'max_staff_per_branch' => 3,
             'features' => [
                 'pharmacy',
                 'external_pharmacy_connection',
+                'service_providers',
+                'staff_management',
             ],
             'prices' => [
                 'monthly' => 999,
@@ -43,7 +48,8 @@ return [
             'name' => 'Pro',
             'max_branches' => 2,
             'max_pharmacies' => 2,
-            'max_service_providers' => 3,
+            'max_medical_centers' => 4,
+            'max_staff_per_branch' => 6,
             'features' => [
                 'pharmacy',
                 'clinic_pharmacy',
@@ -52,6 +58,7 @@ return [
                 'service_providers',
                 'ai',
                 'accounting',
+                'staff_management',
             ],
             'prices' => [
                 'monthly' => 1499,
@@ -63,7 +70,8 @@ return [
             'name' => 'Clinic',
             'max_branches' => null,
             'max_pharmacies' => null,
-            'max_service_providers' => null,
+            'max_medical_centers' => null,
+            'max_staff_per_branch' => null,
             'features' => [
                 'pharmacy',
                 'clinic_pharmacy',
@@ -72,6 +80,7 @@ return [
                 'service_providers',
                 'ai',
                 'accounting',
+                'staff_management',
             ],
             'prices' => [
                 'monthly' => 2499,

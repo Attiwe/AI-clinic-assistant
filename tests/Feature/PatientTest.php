@@ -390,3 +390,23 @@ it('merges chronic diseases and allergies from conditions and medical info relat
     expect($patient->all_chronic_diseases)->toContain('السكر', 'أمراض القلب')
         ->and($patient->all_allergies)->toContain('بنسلين', 'أسبرين');
 });
+
+it('quick stores a patient with referred_by_doctor', function () {
+    $data = [
+        'name' => 'مريض سريع',
+        'phone' => '01234567890',
+        'address' => 'القاهرة، مصر',
+        'referred_by_doctor' => 'د. حسام الدين',
+    ];
+
+    $response = $this->postJson(route('patients.quick-store'), $data);
+
+    $response->assertSuccessful()
+        ->assertJson(['success' => true]);
+
+    $this->assertDatabaseHas('patients', [
+        'name' => 'مريض سريع',
+        'phone' => '01234567890',
+        'referred_by_doctor' => 'د. حسام الدين',
+    ]);
+});

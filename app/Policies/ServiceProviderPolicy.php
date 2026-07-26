@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Doctor;
 use App\Models\ServiceProvider;
+use App\Services\SubscriptionLimitService;
 
 class ServiceProviderPolicy
 {
@@ -21,13 +22,7 @@ class ServiceProviderPolicy
      */
     public function create(Doctor $doctor): bool
     {
-        $max = $doctor->maxServiceProviders();
-
-        if ($max !== null && ServiceProvider::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count() >= $max) {
-            return false;
-        }
-
-        return true;
+        return app(SubscriptionLimitService::class)->canAddMedicalCenter($doctor);
     }
 
     /**

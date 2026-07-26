@@ -152,6 +152,7 @@ Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
 // Load Split Routes
 require __DIR__.'/auth.php';
 require __DIR__.'/doctor.php';
+require __DIR__.'/staff.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/pharmacy.php';
 require __DIR__.'/service_provider.php';

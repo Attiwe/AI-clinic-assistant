@@ -28,15 +28,15 @@
             </div>
             <div>
                 <h1 class="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2 flex-wrap">
-                    <span>أهلاً بك مجدداً، د. <?php echo e(auth()->user()->name); ?></span>
-                    <?php if(auth()->user()->specialtyType()): ?>
+                    <span>أهلاً بك مجدداً، <?php echo e(is_staff() ? '' : 'د. '); ?><?php echo e(current_user()?->name); ?></span>
+                    <?php if(!is_staff() && current_doctor() && current_doctor()->specialtyType()): ?>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
-                            <span><?php echo e(auth()->user()->specialtyType()->icon()); ?></span>
-                            <span><?php echo e(auth()->user()->specialtyType()->label()); ?></span>
+                            <span><?php echo e(current_doctor()->specialtyType()->icon()); ?></span>
+                            <span><?php echo e(current_doctor()->specialtyType()->label()); ?></span>
                         </span>
-                    <?php elseif(auth()->user()->specialty): ?>
+                    <?php elseif(!is_staff() && current_doctor() && current_doctor()->specialty): ?>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
-                            <span><?php echo e(auth()->user()->specialty); ?></span>
+                            <span><?php echo e(current_doctor()->specialty); ?></span>
                         </span>
                     <?php endif; ?>
                 </h1>
@@ -62,10 +62,10 @@
     </div>
 
     
-    <?php if(auth()->user()->booking_slug): ?>
+    <?php if(current_doctor() && current_doctor()->booking_slug): ?>
         <?php
-            $bookingUrl = url('/book/' . auth()->user()->booking_slug);
-            $waText = urlencode("احجز موعدك مع " . auth()->user()->name . " عبر الرابط:\n" . $bookingUrl);
+            $bookingUrl = url('/book/' . current_doctor()->booking_slug);
+            $waText = urlencode("احجز موعدك مع " . current_doctor()->name . " عبر الرابط:\n" . $bookingUrl);
         ?>
         <div class="mb-8 p-6 relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/50 via-indigo-50/10 to-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-md transition-all duration-300">
             
@@ -130,9 +130,9 @@
 
     
     <?php
-        $doctorSpecialty = auth()->user()->specialtyType();
-        $showSpecialty = $doctorSpecialty && $doctorSpecialty->hasSpecialtyTools();
-        $showPharmacyRequest = !auth()->user()->hasFeature('clinic_pharmacy') && auth()->user()->subscription_plan !== 'basic';
+        $doctorSpecialty = current_doctor() ? current_doctor()->specialtyType() : null;
+        $showSpecialty = !is_staff() && $doctorSpecialty && $doctorSpecialty->hasSpecialtyTools();
+        $showPharmacyRequest = !is_staff() && current_doctor() && !current_doctor()->hasFeature('clinic_pharmacy') && current_doctor()->subscription_plan !== 'basic';
     ?>
 
     <?php if($showSpecialty || $showPharmacyRequest): ?>
@@ -414,6 +414,7 @@
             </div>
 
             
+            <?php if($whatsappQuota): ?>
             <div
                 class="card p-5 <?php echo e($whatsappQuota['is_exhausted'] ? 'border-red-200 bg-gradient-to-br from-red-50/50 via-white to-white' : ($whatsappQuota['is_near_limit'] ? 'border-yellow-200 bg-gradient-to-br from-yellow-50/40 via-white to-white' : 'hover:shadow-md hover:border-slate-200 transition-all duration-300')); ?>">
                 <h3 class="font-bold text-gray-900 text-sm mb-4 flex items-center gap-2">
@@ -450,6 +451,7 @@
                     <?php endif; ?>
                 </div>
             </div>
+            <?php endif; ?>
 
 
 

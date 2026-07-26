@@ -296,6 +296,7 @@ class PatientController extends Controller
             'gender' => 'nullable|in:male,female',
             'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
             'address' => 'required|string|max:255',
+            'referred_by_doctor' => 'nullable|string|max:255',
         ], [
             'name.required' => 'اسم المريض مطلوب.',
             'phone.required' => 'رقم الهاتف مطلوب.',

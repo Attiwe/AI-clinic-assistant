@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProviderType;
 use App\Models\ServiceProvider;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -21,9 +22,9 @@ class DoctorServiceProviderController extends Controller
         $serviceProviders = ServiceProvider::with('providerType')->orderBy('name', 'asc')->paginate(10);
         $providerTypes = ProviderType::active()->orderBy('sort_order', 'asc')->get();
 
-        $maxServiceProviders = $doctor->maxServiceProviders();
-        $serviceProvidersCount = ServiceProvider::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count();
-        $limitReached = $maxServiceProviders !== null && $serviceProvidersCount >= $maxServiceProviders;
+        $limitService = app(SubscriptionLimitService::class);
+        $maxServiceProviders = $limitService->maxMedicalCenters($doctor);
+        $limitReached = ! $limitService->canAddMedicalCenter($doctor);
 
         return view('settings.service-providers.index', compact(
             'serviceProviders',
@@ -40,10 +41,11 @@ class DoctorServiceProviderController extends Controller
     {
         if (Gate::denies('create', ServiceProvider::class)) {
             $doctor = auth()->user();
-            $max = $doctor->maxServiceProviders();
+            $limitService = app(SubscriptionLimitService::class);
+            $max = $limitService->maxMedicalCenters($doctor);
             if ($max !== null) {
                 return redirect()->route('settings.service-providers.index')
-                    ->with('error', "عذراً، لقد وصلت للحد الأقصى المسموح به للباقة الحالية وهو {$max} مقدم خدمة فقط. يرجى ترقية اشتراكك لإضافة المزيد.");
+                    ->with('error', 'لقد وصلت إلى الحد الأقصى لعدد مراكز الأشعة/المختبرات المتصلة المسموح بها في اشتراكك.');
             }
             abort(403);
         }

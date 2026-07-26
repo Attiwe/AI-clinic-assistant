@@ -26,10 +26,11 @@ use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
+Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
     Route::post('logout', [LogoutController::class, 'destroy'])->name('logout');
 
     // Subscription routes (exempt from subscription check middleware)
@@ -40,214 +41,286 @@ Route::middleware(['auth', 'approved', 'tenant'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/dashboard/request-pharmacy', [DashboardController::class, 'requestPharmacy'])->name('dashboard.request-pharmacy');
 
-        // Branches
-        Route::post('/branches/{branch}/switch', [BranchController::class, 'switch'])->name('branches.switch')->middleware('branch');
-        Route::post('/branches/{branch}/set-default', [BranchController::class, 'setDefault'])->name('branches.set-default')->middleware('branch');
-        Route::resource('branches', BranchController::class)->except(['show'])->middleware(['branch']);
+        // ── Doctor-Only Routes (Staff cannot access) ──
+        Route::middleware(['auth:web'])->group(function () {
+            // Branches
+            Route::post('/branches/{branch}/switch', [BranchController::class, 'switch'])->name('branches.switch')->middleware('branch');
+            Route::post('/branches/{branch}/set-default', [BranchController::class, 'setDefault'])->name('branches.set-default')->middleware('branch');
+            Route::resource('branches', BranchController::class)->except(['show'])->middleware(['branch']);
 
-        // Settings
-        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
-        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
-        Route::get('/settings/password', [SettingsController::class, 'editPassword'])->name('settings.password.edit');
-        Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
-        Route::get('/settings/qr-code/download', [SettingsController::class, 'downloadQrCode'])->name('settings.qr-code.download');
-        Route::get('/settings/qr-code/print', [SettingsController::class, 'printQrCode'])->name('settings.qr-code.print');
-        Route::get('/settings/qr-code/image', [SettingsController::class, 'qrCodeImage'])->name('settings.qr-code.image');
+            // Staff Management (إدارة الموظفين)
+            Route::resource('staff', StaffController::class)->except(['show']);
+            Route::post('/staff/{staff}/toggle', [StaffController::class, 'toggleActive'])->name('staff.toggle');
+        });
 
-        // Pharmacies Management
-        Route::middleware(['feature:external_pharmacy_connection'])->group(function () {
+        // ── Settings (Doctor-only except view) ──
+        Route::middleware(['auth:web'])->group(function () {
+            Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+            Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+            Route::get('/settings/password', [SettingsController::class, 'editPassword'])->name('settings.password.edit');
+            Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
+            Route::get('/settings/qr-code/download', [SettingsController::class, 'downloadQrCode'])->name('settings.qr-code.download');
+            Route::get('/settings/qr-code/print', [SettingsController::class, 'printQrCode'])->name('settings.qr-code.print');
+            Route::get('/settings/qr-code/image', [SettingsController::class, 'qrCodeImage'])->name('settings.qr-code.image');
+        });
+
+        // Pharmacies Management (Doctor-only)
+        Route::middleware(['auth:web', 'feature:external_pharmacy_connection'])->group(function () {
             Route::get('/settings/pharmacies', [DoctorPharmacyController::class, 'index'])->name('settings.pharmacies.index');
             Route::post('/settings/pharmacies', [DoctorPharmacyController::class, 'store'])->name('settings.pharmacies.store');
             Route::delete('/settings/pharmacies/{pharmacy}', [DoctorPharmacyController::class, 'destroy'])->name('settings.pharmacies.destroy');
             Route::post('/settings/pharmacies/default', [DoctorPharmacyController::class, 'saveDefault'])->name('settings.pharmacies.default');
         });
 
-        // Service Providers Management
-        Route::middleware(['feature:service_providers'])->group(function () {
+        // Service Providers Management (Doctor-only)
+        Route::middleware(['auth:web', 'feature:service_providers'])->group(function () {
             Route::get('/settings/service-providers', [DoctorServiceProviderController::class, 'index'])->name('settings.service-providers.index');
             Route::post('/settings/service-providers', [DoctorServiceProviderController::class, 'store'])->name('settings.service-providers.store');
             Route::delete('/settings/service-providers/{serviceProvider}', [DoctorServiceProviderController::class, 'destroy'])->name('settings.service-providers.destroy');
             Route::post('/settings/service-providers/default', [DoctorServiceProviderController::class, 'saveDefault'])->name('settings.service-providers.default');
         });
 
-        // ======================================== Patients ===============================================
-        Route::controller(PatientController::class)->name('patients.')->prefix('patients')->group(function () {
-            Route::post('/{id}/restore', 'restore')->name('restore');
-            Route::delete('/{id}/force-delete', 'forceDelete')->name('force-delete');
-            Route::post('/{patient}/flag', 'flag')->name('flag');
-            Route::post('/{patient}/unflag', 'unflag')->name('unflag');
-            Route::post('/{patient}/ai-summary/refresh', 'refreshAiSummary')->name('ai-summary.refresh');
-            Route::post('/{patient}/ai-summary/send', 'sendSummaryToWhatsapp')->name('ai-summary.send');
-            Route::get('/export/csv', 'exportCsv')->name('export-csv');
-            Route::get('/export/pdf', 'exportPdf')->name('export-pdf');
-            Route::post('/quick-store', 'quickStore')->name('quick-store');
-            Route::post('/{patient}/portal-link', 'generatePortalLink')->name('portal-link.generate');
-            Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('portal-link.revoke');
+        // ======================================== Patient Import (First to avoid clash) ===============================================
+        Route::controller(PatientImportController::class)->prefix('patients/import')->group(function () {
+            Route::get('/', 'index')->name('patients.import')->middleware('staff.can:patients.create');
+            Route::get('/template', 'downloadTemplate')->name('patients.import.template')->middleware('staff.can:patients.create');
+            Route::post('/upload', 'upload')->name('patients.import.upload')->middleware('staff.can:patients.create');
+            Route::post('/preview', 'preview')->name('patients.import.preview')->middleware('staff.can:patients.create');
+            Route::post('/confirm', 'confirm')->name('patients.import.confirm')->middleware('staff.can:patients.create');
+            Route::get('/{uuid}/status', 'status')->name('patients.import.status')->middleware('staff.can:patients.create');
+            Route::get('/{uuid}/failed-export', 'exportFailed')->name('patients.import.failed-export')->middleware('staff.can:patients.create');
         });
 
-        // Patient Import
-        Route::get('/patients/import', [PatientImportController::class, 'index'])->name('patients.import');
-        Route::get('/patients/import/template', [PatientImportController::class, 'downloadTemplate'])->name('patients.import.template');
-        Route::post('/patients/import/upload', [PatientImportController::class, 'upload'])->name('patients.import.upload');
-        Route::post('/patients/import/preview', [PatientImportController::class, 'preview'])->name('patients.import.preview');
-        Route::post('/patients/import/confirm', [PatientImportController::class, 'confirm'])->name('patients.import.confirm');
-        Route::get('/patients/import/{uuid}/status', [PatientImportController::class, 'status'])->name('patients.import.status');
-        Route::get('/patients/import/{uuid}/failed-export', [PatientImportController::class, 'exportFailed'])->name('patients.import.failed-export');
+        // ======================================== Patients (Permission-gated) ===============================================
+        Route::controller(PatientController::class)->prefix('patients')->group(function () {
+            // Specific routes first
+            Route::get('/export/csv', 'exportCsv')->name('patients.export-csv')->middleware('staff.can:patients.view');
+            Route::get('/export/pdf', 'exportPdf')->name('patients.export-pdf')->middleware('staff.can:patients.view');
+            Route::get('/create', 'create')->name('patients.create')->middleware('staff.can:patients.create');
+            Route::post('/', 'store')->name('patients.store')->middleware('staff.can:patients.create');
+            Route::post('/quick-store', 'quickStore')->name('patients.quick-store')->middleware('staff.can:patients.create');
 
-        Route::resource('patients', PatientController::class);
+            // Wildcard routes
+            Route::get('/', 'index')->name('patients.index')->middleware('staff.can:patients.view');
+            Route::get('/{patient}', 'show')->name('patients.show')->middleware('staff.can:patients.view');
+            Route::get('/{patient}/edit', 'edit')->name('patients.edit')->middleware('staff.can:patients.edit');
+            Route::put('/{patient}', 'update')->name('patients.update')->middleware('staff.can:patients.edit');
+            Route::delete('/{patient}', 'destroy')->name('patients.destroy')->middleware('staff.can:patients.delete');
 
-        // Appointments
-        Route::get('/appointments/available-slots', [AppointmentController::class, 'availableSlots'])->name('appointments.available-slots');
-        Route::post('/appointments/check-conflict', [AppointmentController::class, 'checkConflict'])->name('appointments.check-conflict');
-        Route::get('/appointments/export/excel', [AppointmentController::class, 'exportExcel'])->name('appointments.export.excel');
-        Route::get('/appointments/export/pdf', [AppointmentController::class, 'exportPdf'])->name('appointments.export.pdf');
-        Route::post('/appointments/{id}/restore', [AppointmentController::class, 'restore'])->name('appointments.restore');
-        Route::delete('/appointments/{id}/force-delete', [AppointmentController::class, 'forceDelete'])->name('appointments.force-delete');
-        Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
-        Route::post('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('appointments.complete');
-        Route::post('/appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('appointments.reschedule');
-        Route::resource('appointments', AppointmentController::class);
+            Route::post('/{id}/restore', 'restore')->name('patients.restore')->middleware('staff.can:patients.delete');
+            Route::delete('/{id}/force-delete', 'forceDelete')->name('patients.force-delete')->middleware('staff.can:patients.delete');
+            Route::post('/{patient}/flag', 'flag')->name('patients.flag')->middleware('staff.can:patients.edit');
+            Route::post('/{patient}/unflag', 'unflag')->name('patients.unflag')->middleware('staff.can:patients.edit');
+            Route::post('/{patient}/ai-summary/refresh', 'refreshAiSummary')->name('patients.ai-summary.refresh')->middleware('staff.can:patients.edit');
+            Route::post('/{patient}/ai-summary/send', 'sendSummaryToWhatsapp')->name('patients.ai-summary.send')->middleware('staff.can:patients.edit');
+            Route::post('/{patient}/portal-link', 'generatePortalLink')->name('patients.portal-link.generate')->middleware('staff.can:patients.edit');
+            Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('patients.portal-link.revoke')->middleware('staff.can:patients.edit');
+        });
 
-        // Prescriptions
-        Route::post('/appointments/{appointment}/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
-        Route::delete('/prescriptions/{prescription}', [PrescriptionController::class, 'destroy'])->name('prescriptions.destroy');
-        Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('prescriptions.update');
-        Route::post('/prescriptions/check-safety', [PrescriptionController::class, 'checkSafety'])->name('prescriptions.check-safety');
-        Route::post('/appointments/{appointment}/prescriptions/dispatch', [PrescriptionController::class, 'dispatchPrescriptions'])->name('prescriptions.dispatch');
+        // ── Appointments (Permission-gated) ──
+        Route::controller(AppointmentController::class)->prefix('appointments')->group(function () {
+            // Specific routes first
+            Route::get('/available-slots', 'availableSlots')->name('appointments.available-slots')->middleware('staff.can:appointments.view');
+            Route::post('/check-conflict', 'checkConflict')->name('appointments.check-conflict')->middleware('staff.can:appointments.create');
+            Route::get('/export/excel', 'exportExcel')->name('appointments.export.excel')->middleware('staff.can:appointments.view');
+            Route::get('/export/pdf', 'exportPdf')->name('appointments.export.pdf')->middleware('staff.can:appointments.view');
+            Route::get('/create', 'create')->name('appointments.create')->middleware('staff.can:appointments.create');
+            Route::post('/', 'store')->name('appointments.store')->middleware('staff.can:appointments.create');
 
-        // Follow-ups
-        Route::post('/follow-ups/{follow_up}/review', [FollowUpController::class, 'markReviewed'])->name('follow-ups.review');
-        Route::post('/follow-ups/{follow_up}/reschedule', [FollowUpController::class, 'reschedule'])->name('follow-ups.reschedule');
-        Route::post('/follow-ups/{follow_up}/send', [FollowUpController::class, 'sendNow'])->name('follow-ups.send');
-        Route::post('/follow-ups/{id}/restore', [FollowUpController::class, 'restore'])->name('follow-ups.restore');
-        Route::delete('/follow-ups/{follow_up}', [FollowUpController::class, 'destroy'])->name('follow-ups.destroy');
-        Route::get('/follow-ups/{follow_up}/portal-conversations', [FollowUpController::class, 'portalConversations'])->name('follow-ups.portal-conversations');
-        Route::get('/follow-ups/needs-review-json', [FollowUpController::class, 'needsReviewJson'])->name('follow-ups.needs-review-json');
-        Route::post('/ai-conversations/{conversation}/doctor-reply', [FollowUpController::class, 'replyToConversation'])->name('ai-conversations.doctor-reply');
-        Route::resource('follow-ups', FollowUpController::class)->only(['index', 'show', 'destroy']);
+            // Wildcard / resource routes
+            Route::get('/', 'index')->name('appointments.index')->middleware('staff.can:appointments.view');
+            Route::get('/{appointment}', 'show')->name('appointments.show')->middleware('staff.can:appointments.view');
+            Route::get('/{appointment}/edit', 'edit')->name('appointments.edit')->middleware('staff.can:appointments.edit');
+            Route::put('/{appointment}', 'update')->name('appointments.update')->middleware('staff.can:appointments.edit');
+            Route::delete('/{appointment}', 'destroy')->name('appointments.destroy')->middleware('staff.can:appointments.cancel');
 
-        // Radiologies (Patient Radiology/Lab Reports)
-        Route::get('/radiologies', [RadiologyController::class, 'globalIndex'])->name('radiologies.global-index');
-        Route::get('/patients/{patient}/radiologies', [RadiologyController::class, 'index'])->name('radiologies.index');
-        Route::get('/patients/{patient}/radiologies/create', [RadiologyController::class, 'create'])->name('radiologies.create');
-        Route::post('/patients/{patient}/radiologies', [RadiologyController::class, 'store'])->name('radiologies.store');
-        Route::get('/radiologies/{radiology}', [RadiologyController::class, 'show'])->name('radiologies.show');
-        Route::get('/radiologies/{radiology}/edit', [RadiologyController::class, 'edit'])->name('radiologies.edit');
-        Route::put('/radiologies/{radiology}', [RadiologyController::class, 'update'])->name('radiologies.update');
-        Route::delete('/radiologies/{radiology}', [RadiologyController::class, 'destroy'])->name('radiologies.destroy');
-        Route::get('/radiology-files/{radiologyFile}/download', [RadiologyController::class, 'download'])->name('radiology-files.download');
-        Route::get('/radiology-files/{radiologyFile}/view', [RadiologyController::class, 'viewFile'])->name('radiology-files.view');
-        Route::delete('/radiology-files/{radiologyFile}', [RadiologyController::class, 'deleteFile'])->name('radiology-files.destroy');
+            Route::post('/{id}/restore', 'restore')->name('appointments.restore')->middleware('staff.can:appointments.edit');
+            Route::delete('/{id}/force-delete', 'forceDelete')->name('appointments.force-delete')->middleware('staff.can:appointments.cancel');
+            Route::post('/{appointment}/cancel', 'cancel')->name('appointments.cancel')->middleware('staff.can:appointments.cancel');
+            Route::post('/{appointment}/complete', 'complete')->name('appointments.complete')->middleware('staff.can:appointments.edit');
+            Route::post('/{appointment}/reschedule', 'reschedule')->name('appointments.reschedule')->middleware('staff.can:appointments.edit');
+        });
 
-        // Medical Requests (Outer Centers Integration)
-        Route::get('/medical-requests', [DoctorMedicalRequestController::class, 'globalIndex'])->name('medical-requests.global-index');
-        Route::get('/medical-requests/create', [DoctorMedicalRequestController::class, 'create'])->name('medical-requests.create-global');
-        Route::post('/medical-requests', [DoctorMedicalRequestController::class, 'store'])->name('medical-requests.store-global');
-        Route::get('/patients/{patient}/medical-requests', [DoctorMedicalRequestController::class, 'index'])->name('medical-requests.index');
-        Route::get('/patients/{patient}/medical-requests/create', [DoctorMedicalRequestController::class, 'create'])->name('medical-requests.create');
-        Route::post('/patients/{patient}/medical-requests', [DoctorMedicalRequestController::class, 'store'])->name('medical-requests.store');
-        Route::get('/medical-requests/{request}', [DoctorMedicalRequestController::class, 'show'])->name('medical-requests.show');
-        Route::post('/medical-requests/{request}/cancel', [DoctorMedicalRequestController::class, 'cancel'])->name('medical-requests.cancel');
-        Route::get('/medical-request-attachments/{attachment}/download', [DoctorMedicalRequestController::class, 'download'])->name('medical-requests.download');
-        Route::get('/medical-request-attachments/{attachment}/view', [DoctorMedicalRequestController::class, 'viewAttachment'])->name('medical-requests.view-attachment');
+        // ── Prescriptions (Permission-gated) ──
+        Route::middleware(['staff.can:prescriptions.manage'])->group(function () {
+            Route::post('/appointments/{appointment}/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
+            Route::delete('/prescriptions/{prescription}', [PrescriptionController::class, 'destroy'])->name('prescriptions.destroy');
+            Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('prescriptions.update');
+            Route::post('/prescriptions/check-safety', [PrescriptionController::class, 'checkSafety'])->name('prescriptions.check-safety');
+            Route::post('/appointments/{appointment}/prescriptions/dispatch', [PrescriptionController::class, 'dispatchPrescriptions'])->name('prescriptions.dispatch');
+        });
 
-        // Dental (أسنان)
-        Route::get('/dental', [DentalToothController::class, 'index'])->name('dental.index');
-        Route::get('/patients/{patient}/dental-chart', [DentalToothController::class, 'chart'])->name('dental.chart');
-        Route::post('/patients/{patient}/dental-teeth/upsert', [DentalToothController::class, 'upsert'])->name('dental.teeth.upsert');
-        Route::post('/patients/{patient}/dental-teeth/reset', [DentalToothController::class, 'reset'])->name('dental.teeth.reset');
+        // ── Follow-ups (Permission-gated) ──
+        Route::controller(FollowUpController::class)->prefix('follow-ups')->group(function () {
+            Route::get('/needs-review-json', 'needsReviewJson')->name('follow-ups.needs-review-json')->middleware('staff.can:follow_ups.view');
+            Route::get('/', 'index')->name('follow-ups.index')->middleware('staff.can:follow_ups.view');
+            Route::get('/{follow_up}', 'show')->name('follow-ups.show')->middleware('staff.can:follow_ups.view');
+            Route::get('/{follow_up}/portal-conversations', 'portalConversations')->name('follow-ups.portal-conversations')->middleware('staff.can:follow_ups.view');
 
-        // Orthodontics (تقويم الأسنان)
+            Route::post('/{follow_up}/review', 'markReviewed')->name('follow-ups.review')->middleware('staff.can:follow_ups.manage');
+            Route::post('/{follow_up}/reschedule', 'reschedule')->name('follow-ups.reschedule')->middleware('staff.can:follow_ups.manage');
+            Route::post('/{follow_up}/send', 'sendNow')->name('follow-ups.send')->middleware('staff.can:follow_ups.manage');
+            Route::post('/{id}/restore', 'restore')->name('follow-ups.restore')->middleware('staff.can:follow_ups.manage');
+            Route::delete('/{follow_up}', 'destroy')->name('follow-ups.destroy')->middleware('staff.can:follow_ups.manage');
+        });
+        Route::post('/ai-conversations/{conversation}/doctor-reply', [FollowUpController::class, 'replyToConversation'])->name('ai-conversations.doctor-reply')->middleware('staff.can:follow_ups.manage');
+
+        // ── Radiologies (Permission-gated) ──
+        Route::controller(RadiologyController::class)->group(function () {
+            Route::get('/radiologies', 'globalIndex')->name('radiologies.global-index')->middleware('staff.can:radiologies.view');
+            Route::get('/patients/{patient}/radiologies', 'index')->name('radiologies.index')->middleware('staff.can:radiologies.view');
+            Route::get('/patients/{patient}/radiologies/create', 'create')->name('radiologies.create')->middleware('staff.can:radiologies.manage');
+            Route::post('/patients/{patient}/radiologies', 'store')->name('radiologies.store')->middleware('staff.can:radiologies.manage');
+            Route::get('/radiologies/{radiology}', 'show')->name('radiologies.show')->middleware('staff.can:radiologies.view');
+            Route::get('/radiologies/{radiology}/edit', 'edit')->name('radiologies.edit')->middleware('staff.can:radiologies.manage');
+            Route::put('/radiologies/{radiology}', 'update')->name('radiologies.update')->middleware('staff.can:radiologies.manage');
+            Route::delete('/radiologies/{radiology}', 'destroy')->name('radiologies.destroy')->middleware('staff.can:radiologies.manage');
+            Route::get('/radiology-files/{radiologyFile}/download', 'download')->name('radiology-files.download')->middleware('staff.can:radiologies.view');
+            Route::get('/radiology-files/{radiologyFile}/view', 'viewFile')->name('radiology-files.view')->middleware('staff.can:radiologies.view');
+            Route::delete('/radiology-files/{radiologyFile}', 'deleteFile')->name('radiology-files.destroy')->middleware('staff.can:radiologies.manage');
+        });
+
+        // ── Medical Requests (Permission-gated) ──
+        Route::controller(DoctorMedicalRequestController::class)->prefix('medical-requests')->group(function () {
+            Route::get('/', 'globalIndex')->name('medical-requests.global-index')->middleware('staff.can:medical_requests.view');
+            Route::get('/create', 'create')->name('medical-requests.create-global')->middleware('staff.can:medical_requests.manage');
+            Route::post('/', 'store')->name('medical-requests.store-global')->middleware('staff.can:medical_requests.manage');
+            Route::get('/{request}', 'show')->name('medical-requests.show')->middleware('staff.can:medical_requests.view');
+            Route::post('/{request}/cancel', 'cancel')->name('medical-requests.cancel')->middleware('staff.can:medical_requests.manage');
+        });
+
+        Route::controller(DoctorMedicalRequestController::class)->prefix('patients/{patient}/medical-requests')->group(function () {
+            Route::get('/', 'index')->name('medical-requests.index')->middleware('staff.can:medical_requests.view');
+            Route::get('/create', 'create')->name('medical-requests.create')->middleware('staff.can:medical_requests.manage');
+            Route::post('/', 'store')->name('medical-requests.store')->middleware('staff.can:medical_requests.manage');
+        });
+
+        Route::get('/medical-request-attachments/{attachment}/download', [DoctorMedicalRequestController::class, 'download'])->name('medical-requests.download')->middleware('staff.can:medical_requests.view');
+        Route::get('/medical-request-attachments/{attachment}/view', [DoctorMedicalRequestController::class, 'viewAttachment'])->name('medical-requests.view-attachment')->middleware('staff.can:medical_requests.view');
+
+        // ── Dental (أسنان) ──
+        Route::get('/dental', [DentalToothController::class, 'index'])->name('dental.index')->middleware('staff.can:patients.view');
+        Route::get('/patients/{patient}/dental-chart', [DentalToothController::class, 'chart'])->name('dental.chart')->middleware('staff.can:patients.view');
+        Route::post('/patients/{patient}/dental-teeth/upsert', [DentalToothController::class, 'upsert'])->name('dental.teeth.upsert')->middleware('staff.can:patients.edit');
+        Route::post('/patients/{patient}/dental-teeth/reset', [DentalToothController::class, 'reset'])->name('dental.teeth.reset')->middleware('staff.can:patients.edit');
+
+        // ── Orthodontics (تقويم الأسنان) ──
         Route::prefix('ortho')->name('ortho.')->group(function () {
-            Route::get('/dashboard', [OrthodonticCaseController::class, 'dashboard'])->name('dashboard');
-            Route::post('/cases/{case}/installments/generate', [OrthodonticCaseController::class, 'generateInstallments'])->name('cases.generate-installments');
-            Route::resource('cases', OrthodonticCaseController::class)->names([
-                'index' => 'cases.index',
-                'create' => 'cases.create',
-                'store' => 'cases.store',
-                'show' => 'cases.show',
-                'edit' => 'cases.edit',
-                'update' => 'cases.update',
-                'destroy' => 'cases.destroy',
-            ]);
-            Route::post('/cases/{case}/sessions', [OrthodonticSessionController::class, 'store'])->name('sessions.store');
-            Route::delete('/cases/{case}/sessions/{session}', [OrthodonticSessionController::class, 'destroy'])->name('sessions.destroy');
-            Route::post('/cases/{case}/payments', [OrthodonticPaymentController::class, 'store'])->name('payments.store');
-            Route::post('/cases/{case}/payments/{payment}/pay', [OrthodonticPaymentController::class, 'pay'])->name('payments.pay');
-            Route::delete('/cases/{case}/payments/{payment}', [OrthodonticPaymentController::class, 'destroy'])->name('payments.destroy');
-            Route::post('/cases/{case}/photos', [OrthodonticPhotoController::class, 'store'])->name('photos.store');
-            Route::delete('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'destroy'])->name('photos.destroy');
+            Route::get('/dashboard', [OrthodonticCaseController::class, 'dashboard'])->name('dashboard')->middleware('staff.can:patients.view');
+            Route::controller(OrthodonticCaseController::class)->prefix('cases')->group(function () {
+                Route::get('/create', 'create')->name('cases.create')->middleware('staff.can:patients.edit');
+                Route::post('/', 'store')->name('cases.store')->middleware('staff.can:patients.edit');
+                Route::get('/', 'index')->name('cases.index')->middleware('staff.can:patients.view');
+                Route::get('/{case}', 'show')->name('cases.show')->middleware('staff.can:patients.view');
+                Route::get('/{case}/edit', 'edit')->name('cases.edit')->middleware('staff.can:patients.edit');
+                Route::put('/{case}', 'update')->name('cases.update')->middleware('staff.can:patients.edit');
+                Route::delete('/{case}', 'destroy')->name('cases.destroy')->middleware('staff.can:patients.edit');
+                Route::post('/{case}/installments/generate', 'generateInstallments')->name('cases.generate-installments')->middleware('staff.can:patients.edit');
+            });
+            Route::post('/cases/{case}/sessions', [OrthodonticSessionController::class, 'store'])->name('sessions.store')->middleware('staff.can:patients.edit');
+            Route::delete('/cases/{case}/sessions/{session}', [OrthodonticSessionController::class, 'destroy'])->name('sessions.destroy')->middleware('staff.can:patients.edit');
+            Route::post('/cases/{case}/payments', [OrthodonticPaymentController::class, 'store'])->name('payments.store')->middleware('staff.can:patients.edit');
+            Route::post('/cases/{case}/payments/{payment}/pay', [OrthodonticPaymentController::class, 'pay'])->name('payments.pay')->middleware('staff.can:patients.edit');
+            Route::delete('/cases/{case}/payments/{payment}', [OrthodonticPaymentController::class, 'destroy'])->name('payments.destroy')->middleware('staff.can:patients.edit');
+            Route::post('/cases/{case}/photos', [OrthodonticPhotoController::class, 'store'])->name('photos.store')->middleware('staff.can:patients.edit');
+            Route::delete('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'destroy'])->name('photos.destroy')->middleware('staff.can:patients.edit');
         });
 
-        // Physiotherapy (علاج طبيعي)
-        Route::get('/physio-sessions', [PhysioSessionController::class, 'globalIndex'])->name('physio.sessions.global-index');
-        Route::get('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'index'])->name('physio.sessions.index');
-        Route::get('/patients/{patient}/physio-sessions/create', [PhysioSessionController::class, 'create'])->name('physio.sessions.create');
-        Route::post('/patients/{patient}/physio-sessions', [PhysioSessionController::class, 'store'])->name('physio.sessions.store');
-        Route::get('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'show'])->name('physio.sessions.show');
-        Route::get('/patients/{patient}/physio-sessions/{session}/edit', [PhysioSessionController::class, 'edit'])->name('physio.sessions.edit');
-        Route::put('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'update'])->name('physio.sessions.update');
-        Route::delete('/patients/{patient}/physio-sessions/{session}', [PhysioSessionController::class, 'destroy'])->name('physio.sessions.destroy');
+        // ── Physiotherapy (علاج طبيعي) ──
+        Route::controller(PhysioSessionController::class)->group(function () {
+            Route::get('/physio-sessions', 'globalIndex')->name('physio.sessions.global-index')->middleware('staff.can:patients.view');
+            Route::get('/patients/{patient}/physio-sessions', 'index')->name('physio.sessions.index')->middleware('staff.can:patients.view');
+            Route::get('/patients/{patient}/physio-sessions/create', 'create')->name('physio.sessions.create')->middleware('staff.can:patients.edit');
+            Route::post('/patients/{patient}/physio-sessions', 'store')->name('physio.sessions.store')->middleware('staff.can:patients.edit');
+            Route::get('/patients/{patient}/physio-sessions/{session}', 'show')->name('physio.sessions.show')->middleware('staff.can:patients.view');
+            Route::get('/patients/{patient}/physio-sessions/{session}/edit', 'edit')->name('physio.sessions.edit')->middleware('staff.can:patients.edit');
+            Route::put('/patients/{patient}/physio-sessions/{session}', 'update')->name('physio.sessions.update')->middleware('staff.can:patients.edit');
+            Route::delete('/patients/{patient}/physio-sessions/{session}', 'destroy')->name('physio.sessions.destroy')->middleware('staff.can:patients.edit');
+        });
 
-        // Nutrition (تغذية علاجية)
-        Route::get('/patients/{patient}/nutrition-sessions', [NutritionSessionController::class, 'index'])->name('nutrition.sessions.index');
-        Route::get('/patients/{patient}/nutrition-sessions/create', [NutritionSessionController::class, 'create'])->name('nutrition.sessions.create');
-        Route::post('/patients/{patient}/nutrition-sessions', [NutritionSessionController::class, 'store'])->name('nutrition.sessions.store');
-        Route::post('/patients/{patient}/nutrition-sessions/send-whatsapp', [NutritionSessionController::class, 'sendWhatsapp'])->name('nutrition.sessions.send_whatsapp');
-        Route::get('/patients/{patient}/nutrition-sessions/{session}', [NutritionSessionController::class, 'show'])->name('nutrition.sessions.show');
-        Route::delete('/patients/{patient}/nutrition-sessions/{session}', [NutritionSessionController::class, 'destroy'])->name('nutrition.sessions.destroy');
+        // ── Nutrition (تغذية علاجية) ──
+        Route::controller(NutritionSessionController::class)->prefix('patients/{patient}/nutrition-sessions')->group(function () {
+            Route::get('/create', 'create')->name('nutrition.sessions.create')->middleware('staff.can:patients.edit');
+            Route::post('/', 'store')->name('nutrition.sessions.store')->middleware('staff.can:patients.edit');
+            Route::post('/send-whatsapp', 'sendWhatsapp')->name('nutrition.sessions.send_whatsapp')->middleware('staff.can:patients.edit');
+            Route::get('/', 'index')->name('nutrition.sessions.index')->middleware('staff.can:patients.view');
+            Route::get('/{session}', 'show')->name('nutrition.sessions.show')->middleware('staff.can:patients.view');
+            Route::delete('/{session}', 'destroy')->name('nutrition.sessions.destroy')->middleware('staff.can:nutrition.sessions.destroy'); // Using exact permission as defined in Enum
+        });
 
-        // Notifications
-        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
-        Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-        Route::get('/notifications/{id}/click', [NotificationController::class, 'click'])->name('notifications.click');
-        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
-        Route::post('/notifications/bulk-destroy', [NotificationController::class, 'bulkDestroy'])->name('notifications.bulk-destroy');
-        Route::get('/notifications/sync', [NotificationController::class, 'sync'])->name('notifications.sync');
+        // ── Notifications (Permission-gated) ──
+        Route::controller(NotificationController::class)->prefix('notifications')->group(function () {
+            Route::get('/', 'index')->name('notifications.index')->middleware('staff.can:notifications.view');
+            Route::post('/read-all', 'markAllRead')->name('notifications.read-all')->middleware('staff.can:notifications.view');
+            Route::post('/{id}/read', 'markAsRead')->name('notifications.read')->middleware('staff.can:notifications.view');
+            Route::get('/{id}/click', 'click')->name('notifications.click')->middleware('staff.can:notifications.view');
+            Route::delete('/{id}', 'destroy')->name('notifications.destroy')->middleware('staff.can:notifications.view');
+            Route::post('/bulk-destroy', 'bulkDestroy')->name('notifications.bulk-destroy')->middleware('staff.can:notifications.view');
+            Route::get('/sync', 'sync')->name('notifications.sync')->middleware('staff.can:notifications.view');
+        });
 
         // ── Clinic Medicines (Doctor's own stock) ──
-        Route::middleware(['feature:clinic_pharmacy'])->group(function () {
-            Route::get('/clinic-medicines/search', [ClinicMedicineController::class, 'search'])->name('clinic-medicines.search');
-            Route::get('/clinic-medicines/barcode', [ClinicMedicineController::class, 'lookupBarcode'])->name('clinic-medicines.barcode');
-            Route::get('/clinic-medicines/create', [ClinicMedicineController::class, 'create'])->name('clinic-medicines.create');
-            Route::get('/clinic-medicines/{clinicMedicine}/edit', [ClinicMedicineController::class, 'edit'])->name('clinic-medicines.edit');
-            Route::get('/clinic-medicines', [ClinicMedicineController::class, 'index'])->name('clinic-medicines.index');
-            Route::post('/clinic-medicines', [ClinicMedicineController::class, 'store'])->name('clinic-medicines.store');
-            Route::put('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'update'])->name('clinic-medicines.update');
-            Route::delete('/clinic-medicines/{clinicMedicine}', [ClinicMedicineController::class, 'destroy'])->name('clinic-medicines.destroy');
+        Route::controller(ClinicMedicineController::class)->prefix('clinic-medicines')->group(function () {
+            Route::get('/search', 'search')->name('clinic-medicines.search')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.view');
+            Route::get('/barcode', 'lookupBarcode')->name('clinic-medicines.barcode')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.view');
+            Route::get('/create', 'create')->name('clinic-medicines.create')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.manage');
+            Route::get('/', 'index')->name('clinic-medicines.index')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.view');
+            Route::post('/', 'store')->name('clinic-medicines.store')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.manage');
+            Route::get('/{clinicMedicine}/edit', 'edit')->name('clinic-medicines.edit')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.manage');
+            Route::put('/{clinicMedicine}', 'update')->name('clinic-medicines.update')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.manage');
+            Route::delete('/{clinicMedicine}', 'destroy')->name('clinic-medicines.destroy')->middleware('feature:clinic_pharmacy', 'staff.can:clinic_pharmacy.manage');
         });
 
         // ── Clinic Sales (Doctor sells medicines to patients) ──
-        Route::middleware(['feature:sales'])->group(function () {
-            Route::get('/clinic-sales', [ClinicSaleController::class, 'index'])->name('clinic-sales.index');
-            Route::get('/clinic-sales/create', [ClinicSaleController::class, 'create'])->name('clinic-sales.create');
-            Route::post('/clinic-sales', [ClinicSaleController::class, 'store'])->name('clinic-sales.store');
-            Route::get('/clinic-sales/{clinicSale}/edit', [ClinicSaleController::class, 'edit'])->name('clinic-sales.edit');
-            Route::put('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'update'])->name('clinic-sales.update');
-            Route::delete('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'destroy'])->name('clinic-sales.destroy');
-            Route::get('/clinic-sales/{clinicSale}', [ClinicSaleController::class, 'show'])->name('clinic-sales.show');
+        Route::controller(ClinicSaleController::class)->prefix('clinic-sales')->group(function () {
+            Route::get('/create', 'create')->name('clinic-sales.create')->middleware('feature:sales', 'staff.can:sales.manage');
+            Route::get('/', 'index')->name('clinic-sales.index')->middleware('feature:sales', 'staff.can:sales.view');
+            Route::post('/', 'store')->name('clinic-sales.store')->middleware('feature:sales', 'staff.can:sales.manage');
+            Route::get('/{clinicSale}/edit', 'edit')->name('clinic-sales.edit')->middleware('feature:sales', 'staff.can:sales.manage');
+            Route::put('/{clinicSale}', 'update')->name('clinic-sales.update')->middleware('feature:sales', 'staff.can:sales.manage');
+            Route::delete('/{clinicSale}', 'destroy')->name('clinic-sales.destroy')->middleware('feature:sales', 'staff.can:sales.manage');
+            Route::get('/{clinicSale}', 'show')->name('clinic-sales.show')->middleware('feature:sales', 'staff.can:sales.view');
         });
 
+        // ── Accounting (Permission-gated) ──
         Route::middleware(['feature:accounting'])->group(function () {
-            Route::prefix('accounting')->name('accounting.')->group(function () {
-                Route::get('/', [AccountingController::class, 'dashboard'])->name('dashboard');
-                Route::get('/transactions', [AccountingController::class, 'transactions'])->name('transactions');
-                Route::post('/payment', [AccountingController::class, 'recordPayment'])->name('record-payment');
-                Route::get('/transactions/export', [AccountingController::class, 'exportTransactions'])->name('transactions.export');
-                Route::get('/report-pdf', [AccountingController::class, 'reportPdf'])->name('report-pdf');
+            Route::middleware(['staff.can:accounting.view'])->group(function () {
+                Route::prefix('accounting')->name('accounting.')->group(function () {
+                    Route::get('/', [AccountingController::class, 'dashboard'])->name('dashboard');
+                    Route::get('/transactions', [AccountingController::class, 'transactions'])->name('transactions');
+                    Route::get('/transactions/export', [AccountingController::class, 'exportTransactions'])->name('transactions.export');
+                    Route::get('/report-pdf', [AccountingController::class, 'reportPdf'])->name('report-pdf');
+                });
             });
 
-            Route::post('/appointments/{appointment}/payment', [AppointmentController::class, 'updatePayment'])->name('appointments.payment');
+            Route::middleware(['staff.can:accounting.manage'])->group(function () {
+                Route::post('/accounting/payment', [AccountingController::class, 'recordPayment'])->name('accounting.record-payment');
+                Route::post('/appointments/{appointment}/payment', [AppointmentController::class, 'updatePayment'])->name('appointments.payment');
+            });
 
-            // ── Expenses (المصروفات) ──
-            Route::resource('expenses', ExpenseController::class)->except(['show']);
+            // ── Expenses (Permission-gated) ──
+            Route::middleware(['staff.can:expenses.view'])->group(function () {
+                Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+            });
 
-            // ── Cash Register (الخزينة) ──
-            Route::prefix('cash-register')->name('cash-register.')->group(function () {
-                Route::get('/', [CashRegisterController::class, 'index'])->name('index');
-                Route::get('/today', [CashRegisterController::class, 'today'])->name('today');
-                Route::post('/close', [CashRegisterController::class, 'close'])->name('close');
+            Route::middleware(['staff.can:expenses.manage'])->group(function () {
+                Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+                Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+                Route::get('/expenses/{expense}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+                Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+                Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+            });
+
+            // ── Cash Register (Permission-gated) ──
+            Route::middleware(['staff.can:cash_register.view'])->group(function () {
+                Route::prefix('cash-register')->name('cash-register.')->group(function () {
+                    Route::get('/', [CashRegisterController::class, 'index'])->name('index');
+                    Route::get('/today', [CashRegisterController::class, 'today'])->name('today');
+                });
+            });
+
+            Route::middleware(['staff.can:cash_register.manage'])->group(function () {
+                Route::post('/cash-register/close', [CashRegisterController::class, 'close'])->name('cash-register.close');
             });
         });
     });

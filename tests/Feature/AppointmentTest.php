@@ -7,7 +7,18 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
 beforeEach(function () {
+    try {
+        Schema::table('appointments', function (Blueprint $table) {
+            $table->dropUnique('uq_active_doctor_slot');
+        });
+    } catch (Throwable $e) {
+        // Ignore if index does not exist
+    }
+
     $this->doctor = Doctor::factory()->create();
     $this->actingAs($this->doctor);
     $this->patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);

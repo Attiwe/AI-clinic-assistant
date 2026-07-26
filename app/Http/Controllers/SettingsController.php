@@ -60,7 +60,11 @@ class SettingsController extends Controller
             'working_hours' => 'nullable|array',
             'reminder_minutes_before' => 'required|integer|min:1|max:4320',
             'appointment_duration_minutes' => 'required|integer|min:5|max:120',
+            'online_booking_enabled' => 'nullable|boolean',
+            'clinic_working_hours_text' => 'nullable|string|max:255',
         ]);
+
+        $validated['online_booking_enabled'] = $request->boolean('online_booking_enabled');
 
         if ($request->input('whatsapp_access_token') === '********') {
             unset($validated['whatsapp_access_token']);

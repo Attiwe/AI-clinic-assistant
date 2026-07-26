@@ -48,6 +48,36 @@ it('returns 404 for unknown slug', function () {
     $this->get('/book/no-such-doctor')->assertNotFound();
 });
 
+it('shows doctor clinic hours notice and allows patient booking when online slots are disabled', function () {
+    $this->doctor->update([
+        'online_booking_enabled' => false,
+        'clinic_working_hours_text' => 'من الساعة 12 ظهراً إلى 9 مساءً',
+    ]);
+
+    $response = $this->get('/book/dr-test');
+
+    $response->assertStatus(200);
+    $response->assertViewIs('public.booking.show');
+    $response->assertSee('من الساعة 12 ظهراً إلى 9 مساءً');
+
+    $tomorrow = now()->addDay()->toDateString();
+
+    $postResponse = $this->post('/book/dr-test', [
+        'phone' => '01012345678',
+        'name' => 'سامي أحمد',
+        'address' => 'القاهرة',
+        'gender' => 'male',
+        'appointment_date' => $tomorrow,
+    ]);
+
+    $postResponse->assertRedirect();
+    $this->assertDatabaseHas('patients', [
+        'doctor_id' => $this->doctor->id,
+        'phone' => '01012345678',
+        'name' => 'سامي أحمد',
+    ]);
+});
+
 it('shows unavailable page when subscription expired', function () {
     $this->doctor->update(['subscription_ends_at' => now()->subDay()]);
 

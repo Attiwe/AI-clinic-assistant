@@ -20,13 +20,15 @@ trait BelongsToDoctor
     protected static function bootBelongsToDoctor(): void
     {
         static::addGlobalScope('doctor', function (Builder $query) {
-            if (auth()->check()) {
-                $query->where($query->getModel()->getTable().'.doctor_id', auth()->id());
+            $doctorId = static::resolveAuthDoctorId();
+            if ($doctorId) {
+                $query->where($query->getModel()->getTable().'.doctor_id', $doctorId);
             }
         });
 
         static::addGlobalScope('branch', function (Builder $query) {
-            if (auth()->check()) {
+            $doctorId = static::resolveAuthDoctorId();
+            if ($doctorId) {
                 $model = $query->getModel();
                 $branchId = current_branch_id();
                 if ($branchId && in_array('branch_id', $model->getFillable())) {
@@ -36,15 +38,35 @@ trait BelongsToDoctor
         });
 
         static::creating(function ($model) {
-            if (auth()->check() && ! $model->doctor_id) {
-                $model->doctor_id = auth()->id();
+            $doctorId = static::resolveAuthDoctorId();
+
+            if ($doctorId && ! $model->doctor_id) {
+                $model->doctor_id = $doctorId;
             }
 
             // Auto-assign branch_id from current session when creating new records.
-            if (auth()->check() && ! $model->branch_id && current_branch_id() && in_array('branch_id', $model->getFillable())) {
+            if ($doctorId && ! $model->branch_id && current_branch_id() && in_array('branch_id', $model->getFillable())) {
                 $model->branch_id = current_branch_id();
             }
         });
+    }
+
+    /**
+     * Resolve the doctor ID from the authenticated user (Doctor or StaffMember).
+     */
+    protected static function resolveAuthDoctorId(): ?int
+    {
+        // Doctor (owner) login
+        if (auth('web')->check()) {
+            return auth('web')->id();
+        }
+
+        // Staff member login — use their associated doctor_id
+        if (auth('staff')->check()) {
+            return auth('staff')->user()->doctor_id;
+        }
+
+        return null;
     }
 
     // ──────────────────────────────────────────

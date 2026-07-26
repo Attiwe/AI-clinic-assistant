@@ -33,6 +33,23 @@ it('can update doctor appointment duration setting', function () {
         ->and($this->doctor->appointment_duration_minutes)->toBe(35);
 });
 
+it('can update online booking settings and working hours text', function () {
+    $this->put(route('settings.update'), [
+        'clinic_name' => 'عيادة الشفاء',
+        'clinic_address' => 'العنوان الجديد',
+        'phone' => '01012345678',
+        'reminder_minutes_before' => 60,
+        'appointment_duration_minutes' => 30,
+        'online_booking_enabled' => '0',
+        'clinic_working_hours_text' => 'العيادة تفتح من 12 إلى 9',
+    ])->assertRedirect();
+
+    $this->doctor->refresh();
+
+    expect($this->doctor->online_booking_enabled)->toBeFalse()
+        ->and($this->doctor->clinic_working_hours_text)->toBe('العيادة تفتح من 12 إلى 9');
+});
+
 it('validates appointment duration range', function () {
     // Test too small duration (min is 5)
     $this->put(route('settings.update'), [

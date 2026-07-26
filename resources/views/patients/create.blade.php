@@ -124,7 +124,8 @@
                         @error('national_id')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                     </div>
 
-                    <div class="sm:col-span-2 lg:col-span-3">
+                  <div >
+                   <div class="sm:col-span-2 lg:col-span-3">
                         <div class="flex justify-between items-center mb-1.5">
                             <label class="text-xs font-bold text-gray-700">العنوان بالتفصيل <span class="text-rose-500">*</span></label>
                         </div>
@@ -137,6 +138,22 @@
                         @error('address')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                     </div>
                 </div>
+
+                    {{-- Referring Doctor --}}
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-bold text-gray-700">الطبيب المرشِح /  </label>
+                            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md">اختياري</span>
+                        </div>
+                        <div class="relative flex items-center">
+                            <input type="text" name="referred_by_doctor" value="{{ old('referred_by_doctor') }}" class="w-full rounded-xl border border-gray-200/80 pl-10 pr-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right" placeholder="مثال: د. أحمد محمد">
+                            <span class="absolute left-3.5 text-gray-400 shrink-0 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                            </span>
+                        </div>
+                        @error('referred_by_doctor')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
+                    </div>
+                  </div>
             </div>
 
             {{-- Section 2: Emergency Contact --}}
@@ -173,6 +190,8 @@
                             </span>
                         </div>
                     </div>
+
+                 
                 </div>
             </div>
 

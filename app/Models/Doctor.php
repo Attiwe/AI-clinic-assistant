@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ApprovalStatus;
 use App\Enums\SpecialtyType;
+use App\Services\SubscriptionLimitService;
 use App\Traits\HasWorkingHours;
 use Database\Factories\DoctorFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,6 +52,8 @@ class Doctor extends Authenticatable
         'appointment_duration_minutes',
         'follow_up_duration_days',
         'booking_slug',
+        'online_booking_enabled',
+        'clinic_working_hours_text',
     ];
 
     protected $hidden = [
@@ -73,6 +76,7 @@ class Doctor extends Authenticatable
             'whatsapp_access_token' => 'encrypted',
             'openai_api_key' => 'encrypted',
             'is_active' => 'boolean',
+            'online_booking_enabled' => 'boolean',
             'approval_status' => ApprovalStatus::class,
             'approved_at' => 'datetime',
             'rejected_at' => 'datetime',
@@ -185,6 +189,11 @@ class Doctor extends Authenticatable
         return $this->hasMany(MedicalRequest::class, 'doctor_id');
     }
 
+    public function staffMembers(): HasMany
+    {
+        return $this->hasMany(StaffMember::class, 'doctor_id');
+    }
+
     // ──────────────────────────────────────────
     // Subscription Helpers
     // ──────────────────────────────────────────
@@ -244,16 +253,20 @@ class Doctor extends Authenticatable
 
     public function maxPharmacies(): ?int
     {
-        $plan = $this->subscription_plan ?? 'trial';
-
-        return config("subscriptions.plans.{$plan}.max_pharmacies");
+        return app(SubscriptionLimitService::class)->maxPharmacies($this);
     }
 
+    public function maxMedicalCenters(): ?int
+    {
+        return app(SubscriptionLimitService::class)->maxMedicalCenters($this);
+    }
+
+    /**
+     * @deprecated Use maxMedicalCenters instead
+     */
     public function maxServiceProviders(): ?int
     {
-        $plan = $this->subscription_plan ?? 'trial';
-
-        return config("subscriptions.plans.{$plan}.max_service_providers");
+        return $this->maxMedicalCenters();
     }
 
     public function isSubscriptionActive(): bool

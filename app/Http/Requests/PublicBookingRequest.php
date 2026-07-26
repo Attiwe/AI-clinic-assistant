@@ -22,9 +22,10 @@ class PublicBookingRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'in:male,female'],
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
-            'appointment_time' => ['required', 'date_format:H:i:s'],
+            'appointment_time' => ['nullable', 'date_format:H:i:s'],
             'type' => ['nullable', 'in:first_visit,follow_up'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'referred_by_doctor' => ['nullable', 'string', 'max:255'],
         ];
     }
 

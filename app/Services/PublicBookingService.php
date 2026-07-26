@@ -134,7 +134,8 @@ class PublicBookingService
         string $date,
         string $time,
         ?string $type,
-        ?string $notes
+        ?string $notes,
+        ?string $referredByDoctor = null
     ): Appointment {
         // Atomic cache lock for slot to prevent race conditions
         $slotLockKey = "slot_lock_{$doctor->id}_{$date}_{$time}";
@@ -143,7 +144,7 @@ class PublicBookingService
         }
 
         try {
-            return DB::transaction(function () use ($doctor, $branch, $patient, $date, $time, $type, $notes) {
+            return DB::transaction(function () use ($doctor, $branch, $patient, $date, $time, $type, $notes, $referredByDoctor) {
                 // Lock patient record to serialize requests for the same patient
                 Patient::where('id', $patient->id)->lockForUpdate()->first();
 
@@ -153,8 +154,8 @@ class PublicBookingService
                     throw new DuplicateBookingException;
                 }
 
-                // Final conflict check inside transaction
-                if (Appointment::hasConflict($doctor->id, $date, $time, null, $branch->id)) {
+                // Final conflict check inside transaction (only when specific slot booking is enabled)
+                if ($doctor->online_booking_enabled !== false && Appointment::hasConflict($doctor->id, $date, $time, null, $branch->id)) {
                     throw new SlotUnavailableException;
                 }
 
@@ -167,6 +168,7 @@ class PublicBookingService
                     'status' => 'scheduled',
                     'type' => $type ?? 'first_visit',
                     'notes' => $notes,
+                    'referred_by_doctor' => $referredByDoctor,
                     'booking_source' => 'online',
                 ]);
 
@@ -207,7 +209,8 @@ class PublicBookingService
         string $date,
         string $time,
         ?string $type,
-        ?string $notes
+        ?string $notes,
+        ?string $referredByDoctor = null
     ): Appointment {
         // Atomic cache lock for slot to prevent race conditions
         $slotLockKey = "slot_lock_{$doctor->id}_{$date}_{$time}";
@@ -216,7 +219,7 @@ class PublicBookingService
         }
 
         try {
-            return DB::transaction(function () use ($oldAppointment, $doctor, $branch, $patient, $date, $time, $type, $notes) {
+            return DB::transaction(function () use ($oldAppointment, $doctor, $branch, $patient, $date, $time, $type, $notes, $referredByDoctor) {
                 // Lock patient record to serialize requests
                 Patient::where('id', $patient->id)->lockForUpdate()->first();
 
@@ -227,7 +230,7 @@ class PublicBookingService
                 }
 
                 // Final conflict check inside transaction (excluding the one being rescheduled)
-                if (Appointment::hasConflict($doctor->id, $date, $time, $oldAppointment->id, $branch->id)) {
+                if ($doctor->online_booking_enabled !== false && Appointment::hasConflict($doctor->id, $date, $time, $oldAppointment->id, $branch->id)) {
                     throw new SlotUnavailableException;
                 }
 
@@ -246,6 +249,7 @@ class PublicBookingService
                     'status' => 'scheduled',
                     'type' => $type ?? 'first_visit',
                     'notes' => $notes,
+                    'referred_by_doctor' => $referredByDoctor,
                     'rescheduled_from' => $oldAppointment->id,
                     'booking_source' => 'online',
                 ]);

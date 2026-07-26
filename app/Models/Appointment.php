@@ -42,6 +42,7 @@ class Appointment extends Model
         'cancellation_reason',
         'rescheduled_from',
         'booking_source',
+        'referred_by_doctor',
     ];
 
     /**

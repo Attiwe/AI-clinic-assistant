@@ -66,6 +66,38 @@
                 </div>
 
                 
+                <div class="mt-4 pt-4 border-t border-blue-100/50 space-y-4">
+                    <div class="flex items-center justify-between bg-white/70 p-3 rounded-xl border border-blue-100">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800">إظهار جدول المواعيد وإتاحة الحجز الإلكتروني</h4>
+                            <p class="text-[11px] text-slate-500 font-medium">عند الإيقاف، لن يستطيع المرضى حجز المواعيد عبر اللينك أو الـ QR، وستظهر لهم رسالة توضح مواعيد عمل العيادة بدلاً من جدول المواعيد.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" name="online_booking_enabled" value="1" 
+                                   <?php echo e(old('online_booking_enabled', $user->online_booking_enabled ?? true) ? 'checked' : ''); ?> 
+                                   class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label for="clinic_working_hours_text" class="form-label text-xs">نص مواعيد عمل العيادة (تظهر للمريض إذا تم إيقاف الحجز)</label>
+                        <input type="text" id="clinic_working_hours_text" name="clinic_working_hours_text"
+                            value="<?php echo e(old('clinic_working_hours_text', $user->clinic_working_hours_text)); ?>"
+                            placeholder="مثال: الحجز يتم في العيادة، والعيادة تفتح يومياً من الساعة 12 ظهراً إلى الساعة 9 مساءً"
+                            class="form-input text-sm">
+                        <?php $__errorArgs = ['clinic_working_hours_text'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="form-error"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                    </div>
+                </div>
+
+                
                 <div class="mt-4 pt-4 border-t border-blue-100/50 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-2">
                         <span class="text-xl">🖨️</span>

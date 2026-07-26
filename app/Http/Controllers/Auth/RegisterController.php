@@ -23,7 +23,7 @@ class RegisterController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.Doctor::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.Doctor::class, 'unique:staff_members,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'clinic_name' => ['required', 'string', 'max:255'],
             'clinic_address' => ['required', 'string', 'max:255'],

@@ -4,6 +4,7 @@ use App\Models\Admin;
 use App\Models\Doctor;
 use App\Models\Pharmacy;
 use App\Models\ServiceProvider;
+use App\Models\StaffMember;
 
 return [
 
@@ -57,6 +58,10 @@ return [
             'driver' => 'session',
             'provider' => 'service_providers',
         ],
+        'staff' => [
+            'driver' => 'session',
+            'provider' => 'staff_members',
+        ],
     ],
 
     /*
@@ -95,6 +100,11 @@ return [
         'service_providers' => [
             'driver' => 'eloquent',
             'model' => ServiceProvider::class,
+        ],
+
+        'staff_members' => [
+            'driver' => 'eloquent',
+            'model' => StaffMember::class,
         ],
 
         // 'users' => [

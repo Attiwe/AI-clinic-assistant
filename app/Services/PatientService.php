@@ -35,6 +35,7 @@ class PatientService
                 'emergency_contact_name' => $dto->emergency_contact_name,
                 'emergency_contact_phone' => $dto->emergency_contact_phone,
                 'notes' => $dto->notes,
+                'referred_by_doctor' => $dto->referred_by_doctor,
                 'extra_data' => $dto->extra_data,
             ]);
 

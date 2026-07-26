@@ -10,9 +10,9 @@ class EnsureFeatureAccess
 {
     public function handle(Request $request, Closure $next, string $feature): Response
     {
-        $user = $request->user();
+        $doctor = current_doctor();
 
-        if (! $user || ! $user->hasFeature($feature)) {
+        if (! $doctor || ! $doctor->hasFeature($feature)) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'عذراً، هذه الميزة غير مفعلة لباقة اشتراكك الحالية.',

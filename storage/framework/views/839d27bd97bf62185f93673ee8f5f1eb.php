@@ -86,11 +86,11 @@
 
                         <!-- Email Input (Bordered Rounded Box) -->
                         <div class="text-right">
-                            <label for="email" class="block text-sm font-semibold text-[#334155] mb-2">البريد الإلكتروني المهني:</label>
+                            <label for="email" class="block text-sm font-semibold text-[#334155] mb-2">البريد الإلكتروني:</label>
                             <div class="relative rounded-xl shadow-sm">
                                 <input type="email" id="email" name="email" value="<?php echo e(old('email')); ?>" required autofocus 
                                     class="w-full pr-4 pl-11 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:bg-white focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/10 outline-none transition-all duration-200" 
-                                    placeholder="doctor@clinic.com" dir="ltr">
+                                    placeholder="mail@example.com" dir="ltr">
                                 <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" />

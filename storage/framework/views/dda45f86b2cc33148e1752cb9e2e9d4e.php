@@ -106,6 +106,10 @@
                             dir="ltr"><?php echo e($patient->blood_type ?? '-'); ?></span></li>
                     <li class="flex justify-between"><span class="text-gray-500">رقم الهاتف:</span> <span
                             class="font-medium text-gray-900" dir="ltr"><?php echo e($patient->phone); ?></span></li>
+                    <?php if($patient->referred_by_doctor): ?>
+                    <li class="flex justify-between"><span class="text-gray-500">الطبيب المرشِح:</span> <span
+                            class="font-medium text-indigo-700"><?php echo e($patient->referred_by_doctor); ?></span></li>
+                    <?php endif; ?>
                 </ul>
 
                 <?php if($patient->appointments->isNotEmpty()): ?>

@@ -34,6 +34,7 @@
     newPatientBloodType: '',
     newPatientChronicDiseases: '',
     newPatientAllergies: '',
+    newPatientReferredByDoctor: '',
     quickAddError: '',
     isSavingPatient: false,
     quickAddSuccessMsg: '',
@@ -87,7 +88,8 @@
                     gender: this.newPatientGender,
                     blood_type: this.newPatientBloodType,
                     chronic_diseases: this.newPatientChronicDiseases,
-                    allergies: this.newPatientAllergies
+                    allergies: this.newPatientAllergies,
+                    referred_by_doctor: this.newPatientReferredByDoctor
                 })
             });
             const data = await response.json();
@@ -110,6 +112,7 @@
                 this.newPatientBloodType = '';
                 this.newPatientChronicDiseases = '';
                 this.newPatientAllergies = '';
+                this.newPatientReferredByDoctor = '';
                 
                 setTimeout(() => {
                     this.showQuickAdd = false;
@@ -836,6 +839,16 @@ unset($__errorArgs, $__bag); ?>
                         </div>
                         <p x-show="quickAddSubmitted && !newPatientAddress"
                             class="text-[9px] text-rose-500 mt-1 font-bold">⚠️ العنوان بالتفصيل مطلوب.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 mb-1.5">الطبيب المرشِح / المحيل (اختياري)</label>
+                        <div class="relative flex items-center">
+                            <input type="text" x-model="newPatientReferredByDoctor"
+                                placeholder="مثال: د. أحمد محمد..."
+                                class="w-full rounded-xl border border-gray-200/80 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 pr-10 pl-4 py-2.5 text-xs outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
+                            <span class="absolute right-3.5 text-sm pointer-events-none text-gray-400">🩺</span>
+                        </div>
                     </div>
                 </div>
 

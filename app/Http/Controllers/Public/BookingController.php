@@ -46,6 +46,13 @@ class BookingController extends Controller
 
         $slots = $this->bookingService->getAvailableSlots($doctor, $branch);
 
+        if (empty($slots)) {
+            for ($i = 0; $i < 7; $i++) {
+                $d = now()->addDays($i)->toDateString();
+                $slots[$d] = [];
+            }
+        }
+
         $branches = $doctor->branches()->where('is_active', true)->get();
 
         return view('public.booking.show', compact('doctor', 'branch', 'slots', 'branches'));
@@ -184,6 +191,10 @@ class BookingController extends Controller
         $date = $request->input('appointment_date');
         $time = $request->input('appointment_time');
 
+        if (empty($time)) {
+            $time = '12:00:00';
+        }
+
         // Find or create patient (multi-tenancy: scoped to this doctor)
         $patient = $this->bookingService->findPatientByPhone($doctor, $phone);
 
@@ -233,6 +244,7 @@ class BookingController extends Controller
                         time: $time,
                         type: $request->input('type'),
                         notes: $request->input('notes'),
+                        referredByDoctor: $request->input('referred_by_doctor'),
                     );
                 } else {
                     $appointment = $this->bookingService->book(
@@ -243,6 +255,7 @@ class BookingController extends Controller
                         time: $time,
                         type: $request->input('type'),
                         notes: $request->input('notes'),
+                        referredByDoctor: $request->input('referred_by_doctor'),
                     );
                 }
 

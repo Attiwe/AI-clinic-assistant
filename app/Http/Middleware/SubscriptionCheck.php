@@ -10,7 +10,8 @@ class SubscriptionCheck
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $doctor = auth()->user();
+        // Get the effective doctor (works for both Doctor and Staff)
+        $doctor = current_doctor();
 
         if (! $doctor) {
             return $next($request);

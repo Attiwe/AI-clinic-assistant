@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Doctor;
 use App\Models\Pharmacy;
+use App\Services\SubscriptionLimitService;
 
 class PharmacyPolicy
 {
@@ -21,13 +22,7 @@ class PharmacyPolicy
      */
     public function create(Doctor $doctor): bool
     {
-        $max = $doctor->maxPharmacies();
-
-        if ($max !== null && Pharmacy::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count() >= $max) {
-            return false;
-        }
-
-        return true;
+        return app(SubscriptionLimitService::class)->canAddPharmacy($doctor);
     }
 
     /**

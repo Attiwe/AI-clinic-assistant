@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\StaffMember;
 use App\Support\CurrentBranch;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,6 +14,25 @@ class TenantScope
 
     public function handle(Request $request, Closure $next): Response
     {
+        // ── Staff member: lock to assigned branch ──
+        if (auth('staff')->check()) {
+            /** @var StaffMember $staff */
+            $staff = auth('staff')->user();
+
+            if (! $staff->is_active) {
+                auth('staff')->logout();
+
+                return redirect()->route('login')
+                    ->with('error', 'تم تعطيل حسابك. تواصل مع مدير العيادة.');
+            }
+
+            // Staff members are locked to their assigned branch
+            $this->currentBranch->set($staff->branch_id);
+
+            return $next($request);
+        }
+
+        // ── Doctor (web guard) ──
         if (! auth()->check()) {
             abort(403, 'غير مصرح بالدخول.');
         }

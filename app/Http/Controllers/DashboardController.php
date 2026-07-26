@@ -16,8 +16,8 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        $doctorId = auth()->id();
-        $doctor = auth()->user();
+        $doctor = current_doctor();
+        $doctorId = $doctor->id;
         $today = Carbon::today();
         $currentMonth = now()->month;
         $currentYear = now()->year;
@@ -85,7 +85,7 @@ class DashboardController extends Controller
 
     public function requestPharmacy(Request $request)
     {
-        $doctor = auth()->user();
+        $doctor = current_doctor();
 
         if ($doctor->hasFeature('clinic_pharmacy')) {
             return back()->with('info', 'ميزة صيدلية العيادة مفعلة بالفعل لحسابك.');

@@ -30,6 +30,7 @@ class Patient extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'notes',
+        'referred_by_doctor',
         'extra_data',
         'last_visit_date',
         'is_flagged',

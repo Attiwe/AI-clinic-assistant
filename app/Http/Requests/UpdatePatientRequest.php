@@ -45,6 +45,7 @@ class UpdatePatientRequest extends FormRequest
             'emergency_contact_name' => ['nullable', 'string', 'max:255'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string'],
+            'referred_by_doctor' => ['nullable', 'string', 'max:255'],
             'conditions' => ['nullable', 'array'],
             'conditions.*.type' => ['required_with:conditions', 'in:chronic_disease,allergy,medication,surgery'],
             'conditions.*.value' => ['required_with:conditions', 'string', 'max:255'],

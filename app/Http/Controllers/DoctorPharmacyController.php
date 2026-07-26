@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pharmacy;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +19,9 @@ class DoctorPharmacyController extends Controller
 
         $doctor = auth()->user();
         $pharmacies = Pharmacy::orderBy('name', 'asc')->paginate(10);
-        $maxPharmacies = $doctor->maxPharmacies();
-        $pharmaciesCount = Pharmacy::withoutGlobalScopes()->where('doctor_id', $doctor->id)->count();
-        $limitReached = $maxPharmacies !== null && $pharmaciesCount >= $maxPharmacies;
+        $limitService = app(SubscriptionLimitService::class);
+        $maxPharmacies = $limitService->maxPharmacies($doctor);
+        $limitReached = ! $limitService->canAddPharmacy($doctor);
 
         return view('settings.pharmacies.index', compact('pharmacies', 'maxPharmacies', 'limitReached'));
     }
@@ -35,7 +36,7 @@ class DoctorPharmacyController extends Controller
             $max = $doctor->maxPharmacies();
             if ($max !== null) {
                 return redirect()->route('settings.pharmacies.index')
-                    ->with('error', "عذراً، لقد وصلت للحد الأقصى المسموح به للباقة الحالية وهو {$max} صيدلية فقط. يرجى ترقية اشتراكك لإضافة المزيد.");
+                    ->with('error', 'لقد وصلت إلى الحد الأقصى لعدد الصيدليات المتصلة المسموح بها في اشتراكك.');
             }
             abort(403);
         }

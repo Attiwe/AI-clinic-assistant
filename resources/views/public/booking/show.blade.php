@@ -828,10 +828,47 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    اختر موعدك
+                    اختر يوم الزيارة
                 </h2>
 
-                @if(empty($slots))
+                @if(! ($doctor->online_booking_enabled ?? true))
+                    {{-- Day Tabs for Day Selection --}}
+                    @if(!empty($slots))
+                        <div class="days-tabs" id="days-tabs">
+                            @foreach($slots as $date => $times)
+                                @php
+                                    $dateObj = \Carbon\Carbon::parse($date)->locale('ar');
+                                    $isFirst = $loop->first;
+                                @endphp
+                                <button type="button" class="day-tab {{ (old('appointment_date', array_key_first($slots)) === $date) || ($isFirst && !old('appointment_date')) ? 'active' : '' }}" data-date="{{ $date }}"
+                                    onclick="switchDay('{{ $date }}')">
+                                    <div class="day-name">{{ $dateObj->isoFormat('ddd') }}</div>
+                                    <div class="day-date">{{ $dateObj->isoFormat('D MMM') }}</div>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    {{-- Doctor Clinic Hours / Booking Notice Card --}}
+                    <div style="background: #f0fdfa; border: 1.5px solid #0d9488; border-radius: 14px; padding: 20px; margin-top: 16px; text-align: center;">
+                        <div style="font-weight: 800; color: #0f766e; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span style="font-size: 22px;">🏥</span>
+                            <span>تنويه العيادة ومواعيد العمل</span>
+                        </div>
+                        <p style="color: #0f172a; font-weight: 700; font-size: 0.98rem; line-height: 1.7;">
+                            {{ $doctor->clinic_working_hours_text ?: 'الحجز يتم في العيادة مباشرةً بحسب أسبقية الحضور.' }}
+                        </p>
+                    </div>
+
+                    @php
+                        $firstDate = !empty($slots) ? array_key_first($slots) : today()->toDateString();
+                    @endphp
+                    <input type="hidden" name="appointment_date" id="selected_date" value="{{ old('appointment_date', $firstDate) }}">
+                    <input type="hidden" name="appointment_time" id="selected_time" value="{{ old('appointment_time', '12:00:00') }}">
+                    <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                    <input type="hidden" name="reschedule_appointment_id" id="reschedule_appointment_id" value="">
+                    <input type="hidden" name="reschedule_token" id="reschedule_token" value="">
+                @elseif(empty($slots))
                     <div class="no-slots-msg">
                         <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                             style="margin:0 auto 12px;display:block;color:#94a3b8">
@@ -1016,6 +1053,22 @@
                     <input type="hidden" name="type" id="visit_type" value="{{ old('type', 'first_visit') }}">
                 </div>
 
+                {{-- Referred By Doctor --}}
+                <div class="form-group">
+                    <label for="referred_by_doctor">الطبيب المرشِح /  <span class="optional">(اختياري)</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" id="referred_by_doctor" name="referred_by_doctor" value="{{ old('referred_by_doctor') }}"
+                            placeholder="اسم الدكتور الذي قام بترشيحك لهذه العيادة (إن وجد)">
+                        <span class="input-icon">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </span>
+                    </div>
+                    @error('referred_by_doctor') <p class="error-msg">{{ $message }}</p> @enderror
+                </div>
+
                 {{-- Notes --}}
                 <div class="form-group">
                     <label for="notes">ملاحظة للطبيب <span class="optional">(اختياري)</span></label>
@@ -1112,6 +1165,10 @@
             document.querySelectorAll('.slots-panel').forEach(p => p.classList.remove('active'));
             document.querySelector(`[data-date="${date}"].day-tab`)?.classList.add('active');
             document.getElementById(`panel-${date}`)?.classList.add('active');
+            const selectedDateInput = document.getElementById('selected_date');
+            if (selectedDateInput) {
+                selectedDateInput.value = date;
+            }
         }
 
         // ── Slot selection ──
@@ -1150,9 +1207,16 @@
             const date = document.getElementById('selected_date')?.value;
             const time = document.getElementById('selected_time')?.value;
             const phone = document.getElementById('phone')?.value;
-            if (!date || !time) {
+            const isOnlineSlotsEnabled = {{ ($doctor->online_booking_enabled ?? true) ? 'true' : 'false' }};
+
+            if (isOnlineSlotsEnabled && (!date || !time)) {
                 e.preventDefault();
                 alert('يرجى اختيار موعد أولاً.');
+                return;
+            }
+            if (!isOnlineSlotsEnabled && !date) {
+                e.preventDefault();
+                alert('يرجى اختيار يوم الحجز أولاً.');
                 return;
             }
             if (!phone) {
