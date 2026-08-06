@@ -40,7 +40,7 @@
                 </p>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <button type="button" @click="$dispatch('open-booking-modal', { patientId: '<?php echo e($patient->id); ?>' })"
                     class="btn btn-primary text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center cursor-pointer shadow-xs">حجز
                     موعد جديد</button>
@@ -1023,6 +1023,106 @@
                 <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl"></div>
             </div>
 
+            
+            <?php
+                $conversations = $patient->aiConversations->sortBy('created_at');
+                $latestConversation = $conversations->last();
+                $allMessages = [];
+                $hasEscalation = false;
+                $hasDoctorReplied = false;
+
+                foreach ($conversations as $conv) {
+                    if ($conv->escalated_to_human) {
+                        $hasEscalation = true;
+                    }
+                    if ($conv->doctor_replied) {
+                        $hasDoctorReplied = true;
+                    }
+                    foreach ($conv->messages ?? [] as $msg) {
+                        $allMessages[] = $msg;
+                    }
+                }
+            ?>
+
+            <div class="card border-sky-100 bg-white shadow-xs">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-gray-100 pb-3 mb-4 gap-3">
+                    <h3 class="font-bold text-gray-900 flex items-center gap-2 text-sm sm:text-base">
+                        <span class="p-2 rounded-xl bg-sky-50 text-sky-600 text-lg shrink-0">💬</span>
+                        <span>محادثات المساعد الذكي (البوابة الرقمية)</span>
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <?php if($hasEscalation): ?>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                ⚠️ تم التصعيد للطبيب
+                            </span>
+                        <?php endif; ?>
+                        <?php if($hasDoctorReplied): ?>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                ✅ تم رد الطبيب
+                            </span>
+                        <?php endif; ?>
+                        <span class="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-100">
+                            <?php echo e(count($allMessages)); ?> رسائل
+                        </span>
+                    </div>
+                </div>
+
+                <?php if(count($allMessages) > 0): ?>
+                    
+                    <div class="space-y-3 max-h-96 overflow-y-auto p-3 sm:p-4 mb-4 bg-slate-50/70 rounded-2xl border border-gray-100 shadow-inner flex flex-col gap-3">
+                        <?php $__currentLoopData = $allMessages; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $msg): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="flex flex-col <?php echo e($msg['role'] === 'user' ? 'items-start' : 'items-end'); ?>">
+                                <div class="rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm max-w-[90%] sm:max-w-[85%] shadow-2xs <?php echo e($msg['role'] === 'user' ? 'bg-white text-slate-900 border border-gray-100 rounded-br-none' : (
+                                    $msg['role'] === 'doctor' ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-950 border border-emerald-200 font-semibold rounded-bl-none' : 
+                                    'bg-sky-50 text-sky-900 border border-sky-100 rounded-bl-none')); ?>">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        <?php echo e($msg['role'] === 'user' ? '👤 ' . $patient->name : ($msg['role'] === 'doctor' ? '👨‍⚕️ د. ' . (auth()->user()->name ?? 'الطبيب') : '🤖 المساعد الذكي')); ?>
+
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap"><?php echo e($msg['content']); ?></p>
+                                </div>
+                                <span class="text-[9px] text-gray-400 mt-1 px-1">
+                                    <?php echo e(isset($msg['timestamp']) ? \Carbon\Carbon::parse($msg['timestamp'])->diffForHumans() : ''); ?>
+
+                                </span>
+                            </div>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+
+                    
+                    <?php if($latestConversation): ?>
+                        <form action="<?php echo e(route('ai-conversations.doctor-reply', $latestConversation)); ?>" method="POST" class="mt-2 bg-slate-50/60 p-3 sm:p-4 rounded-2xl border border-gray-100">
+                            <?php echo csrf_field(); ?>
+                            <div class="flex flex-col gap-2">
+                                <label for="unified_doctor_reply" class="text-xs font-bold text-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                    <span>إرسال رد الطبيب المباشر بداخل المحادثة:</span>
+                                    <?php if($latestConversation->doctor_replied): ?>
+                                        <span class="text-[10px] text-emerald-600 font-semibold">✓ يمكنك إضافة ردود إضافية للمريض متى شئت</span>
+                                    <?php endif; ?>
+                                </label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <textarea 
+                                        id="unified_doctor_reply" 
+                                        name="reply" 
+                                        rows="2" 
+                                        required 
+                                        placeholder="اكتب ردك المباشر هنا... سيظهر فوراً للمريض بداخل نافذة محادثة الشات ✉️"
+                                        class="flex-1 rounded-xl border border-gray-300 p-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white shadow-2xs"
+                                    ></textarea>
+                                    <button type="submit" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 border-transparent px-5 sm:px-6 self-stretch sm:self-end h-11 flex items-center justify-center font-bold text-white text-xs sm:text-sm rounded-xl shadow-sm cursor-pointer transition-all hover:scale-[1.02] shrink-0">
+                                        إرسال الرد ✉️
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <div class="p-6 text-center text-gray-400 text-xs italic">
+                        لا توجد محادثات سابقة للمريض مع المساعد الذكي في البوابة الرقمية.
+                    </div>
+                <?php endif; ?>
+            </div>
+
             <div class="card p-0 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                     <h3 class="font-bold text-gray-900">سجل الزيارات والمواعيد</h3>
@@ -1031,10 +1131,10 @@
                 <div class="divide-y divide-gray-100">
                     <?php $__empty_1 = true; $__currentLoopData = $patient->appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <div class="p-4 hover:bg-gray-50 transition-colors">
-                            <div class="flex justify-between items-start mb-2">
-                                <div class="flex items-center gap-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-2 border-b border-gray-100/60">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <a href="<?php echo e(route('appointments.show', $apt)); ?>"
-                                        class="font-bold text-blue-600 hover:underline hover:text-blue-800 flex items-center gap-1.5"
+                                        class="font-bold text-blue-600 hover:underline hover:text-blue-800 flex items-center gap-1.5 whitespace-nowrap text-sm"
                                         dir="ltr">
                                         <span>📅</span> <?php echo e($apt->appointment_date->format('Y-m-d')); ?>
 
@@ -1059,14 +1159,15 @@
 <?php $component = $__componentOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
 <?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
 <?php endif; ?>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap">
+                                        <?php echo e($apt->type_label); ?>
+
+                                    </span>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-sm text-gray-500"><?php echo e($apt->type_label); ?></span>
-                                    <a href="<?php echo e(route('appointments.show', $apt)); ?>"
-                                        class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline shrink-0 flex items-center gap-0.5">
-                                        <span>🔍</span> تفاصيل الزيارة
-                                    </a>
-                                </div>
+                                <a href="<?php echo e(route('appointments.show', $apt)); ?>"
+                                    class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline shrink-0 flex items-center gap-1 whitespace-nowrap self-start sm:self-auto">
+                                    <span>🔍</span> تفاصيل الزيارة
+                                </a>
                             </div>
 
                             <?php if($apt->chief_complaint): ?>

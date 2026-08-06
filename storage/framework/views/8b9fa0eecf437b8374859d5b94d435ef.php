@@ -15,8 +15,13 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900">تعديل بيانات الأشعة</h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    المريض: <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>"
-                        class="text-blue-600 hover:underline font-bold"><?php echo e($radiology->patient->name); ?></a>
+                    المريض:
+                    <?php if($radiology->patient): ?>
+                        <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>"
+                            class="text-blue-600 hover:underline font-bold"><?php echo e($radiology->patient->name); ?></a>
+                    <?php else: ?>
+                        <span class="text-gray-400 font-bold">مريض محذوف</span>
+                    <?php endif; ?>
                     — <?php echo e($radiology->title); ?>
 
                 </p>

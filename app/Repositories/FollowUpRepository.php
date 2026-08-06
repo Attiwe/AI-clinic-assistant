@@ -23,49 +23,63 @@ class FollowUpRepository implements FollowUpRepositoryInterface
             ->get();
     }
 
-    public function getNeedsReview(int $doctorId): Collection
+    public function getNeedsReview(int $doctorId, ?string $search = null): Collection
     {
-        return FollowUp::with(['patient', 'aiConversations'])
+        $query = FollowUp::with(['patient', 'aiConversations'])
             ->where('doctor_id', $doctorId)
-            ->needsReview()
+            ->needsReview();
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('reply_received_at', 'desc')
             ->get();
     }
 
-    public function paginateNeedsReview(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateNeedsReview(int $doctorId, int $perPage = 15, string $pageName = 'needs_review_page', ?string $search = null): LengthAwarePaginator
     {
-        return FollowUp::with(['patient', 'appointment'])
+        $query = FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->needsReview()
+            ->needsReview();
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('reply_received_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName)
+            ->withQueryString();
     }
 
-    public function paginatePending(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginatePending(int $doctorId, int $perPage = 15, string $pageName = 'pending_page', ?string $search = null): LengthAwarePaginator
     {
-        return FollowUp::with(['patient', 'appointment'])
+        $query = FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->where('status', 'pending')
+            ->where('status', 'pending');
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('scheduled_at', 'asc')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName)
+            ->withQueryString();
     }
 
-    public function paginateSent(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateSent(int $doctorId, int $perPage = 15, string $pageName = 'sent_page', ?string $search = null): LengthAwarePaginator
     {
-        return FollowUp::with(['patient', 'appointment'])
+        $query = FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->where('status', 'sent')
+            ->where('status', 'sent');
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('sent_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName)
+            ->withQueryString();
     }
 
-    public function paginateReplied(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateReplied(int $doctorId, int $perPage = 15, string $pageName = 'replied_page', ?string $search = null): LengthAwarePaginator
     {
-        return FollowUp::with(['patient', 'appointment'])
+        $query = FollowUp::with(['patient', 'appointment'])
             ->where('doctor_id', $doctorId)
-            ->where('status', 'replied')
+            ->where('status', 'replied');
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('reply_received_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName)
+            ->withQueryString();
     }
 
     public function getByRiskLevel(int $doctorId, string $riskLevel): Collection
@@ -89,13 +103,16 @@ class FollowUpRepository implements FollowUpRepositoryInterface
         return $followUp->fresh();
     }
 
-    public function paginateCancelled(int $doctorId, int $perPage = 15): LengthAwarePaginator
+    public function paginateCancelled(int $doctorId, int $perPage = 15, string $pageName = 'cancelled_page', ?string $search = null): LengthAwarePaginator
     {
-        return FollowUp::onlyTrashed()
+        $query = FollowUp::onlyTrashed()
             ->with(['patient', 'appointment'])
-            ->where('doctor_id', $doctorId)
+            ->where('doctor_id', $doctorId);
+
+        return $this->applyPatientSearch($query, $search)
             ->orderBy('deleted_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], $pageName)
+            ->withQueryString();
     }
 
     public function restore(int $id, int $doctorId): bool
@@ -105,5 +122,17 @@ class FollowUpRepository implements FollowUpRepositoryInterface
             ->findOrFail($id);
 
         return $followUp->restore();
+    }
+
+    protected function applyPatientSearch($query, ?string $search)
+    {
+        if ($search !== null && trim($search) !== '') {
+            $query->whereHas('patient', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        return $query;
     }
 }

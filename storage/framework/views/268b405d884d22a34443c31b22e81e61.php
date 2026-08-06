@@ -26,10 +26,12 @@
                 </h2>
                 <p class="text-gray-500 mt-1 text-xs sm:text-sm font-semibold flex flex-wrap items-center gap-1.5">
                     <span>رقم الحالة: #<?php echo e($case->id); ?></span>
-                    <span class="text-gray-300">|</span>
-                    <a href="<?php echo e(route('patients.show', $case->patient_id)); ?>" class="text-blue-600 hover:underline font-bold inline-flex items-center gap-1">
-                        📂 ملف المريض الشخصي العام
-                    </a>
+                    <?php if($case->patient_id): ?>
+                        <span class="text-gray-300">|</span>
+                        <a href="<?php echo e(route('patients.show', $case->patient_id)); ?>" class="text-blue-600 hover:underline font-bold inline-flex items-center gap-1">
+                            📂 ملف المريض الشخصي العام
+                        </a>
+                    <?php endif; ?>
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">

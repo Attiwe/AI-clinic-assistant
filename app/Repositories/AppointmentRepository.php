@@ -138,8 +138,25 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             });
         }
 
-        // Order all filters chronologically ASC (earliest appointment first)
-        $query->orderBy('appointment_date', 'asc')
+        // Priority ordering for doctor queue:
+        // 1. Today's waiting appointments (scheduled/confirmed/rescheduled) first, by time ASC
+        // 2. Today's other appointments (completed/cancelled/missed), by time ASC
+        // 3. Future appointments (date > today), by date ASC, time ASC
+        // 4. Past appointments (date < today), by date DESC, time ASC
+        $query->orderByRaw("
+            CASE 
+                WHEN appointment_date = CURRENT_DATE AND status IN ('scheduled', 'confirmed', 'rescheduled') THEN 0
+                WHEN appointment_date = CURRENT_DATE THEN 1
+                WHEN appointment_date > CURRENT_DATE THEN 2
+                ELSE 3
+            END ASC
+        ")
+            ->orderByRaw('
+            CASE 
+                WHEN appointment_date < CURRENT_DATE THEN appointment_date 
+            END DESC
+        ')
+            ->orderBy('appointment_date', 'asc')
             ->orderBy('appointment_time', 'asc');
 
         return $query;

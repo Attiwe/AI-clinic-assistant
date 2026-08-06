@@ -71,7 +71,7 @@
                                 @elseif($notification->type === 'medical_request_status_changed')
                                     <a href="{{ route('notifications.click', $notification->id) }}" class="text-blue-600 text-xs font-bold hover:underline">عرض الفحص</a>
                                 @endif
-                                @if(!is_null($notification->data) && isset($notification->data['patient_id']))
+                                @if(!empty($notification->data) && !empty($notification->data['patient_id']))
                                     <a href="{{ route('patients.show', $notification->data['patient_id']) }}" class="text-blue-650 text-xs hover:underline">عرض المريض</a>
                                 @endif
                                 @if(is_null($notification->read_at))

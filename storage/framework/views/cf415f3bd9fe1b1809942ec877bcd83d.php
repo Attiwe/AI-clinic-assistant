@@ -16,7 +16,7 @@
             <?php $__empty_1 = true; $__currentLoopData = $appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <?php
                     // Dynamic soft colors for patient avatars
-                    $avatarBg = match(strlen($apt->patient->name) % 4) {
+                    $avatarBg = match(strlen($apt->patient?->name ?? '') % 4) {
                         0 => 'bg-blue-50 text-blue-600',
                         1 => 'bg-emerald-50 text-emerald-600',
                         2 => 'bg-purple-50 text-purple-600',
@@ -71,14 +71,16 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full <?php echo e($avatarBg); ?> flex items-center justify-center font-bold text-sm border border-white/50 shadow-inner shrink-0 transition-transform group-hover:scale-105">
-                                <?php echo e(mb_substr($apt->patient->name, 0, 1)); ?>
+                                <?php echo e(mb_substr($apt->patient?->name ?? '?', 0, 1)); ?>
 
                             </div>
                             <div class="flex flex-col">
                                 <div class="flex items-center gap-2">
-                                    <?php if($apt->trashed()): ?>
-                                        <span class="font-bold text-gray-600"><?php echo e($apt->patient->name); ?></span>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-600 border border-gray-200">مؤرشف</span>
+                                    <?php if(!$apt->patient || $apt->trashed()): ?>
+                                        <span class="font-bold text-gray-600"><?php echo e($apt->patient?->name ?? 'مريض محذوف'); ?></span>
+                                        <?php if($apt->trashed()): ?>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-600 border border-gray-200">مؤرشف</span>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <a href="<?php echo e(route('patients.show', $apt->patient)); ?>" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">
                                             <?php echo e($apt->patient->name); ?>
@@ -86,12 +88,12 @@
                                         </a>
                                     <?php endif; ?>
                                     
-                                    <?php if($apt->patient->is_flagged): ?>
+                                    <?php if($apt->patient?->is_flagged): ?>
                                         <span class="text-xs" title="تنبيه طبي نشط">🚩</span>
                                     <?php endif; ?>
                                 </div>
                                 <span class="text-xs text-gray-400 mt-0.5" dir="ltr">
-                                    <?php echo e($apt->patient->phone); ?>
+                                    <?php echo e($apt->patient?->phone); ?>
 
                                 </span>
                             </div>
@@ -101,7 +103,7 @@
                     <!-- Medical Alerts Column -->
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex gap-1.5 flex-wrap">
-                            <?php $alerts = $apt->patient->smart_alerts; ?>
+                            <?php $alerts = $apt->patient?->smart_alerts ?? []; ?>
                             <?php $__empty_2 = true; $__currentLoopData = $alerts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $alert): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_2 = false; ?>
                                 <?php
                                     $badgeColor = match($alert['level']) {
@@ -204,7 +206,7 @@
                             <button type="button" 
                                     @click="$dispatch('open-payment-modal', {
                                         action: '<?php echo e(route('appointments.payment', $apt)); ?>',
-                                        patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                                        patient_name: '<?php echo e(addslashes($apt->patient?->name ?? "مريض محذوف")); ?>',
                                         fee: '<?php echo e($apt->fee ?? 0); ?>',
                                         paid_amount: '<?php echo e($apt->paid_amount ?? 0); ?>',
                                         payment_method: '<?php echo e($apt->payment_method ?? 'cash'); ?>'
@@ -224,7 +226,7 @@
                                 <button type="button" 
                                         @click="$dispatch('open-archived-apt-info', {
                                             id: '<?php echo e($apt->id); ?>',
-                                            patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                                            patient_name: '<?php echo e(addslashes($apt->patient?->name ?? "مريض محذوف")); ?>',
                                             date: '<?php echo e($apt->appointment_date->format('Y-m-d')); ?>',
                                             time: '<?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i A')); ?>',
                                             type: '<?php echo e($apt->type_label); ?>',
@@ -253,7 +255,7 @@
                                 <button type="button" 
                                         @click="$dispatch('open-payment-modal', {
                                             action: '<?php echo e(route('appointments.payment', $apt)); ?>',
-                                            patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                                            patient_name: '<?php echo e(addslashes($apt->patient?->name ?? "مريض محذوف")); ?>',
                                             fee: '<?php echo e($apt->fee ?? 0); ?>',
                                             paid_amount: '<?php echo e($apt->paid_amount ?? 0); ?>',
                                             payment_method: '<?php echo e($apt->payment_method ?? 'cash'); ?>'
@@ -275,7 +277,7 @@
                                     <button type="button" 
                                             @click="$dispatch('open-cancel-apt-modal', {
                                                 id: '<?php echo e($apt->id); ?>',
-                                                patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                                                patient_name: '<?php echo e(addslashes($apt->patient?->name ?? "مريض محذوف")); ?>',
                                                 action: '<?php echo e(route('appointments.cancel', $apt)); ?>'
                                             })"
                                             class="p-2 rounded-xl bg-orange-50/50 hover:bg-orange-100 border border-orange-100/50 text-orange-600 transition-colors shadow-sm cursor-pointer"
@@ -288,7 +290,7 @@
                                 <button type="button" 
                                         @click="$dispatch('open-archive-apt-modal', {
                                             id: '<?php echo e($apt->id); ?>',
-                                            patient_name: '<?php echo e(addslashes($apt->patient->name)); ?>',
+                                            patient_name: '<?php echo e(addslashes($apt->patient?->name ?? "مريض محذوف")); ?>',
                                             date: '<?php echo e($apt->appointment_date->format('Y-m-d')); ?>',
                                             action: '<?php echo e(route('appointments.destroy', $apt)); ?>'
                                         })"
@@ -322,9 +324,67 @@
 </div>
 
 <?php if($appointments->hasPages()): ?>
-    <div class="p-6 border-t border-gray-100 flex items-center justify-between pagination">
-        <?php echo e($appointments->appends(['filter' => $filter, 'search' => $search ?? ''])->links()); ?>
+    <div class="p-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        
+        <div class="text-xs font-semibold text-gray-500">
+            عرض <span class="text-blue-600"><?php echo e($appointments->firstItem()); ?></span> إلى <span
+                class="text-blue-600"><?php echo e($appointments->lastItem()); ?></span> من أصل <span
+                class="text-blue-600"><?php echo e($appointments->total()); ?></span> موعد
+        </div>
 
+        
+        <nav class="flex items-center gap-1.5 pagination" role="navigation" aria-label="Pagination Navigation">
+            
+            <?php if($appointments->onFirstPage()): ?>
+                <span
+                    class="w-9 h-9 rounded-xl bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center cursor-not-allowed text-xs">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </span>
+            <?php else: ?>
+                <a href="<?php echo e($appointments->appends(['filter' => $filter, 'search' => $search ?? ''])->previousPageUrl()); ?>"
+                    class="w-9 h-9 rounded-xl bg-white text-gray-600 border border-gray-200 hover:border-blue-500 hover:text-blue-600 flex items-center justify-center transition-all duration-200 text-xs shadow-sm hover:shadow">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            <?php endif; ?>
+
+            
+            <?php $__currentLoopData = $appointments->appends(['filter' => $filter, 'search' => $search ?? ''])->getUrlRange(1, $appointments->lastPage()); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $page => $url): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <?php if($page == $appointments->currentPage()): ?>
+                    <span
+                        class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-xs shadow-md shadow-blue-500/20 border border-blue-600">
+                        <?php echo e($page); ?>
+
+                    </span>
+                <?php else: ?>
+                    <a href="<?php echo e($url); ?>"
+                        class="w-9 h-9 rounded-xl bg-white text-gray-600 border border-gray-200 hover:border-blue-500 hover:text-blue-600 flex items-center justify-center transition-all duration-200 text-xs shadow-sm hover:shadow">
+                        <?php echo e($page); ?>
+
+                    </a>
+                <?php endif; ?>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+            
+            <?php if($appointments->hasMorePages()): ?>
+                <a href="<?php echo e($appointments->appends(['filter' => $filter, 'search' => $search ?? ''])->nextPageUrl()); ?>"
+                    class="w-9 h-9 rounded-xl bg-white text-gray-600 border border-gray-200 hover:border-blue-500 hover:text-blue-600 flex items-center justify-center transition-all duration-200 text-xs shadow-sm hover:shadow">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+            <?php else: ?>
+                <span
+                    class="w-9 h-9 rounded-xl bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center cursor-not-allowed text-xs">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </span>
+            <?php endif; ?>
+        </nav>
     </div>
 <?php endif; ?>
 <?php /**PATH C:\xampp\htdocs\Ibrahim\AIClinicAssistant\resources\views/appointments/partials/table.blade.php ENDPATH**/ ?>

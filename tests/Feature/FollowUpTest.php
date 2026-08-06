@@ -247,3 +247,35 @@ it('marks follow-up as reviewed and notifications as read when doctor replies to
     expect($followUp->fresh()->doctor_reviewed_at)->not->toBeNull();
     expect($notification->fresh()->read_at)->not->toBeNull();
 });
+
+it('filters follow-ups by patient name using per-section search parameters', function () {
+    $patient1 = Patient::factory()->create(['doctor_id' => $this->doctor->id, 'name' => 'أحمد محمود']);
+    $patient2 = Patient::factory()->create(['doctor_id' => $this->doctor->id, 'name' => 'سارة علي']);
+
+    $appointment1 = Appointment::factory()->create(['doctor_id' => $this->doctor->id, 'patient_id' => $patient1->id]);
+    $appointment2 = Appointment::factory()->create(['doctor_id' => $this->doctor->id, 'patient_id' => $patient2->id]);
+
+    FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient1->id,
+        'appointment_id' => $appointment1->id,
+        'status' => 'sent',
+        'requires_doctor_review' => true,
+        'patient_reply' => 'أنا أحمد وأحتاج مساعدة',
+    ]);
+
+    FollowUp::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $patient2->id,
+        'appointment_id' => $appointment2->id,
+        'status' => 'sent',
+        'requires_doctor_review' => true,
+        'patient_reply' => 'أنا سارة بخير',
+    ]);
+
+    $response = $this->get(route('follow-ups.index', ['needs_review_search' => 'أحمد', 'sent_search' => 'أحمد']));
+
+    $response->assertSuccessful();
+    $response->assertSee('أحمد محمود');
+    $response->assertDontSee('سارة علي');
+});

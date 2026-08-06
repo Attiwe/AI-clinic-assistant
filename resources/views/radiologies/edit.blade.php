@@ -6,8 +6,13 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900">تعديل بيانات الأشعة</h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    المريض: <a href="{{ route('patients.show', $radiology->patient) }}"
-                        class="text-blue-600 hover:underline font-bold">{{ $radiology->patient->name }}</a>
+                    المريض:
+                    @if($radiology->patient)
+                        <a href="{{ route('patients.show', $radiology->patient) }}"
+                            class="text-blue-600 hover:underline font-bold">{{ $radiology->patient->name }}</a>
+                    @else
+                        <span class="text-gray-400 font-bold">مريض محذوف</span>
+                    @endif
                     — {{ $radiology->title }}
                 </p>
             </div>

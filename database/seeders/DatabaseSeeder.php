@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
                 'specialty' => 'باطنة عامة',
                 'subscription_plan' => 'pro',
                 'subscription_ends_at' => now()->addYear(),
+                'approval_status' => 'approved',
+                'approved_at' => now(),
                 'password' => Hash::make('password'),
             ]
         );

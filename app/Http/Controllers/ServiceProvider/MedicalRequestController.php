@@ -17,8 +17,7 @@ class MedicalRequestController extends Controller
 {
     public function __construct(
         protected MedicalRequestService $requestService
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of incoming requests.
@@ -143,7 +142,7 @@ class MedicalRequestController extends Controller
             abort(403);
         }
 
-        if (!$attachment->existsOnDisk()) {
+        if (! $attachment->existsOnDisk()) {
             return back()->with('error', 'الملف غير موجود على الخادم.');
         }
 
@@ -159,7 +158,7 @@ class MedicalRequestController extends Controller
     public function sync()
     {
         $provider = Auth::guard('service_provider')->user();
-        if (!$provider) {
+        if (! $provider) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 

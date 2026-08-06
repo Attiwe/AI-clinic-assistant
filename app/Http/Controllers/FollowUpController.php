@@ -22,35 +22,54 @@ class FollowUpController extends Controller
     {
         Gate::authorize('viewAny', FollowUp::class);
 
-        $pending = $this->followUpRepository->paginatePending(auth()->id());
-        $needsReview = $this->followUpRepository->paginateNeedsReview(auth()->id());
-        $sent = $this->followUpRepository->paginateSent(auth()->id());
-        $replied = $this->followUpRepository->paginateReplied(auth()->id());
-        $cancelled = $this->followUpRepository->paginateCancelled(auth()->id());
+        $needsReviewSearch = $request->input('needs_review_search', $request->input('search'));
+        $pendingSearch = $request->input('pending_search', $request->input('search'));
+        $sentSearch = $request->input('sent_search', $request->input('search'));
+        $repliedSearch = $request->input('replied_search', $request->input('search'));
+        $cancelledSearch = $request->input('cancelled_search', $request->input('search'));
+
+        $pending = $this->followUpRepository->paginatePending(auth()->id(), 10, 'pending_page', $pendingSearch);
+        $needsReview = $this->followUpRepository->paginateNeedsReview(auth()->id(), 10, 'needs_review_page', $needsReviewSearch);
+        $sent = $this->followUpRepository->paginateSent(auth()->id(), 10, 'sent_page', $sentSearch);
+        $replied = $this->followUpRepository->paginateReplied(auth()->id(), 10, 'replied_page', $repliedSearch);
+        $cancelled = $this->followUpRepository->paginateCancelled(auth()->id(), 10, 'cancelled_page', $cancelledSearch);
 
         $unreadCount = FollowUp::where('doctor_id', auth()->id())
             ->where('requires_doctor_review', true)
             ->whereNull('doctor_reviewed_at')
             ->count();
 
-        return view('follow-ups.index', compact('pending', 'needsReview', 'sent', 'replied', 'cancelled', 'unreadCount'));
+        return view('follow-ups.index', compact(
+            'pending',
+            'needsReview',
+            'sent',
+            'replied',
+            'cancelled',
+            'unreadCount',
+            'needsReviewSearch',
+            'pendingSearch',
+            'sentSearch',
+            'repliedSearch',
+            'cancelledSearch'
+        ));
     }
 
     /**
      * JSON endpoint for AJAX polling of needs-review follow-ups.
      */
-    public function needsReviewJson()
+    public function needsReviewJson(Request $request)
     {
         Gate::authorize('viewAny', FollowUp::class);
 
-        $items = $this->followUpRepository->getNeedsReview(auth()->id());
+        $search = $request->input('needs_review_search', $request->input('search'));
+        $items = $this->followUpRepository->getNeedsReview(auth()->id(), $search);
 
         return response()->json([
             'count' => $items->whereNull('doctor_reviewed_at')->count(),
             'items' => $items->map(fn (FollowUp $f) => [
                 'id' => $f->id,
-                'patient_name' => $f->patient->name,
-                'patient_url' => route('patients.show', $f->patient),
+                'patient_name' => $f->patient?->name ?? 'مريض محذوف',
+                'patient_url' => $f->patient ? route('patients.show', $f->patient) : '#',
                 'show_url' => route('follow-ups.show', $f),
                 'review_url' => route('follow-ups.review', $f),
                 'patient_reply' => $f->patient_reply,

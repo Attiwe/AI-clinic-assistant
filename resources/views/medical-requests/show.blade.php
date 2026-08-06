@@ -119,7 +119,11 @@
                     <div class="grid grid-cols-2 gap-4 text-xs font-semibold border-b pb-4 mb-4">
                         <div>
                             <span class="text-slate-400 block mb-1">اسم المريض:</span>
-                            <a href="{{ route('patients.show', $request->patient) }}" class="text-indigo-600 hover:underline font-bold text-sm">{{ $request->patient?->name }}</a>
+                            @if($request->patient)
+                                <a href="{{ route('patients.show', $request->patient) }}" class="text-indigo-600 hover:underline font-bold text-sm">{{ $request->patient->name }}</a>
+                            @else
+                                <span class="font-bold text-slate-500 text-sm">مريض محذوف</span>
+                            @endif
                         </div>
                         <div>
                             <span class="text-slate-400 block mb-1">العضو / المنطقة:</span>

@@ -1425,7 +1425,14 @@
                     </template>
 
                     <template x-for="(msg, i) in messages" :key="i">
-                        <div class="chat-msg" :class="msg.role" x-html="linkify(msg.content)"></div>
+                        <div class="chat-msg" :class="msg.role">
+                            <template x-if="msg.role === 'doctor'">
+                                <div style="font-size: 0.72rem; font-weight: 700; color: #047857; margin-bottom: 4px;">
+                                    👨‍⚕️ د. {{ $doctor->name }}
+                                </div>
+                            </template>
+                            <div x-html="linkify(msg.content)"></div>
+                        </div>
                     </template>
 
                     <template x-if="sending">

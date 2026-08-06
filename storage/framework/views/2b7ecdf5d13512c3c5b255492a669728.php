@@ -19,10 +19,14 @@
                 <tr class="hover:bg-blue-50/15 transition-all duration-200 group">
                     <?php if(empty($patient)): ?>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">
-                                <?php echo e($radiology->patient->name); ?>
+                            <?php if($radiology->patient): ?>
+                                <a href="<?php echo e(route('patients.show', $radiology->patient)); ?>" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">
+                                    <?php echo e($radiology->patient->name); ?>
 
-                            </a>
+                                </a>
+                            <?php else: ?>
+                                <span class="text-xs font-semibold text-gray-400">مريض محذوف</span>
+                            <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="px-6 py-4 whitespace-nowrap">

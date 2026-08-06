@@ -81,7 +81,7 @@ class MedicalRequestService
             if (in_array($newStatus, ['cancelled', 'rejected'])) {
                 $request->radiology?->update([
                     'status' => 'normal', // Free up or close
-                    'notes' => 'تم إلغاء أو رفض الطلب: ' . ($notes ?? ''),
+                    'notes' => 'تم إلغاء أو رفض الطلب: '.($notes ?? ''),
                 ]);
             }
 
@@ -124,7 +124,7 @@ class MedicalRequestService
                 $radiology = $request->radiology;
                 $radiology->update([
                     'result' => $data['result_summary'] ?? null,
-                    'notes' => ($radiology->notes ? $radiology->notes . "\n" : '') . 'ملاحظات المركز: ' . ($data['center_notes'] ?? ''),
+                    'notes' => ($radiology->notes ? $radiology->notes."\n" : '').'ملاحظات المركز: '.($data['center_notes'] ?? ''),
                     'status' => ($data['is_abnormal'] ?? false) ? 'abnormal' : 'normal',
                 ]);
 
@@ -153,7 +153,7 @@ class MedicalRequestService
         $directory = "medical-requests/{$request->doctor_id}/{$request->service_provider_id}";
 
         foreach ($files as $category => $fileList) {
-            if (!is_array($fileList)) {
+            if (! is_array($fileList)) {
                 $fileList = [$fileList];
             }
 

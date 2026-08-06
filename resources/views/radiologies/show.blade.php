@@ -12,8 +12,12 @@
                     {{ $radiology->title }}
                 </h2>
                 <p class="text-gray-500 mt-1 text-sm">
-                    <a href="{{ route('patients.show', $radiology->patient) }}"
-                        class="text-blue-600 hover:underline">{{ $radiology->patient->name }}</a>
+                    @if($radiology->patient)
+                        <a href="{{ route('patients.show', $radiology->patient) }}"
+                            class="text-blue-600 hover:underline">{{ $radiology->patient->name }}</a>
+                    @else
+                        <span class="text-gray-400">مريض محذوف</span>
+                    @endif
                     — {{ $radiology->type_label }}
                     — {{ $radiology->radiology_date->format('Y-m-d') }}
                 </p>

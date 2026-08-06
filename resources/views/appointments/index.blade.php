@@ -140,15 +140,15 @@
                 <div class="flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-6 w-full">
 
                     {{-- Search Input and Filters switcher --}}
-                    <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center flex-1">
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center flex-1">
 
                         {{-- Elegant Search Input --}}
                         <form action="{{ route('appointments.index') }}" method="GET" id="appointments-search-form"
-                            class="w-full lg:w-72 relative">
+                            class="w-full sm:w-80 relative">
                             <input type="hidden" name="filter" id="appointments-filter-input" value="{{ $filter }}">
                             <input type="text" name="search" id="appointments-search-input" value="{{ $search ?? '' }}"
                                 placeholder="ابحث باسم المريض أو الهاتف..."
-                                class="w-full pl-4 pr-11 py-3 text-xs rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white font-semibold"
+                                class="w-full pl-4 pr-11 py-3 text-xs rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white font-semibold shadow-xs"
                                 autocomplete="off" x-model="searchText">
                             <span class="absolute right-4 top-3.5 text-gray-400">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -158,35 +158,40 @@
                             </span>
                         </form>
 
-                        {{-- Advanced Switcher --}}
-                        <div
-                            class="flex items-center gap-1 bg-gray-100 p-1.5 rounded-2xl border border-gray-200/50 self-start lg:self-auto shrink-0 shadow-inner overflow-x-auto max-w-full">
-                            <a href="{{ route('appointments.index', ['filter' => 'active', 'search' => $search ?? '']) }}"
-                                data-filter="active"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'active' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">النشطة</a>
-                            <a href="{{ route('appointments.index', ['filter' => 'today_registered', 'search' => $search ?? '']) }}"
-                                data-filter="today_registered"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'today_registered' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">مسجلو
-                                اليوم</a>
-
-                            <a href="{{ route('appointments.index', ['filter' => 'today_waiting', 'search' => $search ?? '']) }}"
-                                data-filter="today_waiting"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'today_waiting' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">لم
-                                تدخل بعد ⏳</a>
-                            <a href="{{ route('appointments.index', ['filter' => 'today_completed', 'search' => $search ?? '']) }}"
-                                data-filter="today_completed"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'today_completed' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">دخلت
-                                للطبيب ✅</a>
-                            <a href="{{ route('appointments.index', ['filter' => 'cancelled_missed', 'search' => $search ?? '']) }}"
-                                data-filter="cancelled_missed"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'cancelled_missed' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">لم
-                                يحضر / ملغي ❌</a>
-                             <a href="{{ route('appointments.index', ['filter' => 'archived', 'search' => $search ?? '']) }}"
-                                data-filter="archived"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'archived' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">المؤرشفة</a>
-                            <a href="{{ route('appointments.index', ['filter' => 'all', 'search' => $search ?? '']) }}"
-                                data-filter="all"
-                                class="filter-tab px-3.5 py-2 rounded-xl text-[10px] font-bold transition-all duration-300 whitespace-nowrap {{ $filter === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">الكل</a>
+                        {{-- Smart Compact Filter Dropdown --}}
+                        <div class="relative w-full sm:w-60 shrink-0">
+                            <div class="relative flex items-center">
+                                <span class="absolute right-3.5 text-sm pointer-events-none text-gray-400">⚡</span>
+                                <select onchange="window.location.href = this.value"
+                                    class="w-full pl-8 pr-10 py-3 text-xs rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-white font-bold text-gray-700 shadow-xs appearance-none cursor-pointer">
+                                    <option value="{{ route('appointments.index', ['filter' => 'active', 'search' => $search ?? '']) }}" {{ $filter === 'active' ? 'selected' : '' }}>
+                                        المواعيد النشطة
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'today_waiting', 'search' => $search ?? '']) }}" {{ $filter === 'today_waiting' ? 'selected' : '' }}>
+                                        ⏳ لم تدخل بعد (اليوم)
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'today_completed', 'search' => $search ?? '']) }}" {{ $filter === 'today_completed' ? 'selected' : '' }}>
+                                        ✅ دخلت للطبيب (اليوم)
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'today_registered', 'search' => $search ?? '']) }}" {{ $filter === 'today_registered' ? 'selected' : '' }}>
+                                        📝 مسجلو اليوم
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'cancelled_missed', 'search' => $search ?? '']) }}" {{ $filter === 'cancelled_missed' ? 'selected' : '' }}>
+                                        ❌ لم يحضر / ملغي
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'all', 'search' => $search ?? '']) }}" {{ $filter === 'all' ? 'selected' : '' }}>
+                                        📅 كافة المواعيد
+                                    </option>
+                                    <option value="{{ route('appointments.index', ['filter' => 'archived', 'search' => $search ?? '']) }}" {{ $filter === 'archived' ? 'selected' : '' }}>
+                                        📦 المواعيد المؤرشفة
+                                    </option>
+                                </select>
+                                <span class="absolute left-3.5 text-gray-400 pointer-events-none">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </span>
+                            </div>
                         </div>
 
                     </div>

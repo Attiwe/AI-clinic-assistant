@@ -107,15 +107,19 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-3">
                                             <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm border border-white/50 shadow-inner shrink-0 transition-transform group-hover:scale-105">
-                                                {{ mb_substr($session->patient->name, 0, 1) }}
+                                                {{ mb_substr($session->patient?->name ?? '?', 0, 1) }}
                                             </div>
                                             <div class="flex flex-col">
-                                                <a href="{{ route('patients.show', $session->patient) }}" class="font-bold text-gray-900 hover:text-indigo-600 transition-colors">
-                                                    {{ $session->patient->name }}
-                                                </a>
-                                                <span class="text-xs text-gray-400 mt-0.5" dir="ltr">
-                                                    {{ $session->patient->phone }}
-                                                </span>
+                                                @if($session->patient)
+                                                    <a href="{{ route('patients.show', $session->patient) }}" class="font-bold text-gray-900 hover:text-indigo-600 transition-colors">
+                                                        {{ $session->patient->name }}
+                                                    </a>
+                                                    <span class="text-xs text-gray-400 mt-0.5" dir="ltr">
+                                                        {{ $session->patient->phone }}
+                                                    </span>
+                                                @else
+                                                    <span class="font-bold text-gray-400">مريض محذوف</span>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>

@@ -19,9 +19,13 @@
                 <tr class="hover:bg-blue-50/15 transition-all duration-200 group">
                     @if(empty($patient))
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <a href="{{ route('patients.show', $radiology->patient) }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">
-                                {{ $radiology->patient->name }}
-                            </a>
+                            @if($radiology->patient)
+                                <a href="{{ route('patients.show', $radiology->patient) }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">
+                                    {{ $radiology->patient->name }}
+                                </a>
+                            @else
+                                <span class="text-xs font-semibold text-gray-400">مريض محذوف</span>
+                            @endif
                         </td>
                     @endif
                     <td class="px-6 py-4 whitespace-nowrap">

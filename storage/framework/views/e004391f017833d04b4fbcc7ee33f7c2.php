@@ -113,32 +113,30 @@
                             </div>
 
                             
-                            <?php if($conversation->escalated_to_human && !$conversation->doctor_replied): ?>
-                                <form action="<?php echo e(route('ai-conversations.doctor-reply', $conversation)); ?>" method="POST" class="mt-3">
-                                    <?php echo csrf_field(); ?>
-                                    <div class="flex flex-col gap-2">
-                                        <label for="reply_<?php echo e($conversation->id); ?>" class="text-xs font-bold text-gray-700">رد الطبيب المباشر للمريض:</label>
-                                        <div class="flex gap-2">
-                                            <textarea 
-                                                id="reply_<?php echo e($conversation->id); ?>" 
-                                                name="reply" 
-                                                rows="2" 
-                                                required 
-                                                placeholder="اكتب ردك هنا... سيتم عرضه فوراً للمريض في البوابة الرقمية"
-                                                class="flex-1 rounded-lg border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                                            ></textarea>
-                                            <button type="submit" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 border-transparent px-4 self-end shrink-0 h-10 flex items-center justify-center font-bold text-white text-sm rounded-lg shadow-sm">
-                                                إرسال الرد ✉️
-                                            </button>
-                                        </div>
+                            <form action="<?php echo e(route('ai-conversations.doctor-reply', $conversation)); ?>" method="POST" class="mt-3">
+                                <?php echo csrf_field(); ?>
+                                <div class="flex flex-col gap-2">
+                                    <label for="reply_<?php echo e($conversation->id); ?>" class="text-xs font-bold text-gray-700 flex items-center justify-between">
+                                        <span>رد الطبيب المباشر للمريض في الشات:</span>
+                                        <?php if($conversation->doctor_replied): ?>
+                                            <span class="text-[10px] text-emerald-600 font-semibold">✓ قمت بالرد سابقاً ويمكنك إضافة ردود جديدة</span>
+                                        <?php endif; ?>
+                                    </label>
+                                    <div class="flex gap-2">
+                                        <textarea 
+                                            id="reply_<?php echo e($conversation->id); ?>" 
+                                            name="reply" 
+                                            rows="2" 
+                                            required 
+                                            placeholder="اكتب ردك المباشر هنا... سيظهر فوراً للمريض في نافذة محادثة المساعد الذكي ✉️"
+                                            class="flex-1 rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white shadow-xs"
+                                        ></textarea>
+                                        <button type="submit" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 border-transparent px-5 self-end shrink-0 h-11 flex items-center justify-center font-bold text-white text-sm rounded-xl shadow-sm cursor-pointer transition-all hover:scale-[1.02]">
+                                            إرسال الرد ✉️
+                                        </button>
                                     </div>
-                                </form>
-                            <?php else: ?>
-                                <div class="text-xs text-gray-400 text-center italic py-1">
-                                    <?php echo e($conversation->doctor_replied ? 'تم الرد على هذا الاستفسار.' : 'المحادثة نشطة ومحميّة بواسطة المساعد الذكي.'); ?>
-
                                 </div>
-                            <?php endif; ?>
+                            </form>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </div>
@@ -152,7 +150,9 @@
                     <button type="submit" class="btn btn-primary px-8">تعليم كمقروء (تمت المراجعة)</button>
                 </form>
             <?php endif; ?>
-            <a href="<?php echo e(route('patients.show', $followUp->patient)); ?>" class="btn btn-secondary">فتح ملف المريض</a>
+            <?php if($followUp->patient): ?>
+                <a href="<?php echo e(route('patients.show', $followUp->patient)); ?>" class="btn btn-secondary">فتح ملف المريض</a>
+            <?php endif; ?>
             <a href="<?php echo e(route('follow-ups.index')); ?>" class="btn btn-secondary border-transparent">العودة</a>
         </div>
     </div>

@@ -117,18 +117,22 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-3">
                                             <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm border border-white/50 shadow-inner shrink-0 transition-transform group-hover:scale-105">
-                                                <?php echo e(mb_substr($session->patient->name, 0, 1)); ?>
+                                                <?php echo e(mb_substr($session->patient?->name ?? '?', 0, 1)); ?>
 
                                             </div>
                                             <div class="flex flex-col">
-                                                <a href="<?php echo e(route('patients.show', $session->patient)); ?>" class="font-bold text-gray-900 hover:text-indigo-600 transition-colors">
-                                                    <?php echo e($session->patient->name); ?>
+                                                <?php if($session->patient): ?>
+                                                    <a href="<?php echo e(route('patients.show', $session->patient)); ?>" class="font-bold text-gray-900 hover:text-indigo-600 transition-colors">
+                                                        <?php echo e($session->patient->name); ?>
 
-                                                </a>
-                                                <span class="text-xs text-gray-400 mt-0.5" dir="ltr">
-                                                    <?php echo e($session->patient->phone); ?>
+                                                    </a>
+                                                    <span class="text-xs text-gray-400 mt-0.5" dir="ltr">
+                                                        <?php echo e($session->patient->phone); ?>
 
-                                                </span>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="font-bold text-gray-400">مريض محذوف</span>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </td>
