@@ -8,17 +8,22 @@
 <?php $attributes = $attributes->except(\App\View\Components\AppLayout::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
-     <?php $__env->slot('title', null, []); ?> تفاصيل الموعد - <?php echo e($appointment->patient->name); ?> <?php $__env->endSlot(); ?>
+     <?php $__env->slot('title', null, []); ?> تفاصيل الموعد - <?php echo e($appointment->patient?->name ?? 'مريض غير معروف'); ?> <?php $__env->endSlot(); ?>
 
-     <?php $__env->slot('header', null, []); ?> تفاصيل الموعد - <?php echo e($appointment->patient->name); ?> <?php $__env->endSlot(); ?>
+     <?php $__env->slot('header', null, []); ?> تفاصيل الموعد - <?php echo e($appointment->patient?->name ?? 'مريض غير معروف'); ?> <?php $__env->endSlot(); ?>
 
     
     <div class="mb-6 bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
                 <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                    موعد المريض: <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
-                        class="text-blue-600 hover:underline"><?php echo e($appointment->patient->name); ?></a>
+                    موعد المريض:
+                    <?php if($appointment->patient): ?>
+                        <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
+                            class="text-blue-600 hover:underline"><?php echo e($appointment->patient->name); ?></a>
+                    <?php else: ?>
+                        <span class="text-gray-600">مريض غير معروف</span>
+                    <?php endif; ?>
                 </h2>
                 <div class="flex flex-wrap gap-3 text-sm text-gray-500 mt-1">
                     <span dir="ltr">📅 <?php echo e($appointment->appointment_date->format('Y-m-d')); ?></span>
@@ -28,8 +33,10 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-                <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
-                    class="btn btn-primary justify-center w-full sm:w-auto">👤 الملف الطبي للمريض</a>
+                <?php if($appointment->patient): ?>
+                    <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
+                        class="btn btn-primary justify-center w-full sm:w-auto">👤 الملف الطبي للمريض</a>
+                <?php endif; ?>
 
                 <div class="w-full sm:w-auto flex justify-center">
                     <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
@@ -68,7 +75,7 @@
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="reason" value="تم الإلغاء">
                         <button type="button"
-                            onclick="openDeleteModal(this.closest('form'), 'إلغاء الموعد', 'هل أنت متأكد من رغبتك في إلغاء هذا الموعد للمريض «<?php echo e($appointment->patient->name); ?>»؟ لن يمكن الرجوع عن الإلغاء وسيتم شطبه من جدول اليوم.')"
+                            onclick="openDeleteModal(this.closest('form'), 'إلغاء الموعد', 'هل أنت متأكد من رغبتك في إلغاء هذا الموعد للمريض «<?php echo e($appointment->patient?->name ?? 'غير محدد'); ?>»؟ لن يمكن الرجوع عن الإلغاء وسيتم شطبه من جدول اليوم.')"
                             class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer w-full justify-center">إلغاء
                             الموعد</button>
                     </form>
@@ -78,7 +85,7 @@
                     <?php echo csrf_field(); ?>
                     <?php echo method_field('DELETE'); ?>
                     <button type="button"
-                        onclick="openDeleteModal(this.closest('form'), 'أرشفة الموعد', 'هل أنت متأكد من نقل هذا الموعد وتفاصيل الروشتة للمريض «<?php echo e($appointment->patient->name); ?>» إلى الأرشيف السري؟')"
+                        onclick="openDeleteModal(this.closest('form'), 'أرشفة الموعد', 'هل أنت متأكد من نقل هذا الموعد وتفاصيل الروشتة للمريض «<?php echo e($appointment->patient?->name ?? 'غير محدد'); ?>» إلى الأرشيف السري؟')"
                         class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer w-full justify-center">أرشفة
                         الموعد</button>
                 </form>
@@ -120,40 +127,44 @@
             <!-- Patient Personal Info -->
             <div class="card">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4">المعلومات الشخصية للمريض</h3>
-                <ul class="space-y-3 text-sm">
-                    <li class="flex justify-between"><span class="text-gray-500">الاسم الكامل:</span> <a
-                            href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
-                            class="font-bold text-blue-600 hover:underline"><?php echo e($appointment->patient->name); ?></a></li>
-                    <li class="flex justify-between"><span class="text-gray-500">العمر:</span> <span
-                            class="font-medium text-gray-900"><?php echo e($appointment->patient->age ?? '-'); ?> سنة</span></li>
-                    <li class="flex justify-between"><span class="text-gray-500">الجنس:</span> <span
-                            class="font-medium text-gray-900"><?php echo e($appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى'); ?></span>
-                    </li>
-                    <li class="flex justify-between"><span class="text-gray-500">فصيلة الدم:</span> <span
-                            class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded"
-                            dir="ltr"><?php echo e($appointment->patient->blood_type ?? '-'); ?></span></li>
-                    <li class="flex justify-between items-center"><span class="text-gray-500">رقم الهاتف:</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-medium text-gray-900 font-mono"
-                                dir="ltr"><?php echo e($appointment->patient->phone); ?></span>
-                            <?php if($appointment->patient->phone): ?>
-                                <a href="https://wa.me/<?php echo e(preg_replace('/[^0-9]/', '', $appointment->patient->phone)); ?>"
-                                    target="_blank" class="text-emerald-600 hover:text-emerald-800" title="مراسلة واتساب">
-                                    <svg class="w-4 h-4 inline" fill="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966a9.78 9.78 0 00-6.925-2.879c-5.443 0-9.866 4.372-9.87 9.802 0 1.714.452 3.393 1.312 4.869l-.98 3.58 3.663-.958zm13.016-8.228c-.31-.156-1.83-.901-2.112-1.004-.282-.103-.489-.156-.696.156-.206.312-.8.1.997-.37.282.804.834 1.102 1.134.3.3.155.602.079.804-.078.201-.156 1.004-.37 1.83-.901.826-.53 1.033-.679 1.102-.596.07.085.07.491-.103.834-.172.343-1.004.901-1.004.901a2.11 2.11 0 01-1.022.569c-.31.082-.628.082-.938-.004-.156-.041-1.393-.515-2.653-1.638-1.004-.897-1.687-2.007-1.887-2.348-.2-.343-.021-.53.15-.7.156-.156.31-.343.464-.515.156-.172.206-.292.31-.489.103-.201.051-.37-.026-.53-.078-.156-.696-1.678-.954-2.302-.25-.602-.505-.515-.696-.515h-.595c-.206 0-.543.078-.826.37-.282.31-1.077 1.051-1.077 2.562 0 1.514 1.102 2.981 1.25 3.19.15.206 2.17 3.31 5.258 4.638.734.31 1.312.502 1.761.643.734.232 1.4.201 1.93.124.59-.088 1.83-.748 2.086-1.472.257-.721.257-1.343.18-1.472-.076-.129-.283-.206-.593-.362z" />
-                                    </svg>
-                                </a>
-                            <?php endif; ?>
-                        </div>
-                    </li>
-                </ul>
-                <div class="mt-4 pt-3 border-t border-gray-100">
-                    <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
-                        class="btn btn-primary w-full text-xs font-bold py-2 flex items-center justify-center gap-1.5 shadow-sm">
-                        👤 فتح الملف الطبي الكامل للمريض
-                    </a>
-                </div>
+                <?php if($appointment->patient): ?>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span class="text-gray-500">الاسم الكامل:</span> <a
+                                href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
+                                class="font-bold text-blue-600 hover:underline"><?php echo e($appointment->patient->name); ?></a></li>
+                        <li class="flex justify-between"><span class="text-gray-500">العمر:</span> <span
+                                class="font-medium text-gray-900"><?php echo e($appointment->patient->age ?? '-'); ?> سنة</span></li>
+                        <li class="flex justify-between"><span class="text-gray-500">الجنس:</span> <span
+                                class="font-medium text-gray-900"><?php echo e($appointment->patient->gender === 'male' ? 'ذكر' : ($appointment->patient->gender === 'female' ? 'أنثى' : '-')); ?></span>
+                        </li>
+                        <li class="flex justify-between"><span class="text-gray-500">فصيلة الدم:</span> <span
+                                class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded"
+                                dir="ltr"><?php echo e($appointment->patient->blood_type ?? '-'); ?></span></li>
+                        <li class="flex justify-between items-center"><span class="text-gray-500">رقم الهاتف:</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-medium text-gray-900 font-mono"
+                                    dir="ltr"><?php echo e($appointment->patient->phone ?? '-'); ?></span>
+                                <?php if($appointment->patient->phone): ?>
+                                    <a href="https://wa.me/<?php echo e(preg_replace('/[^0-9]/', '', $appointment->patient->phone)); ?>"
+                                        target="_blank" class="text-emerald-600 hover:text-emerald-800" title="مراسلة واتساب">
+                                        <svg class="w-4 h-4 inline" fill="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.966a9.78 9.78 0 00-6.925-2.879c-5.443 0-9.866 4.372-9.87 9.802 0 1.714.452 3.393 1.312 4.869l-.98 3.58 3.663-.958zm13.016-8.228c-.31-.156-1.83-.901-2.112-1.004-.282-.103-.489-.156-.696.156-.206.312-.8.1.997-.37.282.804.834 1.102 1.134.3.3.155.602.079.804-.078.201-.156 1.004-.37 1.83-.901.826-.53 1.033-.679 1.102-.596.07.085.07.491-.103.834-.172.343-1.004.901-1.004.901a2.11 2.11 0 01-1.022.569c-.31.082-.628.082-.938-.004-.156-.041-1.393-.515-2.653-1.638-1.004-.897-1.687-2.007-1.887-2.348-.2-.343-.021-.53.15-.7.156-.156.31-.343.464-.515.156-.172.206-.292.31-.489.103-.201.051-.37-.026-.53-.078-.156-.696-1.678-.954-2.302-.25-.602-.505-.515-.696-.515h-.595c-.206 0-.543.078-.826.37-.282.31-1.077 1.051-1.077 2.562 0 1.514 1.102 2.981 1.25 3.19.15.206 2.17 3.31 5.258 4.638.734.31 1.312.502 1.761.643.734.232 1.4.201 1.93.124.59-.088 1.83-.748 2.086-1.472.257-.721.257-1.343.18-1.472-.076-.129-.283-.206-.593-.362z" />
+                                        </svg>
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <a href="<?php echo e(route('patients.show', $appointment->patient)); ?>"
+                            class="btn btn-primary w-full text-xs font-bold py-2 flex items-center justify-center gap-1.5 shadow-sm">
+                            👤 فتح الملف الطبي الكامل للمريض
+                        </a>
+                    </div>
+                <?php else: ?>
+                    <p class="text-sm text-gray-500 italic">بيانات المريض غير متوفرة أو تمت إزالتها.</p>
+                <?php endif; ?>
             </div>
 
             <!-- Patient Medical History (Displaying chronic diseases and conditions) -->
@@ -168,8 +179,8 @@
 
                 <div class="space-y-4">
                     <?php
-                        $chronicDiseases = $appointment->patient->all_chronic_diseases;
-                        $allergies = $appointment->patient->all_allergies;
+                        $chronicDiseases = $appointment->patient?->all_chronic_diseases ?? [];
+                        $allergies = $appointment->patient?->all_allergies ?? [];
                     ?>
 
                     <?php if(count($chronicDiseases) > 0): ?>
@@ -207,7 +218,7 @@
             </div>
 
             <!-- Smart AI Alerts (Clean System Box style) -->
-            <?php if(count($appointment->patient->smart_alerts) > 0): ?>
+            <?php if($appointment->patient && count($appointment->patient->smart_alerts) > 0): ?>
                 <div class="card">
                     <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-1.5">
                         <span>🤖</span> تنبيهات المساعد الذكي
@@ -321,8 +332,8 @@
 
                 <!-- Patient Medical Warning Banner (If allergies/chronic illnesses exist) -->
                 <?php
-                    $warnAllergies = $appointment->patient->all_allergies;
-                    $warnChronic = $appointment->patient->all_chronic_diseases;
+                    $warnAllergies = $appointment->patient?->all_allergies ?? [];
+                    $warnChronic = $appointment->patient?->all_chronic_diseases ?? [];
                 ?>
                 <?php if(count($warnAllergies) > 0 || count($warnChronic) > 0): ?>
                     <div class="alert alert-error text-xs leading-normal mb-4 rounded-xl">
@@ -695,7 +706,7 @@
                     $whatsappText = "🏥 *عيادة الرعاية الطبية الذكية*\n";
                     $whatsappText .= "=============================\n\n";
                     $whatsappText .= "👤 *بيانات المريض والزيارة:*\n";
-                    $whatsappText .= "▪️ *الاسم:* " . $appointment->patient->name . "\n";
+                    $whatsappText .= "▪️ *الاسم:* " . ($appointment->patient?->name ?? 'غير محدد') . "\n";
                     $whatsappText .= "▪️ *تاريخ الزيارة:* " . $appointment->appointment_date->format('Y-m-d') . "\n\n";
 
                     if ($appointment->diagnosis) {
@@ -730,7 +741,7 @@
                     $whatsappText .= "👨‍⚕️ *دكتور / " . auth()->user()->name . "*";
 
                     $encodedWhatsappText = rawurlencode($whatsappText);
-                    $rawPhone = preg_replace('/[^0-9]/', '', $appointment->patient->phone);
+                    $rawPhone = preg_replace('/[^0-9]/', '', $appointment->patient?->phone ?? '');
                     if (str_starts_with($rawPhone, '00')) {
                         $rawPhone = substr($rawPhone, 2);
                     }
@@ -831,7 +842,7 @@
                         👁️ معاينة الروشتة الملونة للمريض
                     </a>
 
-                    <?php if($appointment->patient->phone): ?>
+                    <?php if($appointment->patient?->phone): ?>
                         <button type="button" onclick="sharePrescriptionWhatsApp()" id="share-whatsapp-btn"
                             class="btn text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100/90 border border-emerald-200 flex-1 flex items-center justify-center gap-2 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-150 text-xs cursor-pointer">
                             <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
@@ -843,6 +854,215 @@
                     <?php endif; ?>
                 </div>
             </div>
+        </div>
+
+            
+            
+            
+            <?php if($appointment->patient): ?>
+                <?php
+                    $latestReport = $riskReports->first();
+                    $hasRecentReport = $latestReport && $latestReport->created_at->diffInHours(now()) < 24;
+                ?>
+                <div class="card bg-slate-900 border-slate-700 text-white relative overflow-hidden">
+                    
+                    <div class="absolute -top-10 -right-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-10 -left-10 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-700 pb-3 mb-4">
+                            <div>
+                                <h3 class="font-bold text-white flex items-center gap-2 text-sm">
+                                    <span class="w-7 h-7 bg-amber-500/20 border border-amber-500/40 rounded-lg flex items-center justify-center text-base shrink-0">⚠️</span>
+                                    رصد عوامل الخطر الصحية
+                                    <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">Clinical Decision Support</span>
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1 mr-9">أداة مساعدة سريرية لدعم القرار الطبي — تُعرض للدكتور فقط ولا يتم إرسال أي نص تلقائياً.</p>
+                            </div>
+
+                            <form action="<?php echo e(route('health-risk.analyze', $appointment->patient)); ?>" method="POST" class="shrink-0 w-full sm:w-auto" onsubmit="const b=this.querySelector('#btn-analyze-risk'); if(b){ b.disabled=true; b.innerText='⏳ جاري التحليل...'; }">
+                                <?php echo csrf_field(); ?>
+                                <?php if($hasRecentReport): ?>
+                                    <input type="hidden" name="force" value="1">
+                                <?php endif; ?>
+                                <button type="submit" id="btn-analyze-risk"
+                                    class="btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 transition-all cursor-pointer w-full sm:w-auto">
+                                    ⚡ <?php echo e($hasRecentReport ? 'إعادة تحليل المخاطر' : 'طلب تحليل AI للمخاطر'); ?>
+
+                                </button>
+                            </form>
+                        </div>
+
+                        
+                        <?php if($latestReport): ?>
+                            <?php
+                                $reportText = $latestReport->edited_message_ar ?? $latestReport->formatted_message_ar;
+                                $statusColor = match($latestReport->status) {
+                                    \App\Enums\RiskReportStatus::Draft => 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+                                    \App\Enums\RiskReportStatus::ReviewedApproved => 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+                                    \App\Enums\RiskReportStatus::ReviewedEdited => 'text-blue-400 bg-blue-500/10 border-blue-500/30',
+                                    \App\Enums\RiskReportStatus::Rejected => 'text-red-400 bg-red-500/10 border-red-500/30',
+                                    \App\Enums\RiskReportStatus::Sent => 'text-purple-400 bg-purple-500/10 border-purple-500/30',
+                                };
+                            ?>
+
+                            <div class="space-y-4">
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold <?php echo e($statusColor); ?> border px-2.5 py-1 rounded-full">
+                                        <?php echo e($latestReport->status->icon()); ?> <?php echo e($latestReport->status->label()); ?>
+
+                                    </span>
+                                    <span class="text-xs text-slate-500" dir="ltr">
+                                        تاريخ التحليل: <?php echo e($latestReport->created_at->format('Y-m-d H:i')); ?>
+
+                                    </span>
+                                </div>
+
+                                
+                                <?php if(!empty($latestReport->raw_findings)): ?>
+                                    <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3">
+                                        <div class="flex flex-wrap gap-2">
+                                            <?php $__currentLoopData = $latestReport->raw_findings; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $finding): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                <?php
+                                                    $chipColor = match($finding['severity'] ?? 'info') {
+                                                        'critical' => 'bg-red-500/15 border-red-500/30 text-red-300',
+                                                        'warning' => 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+                                                        default => 'bg-blue-500/15 border-blue-500/30 text-blue-300',
+                                                    };
+                                                ?>
+                                                <span class="text-[11px] font-semibold <?php echo e($chipColor); ?> border px-2 py-0.5 rounded-lg">
+                                                    <?php echo e($finding['message'] ?? $finding['description'] ?? ''); ?>
+
+                                                </span>
+                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-400">
+                                        ✅ لم يتم رصد أي عوامل خطر مسجلة وفق القواعد المعتمدة لهذه الحالة
+                                    </div>
+                                <?php endif; ?>
+
+                                
+                                <?php if($latestReport->status === \App\Enums\RiskReportStatus::Draft || $latestReport->status === \App\Enums\RiskReportStatus::ReviewedEdited): ?>
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-300 block mb-1.5">النص النهائي للتقرير (قابل للتعديل قبل الإرسال):</span>
+                                        <form action="<?php echo e(route('health-risk.edit', [$appointment->patient, $latestReport])); ?>" method="POST" id="edit-risk-form">
+                                            <?php echo csrf_field(); ?>
+                                            <textarea name="edited_message_ar" rows="4"
+                                                class="w-full bg-slate-800 border border-slate-600 text-slate-100 text-xs rounded-xl p-3 resize-y focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/60 leading-relaxed"
+                                                dir="rtl"><?php echo e($reportText); ?></textarea>
+
+                                            <div class="flex flex-wrap gap-2 mt-2 justify-end">
+                                                
+                                                <form action="<?php echo e(route('health-risk.reject', [$appointment->patient, $latestReport])); ?>" method="POST" class="inline">
+                                                    <?php echo csrf_field(); ?>
+                                                    <button type="submit" class="btn bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                                        ✖ رفض
+                                                    </button>
+                                                </form>
+
+                                                
+                                                <button type="submit" form="edit-risk-form" class="btn bg-blue-600/80 hover:bg-blue-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                                    ✏️ حفظ التعديلات
+                                                </button>
+
+                                                
+                                                <form action="<?php echo e(route('health-risk.approve', [$appointment->patient, $latestReport])); ?>" method="POST" class="inline">
+                                                    <?php echo csrf_field(); ?>
+                                                    <button type="submit" class="btn bg-emerald-600/80 hover:bg-emerald-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                                        ✅ اعتماد التقرير
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </form>
+                                    </div>
+                                <?php elseif($latestReport->status === \App\Enums\RiskReportStatus::ReviewedApproved || $latestReport->status === \App\Enums\RiskReportStatus::Sent): ?>
+                                    <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3">
+                                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line"><?php echo e($reportText); ?></p>
+                                    </div>
+
+                                    <?php if($latestReport->status === \App\Enums\RiskReportStatus::ReviewedApproved): ?>
+                                        
+                                        <form action="<?php echo e(route('health-risk.send', [$appointment->patient, $latestReport])); ?>" method="POST"
+                                            class="flex flex-wrap items-center gap-3 pt-2">
+                                            <?php echo csrf_field(); ?>
+                                            <select name="sent_channel" class="bg-slate-800 border border-slate-600 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                                                <option value="portal">🌐 بوابة المريض</option>
+                                                <option value="whatsapp">💬 واتساب</option>
+                                                <option value="both">🚀 كليهما</option>
+                                            </select>
+                                            <button type="submit" class="btn bg-purple-600/80 hover:bg-purple-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                                🚀 إرسال التقرير للمريض
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php elseif($latestReport->status === \App\Enums\RiskReportStatus::Rejected): ?>
+                                    <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-xs text-red-400 font-semibold">
+                                        ❌ تم رفض هذا التقرير — يمكنك طلب تحليل جديد في أي وقت.
+                                    </div>
+                                <?php endif; ?>
+
+                                
+                                <?php if($riskReports->count() > 1 || ($riskReports->count() === 1)): ?>
+                                    <div class="pt-3 border-t border-slate-700/60">
+                                        <details class="group">
+                                            <summary class="text-xs font-bold text-slate-400 cursor-pointer hover:text-slate-200 transition-colors flex items-center gap-1.5 select-none">
+                                                <span class="group-open:rotate-90 transition-transform inline-block">▶</span>
+                                                📋 سجل التاريخ السريري لجميع التحاليل السابقة (Audit Log):
+                                            </summary>
+                                            <div class="mt-3 overflow-x-auto rounded-xl border border-slate-700">
+                                                <table class="w-full text-xs text-slate-300">
+                                                    <thead class="bg-slate-800 text-slate-400 uppercase tracking-wide">
+                                                        <tr>
+                                                            <th class="px-3 py-2 text-right font-bold">#</th>
+                                                            <th class="px-3 py-2 text-right font-bold">التاريخ</th>
+                                                            <th class="px-3 py-2 text-right font-bold">الحالة</th>
+                                                            <th class="px-3 py-2 text-right font-bold">بواسطة</th>
+                                                            <th class="px-3 py-2 text-right font-bold">المراجع</th>
+                                                            <th class="px-3 py-2 text-right font-bold">قناة الإرسال</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="divide-y divide-slate-700/50">
+                                                        <?php $__currentLoopData = $riskReports; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $idx => $report): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                            <tr class="hover:bg-slate-800/40 transition-colors">
+                                                                <td class="px-3 py-2 font-mono text-slate-500">#<?php echo e($riskReports->count() - $idx); ?></td>
+                                                                <td class="px-3 py-2 font-mono text-slate-400" dir="ltr"><?php echo e($report->created_at->format('Y-m-d H:i')); ?></td>
+                                                                <td class="px-3 py-2">
+                                                                    <?php
+                                                                        $badgeColor = match($report->status) {
+                                                                            \App\Enums\RiskReportStatus::Draft => 'bg-amber-500/20 text-amber-300',
+                                                                            \App\Enums\RiskReportStatus::ReviewedApproved => 'bg-emerald-500/20 text-emerald-300',
+                                                                            \App\Enums\RiskReportStatus::ReviewedEdited => 'bg-blue-500/20 text-blue-300',
+                                                                            \App\Enums\RiskReportStatus::Rejected => 'bg-red-500/20 text-red-300',
+                                                                            \App\Enums\RiskReportStatus::Sent => 'bg-purple-500/20 text-purple-300',
+                                                                        };
+                                                                    ?>
+                                                                    <span class="text-[10px] font-bold <?php echo e($badgeColor); ?> px-2 py-0.5 rounded-full"><?php echo e($report->status->label()); ?></span>
+                                                                </td>
+                                                                <td class="px-3 py-2 text-slate-400"><?php echo e($report->generatedBy?->name ?? '-'); ?></td>
+                                                                <td class="px-3 py-2 text-slate-400"><?php echo e($report->reviewedBy?->name ?? '-'); ?></td>
+                                                                <td class="px-3 py-2 text-slate-400"><?php echo e($report->sent_channel?->label() ?? '-'); ?></td>
+                                                            </tr>
+                                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </details>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php else: ?>
+                            <div class="text-center py-6 text-slate-500">
+                                <p class="text-sm font-semibold mb-1">لم يتم إجراء أي تحليل بعد</p>
+                                <p class="text-xs">اضغط على الزر أعلاه لتشغيل محرك رصد المخاطر الصحية بالذكاء الاصطناعي.</p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -1146,7 +1366,7 @@
 
             // 2. Download the image automatically
             const link = document.createElement('a');
-            const patientName = "<?php echo e($appointment->patient->name); ?>".replace(/\s+/g, '_');
+            const patientName = "<?php echo e($appointment->patient?->name ?? 'مريض'); ?>".replace(/\s+/g, '_');
             const dateStr = "<?php echo e($appointment->appointment_date->format('Y-m-d')); ?>";
             link.download = `روشتة_${patientName}_${dateStr}.png`;
             link.href = canvas.toDataURL('image/png');
@@ -1208,7 +1428,7 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.875rem; font-weight: 600; color: #334155; text-align: right; direction: rtl;">
                         <div>
                             <span style="color: #94a3b8;">اسم المريض:</span>
-                            <span style="color: #0f172a; font-weight: 700;"><?php echo e($appointment->patient->name); ?></span>
+                            <span style="color: #0f172a; font-weight: 700;"><?php echo e($appointment->patient?->name ?? 'مريض غير معروف'); ?></span>
                         </div>
                         <div>
                             <span style="color: #94a3b8;">تاريخ الزيارة:</span>
@@ -1216,11 +1436,11 @@
                         </div>
                         <div>
                             <span style="color: #94a3b8;">العمر:</span>
-                            <span style="color: #0f172a;"><?php echo e($appointment->patient->age ?? '-'); ?> سنة</span>
+                            <span style="color: #0f172a;"><?php echo e($appointment->patient?->age ?? '-'); ?> سنة</span>
                         </div>
                         <div>
                             <span style="color: #94a3b8;">الجنس:</span>
-                            <span style="color: #0f172a;"><?php echo e($appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى'); ?></span>
+                            <span style="color: #0f172a;"><?php echo e(($appointment->patient?->gender === 'male') ? 'ذكر' : ($appointment->patient?->gender === 'female' ? 'أنثى' : '-')); ?></span>
                         </div>
                     </div>
                 </div>

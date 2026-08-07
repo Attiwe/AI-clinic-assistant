@@ -827,6 +827,9 @@
         <!-- Right Column: Appointments & Follow-ups -->
         <div class="lg:col-span-2 space-y-6">
 
+            <!-- AI Clinical Decision Support: Health Risk Monitoring -->
+            @include('patients.partials._health-risk-analysis')
+
             <!-- AI Smart Summary -->
             <div
                 class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-xl p-6 text-white overflow-hidden relative border border-slate-700">

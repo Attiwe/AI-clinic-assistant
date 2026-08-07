@@ -563,3 +563,23 @@ it('allows updating an appointment to a conflicting slot when allow_override is 
 
     expect(Appointment::withoutGlobalScopes()->find($appointment2->id)->appointment_time)->toBe($time1);
 });
+
+it('renders appointment details view safely when patient is null', function () {
+    $appointment = Appointment::factory()->make([
+        'id' => 1,
+        'doctor_id' => $this->doctor->id,
+        'appointment_date' => now(),
+        'appointment_time' => '10:00',
+        'status' => 'scheduled',
+        'type' => 'first_visit',
+        'prescriptions' => collect(),
+    ]);
+    $appointment->setRelation('patient', null);
+
+    $view = $this->view('appointments.show', [
+        'appointment' => $appointment,
+        'pharmacies' => collect(),
+    ]);
+
+    $view->assertSee('مريض غير معروف');
+});

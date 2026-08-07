@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>روشتة علاجية رقمية - {{ $appointment->patient->name }}</title>
+    <title>روشتة علاجية رقمية - {{ $appointment->patient?->name ?? 'مريض غير معروف' }}</title>
 
     <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,7 +105,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-semibold text-slate-700">
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">اسم المريض:</span>
-                        <span class="text-slate-900 font-bold">{{ $appointment->patient->name }}</span>
+                        <span class="text-slate-900 font-bold">{{ $appointment->patient?->name ?? 'مريض غير معروف' }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">تاريخ الزيارة:</span>
@@ -114,12 +114,12 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">العمر:</span>
-                        <span class="text-slate-900">{{ $appointment->patient->age ?? '-' }} سنة</span>
+                        <span class="text-slate-900">{{ $appointment->patient?->age ?? '-' }} سنة</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-slate-400">الجنس:</span>
                         <span
-                            class="text-slate-900">{{ $appointment->patient->gender === 'male' ? 'ذكر' : 'أنثى' }}</span>
+                            class="text-slate-900">{{ ($appointment->patient?->gender === 'male') ? 'ذكر' : ($appointment->patient?->gender === 'female' ? 'أنثى' : '-') }}</span>
                     </div>
                 </div>
             </div>
@@ -251,7 +251,7 @@
                 allowTaint: true
             }).then(canvas => {
                 const link = document.createElement('a');
-                const patientName = "{{ $appointment->patient->name }}".replace(/\s+/g, '_');
+                const patientName = "{{ $appointment->patient?->name ?? 'مريض' }}".replace(/\s+/g, '_');
                 const dateStr = "{{ $appointment->appointment_date->format('Y-m-d') }}";
                 link.download = `روشتة_${patientName}_${dateStr}.png`;
                 link.href = canvas.toDataURL('image/png');

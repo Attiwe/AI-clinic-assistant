@@ -135,6 +135,16 @@ class Patient extends Model
         return $this->hasMany(AiConversation::class);
     }
 
+    public function riskReports(): HasMany
+    {
+        return $this->hasMany(PatientRiskReport::class)->latest();
+    }
+
+    public function portalMessages(): HasMany
+    {
+        return $this->hasMany(PatientPortalMessage::class)->latest();
+    }
+
     public function dentalTeeth(): HasMany
     {
         return $this->hasMany(DentalTooth::class);

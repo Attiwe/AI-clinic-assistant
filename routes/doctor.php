@@ -14,6 +14,7 @@ use App\Http\Controllers\DoctorPharmacyController;
 use App\Http\Controllers\DoctorServiceProviderController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\HealthRiskController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NutritionSessionController;
 use App\Http\Controllers\OrthodonticCaseController;
@@ -115,6 +116,15 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/{patient}/ai-summary/send', 'sendSummaryToWhatsapp')->name('patients.ai-summary.send')->middleware('staff.can:patients.edit');
             Route::post('/{patient}/portal-link', 'generatePortalLink')->name('patients.portal-link.generate')->middleware('staff.can:patients.edit');
             Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('patients.portal-link.revoke')->middleware('staff.can:patients.edit');
+
+            // ── Health Risk Analysis ──
+            Route::controller(HealthRiskController::class)->prefix('{patient}/health-risk')->group(function () {
+                Route::post('/analyze', 'analyze')->name('health-risk.analyze')->middleware('staff.can:patients.edit');
+                Route::post('/{report}/approve', 'approve')->name('health-risk.approve')->middleware('staff.can:patients.edit');
+                Route::post('/{report}/reject', 'reject')->name('health-risk.reject')->middleware('staff.can:patients.edit');
+                Route::post('/{report}/edit', 'edit')->name('health-risk.edit')->middleware('staff.can:patients.edit');
+                Route::post('/{report}/send', 'send')->name('health-risk.send')->middleware('staff.can:patients.edit');
+            });
         });
 
         // ── Appointments (Permission-gated) ──

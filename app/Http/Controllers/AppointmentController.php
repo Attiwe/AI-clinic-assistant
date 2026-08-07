@@ -70,7 +70,11 @@ class AppointmentController extends Controller
 
         $pharmacies = Pharmacy::orderBy('name', 'asc')->get();
 
-        return view('appointments.show', compact('appointment', 'pharmacies'));
+        $riskReports = $appointment->patient
+            ? $appointment->patient->riskReports()->with('generatedBy', 'reviewedBy')->latest()->get()
+            : collect();
+
+        return view('appointments.show', compact('appointment', 'pharmacies', 'riskReports'));
     }
 
     public function edit(Appointment $appointment)

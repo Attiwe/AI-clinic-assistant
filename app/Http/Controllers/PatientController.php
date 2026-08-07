@@ -113,11 +113,12 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        $patient->load(['conditions', 'medicalInfo', 'appointments', 'radiologies', 'aiSummaries', 'aiConversations']);
+        $patient->load(['conditions', 'medicalInfo', 'appointments', 'radiologies', 'aiSummaries', 'aiConversations', 'riskReports.reviewedBy', 'portalMessages']);
 
         $aiSummary = $patient->aiSummaries()->latest()->first();
+        $latestRiskReport = $patient->riskReports->first();
 
-        return view('patients.show', compact('patient', 'aiSummary'));
+        return view('patients.show', compact('patient', 'aiSummary', 'latestRiskReport'));
     }
 
     public function edit(Patient $patient)
