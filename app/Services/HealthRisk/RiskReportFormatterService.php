@@ -28,9 +28,13 @@ class RiskReportFormatterService
      *
      * @param  Collection<int, RiskFinding>  $findings
      */
-    public function formatFindings(Collection $findings, Doctor $doctor): string
+    public function formatFindings(Collection $findings, Doctor $doctor, bool $hasPatientData = true): string
     {
         if ($findings->isEmpty()) {
+            if (! $hasPatientData) {
+                return "⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض (أمراض مزمنة / أدوية حالية / حساسيات) لإجراء تحليل رصد المخاطر.\nيُرجى استكمال الملف الطبي للمريض أولاً ثم إعادة التحليل.\n\n".self::MANDATORY_DISCLAIMER;
+            }
+
             return "لم يتم التوصل إلى أي عوامل خطر صحية مسجلة بناءً على القواعد الطبية المعتمَدة الحالية.\n\n".self::MANDATORY_DISCLAIMER;
         }
 

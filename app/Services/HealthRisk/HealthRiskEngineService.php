@@ -126,6 +126,20 @@ class HealthRiskEngineService
     }
 
     /**
+     * Check whether the patient has any medical data recorded for meaningful analysis.
+     */
+    public function hasPatientMedicalData(Patient $patient): bool
+    {
+        $patient->loadMissing(['medicalInfo', 'conditions']);
+
+        $medications = (array) ($patient->medicalInfo?->current_medications ?? []);
+        $chronicDiseases = $patient->all_chronic_diseases;
+        $allergies = $patient->all_allergies;
+
+        return ! empty($medications) || ! empty($chronicDiseases) || ! empty($allergies);
+    }
+
+    /**
      * Find if any item in subjectArray matches any keyword in keywordsArray.
      */
     protected function findMatchingString(array $subjectArray, array $keywordsArray): ?string

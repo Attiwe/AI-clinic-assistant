@@ -103,9 +103,19 @@
                     </div>
                 </div>
             @else
-                <div class="bg-slate-900/50 rounded-lg p-4 text-center text-xs text-slate-400 border border-slate-700/50">
-                    ✅ لم يتم رصد أي عوامل خطر صحية مسجلة وفق القواعد المعتمدة لهذه الحالة.
-                </div>
+                @php
+                    $isNoDataCase = str_contains($displayMessage ?? '', 'لا توجد بيانات طبية كافية');
+                @endphp
+                @if($isNoDataCase)
+                    <div class="bg-amber-900/30 rounded-lg p-4 text-center border border-amber-500/30 space-y-2">
+                        <p class="text-xs font-bold text-amber-300">⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض</p>
+                        <p class="text-[11px] text-amber-200/70">لم يتم تسجيل أمراض مزمنة أو أدوية حالية أو حساسيات — يُرجى استكمال الملف الطبي أولاً ثم إعادة التحليل.</p>
+                    </div>
+                @else
+                    <div class="bg-slate-900/50 rounded-lg p-4 text-center text-xs text-slate-400 border border-slate-700/50">
+                        ✅ لم يتم رصد أي عوامل خطر صحية مسجلة وفق القواعد المعتمدة لهذه الحالة.
+                    </div>
+                @endif
             @endif
 
             <!-- Formatted Message / Editor Section -->

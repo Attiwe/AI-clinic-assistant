@@ -44,9 +44,10 @@ class HealthRiskController extends Controller
 
             // Layer 1: Rules Engine (Static matching logic)
             $findings = $this->engineService->analyze($patient);
+            $hasPatientData = $this->engineService->hasPatientMedicalData($patient);
 
             // Layer 2: LLM Formatter (Strict prompt wording)
-            $formattedMessage = $this->formatterService->formatFindings($findings, $doctor);
+            $formattedMessage = $this->formatterService->formatFindings($findings, $doctor, $hasPatientData);
 
             // Content Safety Guardrail
             $safetyCheck = $this->contentSafetyService->checkSafety($formattedMessage);
