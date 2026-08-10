@@ -78,6 +78,31 @@ it('creates a radiology with files', function () {
     expect($radiology->files)->toHaveCount(2);
 });
 
+it('allows direct PDF report upload on radiology details page', function () {
+    Storage::fake('local');
+
+    $radiology = Radiology::factory()->create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'result' => null,
+    ]);
+
+    $pdf = UploadedFile::fake()->create('radiology_report.pdf', 1024, 'application/pdf');
+
+    $response = $this->post(route('radiologies.upload-files', $radiology), [
+        'files' => [$pdf],
+        'result' => 'ملخص تقرير الأشعة السليم',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $radiology->refresh();
+    expect($radiology->result)->toBe('ملخص تقرير الأشعة السليم');
+    expect($radiology->files)->toHaveCount(1);
+    expect($radiology->files->first()->original_name)->toBe('radiology_report.pdf');
+});
+
 it('shows radiology details', function () {
     $radiology = Radiology::factory()->create([
         'patient_id' => $this->patient->id,

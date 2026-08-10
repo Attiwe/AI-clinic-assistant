@@ -259,6 +259,34 @@ class Patient extends Model
     }
 
     /**
+     * Get all medications combined from medical info, conditions relation, and prescriptions relation.
+     *
+     * @return array<int, string>
+     */
+    public function getAllMedicationsAttribute(): array
+    {
+        $medications = $this->medicalInfo?->current_medications ?? [];
+
+        if ($this->relationLoaded('conditions')) {
+            $medsFromConditions = $this->conditions->where('type', 'medication')->pluck('value')->toArray();
+            $medications = array_merge($medications, $medsFromConditions);
+        } elseif ($this->conditions()->exists()) {
+            $medsFromConditions = $this->conditions()->where('type', 'medication')->pluck('value')->toArray();
+            $medications = array_merge($medications, $medsFromConditions);
+        }
+
+        if ($this->relationLoaded('prescriptions')) {
+            $medsFromPrescriptions = $this->prescriptions->pluck('medication_name')->toArray();
+            $medications = array_merge($medications, $medsFromPrescriptions);
+        } elseif ($this->prescriptions()->exists()) {
+            $medsFromPrescriptions = $this->prescriptions()->pluck('medication_name')->toArray();
+            $medications = array_merge($medications, $medsFromPrescriptions);
+        }
+
+        return array_values(array_unique(array_filter(array_map('trim', $medications))));
+    }
+
+    /**
      * Generate smart alert badges based on medical data.
      *
      * WARNING: Make sure to eager-load the 'appointments' relationship before accessing

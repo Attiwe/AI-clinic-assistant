@@ -5,21 +5,37 @@ namespace App\Services\HealthRisk;
 class ContentSafetyService
 {
     /**
-     * Prohibited medical diagnostic & probabilistic phrases.
+     * Prohibited medical diagnostic & probabilistic phrases (Arabic & English).
      */
     protected array $prohibitedPhrases = [
+        // Arabic prohibited terms
         'مصاب بـ',
         'مصابة بـ',
         'مصابين بـ',
+        'المريض مصاب',
+        'المريضة مصابة',
         'تشخيص',
         'التشخيص',
         'سيصاب المريض',
         'ستُصاب المريضة',
+        'المريض سيصاب',
         'احتمالية الإصابة',
         'احتمالية الاصابة',
+        'احتمال الإصابة',
         'توقع بنسبة',
+        'توقع الإصابة',
+        'نسبة الإصابة',
         'نسبة %',
         'بنسبة مئوية',
+
+        // English prohibited terms
+        'disease prediction',
+        'the patient will develop',
+        'the patient will get',
+        'probability of disease',
+        'diagnosis',
+        'prediction',
+        'risk score',
     ];
 
     /**
@@ -44,7 +60,7 @@ class ContentSafetyService
 
         return [
             'is_safe' => empty($flagged),
-            'flagged_words' => array_unique($flagged),
+            'flagged_words' => array_values(array_unique($flagged)),
         ];
     }
 }

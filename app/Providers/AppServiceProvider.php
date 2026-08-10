@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\Services\HealthRiskEngineInterface;
 use App\Events\MedicalRequestCreated;
 use App\Events\MedicalRequestStatusChanged;
 use App\Listeners\NotifyDoctorOfStatusChange;
@@ -9,6 +10,7 @@ use App\Listeners\NotifyProviderOfNewRequest;
 use App\Models\Doctor;
 use App\Models\StaffMember;
 use App\Observers\DoctorObserver;
+use App\Services\HealthRisk\HealthRiskEngineService;
 use App\Support\CurrentBranch;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
@@ -25,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentBranch::class);
+        $this->app->bind(HealthRiskEngineInterface::class, HealthRiskEngineService::class);
     }
 
     /**

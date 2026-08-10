@@ -926,23 +926,47 @@
                                         <div class="flex flex-wrap gap-2">
                                             <?php $__currentLoopData = $latestReport->raw_findings; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $finding): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                                 <?php
-                                                    $chipColor = match($finding['severity'] ?? 'info') {
-                                                        'critical' => 'bg-red-500/15 border-red-500/30 text-red-300',
-                                                        'warning' => 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+                                                    $severityValue = $finding['severity_level'] ?? $finding['severity'] ?? 'medium';
+                                                    $chipColor = match($severityValue) {
+                                                        'high', 'critical' => 'bg-red-500/15 border-red-500/30 text-red-300',
+                                                        'medium', 'warning' => 'bg-amber-500/15 border-amber-500/30 text-amber-300',
                                                         default => 'bg-blue-500/15 border-blue-500/30 text-blue-300',
                                                     };
                                                 ?>
                                                 <span class="text-[11px] font-semibold <?php echo e($chipColor); ?> border px-2 py-0.5 rounded-lg">
-                                                    <?php echo e($finding['message'] ?? $finding['description'] ?? ''); ?>
+                                                    <?php echo e($finding['finding_text_ar'] ?? $finding['message'] ?? $finding['description'] ?? ''); ?>
 
                                                 </span>
                                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                         </div>
                                     </div>
                                 <?php else: ?>
-                                    <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-400">
-                                        ✅ لم يتم رصد أي عوامل خطر مسجلة وفق القواعد المعتمدة لهذه الحالة
-                                    </div>
+                                    <?php
+                                        $reportText = $latestReport->edited_message_ar ?? $latestReport->formatted_message_ar;
+                                        $isNoDataCase = str_contains($reportText ?? '', 'لا توجد بيانات طبية كافية');
+                                        $aptPatient = $appointment->patient;
+                                        $patientNowHasData = $aptPatient->prescriptions()->exists()
+                                            || $aptPatient->conditions()->exists()
+                                            || $aptPatient->medicalInfo()->exists()
+                                            || $aptPatient->appointments()->whereNotNull('diagnosis')->where('diagnosis', '!=', '')->exists()
+                                            || $aptPatient->radiologies()->exists()
+                                            || $aptPatient->medicalRequests()->exists();
+                                    ?>
+                                    <?php if($isNoDataCase): ?>
+                                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-amber-400 space-y-1">
+                                            <?php if($patientNowHasData): ?>
+                                                <p>🔄 التقرير السابق قديم — يوجد بيانات طبية جديدة للمريض</p>
+                                                <p class="text-[10px] text-amber-300/60 font-normal">أدوية أو تشخيصات مُسجّلة منذ آخر تحليل — أعد التحليل لتحديث النتائج.</p>
+                                            <?php else: ?>
+                                                <p>⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض</p>
+                                                <p class="text-[10px] text-amber-300/60 font-normal">يُرجى استكمال الملف الطبي أولاً (أمراض مزمنة / أدوية / حساسيات) ثم إعادة التحليل.</p>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-400">
+                                            ✅ لم يتم رصد أي عوامل خطر مسجلة وفق القواعد المعتمدة لهذه الحالة
+                                        </div>
+                                    <?php endif; ?>
                                 <?php endif; ?>
 
                                 

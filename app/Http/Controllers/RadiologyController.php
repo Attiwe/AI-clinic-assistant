@@ -193,6 +193,40 @@ class RadiologyController extends Controller
         );
     }
 
+    public function uploadFiles(Request $request, Radiology $radiology)
+    {
+        Gate::authorize('update', $radiology);
+
+        $request->validate([
+            'files' => ['required', 'array', 'min:1', 'max:10'],
+            'files.*' => ['file', 'mimes:pdf,jpg,jpeg,png,gif,webp,dicom,dcm', 'max:15360'],
+            'result' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'files.required' => 'يرجى اختيار تقرير الأشعة بصيغة PDF أو ملف صورة.',
+            'files.*.mimes' => 'أنواع الملفات المسموحة: PDF, JPG, PNG, GIF, WebP, DCM.',
+            'files.*.max' => 'الحد الأقصى لحجم الملف 15 ميجابايت.',
+        ]);
+
+        if ($request->filled('result')) {
+            $radiology->update(['result' => $request->input('result')]);
+        }
+
+        $dto = RadiologyDTO::fromArray([
+            'patient_id' => $radiology->patient_id,
+            'doctor_id' => $radiology->doctor_id,
+            'type' => $radiology->type->value,
+            'title' => $radiology->title,
+            'radiology_date' => $radiology->radiology_date->format('Y-m-d'),
+            'status' => $radiology->status->value,
+            'result' => $radiology->result,
+            'files' => $request->file('files', []),
+        ]);
+
+        $this->radiologyService->updateRadiology($radiology, $dto);
+
+        return back()->with('success', 'تم رفع تقرير الأشعة والملفات بنجاح.');
+    }
+
     public function deleteFile(RadiologyFile $radiologyFile)
     {
         $radiology = $radiologyFile->radiology;

@@ -2,12 +2,16 @@
 
 namespace App\Services\HealthRisk;
 
+use App\Contracts\Services\HealthRiskEngineInterface;
 use App\DTOs\RiskFinding;
+use App\Enums\EvidenceStrength;
+use App\Enums\RiskType;
+use App\Enums\VerificationStatus;
 use App\Models\HealthRiskRule;
 use App\Models\Patient;
 use Illuminate\Support\Collection;
 
-class HealthRiskEngineService
+class HealthRiskEngineService implements HealthRiskEngineInterface
 {
     /**
      * Analyze patient data against active medical rules and return raw findings.
@@ -16,19 +20,54 @@ class HealthRiskEngineService
      */
     public function analyze(Patient $patient): Collection
     {
-        $patient->unsetRelation('medicalInfo')->unsetRelation('conditions');
-        $patient->load(['medicalInfo', 'conditions']);
+        $patient->unsetRelation('medicalInfo')
+            ->unsetRelation('conditions')
+            ->unsetRelation('prescriptions')
+            ->unsetRelation('radiologies')
+            ->unsetRelation('medicalRequests')
+            ->unsetRelation('appointments');
 
-        $medications = (array) ($patient->medicalInfo?->current_medications ?? []);
+        $patient->load(['medicalInfo', 'conditions', 'prescriptions', 'radiologies', 'medicalRequests', 'appointments']);
+
+        $medications = $patient->all_medications;
         $chronicDiseases = $patient->all_chronic_diseases;
         $allergies = $patient->all_allergies;
         $age = $patient->computed_age;
 
-        // debug
-        if (app()->runningUnitTests()) {
-            // Log::info('DEBUG ANALYZE', ['meds' => $medications, 'chronic' => $chronicDiseases, 'age' => $age]);
+        // Augment chronic diseases with diagnoses recorded in appointment visits
+        $diagnosesFromAppointments = $patient->appointments
+            ->whereNotNull('diagnosis')
+            ->pluck('diagnosis')
+            ->filter()
+            ->flatMap(fn (string $d) => array_map('trim', preg_split('/[\n,،;]+/u', $d)))
+            ->filter()
+            ->values()
+            ->toArray();
+
+        // Augment with findings/results from radiology reports
+        $radiologyTerms = $patient->radiologies
+            ->flatMap(fn ($r) => [$r->title, $r->body_part, $r->result, $r->notes, $r->doctor_note])
+            ->filter()
+            ->flatMap(fn (string $t) => array_map('trim', preg_split('/[\n,،;]+/u', $t)))
+            ->filter()
+            ->values()
+            ->toArray();
+
+        // Augment with findings/results from medical requests (lab/radiology orders & results)
+        $medicalRequestTerms = $patient->medicalRequests
+            ->flatMap(fn ($mr) => [$mr->title, $mr->description, $mr->clinical_info, $mr->result_summary, $mr->doctor_notes])
+            ->filter()
+            ->flatMap(fn (string $t) => array_map('trim', preg_split('/[\n,،;]+/u', $t)))
+            ->filter()
+            ->values()
+            ->toArray();
+
+        $extraConditions = array_merge($diagnosesFromAppointments, $radiologyTerms, $medicalRequestTerms);
+        if (! empty($extraConditions)) {
+            $chronicDiseases = array_values(array_unique(array_merge($chronicDiseases, $extraConditions)));
         }
 
+        // Fetch active rules
         $rules = HealthRiskRule::active()->get();
         $findings = collect();
 
@@ -39,6 +78,7 @@ class HealthRiskEngineService
             }
 
             $matchedData = [];
+            $supportingFactors = [];
             $isMatched = true;
 
             // 1. Check Age criteria
@@ -47,6 +87,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['age'] = "العمر ({$age} سنة) >= {$conditions['min_age']}";
+                    $supportingFactors[] = "عمر المريض الحالي ({$age} سنة) يقع ضمن الفئة العمرية المحددة بالنوع المتقدم (أكبر من أو يساوي {$conditions['min_age']} سنة).";
                 }
             }
 
@@ -55,6 +96,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['age'] = "العمر ({$age} سنة) <= {$conditions['max_age']}";
+                    $supportingFactors[] = "عمر المريض الحالي ({$age} سنة) أصغر من أو يساوي {$conditions['max_age']} سنة.";
                 }
             }
 
@@ -65,6 +107,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['primary_drug'] = $matchedDrug;
+                    $supportingFactors[] = "تناول دواء مسجل: «{$matchedDrug}».";
                 }
             }
 
@@ -75,6 +118,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['secondary_drug'] = $matchedSecondaryDrug;
+                    $supportingFactors[] = "تزامن استخدام دواء ثانٍ مسجل: «{$matchedSecondaryDrug}».";
                 }
             }
 
@@ -85,6 +129,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['primary_condition'] = $matchedCondition;
+                    $supportingFactors[] = "وجود تشخيص/حالة مزمنة مسجلة: «{$matchedCondition}».";
                 }
             }
 
@@ -95,6 +140,7 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['secondary_condition'] = $matchedSecondaryCondition;
+                    $supportingFactors[] = "وجود حالة مزمنة ثانية مسجلة: «{$matchedSecondaryCondition}».";
                 }
             }
 
@@ -105,10 +151,15 @@ class HealthRiskEngineService
                     $isMatched = false;
                 } else {
                     $matchedData['allergy'] = $matchedAllergy;
+                    $supportingFactors[] = "تسجيل حساسية من: «{$matchedAllergy}».";
                 }
             }
 
             if ($isMatched) {
+                $riskType = $rule->risk_type instanceof RiskType ? $rule->risk_type : ($rule->risk_type ? RiskType::from($rule->risk_type) : RiskType::Safety);
+                $evidenceStrength = $rule->evidence_strength instanceof EvidenceStrength ? $rule->evidence_strength : ($rule->evidence_strength ? EvidenceStrength::from($rule->evidence_strength) : EvidenceStrength::Moderate);
+                $verificationStatus = $rule->verification_status instanceof VerificationStatus ? $rule->verification_status : ($rule->verification_status ? VerificationStatus::from($rule->verification_status) : VerificationStatus::Draft);
+
                 $findings->push(new RiskFinding(
                     ruleId: $rule->id,
                     ruleCode: $rule->rule_code,
@@ -118,6 +169,17 @@ class HealthRiskEngineService
                     severityLevel: $rule->severity_level,
                     sourceReference: $rule->source_reference,
                     matchedData: $matchedData,
+                    riskType: $riskType,
+                    riskCategory: $rule->risk_category,
+                    ruleVersion: $rule->rule_version ?? '1.0',
+                    potentialRiskAr: $rule->potential_risk_ar,
+                    monitoringActionAr: $rule->monitoring_action_ar ?? $rule->recommended_action_ar,
+                    monitoringInterval: $rule->monitoring_interval,
+                    monitoringIntervalUnit: $rule->monitoring_interval_unit,
+                    timeHorizon: $rule->time_horizon,
+                    evidenceStrength: $evidenceStrength,
+                    verificationStatus: $verificationStatus,
+                    supportingFactors: $supportingFactors,
                 ));
             }
         }
@@ -130,13 +192,37 @@ class HealthRiskEngineService
      */
     public function hasPatientMedicalData(Patient $patient): bool
     {
-        $patient->loadMissing(['medicalInfo', 'conditions']);
+        $patient->unsetRelation('medicalInfo')
+            ->unsetRelation('conditions')
+            ->unsetRelation('prescriptions')
+            ->unsetRelation('radiologies')
+            ->unsetRelation('medicalRequests')
+            ->unsetRelation('appointments');
 
-        $medications = (array) ($patient->medicalInfo?->current_medications ?? []);
+        $patient->load(['medicalInfo', 'conditions', 'prescriptions', 'radiologies', 'medicalRequests', 'appointments']);
+
+        $medications = $patient->all_medications;
         $chronicDiseases = $patient->all_chronic_diseases;
         $allergies = $patient->all_allergies;
+        $hasRadiologies = $patient->radiologies->isNotEmpty();
+        $hasMedicalRequests = $patient->medicalRequests->isNotEmpty();
 
-        return ! empty($medications) || ! empty($chronicDiseases) || ! empty($allergies);
+        // Also count appointments that carry a diagnosis or linked prescriptions
+        $hasAppointmentDiagnosis = $patient->appointments
+            ->filter(fn ($apt) => ! empty(trim((string) ($apt->diagnosis ?? ''))))
+            ->isNotEmpty();
+
+        $hasAppointmentPrescriptions = $patient->appointments
+            ->filter(fn ($apt) => $apt->prescriptions()->exists())
+            ->isNotEmpty();
+
+        return ! empty($medications)
+            || ! empty($chronicDiseases)
+            || ! empty($allergies)
+            || $hasRadiologies
+            || $hasMedicalRequests
+            || $hasAppointmentDiagnosis
+            || $hasAppointmentPrescriptions;
     }
 
     /**

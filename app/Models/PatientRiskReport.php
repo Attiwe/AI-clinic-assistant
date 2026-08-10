@@ -28,6 +28,10 @@ class PatientRiskReport extends Model
         'sent_at',
         'sent_channel',
         'content_safety_flagged',
+        'rule_version',
+        'prompt_version',
+        'ai_model_used',
+        'generated_at',
     ];
 
     /**
@@ -41,6 +45,7 @@ class PatientRiskReport extends Model
             'sent_channel' => SentChannel::class,
             'reviewed_at' => 'datetime',
             'sent_at' => 'datetime',
+            'generated_at' => 'datetime',
             'content_safety_flagged' => 'boolean',
         ];
     }

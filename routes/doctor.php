@@ -185,6 +185,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::get('/radiologies/{radiology}/edit', 'edit')->name('radiologies.edit')->middleware('staff.can:radiologies.manage');
             Route::put('/radiologies/{radiology}', 'update')->name('radiologies.update')->middleware('staff.can:radiologies.manage');
             Route::delete('/radiologies/{radiology}', 'destroy')->name('radiologies.destroy')->middleware('staff.can:radiologies.manage');
+            Route::post('/radiologies/{radiology}/upload-files', 'uploadFiles')->name('radiologies.upload-files')->middleware('staff.can:radiologies.manage');
             Route::get('/radiology-files/{radiologyFile}/download', 'download')->name('radiology-files.download')->middleware('staff.can:radiologies.view');
             Route::get('/radiology-files/{radiologyFile}/view', 'viewFile')->name('radiology-files.view')->middleware('staff.can:radiologies.view');
             Route::delete('/radiology-files/{radiologyFile}', 'deleteFile')->name('radiology-files.destroy')->middleware('staff.can:radiologies.manage');
@@ -197,6 +198,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/', 'store')->name('medical-requests.store-global')->middleware('staff.can:medical_requests.manage');
             Route::get('/{request}', 'show')->name('medical-requests.show')->middleware('staff.can:medical_requests.view');
             Route::post('/{request}/cancel', 'cancel')->name('medical-requests.cancel')->middleware('staff.can:medical_requests.manage');
+            Route::post('/{medicalRequest}/upload-attachment', 'uploadAttachment')->name('medical-requests.upload-attachment')->middleware('staff.can:medical_requests.manage');
         });
 
         Route::controller(DoctorMedicalRequestController::class)->prefix('patients/{patient}/medical-requests')->group(function () {

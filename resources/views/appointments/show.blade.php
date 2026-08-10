@@ -906,11 +906,23 @@
                                     @php
                                         $reportText = $latestReport->edited_message_ar ?? $latestReport->formatted_message_ar;
                                         $isNoDataCase = str_contains($reportText ?? '', 'لا توجد بيانات طبية كافية');
+                                        $aptPatient = $appointment->patient;
+                                        $patientNowHasData = $aptPatient->prescriptions()->exists()
+                                            || $aptPatient->conditions()->exists()
+                                            || $aptPatient->medicalInfo()->exists()
+                                            || $aptPatient->appointments()->whereNotNull('diagnosis')->where('diagnosis', '!=', '')->exists()
+                                            || $aptPatient->radiologies()->exists()
+                                            || $aptPatient->medicalRequests()->exists();
                                     @endphp
                                     @if($isNoDataCase)
                                         <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-amber-400 space-y-1">
-                                            <p>⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض</p>
-                                            <p class="text-[10px] text-amber-300/60 font-normal">يُرجى استكمال الملف الطبي أولاً (أمراض مزمنة / أدوية / حساسيات) ثم إعادة التحليل.</p>
+                                            @if($patientNowHasData)
+                                                <p>🔄 التقرير السابق قديم — يوجد بيانات طبية جديدة للمريض</p>
+                                                <p class="text-[10px] text-amber-300/60 font-normal">أدوية أو تشخيصات مُسجّلة منذ آخر تحليل — أعد التحليل لتحديث النتائج.</p>
+                                            @else
+                                                <p>⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض</p>
+                                                <p class="text-[10px] text-amber-300/60 font-normal">يُرجى استكمال الملف الطبي أولاً (أمراض مزمنة / أدوية / حساسيات) ثم إعادة التحليل.</p>
+                                            @endif
                                         </div>
                                     @else
                                         <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-400">

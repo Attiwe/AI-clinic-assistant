@@ -212,4 +212,69 @@ class DoctorMedicalRequestController extends Controller
             ]
         );
     }
+
+    /**
+     * Upload PDF report/attachments directly to a medical request (Doctor/Staff).
+     */
+    public function uploadAttachment(Request $request, MedicalRequest $medicalRequest)
+    {
+        Gate::authorize('view', $medicalRequest);
+
+        $request->validate([
+            'files' => ['required', 'array', 'min:1', 'max:10'],
+            'files.*' => ['file', 'mimes:pdf,jpg,jpeg,png,gif,webp', 'max:15360'],
+            'result_summary' => ['nullable', 'string', 'max:5000'],
+            'center_notes' => ['nullable', 'string', 'max:2000'],
+            'mark_completed' => ['nullable', 'boolean'],
+        ], [
+            'files.required' => 'يرجى اختيار ملف تقرير التحاليل بصيغة PDF أو صورة.',
+            'files.*.mimes' => 'أنواع الملفات المسموحة: PDF, JPG, PNG, GIF, WebP.',
+            'files.*.max' => 'الحد الأقصى لحجم الملف 15 ميجابايت.',
+        ]);
+
+        $files = $request->file('files', []);
+        $data = [
+            'result_summary' => $request->input('result_summary') ?? $medicalRequest->result_summary,
+            'center_notes' => $request->input('center_notes') ?? $medicalRequest->center_notes,
+            'is_abnormal' => false,
+        ];
+
+        // If mark_completed is set or request was not completed yet, update status
+        if ($request->boolean('mark_completed') || $medicalRequest->status->value !== 'completed') {
+            $this->requestService->completeRequest($medicalRequest, $data, ['result' => $files]);
+        } else {
+            // Just attach files and update result_summary
+            $medicalRequest->update([
+                'result_summary' => $data['result_summary'],
+                'center_notes' => $data['center_notes'],
+            ]);
+            $directory = "medical-requests/{$medicalRequest->doctor_id}/{$medicalRequest->service_provider_id}";
+            foreach ($files as $file) {
+                $path = $file->store($directory, 'local');
+                $attachment = $medicalRequest->attachments()->create([
+                    'uploaded_by_type' => 'doctor',
+                    'uploaded_by_id' => auth()->id(),
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $file->getMimeType(),
+                    'file_size' => $file->getSize(),
+                    'category' => 'result',
+                ]);
+
+                // Sync to linked Radiology record if exists
+                if ($medicalRequest->radiology) {
+                    $medicalRequest->radiology->files()->firstOrCreate(
+                        ['file_path' => $path],
+                        [
+                            'original_name' => $attachment->original_name,
+                            'mime_type' => $attachment->mime_type,
+                            'file_size' => $attachment->file_size,
+                        ]
+                    );
+                }
+            }
+        }
+
+        return back()->with('success', 'تم رفع تقرير التحاليل والنتائج بنجاح إلى ملف الطلب.');
+    }
 }

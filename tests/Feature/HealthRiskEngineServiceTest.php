@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\HealthRiskRule;
 use App\Models\Patient;
@@ -120,4 +121,54 @@ test('it ignores inactive rules', function () {
     $findings = $this->engineService->analyze($patient);
 
     expect($findings)->isEmpty();
+});
+
+test('it recognizes medical data from prescriptions and radiologies even without medicalInfo', function () {
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $appointment = Appointment::factory()->create(['patient_id' => $patient->id, 'doctor_id' => $this->doctor->id]);
+
+    expect($this->engineService->hasPatientMedicalData($patient))->toBeFalse();
+
+    $patient->prescriptions()->create([
+        'appointment_id' => $appointment->id,
+        'doctor_id' => $this->doctor->id,
+        'medication_name' => 'Pantoprazole 40 mg',
+        'dosage' => '1 tablet',
+        'frequency' => 'daily',
+        'prescription_date' => now(),
+    ]);
+
+    expect($this->engineService->hasPatientMedicalData($patient))->toBeTrue();
+    expect($patient->all_medications)->toContain('Pantoprazole 40 mg');
+});
+
+test('it matches drug interaction rules using patient prescription records', function () {
+    HealthRiskRule::create([
+        'rule_code' => 'TEST_RX_001',
+        'condition_type' => 'drug_interaction',
+        'trigger_conditions' => [
+            'drug_contains' => ['pantoprazole'],
+        ],
+        'finding_text_ar' => 'تنبيه دواعي استخدام البانتوبرازول',
+        'recommended_action_ar' => 'مراجعة حموضة المعدة',
+        'severity_level' => 'low',
+        'source_reference' => 'TEST - Rx',
+        'is_active' => true,
+    ]);
+
+    $patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
+    $appointment = Appointment::factory()->create(['patient_id' => $patient->id, 'doctor_id' => $this->doctor->id]);
+
+    $patient->prescriptions()->create([
+        'appointment_id' => $appointment->id,
+        'doctor_id' => $this->doctor->id,
+        'medication_name' => 'Pantoprazole 40 mg',
+        'dosage' => 'قرص واحد',
+        'frequency' => 'مرة يومياً',
+        'prescription_date' => now(),
+    ]);
+
+    $findings = $this->engineService->analyze($patient);
+
+    expect($findings->firstWhere('ruleCode', 'TEST_RX_001'))->not->toBeNull();
 });

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\Services\HealthRiskEngineInterface;
 use App\Enums\RiskReportStatus;
 use App\Enums\SentChannel;
 use App\Models\Patient;
 use App\Models\PatientRiskReport;
 use App\Services\HealthRisk\ContentSafetyService;
-use App\Services\HealthRisk\HealthRiskEngineService;
 use App\Services\HealthRisk\RiskReportFormatterService;
 use App\Services\HealthRisk\RiskReportSenderService;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 class HealthRiskController extends Controller
 {
     public function __construct(
-        protected HealthRiskEngineService $engineService,
+        protected HealthRiskEngineInterface $engineService,
         protected RiskReportFormatterService $formatterService,
         protected ContentSafetyService $contentSafetyService,
         protected RiskReportSenderService $senderService
@@ -42,11 +42,17 @@ class HealthRiskController extends Controller
         try {
             $doctor = auth()->user();
 
-            // Layer 1: Rules Engine (Static matching logic)
+            // Layer 1: Rules Engine (Static matching logic - 100% offline)
             $findings = $this->engineService->analyze($patient);
             $hasPatientData = $this->engineService->hasPatientMedicalData($patient);
 
-            // Layer 2: LLM Formatter (Strict prompt wording)
+            $this->auditLog('findings_generated', [
+                'patient_id' => $patient->id,
+                'user_id' => auth()->id(),
+                'findings_count' => $findings->count(),
+            ]);
+
+            // Layer 2: LLM Formatter (Strict prompt wording + JSON structure validation)
             $formattedMessage = $this->formatterService->formatFindings($findings, $doctor, $hasPatientData);
 
             // Content Safety Guardrail
@@ -61,6 +67,17 @@ class HealthRiskController extends Controller
                 'formatted_message_ar' => $formattedMessage,
                 'status' => RiskReportStatus::Draft,
                 'content_safety_flagged' => ! $safetyCheck['is_safe'],
+                'rule_version' => 'v2.0',
+                'prompt_version' => RiskReportFormatterService::PROMPT_VERSION,
+                'ai_model_used' => $this->formatterService->getModelUsed(),
+                'generated_at' => now(),
+            ]);
+
+            $this->auditLog('analysis_created', [
+                'patient_id' => $patient->id,
+                'report_id' => $report->id,
+                'user_id' => auth()->id(),
+                'status' => RiskReportStatus::Draft->value,
             ]);
 
             $msg = 'تم إكمال تحليل رصد المخاطر الصحية بنجاح وهو الآن في حالة [مسودة] لمراجعتك.';
@@ -88,6 +105,13 @@ class HealthRiskController extends Controller
             'status' => RiskReportStatus::ReviewedApproved,
             'reviewed_by_user_id' => auth()->id(),
             'reviewed_at' => now(),
+        ]);
+
+        $this->auditLog('report_approved', [
+            'patient_id' => $patient->id,
+            'report_id' => $report->id,
+            'user_id' => auth()->id(),
+            'action' => 'approved',
         ]);
 
         return back()->with('success', 'تم اعتماد تقرير المخاطر بنجاح. يمكنك الآن اختيار قناة الإرسال.');
@@ -118,6 +142,13 @@ class HealthRiskController extends Controller
             'content_safety_flagged' => ! $safetyCheck['is_safe'],
         ]);
 
+        $this->auditLog('report_edited', [
+            'patient_id' => $patient->id,
+            'report_id' => $report->id,
+            'user_id' => auth()->id(),
+            'action' => 'edited',
+        ]);
+
         return back()->with('success', 'تم حفظ وتحديث نص التقرير المعتمَد بنجاح.');
     }
 
@@ -133,6 +164,13 @@ class HealthRiskController extends Controller
             'status' => RiskReportStatus::Rejected,
             'reviewed_by_user_id' => auth()->id(),
             'reviewed_at' => now(),
+        ]);
+
+        $this->auditLog('report_rejected', [
+            'patient_id' => $patient->id,
+            'report_id' => $report->id,
+            'user_id' => auth()->id(),
+            'action' => 'rejected',
         ]);
 
         return back()->with('info', 'تم حفظ التقرير كـ [مرفوض]. لن يتم إرساله.');
@@ -156,6 +194,13 @@ class HealthRiskController extends Controller
             $channel = SentChannel::from($request->input('sent_channel'));
             $this->senderService->sendReport($report, $channel, auth()->user());
 
+            $this->auditLog('report_sent', [
+                'patient_id' => $patient->id,
+                'report_id' => $report->id,
+                'user_id' => auth()->id(),
+                'channel' => $channel->value,
+            ]);
+
             return back()->with('success', 'تم إرسال التقرير بنجاح للمريض عبر: '.$channel->label());
         } catch (\Throwable $e) {
             Log::error('Send Health Risk Report failed', ['report_id' => $report->id, 'error' => $e->getMessage()]);
@@ -169,5 +214,13 @@ class HealthRiskController extends Controller
         if ($report->patient_id !== $patient->id) {
             abort(404, 'التقرير غير مرتبط بهذا المريض.');
         }
+    }
+
+    protected function auditLog(string $action, array $data): void
+    {
+        Log::info('AUDIT_LOG_HEALTH_RISK', array_merge([
+            'action' => $action,
+            'timestamp' => now()->toIso8601String(),
+        ], $data));
     }
 }

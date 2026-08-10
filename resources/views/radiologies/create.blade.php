@@ -141,6 +141,21 @@
                             @error('result') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
+                        {{-- Result PDF Report File Upload --}}
+                        <div class="mt-5 bg-gradient-to-r from-blue-50/60 via-slate-50/40 to-blue-50/30 p-4 rounded-xl border border-blue-100/80">
+                            <label class="block text-sm font-bold text-gray-800 mb-1 flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <span class="text-base">📄</span>
+                                    <span>إرفاق تقرير الأشعة / التحاليل بصيغة PDF أو صور</span>
+                                </span>
+                                <span class="text-[11px] font-bold text-blue-700 bg-blue-100/60 px-2.5 py-0.5 rounded-full">PDF, JPG, PNG</span>
+                            </label>
+                            <p class="text-xs text-gray-500 mb-2.5">يمكنك اختيار ملف التقرير الطبي (PDF) مباشرة ليرفق مع النتيجة المسجلة.</p>
+                            <input type="file" name="files[]" id="result_pdf_file" multiple accept="application/pdf,image/*,.dcm,.dicom" 
+                                class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-white p-2 border border-gray-200 rounded-xl"
+                                onchange="handleFileSelect(this)">
+                        </div>
+
                         {{-- Notes --}}
                         <div class="mt-5">
                             <label for="notes" class="block text-sm font-bold text-gray-700 mb-2">ملاحظات الطبيب السرية (لا تظهر للمريض)</label>

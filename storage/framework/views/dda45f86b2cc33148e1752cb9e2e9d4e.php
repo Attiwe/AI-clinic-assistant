@@ -15,82 +15,81 @@
 
      <?php $__env->endSlot(); ?>
 
-    
-    <div class="card mb-6 bg-gradient-to-br from-white to-slate-55/40 shadow-xs">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2.5">
-                    <span><?php echo e($patient->name); ?></span>
-                    <?php if($patient->is_flagged): ?>
-                        <span
-                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
-                            <svg class="w-3.5 h-3.5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            حالة حرجة (تتطلب متابعة)
-                        </span>
-                    <?php endif; ?>
-                </h2>
-                <p class="text-xs sm:text-sm text-gray-500 mt-1 font-semibold">رقم الملف: #<?php echo e($patient->id); ?> | آخر
-                    زيارة:
-                    <?php echo e($patient->last_visit_date?->format('Y-m-d') ?? 'جديد'); ?>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
 
-                </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
-                <button type="button" @click="$dispatch('open-booking-modal', { patientId: '<?php echo e($patient->id); ?>' })"
-                    class="btn btn-primary text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center cursor-pointer shadow-xs">حجز
-                    موعد جديد</button>
-
-                <?php if($patient->appointments->isNotEmpty()): ?>
-                    <?php $latestApt = $patient->appointments->first(); ?>
-                    <a href="<?php echo e(route('appointments.show', $latestApt)); ?>"
-                        class="btn btn-secondary text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 flex items-center gap-1.5 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">
-                        📅 الموعد الحالي والروشتة
-                    </a>
-                <?php endif; ?>
-
-                <a href="<?php echo e(route('patients.edit', $patient)); ?>"
-                    class="btn btn-secondary text-amber-600 border-amber-200 hover:bg-amber-50 text-xs sm:text-sm font-bold w-full sm:w-auto whitespace-nowrap text-center justify-center shadow-xs">تعديل
-                    البيانات</a>
-
-                <?php if($patient->is_flagged): ?>
-                    <form action="<?php echo e(route('patients.unflag', $patient)); ?>" method="POST" class="w-full sm:w-auto">
-                        <?php echo csrf_field(); ?>
-                        <button type="submit"
-                            class="btn btn-secondary text-gray-600 hover:text-gray-900 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">إلغاء
-                            التنبيه</button>
-                    </form>
-                <?php else: ?>
-                    <form action="<?php echo e(route('patients.flag', $patient)); ?>" method="POST" class="w-full sm:w-auto"
-                        onsubmit="return (reason = prompt('سبب المتابعة الحرجة:')) ? (this.querySelector('input[name=reason]').value = reason) : false;">
-                        <?php echo csrf_field(); ?>
-                        <input type="hidden" name="reason" value="متابعة دقيقة">
-                        <button type="submit"
-                            class="btn btn-secondary text-red-600 hover:text-red-900 hover:bg-red-50 border-red-200 text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">تحديد
-                            كحالة حرجة</button>
-                    </form>
-                <?php endif; ?>
-
-                <form action="<?php echo e(route('patients.destroy', $patient)); ?>" method="POST" class="w-full sm:w-auto">
-                    <?php echo csrf_field(); ?>
-                    <?php echo method_field('DELETE'); ?>
-                    <button type="button"
-                        onclick="openDeleteModal(this.closest('form'), 'أرشفة المريض', 'هل أنت متأكد من نقل ملف المريض «<?php echo e($patient->name); ?>» إلى الأرشيف؟ سيتم حفظ كافة سجلاته الطبية وبياناته للرجوع إليها لاحقاً.')"
-                        class="btn btn-secondary text-red-600 border-red-200 hover:bg-red-50 cursor-pointer text-xs sm:text-sm font-bold w-full whitespace-nowrap text-center justify-center shadow-xs">أرشفة
-                        المريض</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-        <!-- Left Column: Patient Info & Medical History -->
+        <!-- Right Column: Patient Profile Header, Info & Medical History -->
         <div class="lg:col-span-1 space-y-6">
+
+            <!-- Badge 1 & Badge 2: Patient Header & Quick Action Buttons Card -->
+            <div class="card bg-white border border-gray-200/90 shadow-sm rounded-2xl p-5 space-y-4">
+                <div class="border-b border-gray-100 pb-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 flex flex-wrap items-center gap-2">
+                        <span><?php echo e($patient->name); ?></span>
+                        <?php if($patient->is_flagged): ?>
+                            <span
+                                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+                                <svg class="w-3.5 h-3.5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                                حالة حرجة
+                            </span>
+                        <?php endif; ?>
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-1 font-semibold dir-rtl">
+                        رقم الملف: <span class="font-mono text-gray-700">#<?php echo e($patient->id); ?></span> | الرقم القومي / الهاتف: <span class="font-mono text-gray-700" dir="ltr"><?php echo e($patient->phone); ?></span>
+                    </p>
+                </div>
+
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button type="button" @click="$dispatch('open-booking-modal', { patientId: '<?php echo e($patient->id); ?>' })"
+                        class="btn bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap cursor-pointer">
+                        <span>📅</span> حجز موعد
+                    </button>
+
+                    <a href="<?php echo e(route('patients.edit', $patient)); ?>"
+                        class="btn bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap">
+                        <span>✏️</span> تعديل البيانات
+                    </a>
+
+                    <a href="#appointments-section"
+                        class="btn bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap">
+                        <span>👁️</span> عرض الزيارات
+                    </a>
+
+                    <form action="<?php echo e(route('patients.destroy', $patient)); ?>" method="POST" class="w-full">
+                        <?php echo csrf_field(); ?>
+                        <?php echo method_field('DELETE'); ?>
+                        <button type="button"
+                            onclick="openDeleteModal(this.closest('form'), 'أرشفة المريض', 'هل أنت متأكد من نقل ملف المريض «<?php echo e($patient->name); ?>» إلى الأرشيف؟ سيتم حفظ كافة سجلاته الطبية وبياناته للرجوع إليها لاحقاً.')"
+                            class="btn bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap w-full cursor-pointer">
+                            <span>📦</span> الملف الأرشيفي
+                        </button>
+                    </form>
+
+                    <?php if($patient->is_flagged): ?>
+                        <form action="<?php echo e(route('patients.unflag', $patient)); ?>" method="POST" class="w-full">
+                            <?php echo csrf_field(); ?>
+                            <button type="submit"
+                                class="btn bg-red-50 text-red-700 hover:bg-red-100 border border-red-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap w-full">
+                                <span>إلغاء التنبيه</span>
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <form action="<?php echo e(route('patients.flag', $patient)); ?>" method="POST" class="w-full"
+                            onsubmit="return (reason = prompt('سبب المتابعة الحرجة:')) ? (this.querySelector('input[name=reason]').value = reason) : false;">
+                            <?php echo csrf_field(); ?>
+                            <input type="hidden" name="reason" value="متابعة دقيقة">
+                            <button type="submit"
+                                class="btn bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap w-full">
+                                <span>🔄</span> إحالة نشطة
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
 
             <!-- Basic Info -->
             <div class="card">
@@ -1126,7 +1125,7 @@
                 <?php endif; ?>
             </div>
 
-            <div class="card p-0 overflow-hidden">
+            <div class="card p-0 overflow-hidden" id="appointments-section">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                     <h3 class="font-bold text-gray-900">سجل الزيارات والمواعيد</h3>
                 </div>

@@ -175,11 +175,40 @@
                     @endif
                 </div>
 
+                {{-- Direct Upload PDF Report Card --}}
+                <div class="card border-blue-100 bg-gradient-to-br from-white via-slate-50/50 to-blue-50/30">
+                    <h3 class="font-bold text-gray-900 border-b pb-3 mb-4 flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <span class="text-xl">📄</span>
+                            <span>رفع تقرير الأشعة والنتيجة (PDF / صور)</span>
+                        </span>
+                        <span class="text-xs text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full font-bold">PDF, JPG, PNG, DCM</span>
+                    </h3>
+
+                    <form action="{{ route('radiologies.upload-files', $radiology) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">ملخص نتيجة التقرير الطبي (اختياري):</label>
+                            <textarea name="result" rows="2" class="form-input text-xs w-full rounded-xl border-gray-200" placeholder="أدخل ملخص النتيجة الطبية للأشعة هنا...">{{ old('result', $radiology->result) }}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">اختر ملف تقرير الأشعة (PDF أو صور):</label>
+                            <input type="file" name="files[]" multiple accept="application/pdf,image/*,.dcm,.dicom" required class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-white p-2 border border-gray-200 rounded-xl">
+                            <p class="text-[11px] text-gray-400 mt-1">يمكنك إرفاق تقرير الأشعة بصيغة PDF أو الصور الطبية (الحد الأقصى 15 ميجابايت لكل ملف).</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary text-xs py-2.5 px-5 font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                            📤 رفع التقرير والملفات الآن
+                        </button>
+                    </form>
+                </div>
+
                 {{-- Files Gallery --}}
                 <div class="card">
                     <h3 class="font-bold text-gray-900 border-b pb-3 mb-4 flex items-center gap-2">
                         <span class="text-lg">📎</span>
-                        الملفات المرفقة ({{ $radiology->files->count() }})
+                        الملفات المرفقة والتقارير ({{ $radiology->files->count() }})
                     </h3>
 
                     @if($radiology->files->isNotEmpty())
@@ -197,7 +226,7 @@
                                         <div class="aspect-video bg-red-50 flex items-center justify-center">
                                             <div class="text-center">
                                                 <span class="text-5xl block mb-2">📄</span>
-                                                <span class="text-xs text-red-600 font-bold">PDF</span>
+                                                <span class="text-xs text-red-600 font-bold bg-white px-2 py-0.5 rounded-full border border-red-200">تقرير PDF</span>
                                             </div>
                                         </div>
                                     @else
@@ -211,14 +240,14 @@
 
                                     <div class="p-3 flex items-center justify-between">
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-xs font-bold text-gray-700 truncate">{{ $file->original_name }}</p>
+                                            <p class="text-xs font-bold text-gray-700 truncate" title="{{ $file->original_name }}">{{ $file->original_name }}</p>
                                             <p class="text-[10px] text-gray-400">{{ $file->formatted_size }}</p>
                                         </div>
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <a href="{{ route('radiology-files.view', $file) }}"
                                                 target="_blank"
                                                 class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all"
-                                                title="عرض الملف">
+                                                title="معاينة الملف">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -256,11 +285,7 @@
                     @else
                         <div class="text-center py-8 text-gray-400">
                             <span class="text-4xl block mb-2">📂</span>
-                            <p class="text-sm">لا توجد ملفات مرفقة.</p>
-                            <a href="{{ route('radiologies.edit', $radiology) }}"
-                                class="text-blue-600 hover:underline text-xs font-bold mt-1 inline-block">
-                                أضف ملفات الآن ←
-                            </a>
+                            <p class="text-sm">لا توجد ملفات تقارير مرفقة بعد.</p>
                         </div>
                     @endif
                 </div>

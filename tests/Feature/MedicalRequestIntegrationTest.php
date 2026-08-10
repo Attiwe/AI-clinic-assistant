@@ -357,3 +357,35 @@ it('returns notification data from service provider sync endpoint', function () 
         ->assertJsonPath('unread_count', 1)
         ->assertJsonCount(1, 'notifications');
 });
+
+it('allows doctor to upload PDF lab report attachment directly to medical request', function () {
+    Storage::fake('local');
+
+    $request = MedicalRequest::create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'service_provider_id' => $this->provider->id,
+        'provider_type_id' => $this->providerType->id,
+        'request_type' => 'lab_test',
+        'title' => 'تحليل فحص شامل',
+        'priority' => 'normal',
+        'status' => 'pending',
+    ]);
+
+    $pdf = UploadedFile::fake()->create('lab_report.pdf', 1024, 'application/pdf');
+
+    $response = $this->actingAs($this->doctor)->post(route('medical-requests.upload-attachment', $request), [
+        'files' => [$pdf],
+        'result_summary' => 'نتيجة تحاليل سليمة',
+        'mark_completed' => 1,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $request->refresh();
+    expect($request->status->value)->toBe('completed');
+    expect($request->result_summary)->toBe('نتيجة تحاليل سليمة');
+    expect($request->attachments)->toHaveCount(1);
+    expect($request->attachments->first()->original_name)->toBe('lab_report.pdf');
+});

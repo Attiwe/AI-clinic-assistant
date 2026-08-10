@@ -161,6 +161,42 @@
                     </div>
                 </div>
 
+                {{-- Direct PDF Upload Card for Doctor/Staff --}}
+                <div class="card border-indigo-100 bg-gradient-to-br from-white via-indigo-50/20 to-slate-50/40 shadow-sm">
+                    <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-red-500 text-base"></i>
+                            <span>رفع تقرير التحاليل/الفحوصات الطبي (PDF / صور)</span>
+                        </span>
+                        <span class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full font-bold">PDF, JPG, PNG</span>
+                    </h3>
+
+                    <form action="{{ route('medical-requests.upload-attachment', $request) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ملخص النتيجة أو التقرير الطبي (اختياري):</label>
+                            <textarea name="result_summary" rows="2" class="form-input text-xs w-full rounded-xl border-slate-200" placeholder="أدخل ملخص نتائج الفحص أو التحليل هنا...">{{ old('result_summary', $request->result_summary) }}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اختر ملف التقرير (PDF أو صور):</label>
+                            <input type="file" name="files[]" multiple accept="application/pdf,image/*" required class="w-full text-xs text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer bg-white p-2 border border-slate-200 rounded-xl">
+                            <p class="text-[11px] text-slate-400 mt-1">يمكنك إرفاق تقرير التحاليل أو الفحوصات بصيغة PDF أو الصور (الحد الأقصى 15 ميجابايت لكل ملف).</p>
+                        </div>
+
+                        @if($request->status->value !== 'completed')
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" name="mark_completed" value="1" id="mark_completed" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="mark_completed" class="text-xs font-bold text-slate-700 cursor-pointer">تحديث حالة الطلب إلى [مكتمل / تم تسليم النتيجة]</label>
+                            </div>
+                        @endif
+
+                        <button type="submit" class="btn btn-primary text-xs py-2.5 px-5 font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> رفع التقرير PDF والنتائج الآن
+                        </button>
+                    </form>
+                </div>
+
                 {{-- Results / Output Card --}}
                 @if($request->status->value === 'completed')
                     <div class="card bg-gradient-to-br from-white to-indigo-50/10 border-indigo-100 shadow-md shadow-indigo-500/5">
@@ -191,7 +227,7 @@
                         {{-- Attachments / Uploaded Files --}}
                         @if($request->attachments->isNotEmpty())
                             <div class="space-y-3">
-                                <h4 class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-paperclip text-slate-400"></i> الملفات والمرفقات المرفوعة من المركز:</h4>
+                                <h4 class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-paperclip text-slate-400"></i> الملفات والمرفقات والتقارير المرفوعة (PDF/صور):</h4>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @foreach($request->attachments as $file)
                                         <div class="flex items-center justify-between gap-3 p-3 bg-white border border-slate-100 rounded-xl shadow-2xs">
@@ -233,7 +269,7 @@
                             <i class="fa-solid fa-hourglass-empty text-slate-300 text-xl animate-pulse"></i>
                         </div>
                         <p class="font-bold text-slate-700 text-sm">الطلب بانتظار المراجعة والنتائج</p>
-                        <p class="text-xs text-slate-400 mt-1">بمجرد قيام المركز بإنهاء الفحص ورفع النتائج، ستظهر تلقائياً هنا دون الحاجة لتحديث الصفحة.</p>
+                        <p class="text-xs text-slate-400 mt-1">يمكنك استخدام صندوق الرفع بالأعلى لإدراج تقرير PDF وملاحظات النتيجة مباشرة.</p>
                     </div>
                 @endif
 
