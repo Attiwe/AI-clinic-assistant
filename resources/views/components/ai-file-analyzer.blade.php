@@ -1,0 +1,44 @@
+@props(['fileId', 'existingAnalysis' => null])
+
+<div x-data="{ 
+    loading: false, 
+    analysis: @js($existingAnalysis),
+    analyze() {
+        this.loading = true;
+        fetch('{{ route('intelligence.analyze-file', $fileId) }}', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') this.analysis = data.data;
+            this.loading = false;
+        });
+    }
+}" class="mt-2">
+    <template x-if="!analysis">
+        <button @click="analyze()" :disabled="loading" class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            <span x-show="!loading">تحليل ذكي بالذكاء الاصطناعي</span>
+            <span x-show="loading">جاري التحليل...</span>
+        </button>
+    </template>
+
+    <template x-if="analysis">
+        <div class="bg-indigo-50 p-3 rounded-md border border-indigo-100 mt-2">
+            <h4 class="text-xs font-bold text-indigo-800 mb-1">نتائج التحليل الذكي:</h4>
+            <p class="text-xs text-indigo-700 mb-2" x-text="analysis.impression || analysis.raw_result"></p>
+            
+            <template x-if="analysis.parameters">
+                <div class="grid grid-cols-2 gap-2">
+                    <template x-for="param in analysis.parameters">
+                        <div class="text-[10px] bg-white p-1 rounded border border-indigo-50">
+                            <span class="font-bold" x-text="param.name"></span>: 
+                            <span x-text="param.value"></span> <span x-text="param.unit"></span>
+                            <span :class="param.status === 'high' ? 'text-red-500' : (param.status === 'low' ? 'text-blue-500' : 'text-green-500')" x-text="'(' + param.status + ')'"></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </template>
+</div>

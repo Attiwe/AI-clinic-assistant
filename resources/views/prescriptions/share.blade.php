@@ -197,9 +197,22 @@
                     <p>🕒 تم الإنشاء تلقائياً عبر نظام المساعد الطبي الذكي بتاريخ {{ now()->format('Y-m-d H:i') }}</p>
                 </div>
                 <div class="flex flex-col items-center sm:items-end w-full sm:w-auto">
+                    <!-- AI Digital Signature Integration -->
+                    @php $prescription = $appointment->prescriptions->first(); @endphp
+                    @if($prescription)
+                        <div class="no-print mb-4">
+                            <x-digital-signature-stamp :prescription="$prescription" />
+                        </div>
+                    @endif
+
                     <div class="w-48 text-center border-t border-dashed border-slate-300 pt-3">
-                        <div class="h-10 text-xs text-slate-300 italic flex items-center justify-center">توقيع معتمد
-                            إلكترونياً</div>
+                        <div class="h-10 text-xs text-slate-300 italic flex items-center justify-center">
+                            @if($prescription && isset($prescription->extra_data['digital_signature']))
+                                <span class="text-green-600 font-bold">✅ موثق رقمياً</span>
+                            @else
+                                توقيع معتمد إلكترونياً
+                            @endif
+                        </div>
                         <p class="text-xs font-black text-slate-700">توقيع دكتور / {{ $appointment->doctor->name }}</p>
                     </div>
                 </div>

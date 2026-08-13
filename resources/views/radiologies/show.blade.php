@@ -238,12 +238,13 @@
                                         </div>
                                     @endif
 
-                                    <div class="p-3 flex items-center justify-between">
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-xs font-bold text-gray-700 truncate" title="{{ $file->original_name }}">{{ $file->original_name }}</p>
-                                            <p class="text-[10px] text-gray-400">{{ $file->formatted_size }}</p>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 shrink-0">
+                                    <div class="p-3">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-xs font-bold text-gray-700 truncate" title="{{ $file->original_name }}">{{ $file->original_name }}</p>
+                                                <p class="text-[10px] text-gray-400">{{ $file->formatted_size }}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
                                             <a href="{{ route('radiology-files.view', $file) }}"
                                                 target="_blank"
                                                 class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all"
@@ -278,6 +279,10 @@
                                                 </button>
                                             </form>
                                         </div>
+                                    </div>
+                                    <!-- AI File Analyzer Integration -->
+                                    <div class="px-3 pb-3">
+                                        <x-ai-file-analyzer :fileId="$file->id" :existingAnalysis="$file->extra_data['ai_analysis'] ?? null" />
                                     </div>
                                 </div>
                             @endforeach

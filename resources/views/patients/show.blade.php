@@ -123,6 +123,9 @@
                 @endif
             </div>
 
+            <!-- AI Insights Card -->
+            <x-ai-insights-card :patient="$patient" />
+
             <!-- Patient Portal Card -->
             <div class="card border-sky-100 bg-gradient-to-br from-white to-sky-50/20">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-2">
