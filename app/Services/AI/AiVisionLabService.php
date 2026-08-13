@@ -47,8 +47,16 @@ class AiVisionLabService
         }
 
         if (!$filePath) {
-            Log::error("AI Vision: File not found for file ID {$file->id}. Tried: " . implode(', ', $possiblePaths));
-            return ['error' => 'الملف غير موجود على الخادم في المسارات المتوقعة. تأكد من تشغيل php artisan storage:link'];
+            $triedPaths = implode("\n", $possiblePaths);
+            Log::error("AI Vision: File not found for file ID {$file->id}. Tried:\n" . $triedPaths);
+            return [
+                'error' => "الملف غير موجود. المسارات التي تم فحصها:\n" . $triedPaths,
+                'debug_info' => [
+                    'file_id' => $file->id,
+                    'db_path' => $file->file_path,
+                    'tried' => $possiblePaths
+                ]
+            ];
         }
 
         $mimeType = mime_content_type($filePath) ?: 'image/jpeg';
