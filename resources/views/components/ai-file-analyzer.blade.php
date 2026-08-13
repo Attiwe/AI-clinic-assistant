@@ -15,19 +15,30 @@
             }
         })
         .then(async res => {
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || 'حدث خطأ أثناء التحليل');
+            const text = await res.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                console.error('Non-JSON response:', text);
+                throw new Error('الخادم أعاد استجابة غير صالحة (ليس JSON). تأكد من الـ Console.');
+            }
+            if (!res.ok) throw new Error(data.message || 'خطأ HTTP: ' + res.status);
             return data;
         })
         .then(data => {
-            if(data.status === 'success') this.analysis = data.data;
+            if(data.status === 'success') {
+                this.analysis = data.data;
+            } else {
+                throw new Error(data.message || 'فشل التحليل');
+            }
             this.loading = false;
         })
         .catch(err => {
             console.error(err);
-            this.error = 'خطأ في الاتصال: ' + err.message;
+            this.error = err.message;
             this.loading = false;
-            alert('حدث خطأ أثناء الاتصال بالخادم. يرجى مراجعة الـ Console.');
+            alert('خطأ في التحليل: ' + err.message);
         });
     }
 }" class="mt-2">

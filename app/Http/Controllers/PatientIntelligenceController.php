@@ -48,11 +48,11 @@ class PatientIntelligenceController extends Controller
     /**
      * Analyze a radiology or lab file using AI Vision.
      */
-    public function analyzeFile(RadiologyFile $file): JsonResponse
+    public function analyzeFile(RadiologyFile $radiologyFile): JsonResponse
     {
         $doctor = Auth::user(); // Assuming the doctor is logged in
         
-        $analysis = $this->visionService->analyzeFile($file, $doctor);
+        $analysis = $this->visionService->analyzeFile($radiologyFile, $doctor);
 
         if (isset($analysis['error'])) {
             return response()->json([
@@ -62,8 +62,8 @@ class PatientIntelligenceController extends Controller
         }
 
         // Store the AI analysis result in the file's extra_data or description
-        $file->update([
-            'extra_data' => array_merge($file->extra_data ?? [], ['ai_analysis' => $analysis])
+        $radiologyFile->update([
+            'extra_data' => array_merge($radiologyFile->extra_data ?? [], ['ai_analysis' => $analysis])
         ]);
 
         return response()->json([
