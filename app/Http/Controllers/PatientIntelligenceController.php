@@ -40,7 +40,7 @@ class PatientIntelligenceController extends Controller
             'patient_name' => $patient->name,
             'insights' => [
                 'trends' => $trends,
-                'summary' => 'تم تحليل بيانات المريض بنجاح وتحديث التنبيهات الذكية.',
+                'summary' => 'تم تحليل التاريخ المرضي والمؤشرات الحيوية للمريض بنجاح وتوليد الرؤى الوقائية.',
             ]
         ]);
     }

@@ -7,37 +7,37 @@ use App\Models\Patient;
 class TrendRiskPredictionService
 {
     /**
-     * Analyze patient historical sessions (nutrition weight, physio pain scale) to detect negative trends.
+     * Analyze patient historical sessions and vital signs to detect negative trends.
      */
     public function analyzeTrends(Patient $patient): array
     {
         $warnings = [];
 
-        // 1. Check Physiotherapy Pain Scale Trend
-        $physioSessions = $patient->physioSessions()->orderBy('session_number')->get();
-        if ($physioSessions->count() >= 2) {
-            $lastTwo = $physioSessions->take(-2)->values();
-            if ($lastTwo[1]->pain_scale > $lastTwo[0]->pain_scale) {
-                $warnings[] = [
-                    'type' => 'physio_pain_increase',
-                    'severity' => 'warning',
-                    'message' => 'مؤشر الألم في تزايد مقارنة بالجلسة السابقة (ارتفع من ' . $lastTwo[0]->pain_scale . ' إلى ' . $lastTwo[1]->pain_scale . ').'
-                ];
+        // 1. Generic Session/Follow-up Trend (e.g., Pain or Symptom Scale)
+        // Checking for any clinical sessions that record progress/pain
+        if (method_exists($patient, 'sessions')) {
+            $sessions = $patient->sessions()->orderBy('session_number')->get();
+            if ($sessions->count() >= 2) {
+                $lastTwo = $sessions->take(-2)->values();
+                if (isset($lastTwo[1]->progress_scale, $lastTwo[0]->progress_scale) && $lastTwo[1]->progress_scale < $lastTwo[0]->progress_scale) {
+                    $warnings[] = [
+                        'type' => 'clinical_progress_decrease',
+                        'severity' => 'warning',
+                        'message' => 'هناك تراجع في مؤشر التحسن السريري مقارنة بالجلسة السابقة.'
+                    ];
+                }
             }
         }
 
-        // 2. Check Nutrition Weight Trend vs Goal
-        $nutritionSessions = $patient->nutritionSessions()->orderBy('session_number')->get();
-        if ($nutritionSessions->count() >= 2) {
-            $first = $nutritionSessions->first();
-            $latest = $nutritionSessions->last();
-            $goal = $patient->medicalInfo?->nutrition_goal;
-
-            if ($goal === 'weight_loss' && $latest->weight > $first->weight) {
+        // 2. Vital Signs Trend (e.g., Weight, Blood Pressure if available)
+        if ($patient->medicalInfo) {
+            $info = $patient->medicalInfo;
+            // Check for weight gain if a goal is set (generic)
+            if (isset($info->target_weight) && $info->current_weight > $info->target_weight && $info->weight_trend === 'increasing') {
                 $warnings[] = [
-                    'type' => 'nutrition_weight_gain',
+                    'type' => 'weight_trend_warning',
                     'severity' => 'warning',
-                    'message' => 'المريض يستهدف خسارة الوزن، ولكن الوزن زاد بمقدار ' . round($latest->weight - $first->weight, 1) . ' كجم منذ البداية.'
+                    'message' => 'يوجد انحراف في اتجاه الوزن الحالي عن الهدف الطبي المحدد للمريض.'
                 ];
             }
         }
