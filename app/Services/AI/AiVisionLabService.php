@@ -31,12 +31,17 @@ class AiVisionLabService
 
         $filePath = storage_path('app/public/' . $file->file_path);
         if (!file_exists($filePath)) {
-            // Try direct public path
             $filePath = public_path('storage/' . $file->file_path);
+        }
+        
+        // Fallback for some Laravel setups where file_path might already include storage/
+        if (!file_exists($filePath)) {
+            $filePath = storage_path('app/' . $file->file_path);
         }
 
         if (!file_exists($filePath)) {
-            return ['error' => 'File not found on disk'];
+            Log::error("AI Vision: File not found at $filePath for file ID {$file->id}");
+            return ['error' => 'الملف غير موجود على الخادم. يرجى إعادة رفعه.'];
         }
 
         $mimeType = mime_content_type($filePath) ?: 'image/jpeg';

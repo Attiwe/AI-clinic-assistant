@@ -3,15 +3,29 @@
 <div x-data="{ 
     loading: false, 
     analysis: @js($existingAnalysis),
+    error: null,
     analyze() {
         this.loading = true;
+        this.error = null;
         fetch('{{ route('intelligence.analyze-file', $fileId) }}', {
             method: 'POST',
-            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            headers: { 
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            }
         })
-        .then(res => res.json())
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'حدث خطأ أثناء التحليل');
+            return data;
+        })
         .then(data => {
             if(data.status === 'success') this.analysis = data.data;
+            this.loading = false;
+        })
+        .catch(err => {
+            console.error(err);
+            this.error = err.message;
             this.loading = false;
         });
     }
@@ -21,6 +35,9 @@
             <span x-show="!loading">تحليل ذكي بالذكاء الاصطناعي</span>
             <span x-show="loading">جاري التحليل...</span>
         </button>
+        <template x-if="error">
+            <p class="text-[10px] text-red-600 mt-1 font-bold" x-text="error"></p>
+        </template>
     </template>
 
     <template x-if="analysis">
