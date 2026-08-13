@@ -29,19 +29,26 @@ class AiVisionLabService
             return ['error' => 'API Key is missing'];
         }
 
-        $filePath = storage_path('app/public/' . $file->file_path);
-        if (!file_exists($filePath)) {
-            $filePath = public_path('storage/' . $file->file_path);
-        }
-        
-        // Fallback for some Laravel setups where file_path might already include storage/
-        if (!file_exists($filePath)) {
-            $filePath = storage_path('app/' . $file->file_path);
+        $possiblePaths = [
+            storage_path('app/public/' . $file->file_path),
+            public_path('storage/' . $file->file_path),
+            storage_path('app/' . $file->file_path),
+            public_path($file->file_path),
+            // Handle case where file_path might be a full URL or absolute path
+            $file->file_path
+        ];
+
+        $filePath = null;
+        foreach ($possiblePaths as $path) {
+            if (file_exists($path) && !is_dir($path)) {
+                $filePath = $path;
+                break;
+            }
         }
 
-        if (!file_exists($filePath)) {
-            Log::error("AI Vision: File not found at $filePath for file ID {$file->id}");
-            return ['error' => 'الملف غير موجود على الخادم. يرجى إعادة رفعه.'];
+        if (!$filePath) {
+            Log::error("AI Vision: File not found for file ID {$file->id}. Tried: " . implode(', ', $possiblePaths));
+            return ['error' => 'الملف غير موجود على الخادم في المسارات المتوقعة. تأكد من تشغيل php artisan storage:link'];
         }
 
         $mimeType = mime_content_type($filePath) ?: 'image/jpeg';
