@@ -6,6 +6,7 @@ use App\Contracts\Services\AIServiceInterface;
 use App\Exceptions\AIServiceException;
 use App\Models\Doctor;
 use App\Models\Patient;
+use App\Services\HealthRisk\HealthRiskEngineService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -107,6 +108,43 @@ class OpenAIService implements AIServiceInterface
         return $summary;
     }
 
+    public function generateComprehensiveInsight(Patient $patient, Doctor $doctor): string
+    {
+        $apiKey = $doctor->openai_api_key ?? config('services.ai.api_key');
+
+        if (empty($apiKey)) {
+            throw new AIServiceException('مفتاح API الخاص بالذكاء الاصطناعي مفقود.');
+        }
+
+        $patient->load([
+            'medicalInfo',
+            'conditions',
+            'prescriptions',
+            'radiologies.files',
+            'medicalRequests',
+            'physioSessions',
+            'nutritionSessions',
+            'appointments',
+        ]);
+
+        $patientData = $this->buildPatientData($patient);
+        $prompt = AIPromptBuilder::buildComprehensiveDoctorReviewPrompt($patientData);
+
+        $modelToUse = str_contains($this->baseUrl, 'openrouter.ai') ? 'nvidia/nemotron-3-nano-30b-a3b:free' : $this->model;
+
+        $payload = [
+            'model' => $modelToUse,
+            'messages' => [
+                ['role' => 'system', 'content' => 'You are a senior consultant physician assistant AI. Always respond in valid JSON matching the exact schema specified in the user prompt. Respond in Arabic. Return ONLY valid JSON, no markdown code block wrappers.'],
+                ['role' => 'user', 'content' => $prompt],
+            ],
+            'max_tokens' => 1000,
+            'temperature' => 0.15,
+        ];
+
+        return $this->sendRequest($apiKey, $payload);
+    }
+
     /**
      * @return array{is_safe: bool, risk_level: string, alerts: array<int, array{type: string, message: string, severity: string}>, alternatives: array<int, string>, notes: string}
      */
@@ -164,14 +202,14 @@ class OpenAIService implements AIServiceInterface
 
         $data = [
             'name' => $patient->name,
-            'age' => $patient->age,
+            'age' => $patient->computed_age ?? $patient->age,
             'gender' => $patient->gender,
             'blood_type' => $patient->blood_type,
 
             // Core medical history
-            'chronic_diseases' => $medicalInfo?->chronic_diseases ?? [],
-            'allergies' => $medicalInfo?->allergies ?? [],
-            'current_medications' => $medicalInfo?->current_medications ?? [],
+            'chronic_diseases' => $patient->all_chronic_diseases,
+            'allergies' => $patient->all_allergies,
+            'current_medications' => $patient->all_medications,
             'previous_surgeries' => $medicalInfo?->previous_surgeries ?? [],
             'medical_conditions' => $medicalInfo?->medical_conditions ?? [],
             'family_medical_history' => $medicalInfo?->family_medical_history ?? '',
@@ -181,21 +219,85 @@ class OpenAIService implements AIServiceInterface
             'exercise_frequency' => $medicalInfo?->exercise_frequency,
             'alcohol_use' => $medicalInfo?->alcohol_use,
 
+            // Deterministic Health Risk Engine Findings
+            'rule_engine_risk_findings' => app(HealthRiskEngineService::class)->analyze($patient)->map(fn ($f) => [
+                'rule_code' => $f->ruleCode,
+                'finding' => $f->findingTextAr,
+                'risk' => $f->potentialRiskAr,
+                'action' => $f->monitoringActionAr,
+                'severity' => $f->severityLevel,
+                'interval' => $f->monitoringInterval ? "{$f->monitoringInterval} {$f->monitoringIntervalUnit}" : null,
+            ])->toArray(),
+
             // Conditions tags
             'conditions' => $patient->conditions->pluck('value', 'type')->toArray(),
 
-            // Recent prescriptions (limited to reduce token usage)
-            'recent_prescriptions' => $patient->prescriptions()
-                ->latest()
-                ->take(10)
-                ->get(['medication_name', 'dosage', 'frequency', 'prescription_date'])
+            // All Prescriptions
+            'all_prescriptions' => $patient->prescriptions()
+                ->latest('prescription_date')
+                ->take(20)
+                ->get(['medication_name', 'dosage', 'frequency', 'duration', 'instructions', 'prescription_date'])
+                ->map(fn ($rx) => [
+                    'medication_name' => $rx->medication_name,
+                    'dosage' => $rx->dosage,
+                    'frequency' => $rx->frequency,
+                    'duration' => $rx->duration,
+                    'instructions' => $rx->instructions,
+                    'prescription_date' => $rx->prescription_date?->format('Y-m-d'),
+                ])
                 ->toArray(),
 
-            // Radiology summaries (limited to reduce token usage)
-            'recent_radiologies' => $patient->radiologies()
+            // All Radiology & Lab Tests
+            'all_radiologies' => $patient->radiologies()
+                ->withCount('files')
                 ->latest('radiology_date')
-                ->take(3)
-                ->get(['type', 'title', 'result', 'status', 'radiology_date'])
+                ->take(15)
+                ->get()
+                ->map(fn ($r) => [
+                    'title' => $r->title,
+                    'type' => $r->type?->value ?? $r->type,
+                    'type_label' => $r->type_label ?? $r->type,
+                    'body_part' => $r->body_part,
+                    'radiology_date' => $r->radiology_date?->format('Y-m-d'),
+                    'result' => $r->result,
+                    'notes' => $r->notes,
+                    'status' => $r->status?->value ?? $r->status,
+                    'doctor_note' => $r->doctor_note,
+                    'files_count' => $r->files_count,
+                ])
+                ->toArray(),
+
+            // External Medical Requests (service providers)
+            'medical_requests' => $patient->medicalRequests()
+                ->latest()
+                ->take(10)
+                ->get()
+                ->map(fn ($mr) => [
+                    'request_type' => $mr->request_type,
+                    'title' => $mr->title,
+                    'description' => $mr->description,
+                    'clinical_info' => $mr->clinical_info,
+                    'priority' => $mr->priority?->value ?? $mr->priority,
+                    'status' => $mr->status?->value ?? $mr->status,
+                    'result_summary' => $mr->result_summary,
+                    'center_notes' => $mr->center_notes,
+                    'doctor_notes' => $mr->doctor_notes,
+                ])
+                ->toArray(),
+
+            // Appointments & Diagnoses
+            'recent_appointments' => $patient->appointments()
+                ->latest('appointment_date')
+                ->take(10)
+                ->get(['appointment_date', 'type', 'chief_complaint', 'diagnosis', 'doctor_notes', 'status'])
+                ->map(fn ($apt) => [
+                    'date' => $apt->appointment_date?->format('Y-m-d'),
+                    'type' => $apt->type,
+                    'chief_complaint' => $apt->chief_complaint,
+                    'diagnosis' => $apt->diagnosis,
+                    'doctor_notes' => $apt->doctor_notes,
+                    'status' => $apt->status,
+                ])
                 ->toArray(),
         ];
 
@@ -262,13 +364,34 @@ class OpenAIService implements AIServiceInterface
                 'X-Title' => config('app.name', 'AI Clinic Assistant'),
             ])
             ->connectTimeout(15)
-            ->timeout(120)
+            ->timeout(60)
             ->post($url, $payload);
 
         if ($response->failed()) {
             $status = $response->status();
             $body = $response->json();
             $errorMsg = $body['error']['message'] ?? ($body['message'] ?? 'Unknown error');
+
+            // Fallback to free working model if OpenRouter returns credit or model error (HTTP 402, 404, 429)
+            if (($status === 402 || $status === 404 || $status === 429) && ($payload['model'] ?? '') !== 'nvidia/nemotron-3-nano-30b-a3b:free' && str_contains($this->baseUrl, 'openrouter.ai')) {
+                Log::channel('ai')->info('Retrying AI request with nvidia/nemotron-3-nano-30b-a3b:free fallback...');
+                $payload['model'] = 'nvidia/nemotron-3-nano-30b-a3b:free';
+                $payload['max_tokens'] = 1000;
+                $response = Http::withToken($apiKey)
+                    ->withHeaders([
+                        'HTTP-Referer' => config('app.url', 'http://localhost'),
+                        'X-Title' => config('app.name', 'AI Clinic Assistant'),
+                    ])
+                    ->connectTimeout(15)
+                    ->timeout(120)
+                    ->post($url, $payload);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+
+                    return $data['choices'][0]['message']['content'] ?? '';
+                }
+            }
 
             Log::channel('ai')->error('AI API Request failed', [
                 'status' => $status,
@@ -285,11 +408,11 @@ class OpenAIService implements AIServiceInterface
     }
 
     /**
-     * Extract JSON from AI response, handling markdown code blocks.
+     * Extract JSON from AI response, handling markdown code blocks and repairing truncated JSON.
      *
      * @return array<string, mixed>|null
      */
-    protected function extractJson(string $response): ?array
+    public static function extractJson(string $response): ?array
     {
         // Try direct JSON parse first
         $decoded = json_decode($response, true);
@@ -297,22 +420,52 @@ class OpenAIService implements AIServiceInterface
             return $decoded;
         }
 
+        $json = $response;
+
         // Handle markdown code blocks (```json ... ```)
-        if (preg_match('/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/', $response, $matches)) {
-            $decoded = json_decode(trim($matches[1]), true);
-            if (is_array($decoded)) {
-                return $decoded;
-            }
+        if (preg_match('/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/', $json, $matches)) {
+            $json = trim($matches[1]);
+        } elseif (preg_match('/\{[\s\S]*/', $json, $matches)) {
+            $json = trim($matches[0]);
         }
 
-        // Try to find JSON object in the response
-        if (preg_match('/\{[\s\S]*\}/', $response, $matches)) {
-            $decoded = json_decode($matches[0], true);
-            if (is_array($decoded)) {
-                return $decoded;
-            }
+        $decoded = json_decode($json, true);
+        if (is_array($decoded)) {
+            return $decoded;
         }
 
-        return null;
+        // Repair truncated JSON (close unclosed quotes, brackets, and braces)
+        $len = strlen($json);
+        $inString = false;
+        $stack = [];
+        $repaired = '';
+
+        for ($i = 0; $i < $len; $i++) {
+            $ch = $json[$i];
+            if ($ch === '"' && ($i === 0 || $json[$i - 1] !== '\\')) {
+                $inString = ! $inString;
+            }
+
+            if (! $inString) {
+                if ($ch === '{' || $ch === '[') {
+                    $stack[] = $ch === '{' ? '}' : ']';
+                } elseif ($ch === '}' || $ch === ']') {
+                    array_pop($stack);
+                }
+            }
+            $repaired .= $ch;
+        }
+
+        if ($inString) {
+            $repaired .= '"';
+        }
+
+        while (! empty($stack)) {
+            $repaired .= array_pop($stack);
+        }
+
+        $decoded = json_decode($repaired, true);
+
+        return is_array($decoded) ? $decoded : null;
     }
 }

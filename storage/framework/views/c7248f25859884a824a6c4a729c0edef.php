@@ -28,7 +28,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                     <a href="<?php echo e(route('radiologies.create', $patient)); ?>" class="w-full sm:w-auto btn btn-primary text-center">
-                        + إضافة أشعة / تحليل
+                        + إضافة نتيجة أشعة / تحليل
                     </a>
                     <a href="<?php echo e(route('patients.show', $patient)); ?>" class="w-full sm:w-auto btn btn-secondary text-center">
                         ← العودة لملف المريض

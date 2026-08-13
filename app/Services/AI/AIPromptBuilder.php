@@ -270,6 +270,103 @@ PROMPT;
     }
 
     /**
+     * Build an exhaustive, structured comprehensive doctor review prompt including executive summary,
+     * radiology/lab interpretation, medication analysis, and follow-up plan.
+     *
+     * @param  array<string, mixed>  $patientData
+     */
+    public static function buildComprehensiveDoctorReviewPrompt(array $patientData): string
+    {
+        $data = json_encode($patientData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+
+        return <<<PROMPT
+You are a senior consultant physician assistant AI. Analyze this patient's complete medical file and generate a high-value, concise medical review report for the treating doctor.
+
+Patient Data:
+{$data}
+
+Return ONLY valid JSON matching this exact structure:
+
+{
+  "cds_alerts": {
+    "medication_induced_risks": [
+      {
+        "medication": "Medication name",
+        "induced_condition_risk": "Specific potential disease, organ damage, or complication induced by this medication or long-term use",
+        "severity": "critical | warning | info",
+        "risk_mechanism": "Clinical mechanism of how this medication causes or increases risk for this condition",
+        "recommendation": "Preventative recommendation for the doctor"
+      }
+    ],
+    "preventative_lab_schedule": [
+      {
+        "test_name": "Name of required preventative lab test, MRI/Xray scan, or clinical monitor",
+        "timeframe": "Suggested timeframe (e.g. خلال 14 يوماً, بعد شهرين, كل 3 أشهر)",
+        "interval_days": 14,
+        "clinical_reason": "Specific clinical reason why this test is required for preventative monitoring",
+        "order_category": "lab_test | radiology | clinical_exam"
+      }
+    ],
+    "preventative_guidelines": [
+      "Preventative clinical guideline for the physician"
+    ]
+  },
+  "executive_summary": "1-2 concise sentences giving an immediate total picture for the doctor.",
+  "patient_overview": "1-2 concise sentences summarizing general health, age, chronic conditions, and main complaint.",
+  "summary": "1-2 concise sentences summarizing overall clinical status.",
+  "radiology_analysis": [
+    {
+      "title": "Title or Test Name",
+      "type": "xray | ct_scan | mri | ultrasound | lab_test | other",
+      "date": "YYYY-MM-DD or date string",
+      "result": "Original result text or summary",
+      "ai_interpretation": "1 concise sentence explaining clinical interpretation",
+      "clinical_significance": "1 short phrase on clinical impact",
+      "status": "normal | abnormal | pending"
+    }
+  ],
+  "medications_analysis": {
+    "current_medications": [
+      {
+        "name": "Medication Name",
+        "dosage": "Dosage & frequency",
+        "purpose": "Clinical purpose"
+      }
+    ],
+    "interactions": [
+      "Short description of drug-drug interaction"
+    ],
+    "warnings": [
+      "Short medication warning"
+    ]
+  },
+  "risk_factors": [
+    "Short risk factor description"
+  ],
+  "contraindicated_medications": [
+    {
+      "medication": "Name",
+      "reason": "Short reason",
+      "severity": "critical | warning"
+    }
+  ],
+  "warnings": [
+    "Short clinical warning"
+  ],
+  "recommendations": "1-2 concise sentences with actionable doctor recommendations.",
+  "follow_up_plan": "1-2 concise sentences with suggested follow-up plan or tests."
+}
+
+CRITICAL CDS & PREVENTATIVE RULES:
+1. Respond in ARABIC (اللغة العربية).
+2. BE CONCISE AND DENSE. Keep explanations clear and clinically accurate.
+3. Perform deep Clinical Decision Support (CDS): Analyze ALL prescribed medications (e.g. PPIs like Pantoprazole/Omeprazole, Chemotherapy like Vepesid/Etoposide, Metformin, Augmentin, Antihypertensives, Steroids, etc.). Identify potential medication-induced complications or disease risks in `cds_alerts.medication_induced_risks`.
+4. Generate a specific, actionable Preventative Lab & Exam Schedule in `cds_alerts.preventative_lab_schedule` with exact recommended timeframes (e.g. "تحليل صورة دم كاملة ووظائف كلى بعد 14 يوماً لمتابعة Vepesid", "تحليل فيتامين B12 ونسبة المغنيسيوم بالدم بعد 60 يوماً بسبب استمرار Pantoprazole").
+5. Return ONLY valid JSON, with NO markdown code block wrappers.
+PROMPT;
+    }
+
+    /**
      * Build a prompt to check if a specific medication is safe for a patient.
      *
      * @param  array<string, mixed>  $patientData

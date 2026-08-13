@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateAISummaryJob;
 use App\Models\Doctor;
 use App\Models\DoctorNotification;
 use App\Models\Radiology;
@@ -109,9 +110,12 @@ class PatientUploadController extends Controller
             'priority' => 'normal',
         ]);
 
+        // Dispatch AI summary update in background
+        GenerateAISummaryJob::dispatch($patient);
+
         return response()->json([
             'success' => true,
-            'message' => 'تم رفع الملف بنجاح! الدكتور هيراجعه قريب.',
+            'message' => 'تم رفع الملف بنجاح وإشعاره الطبيب.',
             'radiology_id' => $radiology->id,
         ]);
     }

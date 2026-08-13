@@ -11,8 +11,10 @@ class AiSummary extends Model
     use BelongsToDoctor;
 
     protected $fillable = [
-        'patient_id', 'doctor_id', 'branch_id', 'summary', 'risk_factors',
-        'contraindicated_medications', 'warnings', 'recommendations',
+        'patient_id', 'doctor_id', 'branch_id', 'summary',
+        'executive_summary', 'patient_overview', 'radiology_analysis',
+        'medications_analysis', 'follow_up_plan', 'cds_alerts',
+        'risk_factors', 'contraindicated_medications', 'warnings', 'recommendations',
         'generated_at', 'model_used', 'tokens_used',
     ];
 
@@ -23,6 +25,9 @@ class AiSummary extends Model
             'risk_factors' => 'array',
             'contraindicated_medications' => 'array',
             'warnings' => 'array',
+            'radiology_analysis' => 'array',
+            'medications_analysis' => 'array',
+            'cds_alerts' => 'array',
         ];
     }
 

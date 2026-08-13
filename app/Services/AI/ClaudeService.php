@@ -78,6 +78,26 @@ class ClaudeService implements AIServiceInterface
         ], 2000, 0.2);
     }
 
+    public function generateComprehensiveInsight(Patient $patient, Doctor $doctor): string
+    {
+        $apiKey = $this->getApiKey($doctor);
+
+        $patient->load([
+            'medicalInfo', 'conditions', 'prescriptions',
+            'radiologies.files', 'medicalRequests',
+            'physioSessions', 'nutritionSessions', 'appointments',
+        ]);
+
+        $patientData = $this->buildPatientData($patient);
+        $prompt = AIPromptBuilder::buildComprehensiveDoctorReviewPrompt($patientData);
+
+        $systemPrompt = 'You are a senior consultant physician assistant AI. Always respond in valid JSON matching the exact schema specified in the user prompt. Respond in Arabic. Return ONLY valid JSON, no markdown code block wrappers.';
+
+        return $this->sendRequest($apiKey, $systemPrompt, [
+            ['role' => 'user', 'content' => $prompt],
+        ], 450, 0.15);
+    }
+
     /**
      * @return array{is_safe: bool, risk_level: string, alerts: array<int, array{type: string, message: string, severity: string}>, alternatives: array<int, string>, notes: string}
      */
@@ -131,14 +151,14 @@ class ClaudeService implements AIServiceInterface
 
         $data = [
             'name' => $patient->name,
-            'age' => $patient->age,
+            'age' => $patient->computed_age ?? $patient->age,
             'gender' => $patient->gender,
             'blood_type' => $patient->blood_type,
 
             // Core medical history
-            'chronic_diseases' => $medicalInfo?->chronic_diseases ?? [],
-            'allergies' => $medicalInfo?->allergies ?? [],
-            'current_medications' => $medicalInfo?->current_medications ?? [],
+            'chronic_diseases' => $patient->all_chronic_diseases,
+            'allergies' => $patient->all_allergies,
+            'current_medications' => $patient->all_medications,
             'previous_surgeries' => $medicalInfo?->previous_surgeries ?? [],
             'medical_conditions' => $medicalInfo?->medical_conditions ?? [],
             'family_medical_history' => $medicalInfo?->family_medical_history ?? '',
@@ -151,18 +171,72 @@ class ClaudeService implements AIServiceInterface
             // Conditions tags
             'conditions' => $patient->conditions->pluck('value', 'type')->toArray(),
 
-            // Recent prescriptions
-            'recent_prescriptions' => $patient->prescriptions()
-                ->latest()
+            // All Prescriptions
+            'all_prescriptions' => $patient->prescriptions()
+                ->latest('prescription_date')
                 ->take(20)
-                ->get(['medication_name', 'dosage', 'frequency', 'prescription_date'])
+                ->get(['medication_name', 'dosage', 'frequency', 'duration', 'instructions', 'prescription_date'])
+                ->map(fn ($rx) => [
+                    'medication_name' => $rx->medication_name,
+                    'dosage' => $rx->dosage,
+                    'frequency' => $rx->frequency,
+                    'duration' => $rx->duration,
+                    'instructions' => $rx->instructions,
+                    'prescription_date' => $rx->prescription_date?->format('Y-m-d'),
+                ])
                 ->toArray(),
 
-            // Radiology summaries
-            'recent_radiologies' => $patient->radiologies()
+            // All Radiology & Lab Tests
+            'all_radiologies' => $patient->radiologies()
+                ->withCount('files')
                 ->latest('radiology_date')
-                ->take(5)
-                ->get(['type', 'title', 'result', 'status', 'radiology_date'])
+                ->take(15)
+                ->get()
+                ->map(fn ($r) => [
+                    'title' => $r->title,
+                    'type' => $r->type?->value ?? $r->type,
+                    'type_label' => $r->type_label ?? $r->type,
+                    'body_part' => $r->body_part,
+                    'radiology_date' => $r->radiology_date?->format('Y-m-d'),
+                    'result' => $r->result,
+                    'notes' => $r->notes,
+                    'status' => $r->status?->value ?? $r->status,
+                    'doctor_note' => $r->doctor_note,
+                    'files_count' => $r->files_count,
+                ])
+                ->toArray(),
+
+            // External Medical Requests (service providers)
+            'medical_requests' => $patient->medicalRequests()
+                ->latest()
+                ->take(10)
+                ->get()
+                ->map(fn ($mr) => [
+                    'request_type' => $mr->request_type,
+                    'title' => $mr->title,
+                    'description' => $mr->description,
+                    'clinical_info' => $mr->clinical_info,
+                    'priority' => $mr->priority?->value ?? $mr->priority,
+                    'status' => $mr->status?->value ?? $mr->status,
+                    'result_summary' => $mr->result_summary,
+                    'center_notes' => $mr->center_notes,
+                    'doctor_notes' => $mr->doctor_notes,
+                ])
+                ->toArray(),
+
+            // Appointments & Diagnoses
+            'recent_appointments' => $patient->appointments()
+                ->latest('appointment_date')
+                ->take(10)
+                ->get(['appointment_date', 'type', 'chief_complaint', 'diagnosis', 'doctor_notes', 'status'])
+                ->map(fn ($apt) => [
+                    'date' => $apt->appointment_date?->format('Y-m-d'),
+                    'type' => $apt->type,
+                    'chief_complaint' => $apt->chief_complaint,
+                    'diagnosis' => $apt->diagnosis,
+                    'doctor_notes' => $apt->doctor_notes,
+                    'status' => $apt->status,
+                ])
                 ->toArray(),
         ];
 

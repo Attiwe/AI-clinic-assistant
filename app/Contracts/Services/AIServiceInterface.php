@@ -13,6 +13,8 @@ interface AIServiceInterface
 
     public function generatePatientSummary(Patient $patient, Doctor $doctor): string;
 
+    public function generateComprehensiveInsight(Patient $patient, Doctor $doctor): string;
+
     /**
      * Check if a specific medication is safe for a patient.
      *

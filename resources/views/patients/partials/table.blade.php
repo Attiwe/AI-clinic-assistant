@@ -135,14 +135,16 @@
                             $totalPaid = $patient->total_paid;
                         @endphp
                         @if($outstanding > 0)
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-100 bg-amber-50 text-amber-700 shadow-sm"
-                                  title="مستحقات غير مدفوعة">
+                            <span
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-100 bg-amber-50 text-amber-700 shadow-sm"
+                                title="مستحقات غير مدفوعة">
                                 <span>💸</span>
                                 <span>مستحق: {{ number_format($outstanding, 2) }} ج.م</span>
                             </span>
                         @elseif($totalPaid > 0)
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm"
-                                  title="تم سداد كافة الرسوم">
+                            <span
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm"
+                                title="تم سداد كافة الرسوم">
                                 <span>✅</span>
                                 <span>مدفوع / خالص</span>
                             </span>
@@ -176,7 +178,7 @@
                             @php $alerts = $patient->smart_alerts; @endphp
                             @forelse($alerts as $alert)
                                 @php
-                                    $badgeColor = match($alert['level']) {
+                                    $badgeColor = match ($alert['level']) {
                                         'critical' => 'bg-red-50 text-red-700 border-red-100/80',
                                         'warning' => 'bg-amber-50 text-amber-700 border-amber-100/80',
                                         default => 'bg-blue-50 text-blue-700 border-blue-100/80',
@@ -189,7 +191,9 @@
                                     <span>{{ $alert['title'] ?? $alert['message'] }}</span>
                                 </span>
                             @empty
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-bold border border-gray-100 bg-gray-50/50 text-gray-400">لا توجد تنبيهات</span>
+                                <span
+                                    class="inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-bold border border-gray-100 bg-gray-50/50 text-gray-400">لا
+                                    توجد تنبيهات</span>
                             @endforelse
                         </div>
                     </td>
