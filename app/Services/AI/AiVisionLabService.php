@@ -34,14 +34,16 @@ class AiVisionLabService
             public_path('storage/' . $file->file_path),
             storage_path('app/' . $file->file_path),
             public_path($file->file_path),
-            // Handle case where file_path might be a full URL or absolute path
             $file->file_path
         ];
 
         $filePath = null;
         foreach ($possiblePaths as $path) {
-            if (file_exists($path) && !is_dir($path)) {
-                $filePath = $path;
+            // Normalize slashes for the current OS (Windows vs Linux)
+            $normalizedPath = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path);
+            
+            if (file_exists($normalizedPath) && !is_dir($normalizedPath)) {
+                $filePath = $normalizedPath;
                 break;
             }
         }
