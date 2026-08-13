@@ -23,6 +23,7 @@ use App\Http\Controllers\OrthodonticPhotoController;
 use App\Http\Controllers\OrthodonticSessionController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientImportController;
+use App\Http\Controllers\PatientIntelligenceController;
 use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
@@ -117,6 +118,11 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/{patient}/portal-link', 'generatePortalLink')->name('patients.portal-link.generate')->middleware('staff.can:patients.edit');
             Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('patients.portal-link.revoke')->middleware('staff.can:patients.edit');
 
+            // ── Patient Intelligence (AI Features) ──
+            Route::controller(PatientIntelligenceController::class)->prefix('{patient}/intelligence')->group(function () {
+                Route::get('/insights', 'getInsights')->name('intelligence.patient-insights')->middleware('staff.can:patients.view');
+            });
+
             // ── Health Risk Analysis ──
             Route::controller(HealthRiskController::class)->prefix('{patient}/health-risk')->group(function () {
                 Route::post('/analyze', 'analyze')->name('health-risk.analyze')->middleware('staff.can:patients.edit');
@@ -158,6 +164,12 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::put('/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('prescriptions.update');
             Route::post('/prescriptions/check-safety', [PrescriptionController::class, 'checkSafety'])->name('prescriptions.check-safety');
             Route::post('/appointments/{appointment}/prescriptions/dispatch', [PrescriptionController::class, 'dispatchPrescriptions'])->name('prescriptions.dispatch');
+
+            // ── Prescription Digital Signature ──
+            Route::controller(PatientIntelligenceController::class)->prefix('prescriptions/{prescription}')->group(function () {
+                Route::post('/sign', 'signPrescription')->name('intelligence.sign-prescription');
+                Route::get('/verify', 'verifySignature')->name('intelligence.verify-signature');
+            });
         });
 
         // ── Follow-ups (Permission-gated) ──
@@ -189,6 +201,9 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::get('/radiology-files/{radiologyFile}/download', 'download')->name('radiology-files.download')->middleware('staff.can:radiologies.view');
             Route::get('/radiology-files/{radiologyFile}/view', 'viewFile')->name('radiology-files.view')->middleware('staff.can:radiologies.view');
             Route::delete('/radiology-files/{radiologyFile}', 'deleteFile')->name('radiology-files.destroy')->middleware('staff.can:radiologies.manage');
+
+            // ── AI Radiology Analysis ──
+            Route::post('/radiology-files/{radiologyFile}/analyze', [PatientIntelligenceController::class, 'analyzeFile'])->name('intelligence.analyze-file')->middleware('staff.can:radiologies.manage');
         });
 
         // ── Medical Requests (Permission-gated) ──
