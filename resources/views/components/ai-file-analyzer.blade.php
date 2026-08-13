@@ -25,8 +25,9 @@
         })
         .catch(err => {
             console.error(err);
-            this.error = err.message;
+            this.error = 'خطأ في الاتصال: ' + err.message;
             this.loading = false;
+            alert('حدث خطأ أثناء الاتصال بالخادم. يرجى مراجعة الـ Console.');
         });
     }
 }" class="mt-2">
