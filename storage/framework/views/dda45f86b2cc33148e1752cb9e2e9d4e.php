@@ -133,6 +133,28 @@
                 <?php endif; ?>
             </div>
 
+            <!-- AI Insights Card -->
+            <?php if (isset($component)) { $__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ai-insights-card','data' => ['patient' => $patient]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ai-insights-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['patient' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($patient)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81)): ?>
+<?php $attributes = $__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81; ?>
+<?php unset($__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81)): ?>
+<?php $component = $__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81; ?>
+<?php unset($__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81); ?>
+<?php endif; ?>
+
             <!-- Patient Portal Card -->
             <div class="card border-sky-100 bg-gradient-to-br from-white to-sky-50/20">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 flex items-center gap-2">
@@ -264,7 +286,6 @@
                         $mi = $patient->medicalInfo;
                         $chronicDiseases = $patient->all_chronic_diseases;
                         $allergies = $patient->all_allergies;
-                        $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty;
                     ?>
 
                     
@@ -531,7 +552,7 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span
                             class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/70 text-emerald-800 border border-emerald-200/70">
-                            <?php echo e($patient->prescriptions()->count()); ?> صنف
+                            <?php echo e($patient->prescriptions_count); ?> صنف
                         </span>
                         <div
                             class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 group-hover:border-emerald-200 shadow-2xs transition-all">
@@ -544,7 +565,7 @@
                     </div>
                 </button>
                 <div x-show="open" class="p-3.5 sm:p-4 space-y-2.5 bg-white">
-                    <?php $__empty_1 = true; $__currentLoopData = $patient->prescriptions()->latest()->take(10)->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $presc): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <?php $__empty_1 = true; $__currentLoopData = $recentPrescriptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $presc): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <div
                             class="text-xs border border-slate-100 rounded-xl p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
                             <div class="font-bold text-slate-900 flex items-center justify-between gap-2">
@@ -580,7 +601,7 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span
                             class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100/70 text-indigo-800 border border-indigo-200/70">
-                            <?php echo e($patient->radiologies()->count()); ?> فحص
+                            <?php echo e($patient->radiologies_count); ?> فحص
                         </span>
                         <div
                             class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-2xs transition-all">
@@ -594,7 +615,7 @@
                 </button>
                 <div x-show="open" class="p-3.5 sm:p-4 space-y-3 bg-white">
                     <div class="space-y-2.5">
-                        <?php $__empty_1 = true; $__currentLoopData = $patient->radiologies()->with('files')->latest('radiology_date')->take(5)->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <?php $__empty_1 = true; $__currentLoopData = $recentRadiologies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                             <div class="text-xs border-b border-slate-100 pb-2.5 last:border-0">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                                     <a href="<?php echo e(route('radiologies.show', $rad)); ?>"
@@ -624,6 +645,32 @@
                                         <span class="text-slate-400">• <?php echo e($rad->files->count()); ?> ملف</span>
                                     <?php endif; ?>
                                 </div>
+                                
+                                <?php if($rad->files->count() > 0): ?>
+                                    <?php $firstFile = $rad->files->first(); ?>
+                                    <div class="mt-1.5">
+                                        <?php if (isset($component)) { $__componentOriginal3ca3af5511266d40da9fe641aaf98581 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal3ca3af5511266d40da9fe641aaf98581 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ai-file-analyzer','data' => ['fileId' => $firstFile->id,'existingAnalysis' => $firstFile->extra_data['ai_analysis'] ?? null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ai-file-analyzer'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['fileId' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($firstFile->id),'existingAnalysis' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($firstFile->extra_data['ai_analysis'] ?? null)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
+<?php $attributes = $__attributesOriginal3ca3af5511266d40da9fe641aaf98581; ?>
+<?php unset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
+<?php $component = $__componentOriginal3ca3af5511266d40da9fe641aaf98581; ?>
+<?php unset($__componentOriginal3ca3af5511266d40da9fe641aaf98581); ?>
+<?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                             <p class="text-xs text-slate-400 italic text-center py-2">لا توجد أشعة أو تحاليل مسجلة.</p>
@@ -659,7 +706,6 @@
 
 
             
-            <?php $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty; ?>
             <?php if($currentBranchSpecialty?->isDental()): ?>
                 <div
                     class="card relative overflow-hidden bg-gradient-to-br from-sky-50/70 to-blue-50/30 border-sky-100/80 shadow-md shadow-sky-900/5 group hover:border-sky-300 transition-all duration-300 hover:shadow-lg">
@@ -685,11 +731,7 @@
                         </span>
                     </div>
 
-                    <?php
-                        $dentalCount = $patient->dentalTeeth()->where('doctor_id', auth()->id())->count();
-                        $needsTreatment = $patient->dentalTeeth()->where('doctor_id', auth()->id())
-                            ->whereNotIn('condition', ['healthy', 'filled', 'crown', 'implant'])->count();
-                    ?>
+                    
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div
@@ -719,9 +761,7 @@
                 </div>
 
                 
-                <?php
-                    $orthoCase = $patient->orthodonticCases()->where('doctor_id', auth()->id())->first();
-                ?>
+                
                 <?php if($orthoCase): ?>
                     <div
                         class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/70 to-blue-50/30 border-indigo-100/80 shadow-md shadow-indigo-900/5 group hover:border-indigo-300 transition-all duration-300 hover:shadow-lg">
@@ -806,10 +846,7 @@
                         </span>
                     </div>
 
-                    <?php
-                        $sessionCount = $patient->physioSessions()->where('doctor_id', auth()->id())->count();
-                        $lastSession = $patient->physioSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
-                    ?>
+                    
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div
@@ -870,10 +907,7 @@
                         </span>
                     </div>
 
-                    <?php
-                        $nutritionSessionCount = $patient->nutritionSessions()->where('doctor_id', auth()->id())->count();
-                        $lastNutritionSession = $patient->nutritionSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
-                    ?>
+                    
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div

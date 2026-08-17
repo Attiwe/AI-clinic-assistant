@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\DispatchFollowUpMessageJob;
+use App\Jobs\ScanAndSendAutoFollowUpRemindersJob;
 use App\Jobs\SendAppointmentReminderJob;
 use App\Jobs\SendWeeklyDoctorReportJob;
 use App\Models\Appointment;
@@ -9,6 +10,9 @@ use App\Models\FollowUp;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
+
+// Auto-scan patients needing follow-up and send reminders via Portal & WhatsApp (runs daily at 10:00)
+Schedule::job(new ScanAndSendAutoFollowUpRemindersJob)->dailyAt('10:00');
 
 // Send Custom Appointment Reminders (runs every 5 minutes)
 Schedule::call(function () {

@@ -254,12 +254,13 @@
                                         </div>
                                     <?php endif; ?>
 
-                                    <div class="p-3 flex items-center justify-between">
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-xs font-bold text-gray-700 truncate" title="<?php echo e($file->original_name); ?>"><?php echo e($file->original_name); ?></p>
-                                            <p class="text-[10px] text-gray-400"><?php echo e($file->formatted_size); ?></p>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 shrink-0">
+                                    <div class="p-3">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-xs font-bold text-gray-700 truncate" title="<?php echo e($file->original_name); ?>"><?php echo e($file->original_name); ?></p>
+                                                <p class="text-[10px] text-gray-400"><?php echo e($file->formatted_size); ?></p>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
                                             <a href="<?php echo e(route('radiology-files.view', $file)); ?>"
                                                 target="_blank"
                                                 class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all"
@@ -294,6 +295,29 @@
                                                 </button>
                                             </form>
                                         </div>
+                                    </div>
+                                    <!-- AI File Analyzer Integration -->
+                                    <div class="px-3 pb-3">
+                                        <?php if (isset($component)) { $__componentOriginal3ca3af5511266d40da9fe641aaf98581 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal3ca3af5511266d40da9fe641aaf98581 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ai-file-analyzer','data' => ['fileId' => $file->id,'existingAnalysis' => $file->extra_data['ai_analysis'] ?? null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ai-file-analyzer'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['fileId' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($file->id),'existingAnalysis' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($file->extra_data['ai_analysis'] ?? null)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
+<?php $attributes = $__attributesOriginal3ca3af5511266d40da9fe641aaf98581; ?>
+<?php unset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
+<?php $component = $__componentOriginal3ca3af5511266d40da9fe641aaf98581; ?>
+<?php unset($__componentOriginal3ca3af5511266d40da9fe641aaf98581); ?>
+<?php endif; ?>
                                     </div>
                                 </div>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

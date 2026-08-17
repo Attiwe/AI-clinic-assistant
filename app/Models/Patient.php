@@ -145,6 +145,11 @@ class Patient extends Model
         return $this->hasMany(PatientPortalMessage::class)->latest();
     }
 
+    public function autoFollowUpReminders(): HasMany
+    {
+        return $this->hasMany(AutoFollowUpReminder::class)->latest();
+    }
+
     public function dentalTeeth(): HasMany
     {
         return $this->hasMany(DentalTooth::class);
@@ -379,5 +384,60 @@ class Patient extends Model
         }
 
         return $alerts;
+    }
+
+    /**
+     * Check if the patient has any upcoming scheduled or confirmed appointment.
+     */
+    public function hasUpcomingAppointment(): bool
+    {
+        if ($this->relationLoaded('appointments')) {
+            return $this->appointments->contains(function ($apt) {
+                return in_array($apt->status, ['scheduled', 'confirmed']) &&
+                    $apt->appointment_date &&
+                    $apt->appointment_date->toDateString() >= today()->toDateString();
+            });
+        }
+
+        return $this->appointments()
+            ->whereIn('status', ['scheduled', 'confirmed'])
+            ->where('appointment_date', '>=', today()->toDateString())
+            ->exists();
+    }
+
+    /**
+     * Determine if patient needs follow-up and return the trigger reason if applicable.
+     */
+    public function determineFollowUpNeed(): ?string
+    {
+        if ($this->hasUpcomingAppointment()) {
+            return null;
+        }
+
+        if ($this->is_flagged) {
+            return 'flagged_patient';
+        }
+
+        $missedCount = $this->appointments->where('status', 'missed')->count();
+        if ($missedCount >= 3) {
+            return 'missed_appointments';
+        }
+
+        $chronicDiseases = $this->all_chronic_diseases;
+        if (! empty($chronicDiseases)) {
+            return 'chronic_conditions';
+        }
+
+        $lastVisit = $this->last_visit_date;
+        if ($lastVisit && $lastVisit->diffInDays(now()) >= 30) {
+            return 'inactive_30_days';
+        }
+
+        $lastApt = $this->appointments->sortByDesc('appointment_date')->first();
+        if ($lastApt && $lastApt->appointment_date && $lastApt->appointment_date->diffInDays(now()) >= 30) {
+            return 'inactive_30_days';
+        }
+
+        return null;
     }
 }

@@ -16,6 +16,7 @@ use App\Services\CsvExportService;
 use App\Services\PatientPortalTokenService;
 use App\Services\PatientService;
 use App\Services\RadiologyService;
+use App\Support\CurrentBranch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -113,12 +114,86 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        $patient->load(['conditions', 'medicalInfo', 'appointments', 'radiologies', 'aiSummaries', 'aiConversations', 'riskReports.reviewedBy', 'portalMessages']);
+        $doctorId = auth()->id();
 
-        $aiSummary = $patient->aiSummaries()->latest()->first();
+        // Eager-load only the relations we truly need in full
+        $patient->load([
+            'conditions',
+            'medicalInfo',
+            'appointments',
+            'aiSummaries',
+            'aiConversations',
+            'riskReports.reviewedBy',
+            'portalMessages',
+        ]);
+
+        // Use loadCount for badge/counter display — no data fetched, just counts
+        $patient->loadCount(['prescriptions', 'radiologies']);
+
+        // Targeted limited queries — only fetch what the view actually displays
+        $recentPrescriptions = $patient->prescriptions()
+            ->latest('prescription_date')
+            ->limit(10)
+            ->get();
+
+        $recentRadiologies = $patient->radiologies()
+            ->with('files')
+            ->latest('radiology_date')
+            ->limit(5)
+            ->get();
+
+        $aiSummary = $patient->aiSummaries->sortByDesc('created_at')->first();
         $latestRiskReport = $patient->riskReports->first();
 
-        return view('patients.show', compact('patient', 'aiSummary', 'latestRiskReport'));
+        // Resolve branch specialty once — remove all duplicate calls from Blade
+        $currentBranchSpecialty = app(CurrentBranch::class)->branch()?->specialty;
+
+        $viewData = compact(
+            'patient',
+            'aiSummary',
+            'latestRiskReport',
+            'recentPrescriptions',
+            'recentRadiologies',
+            'currentBranchSpecialty',
+        );
+
+        // Pre-compute specialty-specific data to avoid queries in the view
+        if ($currentBranchSpecialty?->isDental()) {
+            $doctorTeeth = $patient->dentalTeeth()
+                ->where('doctor_id', $doctorId)
+                ->get(['id', 'condition']);
+
+            $viewData['dentalCount'] = $doctorTeeth->count();
+            $viewData['needsTreatment'] = $doctorTeeth
+                ->whereNotIn('condition', ['healthy', 'filled', 'crown', 'implant'])
+                ->count();
+
+            $viewData['orthoCase'] = $patient->orthodonticCases()
+                ->where('doctor_id', $doctorId)
+                ->first();
+        }
+
+        if ($currentBranchSpecialty?->isPhysio()) {
+            $doctorPhysioSessions = $patient->physioSessions()
+                ->where('doctor_id', $doctorId);
+
+            $viewData['sessionCount'] = $doctorPhysioSessions->count();
+            $viewData['lastSession'] = (clone $doctorPhysioSessions)
+                ->latest('session_number')
+                ->first();
+        }
+
+        if ($currentBranchSpecialty?->isNutrition()) {
+            $doctorNutritionSessions = $patient->nutritionSessions()
+                ->where('doctor_id', $doctorId);
+
+            $viewData['nutritionSessionCount'] = $doctorNutritionSessions->count();
+            $viewData['lastNutritionSession'] = (clone $doctorNutritionSessions)
+                ->latest('session_number')
+                ->first();
+        }
+
+        return view('patients.show', $viewData);
     }
 
     public function edit(Patient $patient)

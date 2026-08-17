@@ -257,7 +257,6 @@
                         $mi = $patient->medicalInfo;
                         $chronicDiseases = $patient->all_chronic_diseases;
                         $allergies = $patient->all_allergies;
-                        $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty;
                     @endphp
 
                     {{-- Chronic diseases --}}
@@ -520,7 +519,7 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span
                             class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/70 text-emerald-800 border border-emerald-200/70">
-                            {{ $patient->prescriptions()->count() }} صنف
+                            {{ $patient->prescriptions_count }} صنف
                         </span>
                         <div
                             class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 group-hover:border-emerald-200 shadow-2xs transition-all">
@@ -533,7 +532,7 @@
                     </div>
                 </button>
                 <div x-show="open" class="p-3.5 sm:p-4 space-y-2.5 bg-white">
-                    @forelse($patient->prescriptions()->latest()->take(10)->get() as $presc)
+                    @forelse($recentPrescriptions as $presc)
                         <div
                             class="text-xs border border-slate-100 rounded-xl p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
                             <div class="font-bold text-slate-900 flex items-center justify-between gap-2">
@@ -568,7 +567,7 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span
                             class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100/70 text-indigo-800 border border-indigo-200/70">
-                            {{ $patient->radiologies()->count() }} فحص
+                            {{ $patient->radiologies_count }} فحص
                         </span>
                         <div
                             class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-2xs transition-all">
@@ -582,7 +581,7 @@
                 </button>
                 <div x-show="open" class="p-3.5 sm:p-4 space-y-3 bg-white">
                     <div class="space-y-2.5">
-                        @forelse($patient->radiologies()->with('files')->latest('radiology_date')->take(5)->get() as $rad)
+                        @forelse($recentRadiologies as $rad)
                             <div class="text-xs border-b border-slate-100 pb-2.5 last:border-0">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                                     <a href="{{ route('radiologies.show', $rad) }}"
@@ -610,6 +609,13 @@
                                         <span class="text-slate-400">• {{ $rad->files->count() }} ملف</span>
                                     @endif
                                 </div>
+                                {{-- زر التحليل الذكي — ملف واحد لكل فحص --}}
+                                @if($rad->files->count() > 0)
+                                    @php $firstFile = $rad->files->first(); @endphp
+                                    <div class="mt-1.5">
+                                        <x-ai-file-analyzer :fileId="$firstFile->id" :existingAnalysis="$firstFile->extra_data['ai_analysis'] ?? null" />
+                                    </div>
+                                @endif
                             </div>
                         @empty
                             <p class="text-xs text-slate-400 italic text-center py-2">لا توجد أشعة أو تحاليل مسجلة.</p>
@@ -645,7 +651,6 @@
 
 
             {{-- 🦷 Dental Chart (for dental specialty branches only) --}}
-            @php $currentBranchSpecialty = app(\App\Support\CurrentBranch::class)->branch()?->specialty; @endphp
             @if($currentBranchSpecialty?->isDental())
                 <div
                     class="card relative overflow-hidden bg-gradient-to-br from-sky-50/70 to-blue-50/30 border-sky-100/80 shadow-md shadow-sky-900/5 group hover:border-sky-300 transition-all duration-300 hover:shadow-lg">
@@ -671,11 +676,7 @@
                         </span>
                     </div>
 
-                    @php
-                        $dentalCount = $patient->dentalTeeth()->where('doctor_id', auth()->id())->count();
-                        $needsTreatment = $patient->dentalTeeth()->where('doctor_id', auth()->id())
-                            ->whereNotIn('condition', ['healthy', 'filled', 'crown', 'implant'])->count();
-                    @endphp
+                    {{-- $dentalCount and $needsTreatment are pre-computed in the controller --}}
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div
@@ -704,9 +705,7 @@
                 </div>
 
                 {{-- 😬 Orthodontics Case Card (for dental specialty branches only) --}}
-                @php
-                    $orthoCase = $patient->orthodonticCases()->where('doctor_id', auth()->id())->first();
-                @endphp
+                {{-- $orthoCase is pre-computed in the controller --}}
                 @if($orthoCase)
                     <div
                         class="card relative overflow-hidden bg-gradient-to-br from-indigo-50/70 to-blue-50/30 border-indigo-100/80 shadow-md shadow-indigo-900/5 group hover:border-indigo-300 transition-all duration-300 hover:shadow-lg">
@@ -790,10 +789,7 @@
                         </span>
                     </div>
 
-                    @php
-                        $sessionCount = $patient->physioSessions()->where('doctor_id', auth()->id())->count();
-                        $lastSession = $patient->physioSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
-                    @endphp
+                    {{-- $sessionCount and $lastSession are pre-computed in the controller --}}
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div
@@ -854,10 +850,7 @@
                         </span>
                     </div>
 
-                    @php
-                        $nutritionSessionCount = $patient->nutritionSessions()->where('doctor_id', auth()->id())->count();
-                        $lastNutritionSession = $patient->nutritionSessions()->where('doctor_id', auth()->id())->latest('session_number')->first();
-                    @endphp
+                    {{-- $nutritionSessionCount and $lastNutritionSession are pre-computed in the controller --}}
 
                     <div class="grid grid-cols-2 gap-3 mb-4 relative z-10">
                         <div

@@ -14,6 +14,7 @@ class PatientPortalMessage extends Model
         'patient_id',
         'doctor_id',
         'risk_report_id',
+        'source',
         'title',
         'message',
         'is_read',

@@ -139,6 +139,11 @@ class Doctor extends Authenticatable
         return $this->hasMany(FollowUp::class, 'doctor_id');
     }
 
+    public function autoFollowUpReminders(): HasMany
+    {
+        return $this->hasMany(AutoFollowUpReminder::class, 'doctor_id');
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(DoctorNotification::class, 'doctor_id');

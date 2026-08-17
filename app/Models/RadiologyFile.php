@@ -14,7 +14,15 @@ class RadiologyFile extends Model
         'original_name',
         'mime_type',
         'file_size',
+        'extra_data',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'extra_data' => 'array',
+        ];
+    }
 
     // ──────────────────────────────────────────
     // Relationships
