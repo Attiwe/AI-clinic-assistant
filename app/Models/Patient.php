@@ -185,6 +185,62 @@ class Patient extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function medicationSchedules(): HasMany
+    {
+        return $this->hasMany(MedicationSchedule::class);
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PatientPushSubscription::class);
+    }
+
+    public function notificationPreference(): HasOne
+    {
+        return $this->hasOne(PatientNotificationPreference::class);
+    }
+
+    /**
+     * Get adherence summary data for this patient.
+     *
+     * @return array{overall_percentage: ?float, warning: bool, threshold: float, total_doses: int, taken_doses: int, skipped_doses: int}
+     */
+    public function getMedicationAdherenceSummaryAttribute(): array
+    {
+        $threshold = config('medication.adherence_warning_threshold', 80.0);
+
+        $doses = MedicationDoseLog::whereHas('medicationSchedule', function ($query) {
+            $query->where('patient_id', $this->id);
+        })
+            ->where('scheduled_at', '<=', now())
+            ->whereIn('status', ['taken', 'skipped', 'sent'])
+            ->get();
+
+        if ($doses->isEmpty()) {
+            return [
+                'overall_percentage' => null,
+                'warning' => false,
+                'threshold' => $threshold,
+                'total_doses' => 0,
+                'taken_doses' => 0,
+                'skipped_doses' => 0,
+            ];
+        }
+
+        $taken = $doses->where('status', 'taken')->count();
+        $skipped = $doses->where('status', 'skipped')->count();
+        $percentage = round(($taken / $doses->count()) * 100, 1);
+
+        return [
+            'overall_percentage' => $percentage,
+            'warning' => $percentage < $threshold,
+            'threshold' => $threshold,
+            'total_doses' => $doses->count(),
+            'taken_doses' => $taken,
+            'skipped_doses' => $skipped,
+        ];
+    }
+
     /**
      * Get total amount paid by this patient across all transactions.
      */

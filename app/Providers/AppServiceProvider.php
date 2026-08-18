@@ -8,8 +8,10 @@ use App\Events\MedicalRequestStatusChanged;
 use App\Listeners\NotifyDoctorOfStatusChange;
 use App\Listeners\NotifyProviderOfNewRequest;
 use App\Models\Doctor;
+use App\Models\Prescription;
 use App\Models\StaffMember;
 use App\Observers\DoctorObserver;
+use App\Observers\PrescriptionObserver;
 use App\Services\HealthRisk\HealthRiskEngineService;
 use App\Support\CurrentBranch;
 use Carbon\Carbon;
@@ -43,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Doctor::observe(DoctorObserver::class);
+        Prescription::observe(PrescriptionObserver::class);
 
         // Intercept gate checks for StaffMember to avoid Policy TypeErrors and enforce tenant isolation
         Gate::before(function ($user, string $ability, array $args) {

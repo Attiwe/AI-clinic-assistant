@@ -15,6 +15,7 @@ use App\Http\Controllers\DoctorServiceProviderController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\HealthRiskController;
+use App\Http\Controllers\MedicationScheduleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NutritionSessionController;
 use App\Http\Controllers\OrthodonticCaseController;
@@ -169,6 +170,16 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::controller(PatientIntelligenceController::class)->prefix('prescriptions/{prescription}')->group(function () {
                 Route::post('/sign', 'signPrescription')->name('intelligence.sign-prescription');
                 Route::get('/verify', 'verifySignature')->name('intelligence.verify-signature');
+            });
+
+            // ── Medication Schedules & Dose Reminders ──
+            Route::controller(MedicationScheduleController::class)->prefix('patients/{patient}/medication-schedules')->group(function () {
+                Route::get('/create', 'create')->name('medication-schedules.create');
+                Route::post('/', 'store')->name('medication-schedules.store');
+                Route::get('/{schedule}/edit', 'edit')->name('medication-schedules.edit');
+                Route::put('/{schedule}', 'update')->name('medication-schedules.update');
+                Route::delete('/{schedule}', 'destroy')->name('medication-schedules.destroy');
+                Route::get('/adherence', 'adherenceSummary')->name('medication-schedules.adherence');
             });
         });
 

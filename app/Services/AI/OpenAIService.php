@@ -130,10 +130,8 @@ class OpenAIService implements AIServiceInterface
         $patientData = $this->buildPatientData($patient);
         $prompt = AIPromptBuilder::buildComprehensiveDoctorReviewPrompt($patientData);
 
-        $modelToUse = str_contains($this->baseUrl, 'openrouter.ai') ? 'nvidia/nemotron-3-nano-30b-a3b:free' : $this->model;
-
         $payload = [
-            'model' => $modelToUse,
+            'model' => $this->model,
             'messages' => [
                 ['role' => 'system', 'content' => 'You are a senior consultant physician assistant AI. Always respond in valid JSON matching the exact schema specified in the user prompt. Respond in Arabic. Return ONLY valid JSON, no markdown code block wrappers.'],
                 ['role' => 'user', 'content' => $prompt],

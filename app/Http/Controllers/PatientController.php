@@ -143,7 +143,6 @@ class PatientController extends Controller
             ->get();
 
         $aiSummary = $patient->aiSummaries->sortByDesc('created_at')->first();
-        $latestRiskReport = $patient->riskReports->first();
 
         // Resolve branch specialty once — remove all duplicate calls from Blade
         $currentBranchSpecialty = app(CurrentBranch::class)->branch()?->specialty;
@@ -151,7 +150,6 @@ class PatientController extends Controller
         $viewData = compact(
             'patient',
             'aiSummary',
-            'latestRiskReport',
             'recentPrescriptions',
             'recentRadiologies',
             'currentBranchSpecialty',

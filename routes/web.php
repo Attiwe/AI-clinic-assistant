@@ -4,6 +4,7 @@ use App\Http\Controllers\CloudApiWebhookController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\PatientAiChatController;
+use App\Http\Controllers\Public\PatientMedicationController;
 use App\Http\Controllers\Public\PatientPortalController;
 use App\Http\Controllers\Public\PatientUploadController;
 use App\Http\Controllers\WhatsAppWebhookController;
@@ -146,6 +147,22 @@ Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
             ->name('chat.send');
         Route::get('/{token}/chat/history', [PatientAiChatController::class, 'history'])
             ->name('chat.history');
+
+        // Medication reminders & dose tracking
+        Route::get('/{token}/medications', [PatientMedicationController::class, 'index'])
+            ->name('medications.index');
+        Route::post('/{token}/medications/dose/confirm', [PatientMedicationController::class, 'confirmDose'])
+            ->name('medications.dose.confirm');
+        Route::post('/{token}/medications/dose/snooze', [PatientMedicationController::class, 'snoozeDose'])
+            ->name('medications.dose.snooze');
+        Route::post('/{token}/medications/dose/skip', [PatientMedicationController::class, 'skipDose'])
+            ->name('medications.dose.skip');
+        Route::post('/{token}/push/subscribe', [PatientMedicationController::class, 'registerPushSubscription'])
+            ->name('push.subscribe');
+        Route::post('/{token}/push/unsubscribe', [PatientMedicationController::class, 'unregisterPushSubscription'])
+            ->name('push.unsubscribe');
+        Route::post('/{token}/notification-preferences', [PatientMedicationController::class, 'updateNotificationPreferences'])
+            ->name('notification-preferences.update');
     });
 });
 

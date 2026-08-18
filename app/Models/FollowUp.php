@@ -101,7 +101,7 @@ class FollowUp extends Model
 
     public function scopeActiveForPortal(Builder $query): Builder
     {
-        return $query->whereIn('status', ['pending', 'sent', 'replied'])
+        return $query->whereIn('status', ['pending', 'sent', 'replied', 'escalated', 'missed'])
             ->where('portal_chat_enabled', true);
     }
 

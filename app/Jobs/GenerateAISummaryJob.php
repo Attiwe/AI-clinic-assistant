@@ -35,6 +35,12 @@ class GenerateAISummaryJob implements ShouldQueue
             $parsed = OpenAIService::extractJson($responseText);
         } catch (\Throwable $e) {
             Log::channel('ai')->warning('AI API Call failed, falling back to local high-precision summary synthesis', ['error' => $e->getMessage()]);
+            $parsed = null;
+        }
+
+        // Fallback to locally-synthesised summary when AI returns null/empty data
+        if (empty($parsed) || (empty($parsed['executive_summary']) && empty($parsed['summary']))) {
+            Log::channel('ai')->info('AI response empty or unparseable, using local fallback for patient '.$this->patient->id);
 
             $meds = implode('، ', array_merge($this->patient->all_medications, $this->patient->prescriptions->pluck('medication_name')->toArray()));
 

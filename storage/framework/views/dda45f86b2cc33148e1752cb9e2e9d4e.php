@@ -948,8 +948,9 @@
         <!-- Right Column: Appointments & Follow-ups -->
         <div class="lg:col-span-2 space-y-6">
 
-            <!-- AI Clinical Decision Support: Health Risk Monitoring -->
-            <?php echo $__env->make('patients.partials._health-risk-analysis', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+            <!-- Medication Adherence & Schedule Reminders -->
+            <?php echo $__env->make('patients.partials.adherence-summary', ['patient' => $patient], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
             <!-- AI Smart Summary (AI Insight) -->
             <div

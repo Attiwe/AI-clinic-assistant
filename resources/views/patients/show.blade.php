@@ -891,8 +891,9 @@
         <!-- Right Column: Appointments & Follow-ups -->
         <div class="lg:col-span-2 space-y-6">
 
-            <!-- AI Clinical Decision Support: Health Risk Monitoring -->
-            @include('patients.partials._health-risk-analysis')
+
+            <!-- Medication Adherence & Schedule Reminders -->
+            @include('patients.partials.adherence-summary', ['patient' => $patient])
 
             <!-- AI Smart Summary (AI Insight) -->
             <div

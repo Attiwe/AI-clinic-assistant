@@ -8,6 +8,7 @@
     <title>الملف الطبي — {{ $patient->name }} | {{ $doctor->clinic_name }}</title>
     <meta name="description" content="الملف الطبي الرقمي للمريض {{ $patient->name }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="vapid-public-key" content="{{ config('medication.vapid.public_key') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1071,6 +1072,102 @@
                 max-height: 420px;
             }
         }
+
+        /* ── Medication Reminders & Dose Tracking ── */
+        .med-banner {
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dose-card-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .dose-card-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .dose-btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .dose-action-btn {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .btn-dose-taken {
+            background: #10b981;
+            color: white;
+        }
+        .btn-dose-taken:hover {
+            background: #059669;
+        }
+
+        .btn-dose-snooze {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-dose-snooze:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-dose-skip {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+        }
+        .btn-dose-skip:hover {
+            background: #ffe4e6;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
     </style>
 </head>
 
@@ -1241,6 +1338,151 @@
                         <p>لا توجد مواعيد مسجلة بعد.</p>
                     </div>
                 @endforelse
+            </div>
+        </div>
+
+        <!-- ── Medication Schedules & Dose Reminders ── -->
+        <div class="card" id="medications-section">
+            <div class="card-header" @click="toggleSection('medications')">
+                <h2>💊 أدويتي وتذكيرات الجرعات <span class="badge-count" x-text="meds.doses ? meds.doses.length : 0"></span></h2>
+                <span class="chevron" :class="{ collapsed: !sections.medications }">▼</span>
+            </div>
+            <div class="card-body" x-show="sections.medications" x-transition>
+
+                {{-- Notification Permission & Preference Banner --}}
+                <div class="med-banner">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.3rem;">🔔</span>
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.85rem; color: #0369a1;">إشعارات تذكير الجرعات على جهازك</div>
+                            <div style="font-size: 0.75rem; color: #64748b;" x-text="meds.has_push_subscription ? '✅ التنبيهات المجانية مفعلة على هذا المتصفح' : 'فعل التنبيهات لتصلك إشعارات في مواعيد الجرعات'"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" @click="togglePushNotifications" class="dose-action-btn"
+                            :style="meds.has_push_subscription ? 'background:#e2e8f0; color:#475569;' : 'background:#0ea5e9; color:white;'"
+                            :disabled="subscribingPush">
+                            <span x-text="subscribingPush ? 'جاري الضبط...' : (meds.has_push_subscription ? 'إلغاء التفعيل' : 'تفعيل التنبيهات 🔔')"></span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- WhatsApp Reminders Opt-in Toggle (if available) --}}
+                <template x-if="meds.whatsapp_available">
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 1.2rem;">💬</span>
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.82rem; color: #166534;">تذكير عبر واتساب</div>
+                                <div style="font-size: 0.72rem; color: #4ade80;">إرسال رسائل تذكير إلى هاتفك المسجل</div>
+                            </div>
+                        </div>
+                        <label style="display: inline-flex; align-items: center; cursor: pointer; gap: 6px;">
+                            <input type="checkbox" :checked="meds.preferences && meds.preferences.whatsapp_reminders_enabled" @change="toggleWhatsAppReminders($event.target.checked)" style="width: 16px; height: 16px; accent-color: #16a34a;">
+                            <span style="font-size: 0.78rem; font-weight: 600; color: #166534;">موافقة وتفعيل</span>
+                        </label>
+                    </div>
+                </template>
+
+                {{-- Adherence Summary Mini Banner --}}
+                <template x-if="meds.adherence && meds.adherence.overall_percentage !== null">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 1.1rem;">📊</span>
+                            <span style="font-size: 0.82rem; font-weight: 600; color: #334155;">نسبة التزامك بالجرعات السابقة:</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 0.9rem; font-weight: 800;"
+                                :style="meds.adherence.warning ? 'color:#d97706;' : 'color:#059669;'"
+                                x-text="Math.round(meds.adherence.overall_percentage) + '%'">
+                            </span>
+                            <span style="font-size: 0.72rem; font-weight: 600; padding: 2px 6px; border-radius: 6px;"
+                                :style="meds.adherence.warning ? 'background:#fef3c7; color:#b45309;' : 'background:#d1fae5; color:#065f46;'"
+                                x-text="meds.adherence.warning ? 'يحتاج تحسين ⚠️' : 'ممتاز ✅'">
+                            </span>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Doses List --}}
+                <div style="margin-top: 10px;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 8px;">مواعيد الجرعات (اليوم والقادمة):</div>
+
+                    <template x-if="meds.doses && meds.doses.length > 0">
+                        <div>
+                            <template x-for="dose in meds.doses" :key="dose.id">
+                                <div class="dose-card-item">
+                                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                                        <div>
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <span style="font-size: 1rem;">💊</span>
+                                                <span style="font-weight: 700; font-size: 0.92rem; color: #1e293b;" x-text="dose.medication_schedule ? dose.medication_schedule.medication_name : 'دواء مقرر'"></span>
+                                                <template x-if="dose.medication_schedule && dose.medication_schedule.dosage">
+                                                    <span class="badge badge-info" style="font-size: 0.72rem; padding: 2px 8px;" x-text="dose.medication_schedule.dosage"></span>
+                                                </template>
+                                            </div>
+                                            <template x-if="dose.medication_schedule && dose.medication_schedule.instructions">
+                                                <div style="font-size: 0.78rem; color: #0284c7; margin-top: 3px;" x-text="'📝 ' + dose.medication_schedule.instructions"></div>
+                                            </template>
+                                            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;" x-text="'⏰ الموعد: ' + formatDoseTime(dose.scheduled_at)"></div>
+                                            <template x-if="dose.status === 'snoozed' && dose.snooze_until">
+                                                <div style="font-size: 0.72rem; color: #7c3aed; font-weight: 600; margin-top: 2px;" x-text="'⏳ مؤجلة حتى: ' + formatDoseTime(dose.snooze_until)"></div>
+                                            </template>
+                                        </div>
+
+                                        {{-- Dose Status Badge --}}
+                                        <div>
+                                            <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;"
+                                                :style="getDoseBadgeStyle(dose.status)"
+                                                x-text="getDoseStatusLabel(dose.status)">
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Action Buttons for actionable doses --}}
+                                    <template x-if="dose.status === 'pending' || dose.status === 'sent' || dose.status === 'snoozed'">
+                                        <div class="dose-btn-group">
+                                            <button type="button" @click="confirmDose(dose.id)" class="dose-action-btn btn-dose-taken">
+                                                ✅ تم تناولها
+                                            </button>
+                                            <button type="button" @click="snoozeDose(dose.id, 10)" class="dose-action-btn btn-dose-snooze">
+                                                ⏰ تأجيل 10 دقائق
+                                            </button>
+                                            <button type="button" @click="openSkipModal(dose)" class="dose-action-btn btn-dose-skip">
+                                                ⏭️ تخطي
+                                            </button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template x-if="!meds.doses || meds.doses.length === 0">
+                        <div class="empty-state">
+                            <div class="icon">💊</div>
+                            <p>لا توجد جرعات مجدولة حالياً.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        {{-- Skip Dose Modal --}}
+        <div class="modal-overlay" x-show="skipModalOpen" x-transition style="display: none;">
+            <div class="modal-box" @click.outside="skipModalOpen = false">
+                <div style="font-weight: 700; font-size: 1rem; color: #0f172a; margin-bottom: 8px;">تخطي الجرعة الدوائية</div>
+                <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 12px;">
+                    هل أنت متأكد من رغبتك في تخطي هذه الجرعة؟ يمكنك كتابة السبب لمساعدة طبيبك في متابعة حالتك.
+                </p>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">سبب التخطي (اختياري)</label>
+                    <input type="text" class="chat-input" x-model="skipReason" placeholder="مثال: أشعر بتحسن، أعراض جانبية، الدواء غير متوفر..." style="width: 100%; border-radius: 8px;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="button" @click="skipModalOpen = false" class="dose-action-btn" style="background: #f1f5f9; color: #475569;">إلغاء</button>
+                    <button type="button" @click="submitSkipDose" class="dose-action-btn btn-dose-skip">تأكيد التخطي</button>
+                </div>
             </div>
         </div>
 
@@ -1468,6 +1710,7 @@
         function portalApp() {
             return {
                 sections: {
+                    medications: true,
                     medical: true,
                     doctorDirections: true,
                     appointments: true,
@@ -1475,6 +1718,19 @@
                     radiologies: true,
                     upload: false,
                 },
+                meds: {
+                    schedules: [],
+                    doses: [],
+                    preferences: {},
+                    has_push_subscription: false,
+                    adherence: { overall_percentage: null },
+                    vapid_public_key: document.querySelector('meta[name="vapid-public-key"]')?.content || '',
+                    whatsapp_available: false
+                },
+                subscribingPush: false,
+                skipModalOpen: false,
+                selectedDoseForSkip: null,
+                skipReason: '',
                 uploadForm: false,
                 uploading: false,
                 uploadProgress: 0,
@@ -1483,6 +1739,243 @@
                 uploadData: { type: '', title: '', notes: '' },
                 uploadFiles: null,
                 fileSelectionSummary: '',
+
+                init() {
+                    this.loadMedications();
+                },
+
+                async loadMedications() {
+                    try {
+                        const res = await fetch('{{ route("patient-portal.medications.index", $token) }}');
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.meds = data;
+                        }
+                    } catch (e) {
+                        console.error('Failed loading medications:', e);
+                    }
+                },
+
+                formatDoseTime(dateStr) {
+                    if (!dateStr) return '';
+                    try {
+                        const d = new Date(dateStr);
+                        return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' (' + d.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }) + ')';
+                    } catch (e) {
+                        return dateStr;
+                    }
+                },
+
+                getDoseStatusLabel(status) {
+                    const labels = {
+                        'pending': 'في الانتظار ⏳',
+                        'sent': 'تم إرسال التنبيه 🔔',
+                        'taken': 'تم التناول ✅',
+                        'snoozed': 'مؤجلة ⏰',
+                        'skipped': 'تم التخطي ⏭️'
+                    };
+                    return labels[status] || status;
+                },
+
+                getDoseBadgeStyle(status) {
+                    const styles = {
+                        'pending': 'background:#fffbeb; color:#b45309; border:1px solid #fde68a;',
+                        'sent': 'background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;',
+                        'taken': 'background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;',
+                        'snoozed': 'background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe;',
+                        'skipped': 'background:#fff1f2; color:#be123c; border:1px solid #fecdd3;'
+                    };
+                    return styles[status] || 'background:#f1f5f9; color:#475569;';
+                },
+
+                async confirmDose(doseId) {
+                    try {
+                        const res = await fetch('{{ route("patient-portal.medications.dose.confirm", $token) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ dose_id: doseId })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            await this.loadMedications();
+                        }
+                    } catch (e) {
+                        alert('حدث خطأ في الاتصال، حاول مرة أخرى.');
+                    }
+                },
+
+                async snoozeDose(doseId, minutes = 10) {
+                    try {
+                        const res = await fetch('{{ route("patient-portal.medications.dose.snooze", $token) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ dose_id: doseId, minutes: minutes })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            await this.loadMedications();
+                        }
+                    } catch (e) {
+                        alert('حدث خطأ في الاتصال، حاول مرة أخرى.');
+                    }
+                },
+
+                openSkipModal(dose) {
+                    this.selectedDoseForSkip = dose;
+                    this.skipReason = '';
+                    this.skipModalOpen = true;
+                },
+
+                async submitSkipDose() {
+                    if (!this.selectedDoseForSkip) return;
+                    try {
+                        const res = await fetch('{{ route("patient-portal.medications.dose.skip", $token) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                dose_id: this.selectedDoseForSkip.id,
+                                reason: this.skipReason
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            this.skipModalOpen = false;
+                            this.selectedDoseForSkip = null;
+                            await this.loadMedications();
+                        }
+                    } catch (e) {
+                        alert('حدث خطأ في الاتصال.');
+                    }
+                },
+
+                async togglePushNotifications() {
+                    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                        alert('متصفحك لا يدعم إشعارات الويب Push Notifications.');
+                        return;
+                    }
+
+                    if (this.meds.has_push_subscription) {
+                        // Unsubscribe
+                        this.subscribingPush = true;
+                        try {
+                            const reg = await navigator.serviceWorker.getRegistration('/sw-medication.js');
+                            if (reg) {
+                                const sub = await reg.pushManager.getSubscription();
+                                if (sub) {
+                                    await fetch('{{ route("patient-portal.push.unsubscribe", $token) }}', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                        },
+                                        body: JSON.stringify({ endpoint: sub.endpoint })
+                                    });
+                                    await sub.unsubscribe();
+                                }
+                            }
+                            this.meds.has_push_subscription = false;
+                        } catch (e) {
+                            console.error('Error unsubscribing:', e);
+                        }
+                        this.subscribingPush = false;
+                        return;
+                    }
+
+                    // Subscribe
+                    this.subscribingPush = true;
+                    try {
+                        const permission = await Notification.requestPermission();
+                        if (permission !== 'granted') {
+                            alert('تم رفض إذن الإشعارات من المتصفح.');
+                            this.subscribingPush = false;
+                            return;
+                        }
+
+                        const reg = await navigator.serviceWorker.register('/sw-medication.js');
+                        await navigator.serviceWorker.ready;
+
+                        const vapidKey = this.meds.vapid_public_key || document.querySelector('meta[name="vapid-public-key"]')?.content;
+                        if (!vapidKey) {
+                            alert('مفاتيح VAPID غير مهيأة على الخادم.');
+                            this.subscribingPush = false;
+                            return;
+                        }
+
+                        const sub = await reg.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: this.urlBase64ToUint8Array(vapidKey)
+                        });
+
+                        const subJson = sub.toJSON();
+                        const res = await fetch('{{ route("patient-portal.push.subscribe", $token) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                endpoint: sub.endpoint,
+                                public_key: subJson.keys?.p256dh || '',
+                                auth_token: subJson.keys?.auth || '',
+                                content_encoding: 'aes128gcm'
+                            })
+                        });
+
+                        if (res.ok) {
+                            this.meds.has_push_subscription = true;
+                        }
+                    } catch (e) {
+                        console.error('Push subscribe error:', e);
+                        alert('تعذر تفعيل الإشعارات: ' + e.message);
+                    }
+                    this.subscribingPush = false;
+                },
+
+                urlBase64ToUint8Array(base64String) {
+                    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                    const base64 = (base64String + padding)
+                        .replace(/\-/g, '+')
+                        .replace(/_/g, '/');
+                    const rawData = window.atob(base64);
+                    const outputArray = new Uint8Array(rawData.length);
+                    for (let i = 0; i < rawData.length; ++i) {
+                        outputArray[i] = rawData.charCodeAt(i);
+                    }
+                    return outputArray;
+                },
+
+                async toggleWhatsAppReminders(checked) {
+                    try {
+                        const res = await fetch('{{ route("patient-portal.notification-preferences.update", $token) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ whatsapp_reminders_enabled: checked })
+                        });
+                        const data = await res.json();
+                        if (data.success && this.meds.preferences) {
+                            this.meds.preferences.whatsapp_reminders_enabled = checked;
+                        }
+                    } catch (e) {
+                        console.error('Failed toggling WhatsApp:', e);
+                    }
+                },
 
                 toggleSection(name) {
                     this.sections[name] = !this.sections[name];
