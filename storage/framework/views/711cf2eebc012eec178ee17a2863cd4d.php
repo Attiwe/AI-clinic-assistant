@@ -5,15 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>الملف الطبي — <?php echo e($patient->name); ?> | <?php echo e($doctor->clinic_name); ?></title>
+    <title>الملف الطبي — <?php echo e($patient->name); ?> | <?php echo e($doctor->clinic_name ?? 'العيادة'); ?></title>
     <meta name="description" content="الملف الطبي الرقمي للمريض <?php echo e($patient->name); ?>">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <meta name="vapid-public-key" content="<?php echo e(config('medication.vapid.public_key')); ?>">
 
+    <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900;950&display=swap" rel="stylesheet">
 
     <style>
         *,
@@ -22,1136 +22,1097 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
         :root {
-            --primary: #0ea5e9;
-            --primary-dark: #0284c7;
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
             --primary-light: #e0f2fe;
-            --accent: #8b5cf6;
-            --accent-light: #ede9fe;
+            --primary-surface: #f0f9ff;
+            --navy-dark: #0b1f3a;
+            --navy-card: #082142;
+            --navy-hover: #132f55;
+            --accent-blue: #38bdf8;
             --success: #10b981;
+            --success-light: #ecfdf5;
             --warning: #f59e0b;
+            --warning-light: #fffbeb;
             --danger: #ef4444;
+            --danger-light: #fef2f2;
             --bg: #f0f4f8;
             --card: #ffffff;
-            --text: #1e293b;
+            --card-subtle: #f8fafc;
+            --card-hover: #f1f5f9;
+            --text: #0f172a;
             --text-secondary: #64748b;
+            --text-muted: #94a3b8;
             --border: #e2e8f0;
-            --radius: 16px;
+            --border-light: #f1f5f9;
+            --radius-xl: 20px;
+            --radius: 14px;
             --radius-sm: 10px;
-            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
-            --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.04);
-            --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+            --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+            --shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.05);
+            --font: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --top-nav-height: 64px;
+        }
+
+        /* Dark Theme Support */
+        body.dark-mode {
+            --bg: #060e1a;
+            --card: #0c1a2e;
+            --card-subtle: #081527;
+            --card-hover: #11243f;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #172a47;
+            --border-light: #0e1e36;
+            --primary-light: #102e54;
+            --primary-surface: #0a203c;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.7);
+        }
+
+        body, button, input, select, textarea {
+            font-family: var(--font);
         }
 
         body {
-            font-family: var(--font);
             background: var(--bg);
             color: var(--text);
-            line-height: 1.7;
+            line-height: 1.6;
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        /* ── Header ── */
-        .portal-header {
-            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
-            color: white;
-            padding: 24px 20px;
+        /* ── Top Navigation Bar ── */
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--top-nav-height);
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(12px);
+        }
+
+        body.dark-mode .top-navbar {
+            background: rgba(12, 26, 46, 0.92);
+            backdrop-filter: blur(16px);
+            border-bottom-color: rgba(23, 42, 71, 0.6);
+        }
+
+        .nav-right-brand {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .brand-title-text {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--navy-dark);
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.2s ease;
+        }
+
+        body.dark-mode .brand-title-text {
+            color: #f1f5f9;
+        }
+
+        .nav-links-menu {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link-anchor {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
             position: relative;
-            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .portal-header::before {
+        .nav-link-anchor:hover {
+            color: var(--primary-dark);
+            background: var(--primary-surface);
+        }
+
+        body.dark-mode .nav-link-anchor:hover {
+            background: rgba(56, 189, 248, 0.08);
+            color: var(--accent-blue);
+        }
+
+        .nav-link-anchor.active {
+            color: var(--primary-dark);
+            font-weight: 800;
+            background: var(--primary-light);
+        }
+
+        body.dark-mode .nav-link-anchor.active {
+            color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .nav-link-anchor.active::after {
             content: '';
             position: absolute;
-            top: -50%;
-            right: -30%;
-            width: 80%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
-            border-radius: 50%;
+            bottom: -16px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 24px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-blue));
+            border-radius: 3px 3px 0 0;
         }
 
-        .header-content {
-            max-width: 800px;
+        .nav-left-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-icon-circle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card-subtle);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-icon-circle-btn:hover {
+            color: var(--text);
+            border-color: var(--primary);
+            background: var(--primary-surface);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        body.dark-mode .nav-icon-circle-btn:hover {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .nav-badge-ping {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            border: 2px solid var(--card);
+            animation: pulseRing 2s infinite;
+        }
+
+        .nav-avatar-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            font-weight: 900;
+            border: 2px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 2px 8px rgba(11, 31, 58, 0.2);
+        }
+
+        /* ── Main Layout: Sidebar on RIGHT, Content on LEFT (in RTL) ── */
+        .portal-layout-wrapper {
+            max-width: 1320px;
             margin: 0 auto;
+            padding: 24px 24px 80px 24px;
+            display: flex;
+            flex-direction: row; /* In RTL, first child appears on the RIGHT */
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        /* ── Sidebar (On the RIGHT in RTL) ── */
+        .portal-sidebar-col {
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: calc(var(--top-nav-height) + 24px);
+        }
+
+        .sidebar-inner-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 24px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-patient-header {
+            text-align: center;
+            padding-bottom: 20px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-avatar-lg {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #072a53 0%, #034b8c 50%, #0ea5e9 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 4px 16px rgba(7, 42, 83, 0.3);
+            border: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .sidebar-name-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--navy-dark);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        body.dark-mode .sidebar-name-title {
+            color: #f1f5f9;
+        }
+
+        .sidebar-active-status {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .status-dot-pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+            animation: pulseRing 2s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .btn-new-appointment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(11, 31, 58, 0.25);
+            margin-bottom: 16px;
+        }
+
+        .btn-new-appointment:hover {
+            background: linear-gradient(135deg, #112d52 0%, #164a82 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(11, 31, 58, 0.35);
+        }
+
+        .sidebar-nav-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .sidebar-link-btn:hover {
+            background: var(--card-hover);
+            color: var(--text);
+            transform: translateX(-2px);
+        }
+
+        .sidebar-link-btn.active {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .sidebar-link-btn.active .sidebar-icon-wrap {
+            color: #ffffff;
+        }
+
+        .sidebar-btn-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-icon-wrap {
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-bottom-section {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .sidebar-settings-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-settings-btn:hover {
+            color: var(--text);
+            background: var(--card-hover);
+        }
+
+        /* ── Main Content Area (On the LEFT in RTL) ── */
+        .portal-main-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* ── Hero Banner Card (Deep Navy Elegant Banner) ── */
+        .hero-main-card {
+            background: linear-gradient(135deg, #061e3a 0%, #072a53 25%, #034b8c 50%, #06386e 75%, #0b2a52 100%);
+            border-radius: var(--radius-xl);
+            padding: 34px 28px 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 36px rgba(7, 42, 83, 0.32), 0 4px 12px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+
+        .hero-main-card::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: 15%;
+            width: 70%;
+            height: 220%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, transparent 55%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-main-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0px,
+                    transparent 40px,
+                    rgba(255, 255, 255, 0.015) 40px,
+                    rgba(255, 255, 255, 0.015) 41px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px,
+                    transparent 40px,
+                    rgba(255, 255, 255, 0.015) 40px,
+                    rgba(255, 255, 255, 0.015) 41px
+                );
+            pointer-events: none;
+        }
+
+        .hero-clinic-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 16px;
+            border-radius: 24px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 14px;
             position: relative;
             z-index: 1;
         }
 
-        .clinic-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin-bottom: 12px;
+        .hero-patient-name-big {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         }
 
-        .patient-name {
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .patient-meta {
+        .hero-meta-capsules {
             display: flex;
+            align-items: center;
+            justify-content: center;
             flex-wrap: wrap;
-            gap: 12px;
-            font-size: 0.85rem;
-            opacity: 0.9;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
         }
 
-        .meta-item {
+        .hero-capsule-item {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.12);
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 5px 14px;
+            border-radius: 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+            transition: all 0.2s ease;
+        }
+
+        .hero-capsule-item:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
+        }
+
+        /* ── Modern Accordion Section Cards ── */
+        .accordion-section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xs);
+            overflow: hidden;
+            transition: all 0.25s ease;
+            border-right: 3px solid transparent;
+        }
+
+        .accordion-section-card:hover {
+            box-shadow: var(--shadow);
+            border-right-color: var(--primary);
+        }
+
+        body.dark-mode .accordion-section-card:hover {
+            border-right-color: var(--accent-blue);
+        }
+
+        .accordion-header-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            background: var(--card);
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .accordion-header-btn:hover {
+            background: var(--card-hover);
+        }
+
+        .accordion-header-btn.is-open {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .accordion-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .accordion-title-icon {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .accordion-info-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 4px;
+        }
+
+        .accordion-badge-pill {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.74rem;
+            font-weight: 800;
             padding: 3px 10px;
             border-radius: 12px;
         }
 
-        /* ── Container ── */
-        .portal-container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 16px;
-            padding-bottom: 100px;
+        body.dark-mode .accordion-badge-pill {
+            background: #163863;
+            color: var(--accent-blue);
         }
 
-        /* ── Cards ── */
-        .card {
-            background: var(--card);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
-            overflow: hidden;
-            transition: box-shadow 0.2s;
-        }
-
-        .card:hover {
-            box-shadow: var(--shadow-lg);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .card-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .card-header .badge-count {
-            background: var(--primary-light);
-            color: var(--primary-dark);
+        .accordion-chevron-icon {
             font-size: 0.75rem;
-            font-weight: 600;
-            padding: 2px 10px;
-            border-radius: 12px;
+            color: var(--text-muted);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .card-header .chevron {
-            transition: transform 0.3s;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .card-header.collapsed .chevron {
+        .accordion-chevron-icon.rotate-closed {
             transform: rotate(-90deg);
         }
 
-        .card-body {
-            padding: 16px 20px;
+        .accordion-body-content {
+            padding: 22px;
+            background: var(--card);
         }
 
-        .card-body.collapsed {
-            display: none;
-        }
-
-        /* ── Medical Badges ── */
-        .badge-row {
+        /* ── Specific Item Styles Inside Accordions ── */
+        .visit-note-card {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 10px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-
-        .badge-danger {
-            background: #fef2f2;
-            color: #b91c1c;
-        }
-
-        .badge-warning {
-            background: #fffbeb;
-            color: #b45309;
-        }
-
-        .badge-info {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        .badge-purple {
-            background: var(--accent-light);
-            color: #6d28d9;
-        }
-
-        .badge-success {
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-        /* ── Medical Info Section ── */
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        @media (max-width: 480px) {
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .info-item {
-            padding: 10px 14px;
-            background: #f8fafc;
-            border-radius: var(--radius-sm);
-        }
-
-        .info-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-            margin-bottom: 2px;
-        }
-
-        .info-value {
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        /* ── Timeline ── */
-        .timeline-item {
-            display: flex;
+            align-items: flex-start;
             gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.2s ease;
         }
 
-        .timeline-item:last-child {
-            border-bottom: none;
+        .visit-note-card:hover {
+            background: var(--card);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
         }
 
-        .timeline-dot {
+        .visit-note-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .visit-icon-box {
             width: 40px;
             height: 40px;
             border-radius: 12px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            color: #0284c7;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
         }
 
-        .timeline-dot.completed {
-            background: #ecfdf5;
+        body.dark-mode .visit-icon-box {
+            background: linear-gradient(135deg, #163863 0%, #1e4a7d 100%);
+            color: var(--accent-blue);
         }
 
-        .timeline-dot.scheduled {
-            background: var(--primary-light);
-        }
-
-        .timeline-dot.cancelled {
-            background: #fef2f2;
-        }
-
-        .timeline-dot.missed {
-            background: #fffbeb;
-        }
-
-        .timeline-content {
+        .visit-note-info {
             flex: 1;
-            min-width: 0;
         }
 
-        .timeline-date {
-            font-size: 0.8rem;
+        .visit-note-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .visit-note-text {
+            font-size: 0.86rem;
             color: var(--text-secondary);
-            margin-bottom: 2px;
+            line-height: 1.6;
         }
 
-        .timeline-title {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .timeline-desc {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .status-pill {
-            display: inline-block;
-            padding: 1px 8px;
-            border-radius: 8px;
-            font-size: 0.72rem;
-            font-weight: 600;
-        }
-
-        .status-completed {
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-        .status-scheduled {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        .status-cancelled {
-            background: #fef2f2;
-            color: #b91c1c;
-        }
-
-        .status-missed {
-            background: #fffbeb;
-            color: #b45309;
-        }
-
-        /* ── Prescription Card ── */
-        .rx-item {
+        /* Appointment Card Item */
+        .appointment-timeline-box {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            padding: 12px 14px;
-            background: #f8fafc;
-            border-radius: var(--radius-sm);
-            margin-bottom: 8px;
+            justify-content: space-between;
+            gap: 14px;
+            border-right: 3px solid var(--primary);
+            transition: all 0.2s ease;
         }
 
-        .rx-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--primary-light), #dbeafe);
-            border-radius: 10px;
-            display: flex;
+        .appointment-timeline-box:hover {
+            background: var(--card);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        .appointment-timeline-box:last-child {
+            margin-bottom: 0;
+        }
+
+        .apt-date-time-line {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .apt-title-big {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .apt-diag-line {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .apt-status-tag {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1rem;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 800;
             flex-shrink: 0;
         }
 
-        .rx-name {
-            font-weight: 600;
-            font-size: 0.9rem;
+        .apt-status-tag.completed {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
-        .rx-detail {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
+        .apt-status-tag.scheduled {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
         }
 
-        /* ── Radiology Gallery ── */
-        .radiology-item {
-            padding: 14px;
-            background: #f8fafc;
-            border-radius: var(--radius-sm);
-            margin-bottom: 10px;
+        .apt-status-tag.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
 
-        .radiology-header {
+        .apt-status-tag.missed {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        /* ── Medication Reminders Inside Accordion ── */
+        .med-push-alert-banner {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .radiology-type-icon {
-            font-size: 1.3rem;
-        }
-
-        .radiology-files {
-            display: flex;
-            gap: 8px;
+            justify-content: space-between;
+            gap: 12px;
             flex-wrap: wrap;
-            margin-top: 8px;
         }
 
-        .radiology-file-thumb {
-            width: 64px;
-            height: 64px;
+        body.dark-mode .med-push-alert-banner {
+            background: linear-gradient(135deg, #0e2748 0%, #133866 100%);
+            border-color: #1e4a7d;
+        }
+
+        .btn-push-action {
+            padding: 6px 14px;
             border-radius: 8px;
-            object-fit: cover;
-            border: 2px solid white;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        }
-
-        .file-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 10px;
-            background: white;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-        }
-
-        .uploaded-by-patient {
-            border-right: 3px solid var(--accent);
-        }
-
-        /* ── Upload Area ── */
-        .upload-area {
-            border: 2px dashed var(--border);
-            border-radius: var(--radius);
-            padding: 30px 20px;
-            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            border: none;
             cursor: pointer;
-            transition: all 0.3s;
-            background: #fafbfd;
+            transition: all 0.15s ease;
         }
 
-        .upload-area:hover,
-        .upload-area.drag-over {
-            border-color: var(--primary);
-            background: var(--primary-light);
+        .btn-push-action.active-style {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
         }
 
-        .upload-area .icon {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
+        .btn-push-action.inactive-style {
+            background: #0284c7;
+            color: white;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
         }
 
-        .upload-area p {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
+        .adherence-metric-bar {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        .upload-form {
-            margin-top: 16px;
+        .dose-schedule-card {
+            background: var(--card-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            transition: all 0.15s ease;
         }
 
-        .form-group {
-            margin-bottom: 12px;
+        .dose-schedule-card:hover {
+            background: var(--card);
+            border-color: #cbd5e1;
         }
 
-        .form-label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            margin-bottom: 4px;
+        .dose-main-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .dose-title-text {
+            font-size: 0.95rem;
+            font-weight: 900;
             color: var(--text);
         }
 
-        .form-input,
-        .form-select,
-        .form-textarea {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-family: var(--font);
-            font-size: 0.9rem;
-            transition: border-color 0.2s;
-            background: white;
+        .dose-frequency-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
         }
 
-        .form-input:focus,
-        .form-select:focus,
-        .form-textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        body.dark-mode .dose-frequency-pill {
+            background: #163863;
+            color: #7dd3fc;
         }
 
-        .form-textarea {
-            resize: vertical;
-            min-height: 60px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 20px;
-            border-radius: var(--radius-sm);
-            font-family: var(--font);
-            font-size: 0.9rem;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-full {
-            width: 100%;
-        }
-
-        /* ── Chat Widget ── */
-        .chat-fab {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4);
-            z-index: 1000;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .chat-fab:hover {
-            transform: scale(1.08);
-            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
-        }
-
-        .chat-fab.active {
-            background: #64748b;
-        }
-
-        .chat-panel {
-            position: fixed;
-            bottom: 86px;
-            left: 20px;
-            width: min(380px, calc(100vw - 40px));
-            max-height: 500px;
-            background: var(--card);
-            border-radius: var(--radius);
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
-            z-index: 999;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transform: scale(0.8);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.22, 0.68, 0, 1.1);
-            transform-origin: bottom left;
-        }
-
-        .chat-panel.open {
-            transform: scale(1);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .chat-header-bar {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-            color: white;
-            padding: 14px 18px;
-            font-weight: 600;
+        .dose-actions-row {
             display: flex;
             align-items: center;
             gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
         }
 
-        .chat-messages {
+        .btn-dose-ctrl {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-dose-ctrl.taken {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-dose-ctrl.taken:hover {
+            background: #059669;
+        }
+
+        .btn-dose-ctrl.snooze {
+            background: var(--card);
+            color: var(--text-secondary);
+            border-color: var(--border);
+        }
+
+        .btn-dose-ctrl.snooze:hover {
+            background: var(--card-hover);
+            color: var(--text);
+        }
+
+        .btn-dose-ctrl.skip {
+            background: #fff1f2;
+            color: #e11d48;
+            border-color: #fecdd3;
+        }
+
+        .btn-dose-ctrl.skip:hover {
+            background: #ffe4e6;
+        }
+
+        /* ── Floating AI Clinic Assistant (Bottom-Left) ── */
+        .chat-floating-wrap {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .chat-floating-button {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0b1f3a 0%, #0284c7 50%, #0ea5e9 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 24px rgba(2, 132, 199, 0.4);
+            transition: all 0.25s ease;
+            animation: chatBtnPulse 3s infinite;
+        }
+
+        @keyframes chatBtnPulse {
+            0%, 100% { box-shadow: 0 6px 24px rgba(2, 132, 199, 0.4); }
+            50% { box-shadow: 0 6px 28px rgba(2, 132, 199, 0.55), 0 0 0 6px rgba(2, 132, 199, 0.1); }
+        }
+
+        .chat-floating-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 28px rgba(2, 132, 199, 0.5);
+            animation: none;
+        }
+
+        .chat-popup-window {
+            position: fixed;
+            bottom: 84px;
+            left: 20px;
+            width: 350px;
+            max-width: calc(100vw - 40px);
+            height: 470px;
+            max-height: calc(100vh - 110px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            transform-origin: bottom left;
+        }
+
+        .chat-popup-header {
+            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-popup-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        .chat-close-icon-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .chat-close-icon-btn:hover {
+            color: white;
+        }
+
+        .chat-messages-container {
             flex: 1;
             overflow-y: auto;
             padding: 14px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            min-height: 200px;
-            max-height: 320px;
+            background: var(--bg);
         }
 
-        .chat-msg {
+        .chat-bubble-item {
             max-width: 85%;
             padding: 10px 14px;
             border-radius: 14px;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            animation: msgIn 0.3s ease;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            word-break: break-word;
         }
 
-        @keyframes msgIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .chat-msg.user {
+        .chat-bubble-item.user {
             align-self: flex-end;
-            background: var(--primary);
+            background: var(--navy-dark);
             color: white;
-            border-bottom-left: 4px;
+            border-bottom-left: 3px;
         }
 
-        .chat-msg.assistant {
+        .chat-bubble-item.assistant {
             align-self: flex-start;
-            background: #f1f5f9;
+            background: var(--card);
             color: var(--text);
+            border: 1px solid var(--border);
+            border-bottom-right: 3px;
         }
 
-        .chat-msg.doctor {
+        .chat-bubble-item.doctor {
             align-self: flex-start;
-            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-            color: var(--text);
+            background: #ecfdf5;
+            color: #065f46;
             border: 1px solid #86efac;
+            border-bottom-right: 3px;
         }
 
-        .chat-msg.system {
-            align-self: center;
-            background: #fffbeb;
-            color: #92400e;
-            font-size: 0.8rem;
-            text-align: center;
-            max-width: 95%;
-        }
-
-        .chat-msg a {
-            color: inherit;
-            text-decoration: underline;
-            font-weight: 600;
-            word-break: break-all;
-        }
-
-        .chat-msg a:hover {
-            opacity: 0.85;
-        }
-
-        .chat-input-area {
+        .chat-input-bar-wrap {
             display: flex;
+            align-items: center;
             gap: 8px;
-            padding: 12px;
+            padding: 10px 14px;
+            background: var(--card);
             border-top: 1px solid var(--border);
-            background: #fafbfd;
         }
 
-        .chat-input {
+        .chat-input-styled {
             flex: 1;
-            padding: 10px 14px;
+            padding: 9px 14px;
             border: 1px solid var(--border);
             border-radius: 20px;
             font-family: var(--font);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
+            background: var(--card-subtle);
+            color: var(--text);
             outline: none;
-            transition: border-color 0.2s;
         }
 
-        .chat-input:focus {
+        .chat-input-styled:focus {
             border-color: var(--primary);
+            background: var(--card);
         }
 
-        .chat-send {
-            width: 40px;
-            height: 40px;
+        .chat-send-icon-btn {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--primary);
+            background: #0284c7;
             color: white;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
         }
 
-        .chat-send:hover {
-            background: var(--primary-dark);
-        }
-
-        .chat-send:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .chat-disabled-msg {
-            padding: 16px;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-        }
-
-        .escalation-banner {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 10px 14px;
-            font-size: 0.8rem;
-            text-align: center;
-            font-weight: 500;
-        }
-
-        .typing-indicator {
-            display: flex;
-            gap: 4px;
-            padding: 8px 14px;
-            align-self: flex-start;
-        }
-
-        .typing-indicator span {
-            width: 8px;
-            height: 8px;
-            background: #94a3b8;
-            border-radius: 50%;
-            animation: typing 1.2s infinite;
-        }
-
-        .typing-indicator span:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .typing-indicator span:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        @keyframes typing {
-
-            0%,
-            60%,
-            100% {
-                transform: translateY(0);
-            }
-
-            30% {
-                transform: translateY(-6px);
-            }
-        }
-
-        /* ── Upload Progress ── */
-        .upload-progress {
-            height: 4px;
-            background: var(--border);
-            border-radius: 2px;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-
-        .upload-progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--accent));
-            transition: width 0.3s;
-            border-radius: 2px;
-        }
-
-        /* ── Empty State ── */
-        .empty-state {
-            text-align: center;
-            padding: 24px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state .icon {
-            font-size: 2rem;
-            margin-bottom: 8px;
-        }
-
-        /* ── Alert ── */
-        .alert {
-            padding: 12px 16px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-        }
-
-        .alert-success {
-            background: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
-        }
-
-        .alert-error {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fca5a5;
-        }
-
-        /* ── Prominent Doctor Directions Styling ── */
-        .card-prominent {
-            border: 2px solid #a7f3d0 !important;
-            background: linear-gradient(135deg, #ecfdf5, #f0fdf4) !important;
-        }
-
-        .card-prominent-header {
-            border-bottom-color: #bbf7d0 !important;
-        }
-
-        .card-prominent-title {
-            color: #065f46 !important;
-        }
-
-        .directive-item {
-            background: white;
-            border-radius: 12px;
-            padding: 14px 18px;
-            margin-bottom: 10px;
-            border: 1px solid #d1fae5;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-        }
-
-        .directive-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .directive-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-            color: white;
-        }
-
-        .directive-icon.chat {
-            background: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        .directive-icon.notes {
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        }
-
-        .directive-icon.rad {
-            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-        }
-
-        .directive-meta {
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
-
-        .directive-meta.chat {
-            color: #065f46;
-        }
-
-        .directive-meta.notes {
-            color: #0c4a6e;
-        }
-
-        .directive-meta.rad {
-            color: #4c1d95;
-        }
-
-        .directive-time {
-            font-size: 0.72rem;
-            color: #6b7280;
-            margin-right: auto;
-        }
-
-        .directive-text {
-            font-size: 0.88rem;
-            color: #1e293b;
-            line-height: 1.7;
-            margin: 0;
-            white-space: pre-line;
-        }
-
-        /* ── Form Actions Container ── */
-        .form-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        /* ── Responsive Rules / Media Queries ── */
-        @media (max-width: 768px) {
-            .patient-name {
-                font-size: 1.5rem;
-            }
-
-            .portal-header {
-                padding: 20px 16px;
-            }
-
-            .portal-container {
-                padding: 12px;
-            }
-
-            .card-header {
-                padding: 14px 16px;
-            }
-
-            .card-body {
-                padding: 14px 16px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .patient-name {
-                font-size: 1.35rem;
-            }
-
-            .patient-meta {
-                gap: 8px;
-                font-size: 0.8rem;
-            }
-
-            .meta-item {
-                padding: 2px 8px;
-            }
-
-            .clinic-badge {
-                font-size: 0.75rem;
-                padding: 4px 10px;
-                margin-bottom: 10px;
-            }
-
-            .portal-header {
-                padding: 16px 12px;
-            }
-
-            .portal-container {
-                padding: 8px;
-                padding-bottom: 80px;
-            }
-
-            .card {
-                border-radius: 12px;
-                margin-bottom: 12px;
-            }
-
-            .card-header {
-                padding: 12px 14px;
-            }
-
-            .card-header h2 {
-                font-size: 0.95rem;
-                gap: 8px;
-            }
-
-            .card-body {
-                padding: 12px 14px;
-            }
-
-            .timeline-dot {
-                width: 32px;
-                height: 32px;
-                font-size: 0.95rem;
-                border-radius: 10px;
-            }
-
-            .timeline-item {
-                gap: 10px;
-                padding: 12px 0;
-            }
-
-            .timeline-title {
-                font-size: 0.85rem;
-            }
-
-            .timeline-desc {
-                font-size: 0.78rem;
-            }
-
-            .rx-item {
-                padding: 10px;
-                gap: 10px;
-                border-radius: 10px;
-            }
-
-            .rx-icon {
-                width: 32px;
-                height: 32px;
-                font-size: 0.9rem;
-                border-radius: 8px;
-            }
-
-            .rx-name {
-                font-size: 0.85rem;
-            }
-
-            .rx-detail {
-                font-size: 0.78rem;
-            }
-
-            .radiology-item {
-                padding: 10px;
-                border-radius: 10px;
-            }
-
-            .radiology-header {
-                gap: 8px;
-            }
-
-            .upload-area {
-                padding: 20px 14px;
-                border-radius: 12px;
-            }
-
-            .upload-area .icon {
-                font-size: 2rem;
-            }
-
-            .upload-area p {
-                font-size: 0.8rem;
-            }
-
-            .form-actions {
-                flex-direction: column;
-            }
-
-            .form-actions .btn {
-                width: 100%;
-            }
-
-            .directive-item {
-                padding: 10px 12px;
-            }
-
-            .directive-text {
-                font-size: 0.82rem;
-            }
-
-            .chat-fab {
-                bottom: 16px;
-                left: 16px;
-                width: 48px;
-                height: 48px;
-                font-size: 1.25rem;
-            }
-
-            .chat-panel {
-                bottom: 74px;
-                left: 16px;
-                width: calc(100vw - 32px);
-                max-height: 420px;
-            }
-        }
-
-        /* ── Medication Reminders & Dose Tracking ── */
-        .med-banner {
-            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
-            border: 1px solid #bae6fd;
-            border-radius: var(--radius-sm);
-            padding: 12px 16px;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .dose-card-item {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 10px;
-            transition: all 0.2s;
-        }
-
-        .dose-card-item:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-
-        .dose-btn-group {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-
-        .dose-action-btn {
-            font-size: 0.78rem;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: all 0.15s;
-        }
-
-        .btn-dose-taken {
-            background: #10b981;
-            color: white;
-        }
-        .btn-dose-taken:hover {
-            background: #059669;
-        }
-
-        .btn-dose-snooze {
-            background: #f1f5f9;
-            color: #475569;
-            border: 1px solid #cbd5e1;
-        }
-        .btn-dose-snooze:hover {
-            background: #e2e8f0;
-            color: #1e293b;
-        }
-
-        .btn-dose-skip {
-            background: #fff1f2;
-            color: #e11d48;
-            border: 1px solid #fecdd3;
-        }
-        .btn-dose-skip:hover {
-            background: #ffe4e6;
-        }
-
-        .modal-overlay {
+        /* ── Modal Dialog ── */
+        .modal-screen-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.65);
             backdrop-filter: blur(4px);
             z-index: 2000;
             display: flex;
@@ -1160,561 +1121,1053 @@
             padding: 16px;
         }
 
-        .modal-box {
-            background: white;
+        .modal-popup-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            max-width: 420px;
+            max-width: 440px;
             width: 100%;
-            padding: 20px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            color: var(--text);
+        }
+
+        .form-ctrl-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .form-ctrl-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+        }
+
+        /* ── Hamburger 3-Bars Button for Mobile/Tablet ── */
+        .mobile-hamburger-btn {
+            display: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-subtle);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .hamburger-bar {
+            width: 18px;
+            height: 2.2px;
+            background: var(--text);
+            border-radius: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .mobile-hamburger-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--primary);
+        }
+
+        .mobile-drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1100;
+        }
+
+        .mobile-drawer-close-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .drawer-badge-tag {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        body.dark-mode .drawer-badge-tag {
+            background: #163863;
+            color: var(--accent-blue);
+        }
+
+        .drawer-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-subtle);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .drawer-close-btn:hover {
+            color: var(--text);
+            background: var(--card-hover);
+        }
+
+        /* ── Responsive Styling for All Screens ── */
+        @media (max-width: 1024px) {
+            .mobile-hamburger-btn {
+                display: flex;
+            }
+
+            .mobile-drawer-backdrop {
+                display: block;
+            }
+
+            .mobile-drawer-close-bar {
+                display: flex;
+            }
+
+            .portal-layout-wrapper {
+                flex-direction: column;
+                padding: 18px 16px 90px 16px;
+                gap: 18px;
+                max-width: 100%;
+            }
+
+            .portal-sidebar-col {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 300px;
+                max-width: 85vw;
+                height: 100vh;
+                z-index: 1200;
+                background: var(--card);
+                box-shadow: -6px 0 30px rgba(0, 0, 0, 0.25);
+                overflow-y: auto;
+                transform: translateX(105%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .portal-sidebar-col.drawer-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-inner-card {
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+                padding: 20px 16px;
+                min-height: 100vh;
+            }
+
+            .portal-main-col {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .nav-links-menu {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .top-navbar {
+                padding: 0 14px;
+                height: 56px;
+            }
+
+            .portal-layout-wrapper {
+                padding: 12px 10px 90px 10px;
+                gap: 14px;
+            }
+
+            .brand-title-text {
+                font-size: 1.05rem;
+            }
+
+            .hero-main-card {
+                padding: 18px 14px;
+                border-radius: 14px;
+            }
+
+            .hero-clinic-tag {
+                font-size: 0.74rem;
+                padding: 4px 10px;
+            }
+
+            .hero-patient-name-big {
+                font-size: 1.45rem;
+                margin-bottom: 10px;
+            }
+
+            .hero-meta-capsules {
+                gap: 6px;
+            }
+
+            .hero-capsule-item {
+                font-size: 0.76rem;
+                padding: 4px 10px;
+            }
+
+            .accordion-section-card {
+                border-radius: 12px;
+            }
+
+            .accordion-header-btn {
+                padding: 13px 14px;
+                font-size: 0.92rem;
+            }
+
+            .accordion-title-icon {
+                font-size: 1.15rem;
+            }
+
+            .accordion-chevron-icon {
+                font-size: 0.82rem;
+            }
+
+            .accordion-body-content {
+                padding: 14px 12px;
+            }
+
+            .chat-floating-wrap {
+                bottom: 16px;
+                left: 16px;
+            }
+
+            .chat-floating-button {
+                width: 48px;
+                height: 48px;
+                font-size: 1.25rem;
+            }
+
+            .chat-popup-window {
+                position: fixed;
+                bottom: 74px;
+                left: 8px;
+                right: 8px;
+                width: auto;
+                max-width: none;
+                height: calc(100vh - 110px);
+                max-height: 560px;
+                border-radius: 16px;
+            }
+
+            .modal-popup-panel {
+                padding: 18px 14px;
+                border-radius: 14px;
+            }
         }
     </style>
 </head>
 
-<body>
-    <!-- ── Header ── -->
-    <header class="portal-header">
-        <div class="header-content">
-            <div class="clinic-badge">
-                🏥 <?php echo e($doctor->clinic_name ?? 'العيادة'); ?> — د. <?php echo e($doctor->name); ?>
+<body x-data="portalApp()">
+    <?php
+        $latestDoctorNotes = $appointments->where('status', 'completed')->whereNotNull('doctor_notes')->first();
+        $radiologyDoctorNotes = $radiologies->whereNotNull('doctor_note');
+    ?>
 
-            </div>
-            <h1 class="patient-name"><?php echo e($patient->name); ?></h1>
-            <div class="patient-meta">
-                <?php if($patient->computed_age): ?>
-                    <span class="meta-item">🎂 <?php echo e($patient->computed_age); ?> سنة</span>
-                <?php endif; ?>
-                <?php if($patient->gender): ?>
-                    <span class="meta-item"><?php echo e($patient->gender === 'male' ? '👨' : '👩'); ?>
+    <!-- ── Top Navigation Bar ── -->
+    <header class="top-navbar">
+        <!-- Right: Hamburger (☰) for Mobile + Brand Name (Patient / Doctor) & Quick Nav Links -->
+        <div class="nav-right-brand">
+            <!-- 3-Bars Hamburger Button (Mobile / Tablet Only) -->
+            <button type="button" class="mobile-hamburger-btn" @click="mobileSidebarOpen = true" title="القائمة الرئيسية" aria-label="القائمة">
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+            </button>
 
-                        <?php echo e($patient->gender === 'male' ? 'ذكر' : 'أنثى'); ?></span>
-                <?php endif; ?>
-                <?php if($patient->blood_type): ?>
-                    <span class="meta-item">🩸 <?php echo e($patient->blood_type); ?></span>
-                <?php endif; ?>
+            <a href="#" class="brand-title-text">
+                <?php echo e($patient->name); ?>
+
+            </a>
+
+            <nav class="nav-links-menu">
+                <a href="#hero-section" class="nav-link-anchor" :class="{ active: activeNav === 'home' }" @click="activeNav = 'home'">الرئيسية</a>
+                <a href="#appointments-section" class="nav-link-anchor" :class="{ active: activeNav === 'appointments' }" @click="activeNav = 'appointments'; sections.appointments = true;">المواعيد</a>
+                <a href="#medications-section" class="nav-link-anchor" :class="{ active: activeNav === 'medications' }" @click="activeNav = 'medications'; sections.medications = true;">الأدوية</a>
+                <a href="#radiologies-section" class="nav-link-anchor" :class="{ active: activeNav === 'radiologies' }" @click="activeNav = 'radiologies'; sections.radiologies = true;">النتائج</a>
+            </nav>
+        </div>
+
+        <!-- Left: Action Tools (Avatar, Print PDF, Bell, Dark Mode, Globe) -->
+        <div class="nav-left-actions">
+            <!-- Print Medical Record PDF -->
+            <a href="<?php echo e(route('patient-portal.print-pdf', $token)); ?>" target="_blank" class="nav-icon-circle-btn" title="طباعة / تحميل الملف الطبي الشامل PDF" aria-label="Print Medical File PDF" style="text-decoration: none;">
+                📄
+            </a>
+
+            <!-- Language (Globe) -->
+            <button type="button" class="nav-icon-circle-btn" title="اللغة: العربية" aria-label="Language">
+                🌐
+            </button>
+
+            <!-- Theme Toggle (Moon / Sun) -->
+            <button type="button" class="nav-icon-circle-btn" @click="toggleTheme()" title="تبديل المظهر الليلي" aria-label="Toggle Dark Mode">
+                <span x-text="darkMode ? '☀️' : '🌙'"></span>
+            </button>
+
+            <!-- Notification Bell Icon -->
+            <button type="button" class="nav-icon-circle-btn" @click="openSettingsModal = true" title="التنبيهات والإعدادات" aria-label="Notifications">
+                🔔
+                <template x-if="meds.has_push_subscription">
+                    <span class="nav-badge-ping"></span>
+                </template>
+            </button>
+
+            <!-- Avatar -->
+            <div class="nav-avatar-icon" title="<?php echo e($patient->name); ?>">
+                <?php echo e(mb_substr($patient->name, 0, 1, 'UTF-8')); ?>
+
             </div>
         </div>
     </header>
 
-    <div class="portal-container" x-data="portalApp()">
+    <!-- ── Main Grid Layout Wrapper: In RTL, 1st child is on RIGHT, 2nd child is on LEFT ── -->
+    <div class="portal-layout-wrapper">
 
-        <!-- ── Medical Info ── -->
-        <?php
-            $medInfo = $patient->medicalInfo;
-            $chronicDiseases = $patient->all_chronic_diseases;
-            $allergies = $patient->all_allergies;
-        ?>
+        <!-- ── 1. Right Sidebar (Desktop: Right Column, Mobile: Offcanvas Drawer with ☰) ── -->
+        <!-- Mobile Drawer Backdrop -->
+        <div class="mobile-drawer-backdrop" x-show="mobileSidebarOpen" @click="mobileSidebarOpen = false" x-transition.opacity style="display: none;"></div>
 
-        <?php if(!empty($chronicDiseases) || !empty($allergies) || !empty($medInfo?->current_medications)): ?>
-            <div class="card">
-                <div class="card-header" @click="toggleSection('medical')">
-                    <h2>🩺 المعلومات الطبية</h2>
-                    <span class="chevron" :class="{ collapsed: !sections.medical }">▼</span>
+        <aside class="portal-sidebar-col" :class="{ 'drawer-open': mobileSidebarOpen }">
+            <div class="sidebar-inner-card">
+                <!-- Mobile Drawer Header with Close Button -->
+                <div class="mobile-drawer-close-bar">
+                    <div class="drawer-badge-tag">القائمة الرئيسية</div>
+                    <button type="button" class="drawer-close-btn" @click="mobileSidebarOpen = false" aria-label="إغلاق">✕</button>
                 </div>
-                <div class="card-body" x-show="sections.medical" x-transition>
-                    <?php if(!empty($chronicDiseases)): ?>
-                        <div class="form-label">الأمراض المزمنة</div>
-                        <div class="badge-row">
-                            <?php $__currentLoopData = $chronicDiseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <span class="badge badge-danger">🔴 <?php echo e($disease); ?></span>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
-                    <?php endif; ?>
 
-                    <?php if(!empty($allergies)): ?>
-                        <div class="form-label">الحساسيات</div>
-                        <div class="badge-row">
-                            <?php $__currentLoopData = $allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <span class="badge badge-warning">⚠️ <?php echo e($allergy); ?></span>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
-                    <?php endif; ?>
+                <!-- Patient Profile Summary -->
+                <div class="sidebar-patient-header">
+                    <div class="sidebar-avatar-lg"><?php echo e(mb_substr($patient->name, 0, 1, 'UTF-8')); ?></div>
+                    <h2 class="sidebar-name-title"><?php echo e($patient->name); ?></h2>
+                    <div class="sidebar-active-status">
+                        <span class="status-dot-pulse"></span>
+                        <span>الملف الطبي النشط</span>
+                    </div>
+                </div>
 
-                    <?php if(!empty($medInfo?->current_medications)): ?>
-                        <div class="form-label">الأدوية الحالية</div>
-                        <div class="badge-row">
-                            <?php $__currentLoopData = $medInfo->current_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <span class="badge badge-info">💊 <?php echo e($med); ?></span>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
-                    <?php endif; ?>
+                <!-- Book New Appointment CTA Button -->
+                <?php if($doctor->booking_slug): ?>
+                    <a href="<?php echo e(url('/book/' . $doctor->booking_slug)); ?>" target="_blank" @click="mobileSidebarOpen = false" class="btn-new-appointment">
+                        <span>حجز موعد جديد</span>
+                    </a>
+                <?php else: ?>
+                    <button type="button" @click="mobileSidebarOpen = false; toggleChatWithBookingPrompt()" class="btn-new-appointment">
+                        <span>حجز موعد جديد</span>
+                    </button>
+                <?php endif; ?>
 
-                    <?php if(!empty($medInfo?->previous_surgeries)): ?>
-                        <div class="form-label" style="margin-top: 8px;">العمليات السابقة</div>
-                        <div class="badge-row">
-                            <?php $__currentLoopData = $medInfo->previous_surgeries; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $surgery): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <span class="badge badge-purple">🏥 <?php echo e($surgery); ?></span>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
+                <!-- Vertical Navigation Menu -->
+                <ul class="sidebar-nav-items">
+                    <?php if($doctorDirectives->isNotEmpty() || $latestDoctorNotes || $radiologyDoctorNotes->isNotEmpty()): ?>
+                        <li>
+                            <button type="button" class="sidebar-link-btn" :class="{ active: sections.doctorDirections }" @click="mobileSidebarOpen = false; toggleSection('doctorDirections', 'directives-section')">
+                                <div class="sidebar-btn-content">
+                                    <span class="sidebar-icon-wrap">💬</span>
+                                    <span>توجيهات الطبيب</span>
+                                </div>
+                            </button>
+                        </li>
                     <?php endif; ?>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: sections.appointments }" @click="mobileSidebarOpen = false; toggleSection('appointments', 'appointments-section')">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">📅</span>
+                                <span>سجل المواعيد</span>
+                            </div>
+                            <span class="accordion-badge-pill"><?php echo e($appointments->count()); ?></span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: sections.medications }" @click="mobileSidebarOpen = false; toggleSection('medications', 'medications-section')">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">💊</span>
+                                <span>أدويتي</span>
+                            </div>
+                            <span class="accordion-badge-pill" x-text="meds.doses ? meds.doses.length : 0"></span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: sections.prescriptions }" @click="mobileSidebarOpen = false; toggleSection('prescriptions', 'prescriptions-section')">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">📋</span>
+                                <span>الروشتات</span>
+                            </div>
+                            <span class="accordion-badge-pill"><?php echo e($prescriptions->count()); ?></span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: sections.radiologies }" @click="mobileSidebarOpen = false; toggleSection('radiologies', 'radiologies-section')">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">🔬</span>
+                                <span>الأشعة والتحاليل</span>
+                            </div>
+                            <span class="accordion-badge-pill"><?php echo e($radiologies->count()); ?></span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: sections.upload }" @click="mobileSidebarOpen = false; toggleSection('upload', 'upload-section'); uploadForm = true;">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">📤</span>
+                                <span>رفع تقارير</span>
+                            </div>
+                        </button>
+                    </li>
+                    <li>
+                        <a href="<?php echo e(route('patient-portal.print-pdf', $token)); ?>" target="_blank" @click="mobileSidebarOpen = false" class="sidebar-link-btn" style="text-decoration: none;">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">📄</span>
+                                <span>طباعة الملف الطبي (PDF)</span>
+                            </div>
+                            <span class="accordion-badge-pill" style="background: #0284c7; color: #ffffff; font-size: 0.72rem;">PDF</span>
+                        </a>
+                    </li>
+                    <li>
+                        <button type="button" class="sidebar-link-btn" :class="{ active: chatOpen }" @click="mobileSidebarOpen = false; chatOpen = true; $nextTick(() => scrollToBottom())">
+                            <div class="sidebar-btn-content">
+                                <span class="sidebar-icon-wrap">💬</span>
+                                <span>التحدث مع فريق متابعة العيادة</span>
+                            </div>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Bottom Actions: Settings only (Logout removed as requested) -->
+                <div class="sidebar-bottom-section">
+                    <button type="button" @click="mobileSidebarOpen = false; openSettingsModal = true" class="sidebar-settings-btn">
+                        <span>⚙️</span>
+                        <span>الإعدادات</span>
+                    </button>
                 </div>
             </div>
-        <?php endif; ?>
+        </aside>
 
-        
-        <?php
-            $latestDoctorNotes = $appointments->where('status', 'completed')->whereNotNull('doctor_notes')->first();
-            $radiologyDoctorNotes = $radiologies->whereNotNull('doctor_note');
-        ?>
+        <!-- ── 2. Main Content Column (In RTL, appears on the LEFT) ── -->
+        <main class="portal-main-col">
 
-        <?php if($doctorDirectives->isNotEmpty() || $latestDoctorNotes || $radiologyDoctorNotes->isNotEmpty()): ?>
-            <div class="card card-prominent">
-                <div class="card-header card-prominent-header" @click="toggleSection('doctorDirections')">
-                    <h2 class="card-prominent-title">💬 توجيهات الطبيب للمريض</h2>
-                    <span class="chevron" :class="{ collapsed: !sections.doctorDirections }">▼</span>
+            <!-- ── Hero Banner Card ── -->
+            <section class="hero-main-card" id="hero-section">
+                <div class="hero-clinic-tag">
+                    🏥 <?php echo e($doctor->clinic_name ?? 'عيادة الشفاء الطبية المتكاملة'); ?> — د. <?php echo e($doctor->name); ?>
+
                 </div>
-                <div class="card-body" x-show="sections.doctorDirections" x-transition>
+                <h1 class="hero-patient-name-big"><?php echo e($patient->name); ?></h1>
+                <div class="hero-meta-capsules">
+                    <?php if($patient->gender): ?>
+                        <span class="hero-capsule-item">
+                            <?php echo e($patient->gender === 'male' ? '👨 ذكر' : '👩 أنثى'); ?>
 
-                    
-                    <?php $__currentLoopData = $doctorDirectives; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $directive): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <div class="directive-item">
-                            <div class="directive-header">
-                                <span class="directive-icon chat">🩺</span>
-                                <span class="directive-meta chat">د. <?php echo e($doctor->name); ?></span>
-                                <?php if(isset($directive['timestamp'])): ?>
-                                    <span
-                                        class="directive-time"><?php echo e(\Carbon\Carbon::parse($directive['timestamp'])->diffForHumans()); ?></span>
+                        </span>
+                    <?php endif; ?>
+                    <?php if($patient->computed_age): ?>
+                        <span class="hero-capsule-item">
+                            🎂 <?php echo e($patient->computed_age); ?> سنة
+                        </span>
+                    <?php endif; ?>
+                    <?php if($patient->blood_type): ?>
+                        <span class="hero-capsule-item">
+                            🩸 <?php echo e($patient->blood_type); ?>
+
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </section>
+
+            <!-- ── Accordion 1: Doctor Directions (Default Closed) ── -->
+            <?php
+                $latestDoctorNotes = $appointments->where('status', 'completed')->whereNotNull('doctor_notes')->first();
+                $radiologyDoctorNotes = $radiologies->whereNotNull('doctor_note');
+            ?>
+
+            <?php if($doctorDirectives->isNotEmpty() || $latestDoctorNotes || $radiologyDoctorNotes->isNotEmpty()): ?>
+                <section class="accordion-section-card" id="directives-section">
+                    <div class="accordion-header-btn" :class="{ 'is-open': sections.doctorDirections }" @click="toggleSection('doctorDirections')">
+                        <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.doctorDirections }">▼</span>
+                        <div class="accordion-title-wrap">
+                            <span class="accordion-title-icon">💬</span>
+                            <span>توجيهات الطبيب للمريض</span>
+                        </div>
+                    </div>
+                    <div class="accordion-body-content" x-show="sections.doctorDirections" x-transition style="display: none;">
+                        
+                        <?php if($latestDoctorNotes): ?>
+                            <div class="visit-note-card">
+                                <div class="visit-icon-box">📄</div>
+                                <div class="visit-note-info">
+                                    <div class="visit-note-title">ملاحظات الزيارة — <?php echo e($latestDoctorNotes->appointment_date?->translatedFormat('j F Y')); ?></div>
+                                    <p class="visit-note-text"><?php echo e($latestDoctorNotes->doctor_notes); ?></p>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        
+                        <?php $__currentLoopData = $doctorDirectives; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $directive): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="visit-note-card">
+                                <div class="visit-icon-box" style="background:#dcfce7; color:#16a34a;">🩺</div>
+                                <div class="visit-note-info">
+                                    <div class="visit-note-title">د. <?php echo e($doctor->name); ?></div>
+                                    <p class="visit-note-text"><?php echo e($directive['content']); ?></p>
+                                </div>
+                            </div>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                        
+                        <?php $__currentLoopData = $radiologyDoctorNotes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="visit-note-card">
+                                <div class="visit-icon-box" style="background:#ede9fe; color:#7c3aed;"><?php echo e($rad->type_icon); ?></div>
+                                <div class="visit-note-info">
+                                    <div class="visit-note-title">توجيه بخصوص: <?php echo e($rad->title); ?></div>
+                                    <p class="visit-note-text"><?php echo e($rad->doctor_note); ?></p>
+                                </div>
+                            </div>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </section>
+            <?php endif; ?>
+
+            <!-- ── Accordion 2: Appointments History (Default Closed) ── -->
+            <section class="accordion-section-card" id="appointments-section">
+                <div class="accordion-header-btn" :class="{ 'is-open': sections.appointments }" @click="toggleSection('appointments')">
+                    <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.appointments }">▼</span>
+                    <div class="accordion-title-wrap">
+                        <span class="accordion-info-circle">i</span>
+                        <span class="accordion-title-icon">📅</span>
+                        <span>سجل المواعيد</span>
+                    </div>
+                </div>
+                <div class="accordion-body-content" x-show="sections.appointments" x-transition style="display: none;">
+                    <?php $__empty_1 = true; $__currentLoopData = $appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <div class="appointment-timeline-box">
+                            <div>
+                                <div class="apt-date-time-line">
+                                    <?php echo e($apt->appointment_date?->translatedFormat('j F Y')); ?> — <?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i A')); ?>
+
+                                </div>
+                                <div class="apt-title-big"><?php echo e($apt->type_label); ?></div>
+                                <?php if($apt->diagnosis): ?>
+                                    <div class="apt-diag-line">التشخيص: <?php echo e($apt->diagnosis); ?></div>
+                                <?php endif; ?>
+                                <?php if($apt->doctor_notes): ?>
+                                    <div class="apt-diag-line" style="color: var(--primary-dark); font-weight: 600; margin-top: 2px;">
+                                        ملاحظات الطبيب: <?php echo e($apt->doctor_notes); ?>
+
+                                    </div>
                                 <?php endif; ?>
                             </div>
-                            <p class="directive-text"><?php echo e($directive['content']); ?></p>
-                        </div>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            <div>
+                                <span class="apt-status-tag <?php echo e($apt->status); ?>">
+                                    <?php echo e($apt->status_label); ?>
 
-                    
-                    <?php if($latestDoctorNotes): ?>
-                        <div class="directive-item">
-                            <div class="directive-header">
-                                <span class="directive-icon notes">📋</span>
-                                <span class="directive-meta notes">ملاحظات الزيارة —
-                                    <?php echo e($latestDoctorNotes->appointment_date?->translatedFormat('j F Y')); ?></span>
+                                </span>
                             </div>
-                            <p class="directive-text"><?php echo e($latestDoctorNotes->doctor_notes); ?></p>
+                        </div>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                            <p>لا توجد مواعيد مسجلة بعد.</p>
                         </div>
                     <?php endif; ?>
-
-                    
-                    <?php $__currentLoopData = $radiologyDoctorNotes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <div class="directive-item">
-                            <div class="directive-header">
-                                <span class="directive-icon rad"><?php echo e($rad->type_icon); ?></span>
-                                <span class="directive-meta rad">توجيه بخصوص: <?php echo e($rad->title); ?></span>
-                                <span class="directive-time"><?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?></span>
-                            </div>
-                            <p class="directive-text"><?php echo e($rad->doctor_note); ?></p>
-                        </div>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </div>
-            </div>
-        <?php endif; ?>
+            </section>
 
-        <!-- ── Appointments Timeline ── -->
-        <div class="card">
-            <div class="card-header" @click="toggleSection('appointments')">
-                <h2>📅 سجل المواعيد <span class="badge-count"><?php echo e($appointments->count()); ?></span></h2>
-                <span class="chevron" :class="{ collapsed: !sections.appointments }">▼</span>
-            </div>
-            <div class="card-body" x-show="sections.appointments" x-transition>
-                <?php $__empty_1 = true; $__currentLoopData = $appointments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $apt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <div class="timeline-item">
-                        <div class="timeline-dot <?php echo e($apt->status); ?>">
-                            <?php echo e($apt->status === 'completed' ? '✅' : ($apt->status === 'cancelled' ? '❌' : ($apt->status === 'missed' ? '⏰' : '📋'))); ?>
-
-                        </div>
-                        <div class="timeline-content">
-                            <div class="timeline-date">
-                                <?php echo e($apt->appointment_date?->translatedFormat('j F Y')); ?>
-
-                                · <?php echo e(\Carbon\Carbon::parse($apt->appointment_time)->format('h:i A')); ?>
-
-                                <span class="status-pill status-<?php echo e($apt->status); ?>"><?php echo e($apt->status_label); ?></span>
-                            </div>
-                            <div class="timeline-title"><?php echo e($apt->type_label); ?></div>
-                            <?php if($apt->diagnosis): ?>
-                                <div class="timeline-desc">التشخيص: <?php echo e($apt->diagnosis); ?></div>
-                            <?php endif; ?>
-                            <?php if($apt->doctor_notes): ?>
-                                <div class="timeline-desc">ملاحظات الطبيب: <?php echo e($apt->doctor_notes); ?></div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                    <div class="empty-state">
-                        <div class="icon">📅</div>
-                        <p>لا توجد مواعيد مسجلة بعد.</p>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <!-- ── Medication Schedules & Dose Reminders ── -->
-        <div class="card" id="medications-section">
-            <div class="card-header" @click="toggleSection('medications')">
-                <h2>💊 أدويتي وتذكيرات الجرعات <span class="badge-count" x-text="meds.doses ? meds.doses.length : 0"></span></h2>
-                <span class="chevron" :class="{ collapsed: !sections.medications }">▼</span>
-            </div>
-            <div class="card-body" x-show="sections.medications" x-transition>
-
-                
-                <div class="med-banner">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 1.3rem;">🔔</span>
-                        <div>
-                            <div style="font-weight: 700; font-size: 0.85rem; color: #0369a1;">إشعارات تذكير الجرعات على جهازك</div>
-                            <div style="font-size: 0.75rem; color: #64748b;" x-text="meds.has_push_subscription ? '✅ التنبيهات المجانية مفعلة على هذا المتصفح' : 'فعل التنبيهات لتصلك إشعارات في مواعيد الجرعات'"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <button type="button" @click="togglePushNotifications" class="dose-action-btn"
-                            :style="meds.has_push_subscription ? 'background:#e2e8f0; color:#475569;' : 'background:#0ea5e9; color:white;'"
-                            :disabled="subscribingPush">
-                            <span x-text="subscribingPush ? 'جاري الضبط...' : (meds.has_push_subscription ? 'إلغاء التفعيل' : 'تفعيل التنبيهات 🔔')"></span>
-                        </button>
+            <!-- ── Accordion 3: Medications & Dose Reminders (Default Closed) ── -->
+            <section class="accordion-section-card" id="medications-section">
+                <div class="accordion-header-btn" :class="{ 'is-open': sections.medications }" @click="toggleSection('medications')">
+                    <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.medications }">▼</span>
+                    <div class="accordion-title-wrap">
+                        <span class="accordion-info-circle">i</span>
+                        <span class="accordion-title-icon">💊</span>
+                        <span>أدويتي وتذكيرات الجرعات</span>
                     </div>
                 </div>
+                <div class="accordion-body-content" x-show="sections.medications" x-transition style="display: none;">
 
-                
-                <template x-if="meds.whatsapp_available">
-                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 1.2rem;">💬</span>
+                    <!-- Device Notifications Alert Banner -->
+                    <div class="med-push-alert-banner">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 1.3rem;">🔔</span>
                             <div>
-                                <div style="font-weight: 700; font-size: 0.82rem; color: #166534;">تذكير عبر واتساب</div>
-                                <div style="font-size: 0.72rem; color: #4ade80;">إرسال رسائل تذكير إلى هاتفك المسجل</div>
+                                <div style="font-weight: 800; font-size: 0.88rem; color: #0369a1;">إشعارات تذكير الجرعات على جهازك</div>
+                                <div style="font-size: 0.76rem; color: var(--text-secondary);" x-text="meds.has_push_subscription ? 'التنبيهات المجانية مفعلة على هذا المتصفح' : 'فعل التنبيهات لتصلك إشعارات في مواعيد الجرعات'"></div>
                             </div>
                         </div>
-                        <label style="display: inline-flex; align-items: center; cursor: pointer; gap: 6px;">
-                            <input type="checkbox" :checked="meds.preferences && meds.preferences.whatsapp_reminders_enabled" @change="toggleWhatsAppReminders($event.target.checked)" style="width: 16px; height: 16px; accent-color: #16a34a;">
-                            <span style="font-size: 0.78rem; font-weight: 600; color: #166534;">موافقة وتفعيل</span>
-                        </label>
-                    </div>
-                </template>
-
-                
-                <template x-if="meds.adherence && meds.adherence.overall_percentage !== null">
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 1.1rem;">📊</span>
-                            <span style="font-size: 0.82rem; font-weight: 600; color: #334155;">نسبة التزامك بالجرعات السابقة:</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 0.9rem; font-weight: 800;"
-                                :style="meds.adherence.warning ? 'color:#d97706;' : 'color:#059669;'"
-                                x-text="Math.round(meds.adherence.overall_percentage) + '%'">
-                            </span>
-                            <span style="font-size: 0.72rem; font-weight: 600; padding: 2px 6px; border-radius: 6px;"
-                                :style="meds.adherence.warning ? 'background:#fef3c7; color:#b45309;' : 'background:#d1fae5; color:#065f46;'"
-                                x-text="meds.adherence.warning ? 'يحتاج تحسين ⚠️' : 'ممتاز ✅'">
-                            </span>
-                        </div>
-                    </div>
-                </template>
-
-                
-                <div style="margin-top: 10px;">
-                    <div style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 8px;">مواعيد الجرعات (اليوم والقادمة):</div>
-
-                    <template x-if="meds.doses && meds.doses.length > 0">
                         <div>
-                            <template x-for="dose in meds.doses" :key="dose.id">
-                                <div class="dose-card-item">
-                                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                                        <div>
-                                            <div style="display: flex; align-items: center; gap: 6px;">
-                                                <span style="font-size: 1rem;">💊</span>
-                                                <span style="font-weight: 700; font-size: 0.92rem; color: #1e293b;" x-text="dose.medication_schedule ? dose.medication_schedule.medication_name : 'دواء مقرر'"></span>
+                            <button type="button" @click="togglePushNotifications" class="btn-push-action"
+                                :class="meds.has_push_subscription ? 'active-style' : 'inactive-style'"
+                                :disabled="subscribingPush">
+                                <span x-text="subscribingPush ? 'جاري الضبط...' : (meds.has_push_subscription ? 'إلغاء التفعيل' : 'تفعيل التنبيهات 🔔')"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp Reminders (if available) -->
+                    <template x-if="meds.whatsapp_available">
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.2rem;">💬</span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.82rem; color: #166534;">تذكير عبر واتساب</div>
+                                    <div style="font-size: 0.72rem; color: #15803d;">إرسال رسائل تذكير إلى هاتفك المسجل</div>
+                                </div>
+                            </div>
+                            <label style="display: inline-flex; align-items: center; cursor: pointer; gap: 6px;">
+                                <input type="checkbox" :checked="meds.preferences && meds.preferences.whatsapp_reminders_enabled" @change="toggleWhatsAppReminders($event.target.checked)" style="width: 16px; height: 16px; accent-color: #16a34a;">
+                                <span style="font-size: 0.78rem; font-weight: 700; color: #166534;">موافقة وتفعيل</span>
+                            </label>
+                        </div>
+                    </template>
+
+                    <!-- Adherence Percentage Metric Bar -->
+                    <template x-if="meds.adherence && meds.adherence.overall_percentage !== null">
+                        <div class="adherence-metric-bar">
+                            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700;">
+                                <span>📊</span>
+                                <span>نسبة الالتزام بالجرعات السابقة:</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 0.95rem; font-weight: 900;"
+                                    :style="meds.adherence.warning ? 'color:#d97706;' : 'color:#059669;'"
+                                    x-text="Math.round(meds.adherence.overall_percentage) + '%'">
+                                </span>
+                                <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;"
+                                    :style="meds.adherence.warning ? 'background:#fef3c7; color:#b45309;' : 'background:#d1fae5; color:#065f46;'"
+                                    x-text="meds.adherence.warning ? 'يحتاج تحسين ⚠️' : 'ممتاز ✅'">
+                                </span>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Dose List for Today and Upcoming -->
+                    <div style="margin-top: 12px;">
+                        <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-secondary); margin-bottom: 10px;">
+                            مواعيد الجرعات (اليوم والقادمة):
+                        </div>
+
+                        <template x-if="meds.doses && meds.doses.length > 0">
+                            <div>
+                                <template x-for="dose in meds.doses" :key="dose.id">
+                                    <div class="dose-schedule-card">
+                                        <div class="dose-main-header">
+                                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                                <span class="dose-title-text" x-text="dose.medication_schedule ? dose.medication_schedule.medication_name : 'دواء مقرر'"></span>
                                                 <template x-if="dose.medication_schedule && dose.medication_schedule.dosage">
-                                                    <span class="badge badge-info" style="font-size: 0.72rem; padding: 2px 8px;" x-text="dose.medication_schedule.dosage"></span>
+                                                    <span class="dose-frequency-pill" x-text="dose.medication_schedule.dosage"></span>
                                                 </template>
+                                                <span>🔗</span>
                                             </div>
-                                            <template x-if="dose.medication_schedule && dose.medication_schedule.instructions">
-                                                <div style="font-size: 0.78rem; color: #0284c7; margin-top: 3px;" x-text="'📝 ' + dose.medication_schedule.instructions"></div>
-                                            </template>
-                                            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;" x-text="'⏰ الموعد: ' + formatDoseTime(dose.scheduled_at)"></div>
-                                            <template x-if="dose.status === 'snoozed' && dose.snooze_until">
-                                                <div style="font-size: 0.72rem; color: #7c3aed; font-weight: 600; margin-top: 2px;" x-text="'⏳ مؤجلة حتى: ' + formatDoseTime(dose.snooze_until)"></div>
-                                            </template>
+                                            <div>
+                                                <span style="font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;"
+                                                    :style="getDoseBadgeStyle(dose.status)"
+                                                    x-text="getDoseStatusLabel(dose.status)">
+                                                </span>
+                                            </div>
                                         </div>
 
-                                        
-                                        <div>
-                                            <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;"
-                                                :style="getDoseBadgeStyle(dose.status)"
-                                                x-text="getDoseStatusLabel(dose.status)">
-                                            </span>
-                                        </div>
+                                        <template x-if="dose.medication_schedule && dose.medication_schedule.instructions">
+                                            <div style="font-size: 0.78rem; color: var(--primary-dark); margin-top: 2px;" x-text="'📝 ' + dose.medication_schedule.instructions"></div>
+                                        </template>
+
+                                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;" x-text="'⏰ الموعد: ' + formatDoseTime(dose.scheduled_at)"></div>
+
+                                        <template x-if="dose.status === 'snoozed' && dose.snooze_until">
+                                            <div style="font-size: 0.74rem; color: #7c3aed; font-weight: 700; margin-top: 2px;" x-text="'⏳ مؤجلة حتى: ' + formatDoseTime(dose.snooze_until)"></div>
+                                        </template>
+
+                                        <!-- Action Buttons -->
+                                        <template x-if="dose.status === 'pending' || dose.status === 'sent' || dose.status === 'snoozed'">
+                                            <div class="dose-actions-row">
+                                                <button type="button" @click="confirmDose(dose.id)" class="btn-dose-ctrl taken">
+                                                    ✅ تم تناولها
+                                                </button>
+                                                <button type="button" @click="snoozeDose(dose.id, 10)" class="btn-dose-ctrl snooze">
+                                                    ⏰ تأجيل 10 دقائق
+                                                </button>
+                                                <button type="button" @click="openSkipModal(dose)" class="btn-dose-ctrl skip">
+                                                    ❌ تخطي
+                                                </button>
+                                            </div>
+                                        </template>
                                     </div>
-
-                                    
-                                    <template x-if="dose.status === 'pending' || dose.status === 'sent' || dose.status === 'snoozed'">
-                                        <div class="dose-btn-group">
-                                            <button type="button" @click="confirmDose(dose.id)" class="dose-action-btn btn-dose-taken">
-                                                ✅ تم تناولها
-                                            </button>
-                                            <button type="button" @click="snoozeDose(dose.id, 10)" class="dose-action-btn btn-dose-snooze">
-                                                ⏰ تأجيل 10 دقائق
-                                            </button>
-                                            <button type="button" @click="openSkipModal(dose)" class="dose-action-btn btn-dose-skip">
-                                                ⏭️ تخطي
-                                            </button>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-                    </template>
-
-                    <template x-if="!meds.doses || meds.doses.length === 0">
-                        <div class="empty-state">
-                            <div class="icon">💊</div>
-                            <p>لا توجد جرعات مجدولة حالياً.</p>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-        
-        <div class="modal-overlay" x-show="skipModalOpen" x-transition style="display: none;">
-            <div class="modal-box" @click.outside="skipModalOpen = false">
-                <div style="font-weight: 700; font-size: 1rem; color: #0f172a; margin-bottom: 8px;">تخطي الجرعة الدوائية</div>
-                <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 12px;">
-                    هل أنت متأكد من رغبتك في تخطي هذه الجرعة؟ يمكنك كتابة السبب لمساعدة طبيبك في متابعة حالتك.
-                </p>
-                <div class="form-group" style="margin-bottom: 16px;">
-                    <label class="form-label">سبب التخطي (اختياري)</label>
-                    <input type="text" class="chat-input" x-model="skipReason" placeholder="مثال: أشعر بتحسن، أعراض جانبية، الدواء غير متوفر..." style="width: 100%; border-radius: 8px;">
-                </div>
-                <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                    <button type="button" @click="skipModalOpen = false" class="dose-action-btn" style="background: #f1f5f9; color: #475569;">إلغاء</button>
-                    <button type="button" @click="submitSkipDose" class="dose-action-btn btn-dose-skip">تأكيد التخطي</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ── Prescriptions ── -->
-        <div class="card">
-            <div class="card-header" @click="toggleSection('prescriptions')">
-                <h2>💊 الروشتات <span class="badge-count"><?php echo e($prescriptions->count()); ?></span></h2>
-                <span class="chevron" :class="{ collapsed: !sections.prescriptions }">▼</span>
-            </div>
-            <div class="card-body" x-show="sections.prescriptions" x-transition>
-                <?php $__empty_1 = true; $__currentLoopData = $prescriptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rx): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <div class="rx-item">
-                        <div class="rx-icon">💊</div>
-                        <div>
-                            <div class="rx-name"><?php echo e($rx->medication_name); ?></div>
-                            <div class="rx-detail">
-                                <?php echo e($rx->dosage); ?> · <?php echo e($rx->frequency); ?>
-
-                                <?php if($rx->duration): ?> · <?php echo e($rx->duration); ?> <?php endif; ?>
+                                </template>
                             </div>
-                            <?php if($rx->instructions): ?>
-                                <div class="rx-detail" style="margin-top:2px; color: var(--primary-dark);">📝
-                                    <?php echo e($rx->instructions); ?>
+                        </template>
+
+                        <template x-if="!meds.doses || meds.doses.length === 0">
+                            <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                                <p>لا توجد جرعات مجدولة حالياً.</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── Accordion 4: Prescriptions (Default Closed) ── -->
+            <section class="accordion-section-card" id="prescriptions-section">
+                <div class="accordion-header-btn" :class="{ 'is-open': sections.prescriptions }" @click="toggleSection('prescriptions')">
+                    <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.prescriptions }">▼</span>
+                    <div class="accordion-title-wrap">
+                        <span class="accordion-title-icon">📋</span>
+                        <span>الروشتات الطبية</span>
+                        <span class="accordion-badge-pill"><?php echo e($prescriptions->count()); ?></span>
+                    </div>
+                </div>
+                <div class="accordion-body-content" x-show="sections.prescriptions" x-transition style="display: none;">
+                    <?php $__empty_1 = true; $__currentLoopData = $prescriptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rx): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <div class="visit-note-card">
+                            <div class="visit-icon-box">💊</div>
+                            <div class="visit-note-info">
+                                <div class="visit-note-title"><?php echo e($rx->medication_name); ?></div>
+                                <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                                    <?php echo e($rx->dosage); ?> · <?php echo e($rx->frequency); ?>
+
+                                    <?php if($rx->duration): ?> · <?php echo e($rx->duration); ?> <?php endif; ?>
+                                </div>
+                                <?php if($rx->instructions): ?>
+                                    <div style="font-size: 0.78rem; color: var(--primary-dark); margin-top: 2px;">📝 <?php echo e($rx->instructions); ?></div>
+                                <?php endif; ?>
+                                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">
+                                    🗓️ <?php echo e($rx->prescription_date?->translatedFormat('j F Y')); ?>
 
                                 </div>
-                            <?php endif; ?>
-                            <div class="rx-detail" style="font-size: 0.72rem; margin-top: 2px;">
-                                <?php echo e($rx->prescription_date?->translatedFormat('j F Y')); ?>
-
                             </div>
                         </div>
-                    </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                    <div class="empty-state">
-                        <div class="icon">💊</div>
-                        <p>لا توجد روشتات مسجلة.</p>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                            <p>لا توجد روشتات مسجلة.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </section>
 
-        <!-- ── Radiologies ── -->
-        <div class="card">
-            <div class="card-header" @click="toggleSection('radiologies')">
-                <h2>🔬 الأشعة والتحاليل <span class="badge-count"><?php echo e($radiologies->count()); ?></span></h2>
-                <span class="chevron" :class="{ collapsed: !sections.radiologies }">▼</span>
-            </div>
-            <div class="card-body" x-show="sections.radiologies" x-transition>
-                <?php $__empty_1 = true; $__currentLoopData = $radiologies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <div class="radiology-item <?php echo e($rad->uploaded_by === 'patient' ? 'uploaded-by-patient' : ''); ?>">
-                        <div class="radiology-header">
-                            <span class="radiology-type-icon"><?php echo e($rad->type_icon); ?></span>
-                            <div>
-                                <div style="font-weight:600; font-size:0.9rem;"><?php echo e($rad->title); ?></div>
-                                <div style="font-size:0.78rem; color: var(--text-secondary);">
+            <!-- ── Accordion 5: Radiologies & Labs (Default Closed) ── -->
+            <section class="accordion-section-card" id="radiologies-section">
+                <div class="accordion-header-btn" :class="{ 'is-open': sections.radiologies }" @click="toggleSection('radiologies')">
+                    <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.radiologies }">▼</span>
+                    <div class="accordion-title-wrap">
+                        <span class="accordion-title-icon">🔬</span>
+                        <span>الأشعة والتحاليل</span>
+                        <span class="accordion-badge-pill"><?php echo e($radiologies->count()); ?></span>
+                    </div>
+                </div>
+                <div class="accordion-body-content" x-show="sections.radiologies" x-transition style="display: none;">
+                    <?php $__empty_1 = true; $__currentLoopData = $radiologies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rad): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <div class="visit-note-card">
+                            <div class="visit-icon-box" style="background:#ede9fe; color:#7c3aed;"><?php echo e($rad->type_icon); ?></div>
+                            <div class="visit-note-info">
+                                <div class="visit-note-title"><?php echo e($rad->title); ?></div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px;">
                                     <?php echo e($rad->type_label); ?> · <?php echo e($rad->radiology_date?->translatedFormat('j F Y')); ?>
 
                                     <?php if($rad->uploaded_by === 'patient'): ?>
-                                        <span class="badge badge-purple" style="font-size:0.68rem;">رفعه المريض</span>
+                                        <span style="background: #ede9fe; color: #6d28d9; padding: 1px 6px; border-radius: 4px; font-size: 0.7rem;">رفعه المريض</span>
                                     <?php endif; ?>
                                 </div>
+                                <?php if($rad->result): ?>
+                                    <div style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 4px;">
+                                        النتيجة: <?php echo e($rad->result); ?>
+
+                                    </div>
+                                <?php endif; ?>
+                                <?php if($rad->doctor_note): ?>
+                                    <div style="font-size: 0.84rem; color: #16a34a; font-weight: 600; margin-bottom: 6px;">
+                                        ملاحظة الطبيب: <?php echo e($rad->doctor_note); ?>
+
+                                    </div>
+                                <?php endif; ?>
+                                <?php if($rad->files->isNotEmpty()): ?>
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+                                        <?php $__currentLoopData = $rad->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <a href="<?php echo e(route('patient-portal.download-file', [$token, $file->id])); ?>"
+                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 0.78rem; font-weight: 700; color: var(--text); text-decoration: none;">
+                                                📄 <?php echo e($file->original_name); ?> (<?php echo e($file->formatted_size); ?>) ⬇️
+                                            </a>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
-                        <?php if($rad->result): ?>
-                            <div style="font-size:0.82rem; color: var(--text-secondary); margin-bottom: 6px;">النتيجة:
-                                <?php echo e($rad->result); ?>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                            <p>لا توجد أشعة أو تحاليل مسجلة.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </section>
 
+            <!-- ── Accordion 6: Medical Info Badges (Default Closed) ── -->
+            <?php
+                $medInfo = $patient->medicalInfo;
+                $chronicDiseases = $patient->all_chronic_diseases;
+                $allergies = $patient->all_allergies;
+            ?>
+
+            <?php if(!empty($chronicDiseases) || !empty($allergies) || !empty($medInfo?->current_medications)): ?>
+                <section class="accordion-section-card" id="medical-info-section">
+                    <div class="accordion-header-btn" :class="{ 'is-open': sections.medical }" @click="toggleSection('medical')">
+                        <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.medical }">▼</span>
+                        <div class="accordion-title-wrap">
+                            <span class="accordion-title-icon">🩺</span>
+                            <span>المعلومات الطبية والحساسية</span>
+                        </div>
+                    </div>
+                    <div class="accordion-body-content" x-show="sections.medical" x-transition style="display: none;">
+                        <?php if(!empty($chronicDiseases)): ?>
+                            <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 6px;">الأمراض المزمنة</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+                                <?php $__currentLoopData = $chronicDiseases; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span style="background: #fef2f2; color: #b91c1c; padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;">🔴 <?php echo e($disease); ?></span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
                         <?php endif; ?>
-                        <?php if($rad->doctor_note): ?>
-                            <div style="font-size:0.82rem; color: var(--success); margin-bottom: 6px;">ملاحظة الطبيب:
-                                <?php echo e($rad->doctor_note); ?>
 
+                        <?php if(!empty($allergies)): ?>
+                            <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 6px;">الحساسيات</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+                                <?php $__currentLoopData = $allergies; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $allergy): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span style="background: #fffbeb; color: #b45309; padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;">⚠️ <?php echo e($allergy); ?></span>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
                         <?php endif; ?>
-                        <?php if($rad->files->isNotEmpty()): ?>
-                            <div class="radiology-files">
-                                <?php $__currentLoopData = $rad->files; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $file): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <a href="<?php echo e(route('patient-portal.download-file', [$token, $file->id])); ?>" class="file-badge" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-                                        📄 <?php echo e($file->original_name); ?> (<?php echo e($file->formatted_size); ?>) ⬇️
-                                    </a>
+
+                        <?php if(!empty($medInfo?->current_medications)): ?>
+                            <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 6px;">الأدوية الحالية المستمرة</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                <?php $__currentLoopData = $medInfo->current_medications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $med): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <span style="background: #e0f2fe; color: #0284c7; padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;">💊 <?php echo e($med); ?></span>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
                         <?php endif; ?>
                     </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                    <div class="empty-state">
-                        <div class="icon">🔬</div>
-                        <p>لا توجد أشعة أو تحاليل مسجلة.</p>
+                </section>
+            <?php endif; ?>
+
+            <!-- ── Accordion 7: Upload Medical Files (Default Closed) ── -->
+            <section class="accordion-section-card" id="upload-section">
+                <div class="accordion-header-btn" :class="{ 'is-open': sections.upload }" @click="toggleSection('upload')">
+                    <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.upload }">▼</span>
+                    <div class="accordion-title-wrap">
+                        <span class="accordion-title-icon">📤</span>
+                        <span>ارفع تقرير / أشعة / تحليل</span>
                     </div>
-                <?php endif; ?>
-            </div>
-        </div>
-
-
-        <!-- ── Upload Section ── -->
-        <div class="card" id="upload-section">
-            <div class="card-header" @click="toggleSection('upload')">
-                <h2>📤 ارفع أشعة / تحليل</h2>
-                <span class="chevron" :class="{ collapsed: !sections.upload }">▼</span>
-            </div>
-            <div class="card-body" x-show="sections.upload" x-transition>
-                <div x-show="!uploadForm" class="upload-area" @click="uploadForm = true"
-                    @dragover.prevent="$el.classList.add('drag-over')"
-                    @dragleave.prevent="$el.classList.remove('drag-over')" @drop.prevent="handleDrop($event)">
-                    <div class="icon">📁</div>
-                    <p>اضغط هنا أو اسحب الملفات لرفعها</p>
-                    <p style="font-size:0.75rem; margin-top:4px;">حد أقصى: 5 صور أو ملف PDF واحد — حتى 10 MB</p>
                 </div>
-
-                <form x-show="uploadForm" class="upload-form" @submit.prevent="submitUpload">
-                    <div class="form-group">
-                        <label class="form-label">نوع الملف *</label>
-                        <select x-model="uploadData.type" class="form-select" required>
-                            <option value="">اختر النوع</option>
-                            <option value="xray">أشعة عادية (X-Ray)</option>
-                            <option value="ct_scan">أشعة مقطعية (CT)</option>
-                            <option value="mri">رنين مغناطيسي (MRI)</option>
-                            <option value="ultrasound">موجات صوتية (سونار)</option>
-                            <option value="lab_test">تحليل مخبري</option>
-                            <option value="other">أخرى</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">عنوان / وصف *</label>
-                        <input type="text" x-model="uploadData.title" class="form-input" placeholder="مثلاً: تحليل CBC"
-                            required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">ملاحظات (اختياري)</label>
-                        <textarea x-model="uploadData.notes" class="form-textarea"
-                            placeholder="أي ملاحظات إضافية..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">الملفات *</label>
-                        <input type="file" @change="handleFileSelect($event)" multiple accept="image/jpeg,image/png,image/gif,image/webp,.pdf"
-                            class="form-input" required>
-                        <p x-show="uploadFiles" class="upload-file-info" x-text="fileSelectionSummary" style="font-size:0.8rem; color: var(--text-secondary); margin-top:4px;"></p>
+                <div class="accordion-body-content" x-show="sections.upload" x-transition style="display: none;">
+                    <div x-show="!uploadForm" style="border: 2px dashed var(--border); border-radius: 12px; padding: 26px 20px; text-align: center; cursor: pointer; background: var(--card-subtle);"
+                        @click="uploadForm = true"
+                        @dragover.prevent="$el.style.borderColor = 'var(--primary)'"
+                        @dragleave.prevent="$el.style.borderColor = 'var(--border)'"
+                        @drop.prevent="handleDrop($event)">
+                        <div style="font-size: 2.2rem; margin-bottom: 6px;">📁</div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--text);">اضغط هنا أو اسحب الملفات لرفعها مباشرة</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px;">حد أقصى: 5 صور أو ملف PDF واحد (حتى 10 MB)</div>
                     </div>
 
-                    <div x-show="uploadAlert" class="alert"
-                        :class="uploadAlertType === 'success' ? 'alert-success' : 'alert-error'" x-text="uploadAlert">
-                    </div>
+                    <form x-show="uploadForm" @submit.prevent="submitUpload" style="margin-top: 14px;">
+                        <div style="margin-bottom: 12px;">
+                            <label style="display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px;">نوع الملف *</label>
+                            <select x-model="uploadData.type" class="form-ctrl-input" required>
+                                <option value="">اختر النوع</option>
+                                <option value="xray">أشعة عادية (X-Ray)</option>
+                                <option value="ct_scan">أشعة مقطعية (CT)</option>
+                                <option value="mri">رنين مغناطيسي (MRI)</option>
+                                <option value="ultrasound">موجات صوتية (سونار)</option>
+                                <option value="lab_test">تحليل مخبري</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px;">عنوان / وصف الملف *</label>
+                            <input type="text" x-model="uploadData.title" class="form-ctrl-input" placeholder="مثال: تحليل دم شامل أو سونار البطن" required>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px;">ملاحظات إضافية (اختياري)</label>
+                            <textarea x-model="uploadData.notes" class="form-ctrl-input" placeholder="أي تفاصيل ترغب في إضافتها للطبيب..." style="min-height: 70px; resize: vertical;"></textarea>
+                        </div>
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px;">الملفات المرفقة *</label>
+                            <input type="file" @change="handleFileSelect($event)" multiple accept="image/jpeg,image/png,image/gif,image/webp,.pdf" class="form-ctrl-input" required>
+                            <p x-show="uploadFiles" x-text="fileSelectionSummary" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;"></p>
+                        </div>
 
-                    <div x-show="uploading" class="upload-progress">
-                        <div class="upload-progress-bar" :style="'width:' + uploadProgress + '%'"></div>
-                    </div>
+                        <div x-show="uploadAlert" style="padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px;"
+                            :style="uploadAlertType === 'success' ? 'background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;' : 'background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5;'"
+                            x-text="uploadAlert">
+                        </div>
 
-                    <div class="form-actions" style="margin-top: 12px;">
-                        <button type="submit" class="btn btn-primary btn-full" :disabled="uploading">
-                            <span x-show="!uploading">📤 رفع الملف</span>
-                            <span x-show="uploading">جاري الرفع...</span>
-                        </button>
-                        <button type="button" class="btn btn-full" style="background:#f1f5f9;"
-                            @click="uploadForm = false">إلغاء</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                        <div x-show="uploading" style="height: 5px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 12px;">
+                            <div style="height: 100%; background: var(--primary); transition: width 0.3s;" :style="'width:' + uploadProgress + '%'"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 8px;">
+                            <button type="submit" class="btn-push-action inactive-style" style="flex: 1; padding: 10px; justify-content: center; font-size: 0.9rem;" :disabled="uploading">
+                                <span x-show="!uploading">📤 رفع الملف للعيادة</span>
+                                <span x-show="uploading">جاري الرفع...</span>
+                            </button>
+                            <button type="button" class="btn-push-action active-style" style="padding: 10px 18px;" @click="uploadForm = false">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
 
     </div>
 
-    <!-- ── Chat Widget ── -->
-    <?php if($chatEnabled): ?>
-        <div x-data="chatWidget()" id="chat-widget">
-            <button class="chat-fab" @click="toggleChat" :class="{ active: isOpen }">
-                <span x-show="!isOpen">💬</span>
-                <span x-show="isOpen">✕</span>
-            </button>
+    <!-- ── Skip Dose Modal Dialog ── -->
+    <div class="modal-screen-backdrop" x-show="skipModalOpen" x-transition style="display: none;">
+        <div class="modal-popup-panel" @click.outside="skipModalOpen = false">
+            <div style="font-weight: 900; font-size: 1.05rem; margin-bottom: 8px;">تخطي الجرعة الدوائية</div>
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;">
+                هل أنت متأكد من رغبتك في تخطي هذه الجرعة؟ يمكنك كتابة السبب لمساعدة طبيبك في المتابعة.
+            </p>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.8rem; font-weight: 800; margin-bottom: 4px;">سبب التخطي (اختياري)</label>
+                <input type="text" class="form-ctrl-input" x-model="skipReason" placeholder="مثال: أشعر بتحسن، أعراض جانبية...">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" @click="skipModalOpen = false" class="btn-dose-ctrl snooze">إلغاء</button>
+                <button type="button" @click="submitSkipDose" class="btn-dose-ctrl skip">تأكيد التخطي</button>
+            </div>
+        </div>
+    </div>
 
-            <div class="chat-panel" :class="{ open: isOpen }">
-                <div class="chat-header-bar">
-                    🏥 فريق متابعة العيادة — د. <?php echo e($doctor->name); ?>
+    <!-- ── Settings Modal Dialog ── -->
+    <div class="modal-screen-backdrop" x-show="openSettingsModal" x-transition style="display: none;">
+        <div class="modal-popup-panel" @click.outside="openSettingsModal = false">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div style="font-weight: 900; font-size: 1.1rem;">⚙️ إعدادات البوابة والتنبيهات</div>
+                <button type="button" @click="openSettingsModal = false" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-secondary);">✕</button>
+            </div>
 
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Dark Mode -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--card-subtle); border-radius: 10px;">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.88rem;">المظهر الليلي (Dark Mode)</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary);">تفعيل أو تعطيل الوضع المظلم</div>
+                    </div>
+                    <button type="button" @click="toggleTheme()" class="btn-push-action" :class="darkMode ? 'inactive-style' : 'active-style'">
+                        <span x-text="darkMode ? 'مفعل 🌙' : 'معطل ☀️'"></span>
+                    </button>
                 </div>
 
-                <template x-if="escalated">
-                    <div class="escalation-banner">
-                        ⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب
+                <!-- Push Notifications -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--card-subtle); border-radius: 10px;">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.88rem;">إشعارات المتصفح للجرعات</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary);" x-text="meds.has_push_subscription ? 'الإشعارات مفعلة' : 'الإشعارات معطلة'"></div>
+                    </div>
+                    <button type="button" @click="togglePushNotifications" class="btn-push-action" :class="meds.has_push_subscription ? 'active-style' : 'inactive-style'">
+                        <span x-text="meds.has_push_subscription ? 'إلغاء' : 'تفعيل'"></span>
+                    </button>
+                </div>
+
+                <!-- Clinic Details -->
+                <div style="padding: 10px; background: var(--card-subtle); border-radius: 10px; font-size: 0.82rem; color: var(--text-secondary);">
+                    <div>🏥 العيادة: <?php echo e($doctor->clinic_name ?? 'العيادة'); ?></div>
+                    <div>👨‍⚕️ الطبيب المعالج: د. <?php echo e($doctor->name); ?></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 18px; text-align: left;">
+                <button type="button" @click="openSettingsModal = false" class="btn-push-action inactive-style" style="width: 100%; justify-content: center; padding: 10px;">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Floating AI Clinic Assistant (Bottom-Left) ── -->
+    <div id="chat-widget" class="chat-floating-wrap">
+
+        <!-- FAB Button -->
+        <button class="chat-floating-button" @click="chatOpen = !chatOpen; if(chatOpen) $nextTick(() => scrollToBottom())" :class="{ active: chatOpen }" title="فريق متابعة العيادة والمساعد الذكي" aria-label="Open Chat">
+            <span x-show="!chatOpen">💬</span>
+            <span x-show="chatOpen">✕</span>
+        </button>
+
+        <!-- Popup Window -->
+        <div class="chat-popup-window" x-show="chatOpen" x-transition style="display: none;">
+            <div class="chat-popup-header">
+                <div class="chat-popup-title">
+                    <span>🏥</span>
+                    <span>فريق متابعة العيادة</span>
+                </div>
+                <button type="button" class="chat-close-icon-btn" @click="chatOpen = false">✕</button>
+            </div>
+
+            <template x-if="chatEscalated">
+                <div style="background: #fef3c7; color: #92400e; padding: 8px 12px; font-size: 0.78rem; font-weight: 700; text-align: center;">
+                    ⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب
+                </div>
+            </template>
+
+            <div class="chat-messages-container" x-ref="chatMessages">
+                <template x-if="chatMessages.length === 0 && !chatLoading">
+                    <div class="chat-bubble-item assistant" style="align-self: center; text-align: center; max-width: 95%;">
+                        أهلاً بك يا <?php echo e($patient->name); ?>! 😊 من هنا تقدر تسأل وتستفسر عن علاجك وجرعاتك ومتابعتك الطبية.
                     </div>
                 </template>
 
-                <div class="chat-messages" x-ref="chatMessages">
-                    <template x-if="messages.length === 0 && !loading">
-                        <div class="chat-msg system">
-                            أهلاً يا <?php echo e($patient->name); ?>! 😊 من هنا تقدر تتواصل معانا بخصوص أي استفسار عن علاجك
-                            ومتابعتك.
-                        </div>
-                    </template>
+                <template x-for="(msg, i) in chatMessages" :key="i">
+                    <div class="chat-bubble-item" :class="msg.role">
+                        <template x-if="msg.role === 'doctor'">
+                            <div style="font-size: 0.72rem; font-weight: 900; color: #047857; margin-bottom: 2px;">
+                                👨‍⚕️ د. <?php echo e($doctor->name); ?>
 
-                    <template x-for="(msg, i) in messages" :key="i">
-                        <div class="chat-msg" :class="msg.role">
-                            <template x-if="msg.role === 'doctor'">
-                                <div style="font-size: 0.72rem; font-weight: 700; color: #047857; margin-bottom: 4px;">
-                                    👨‍⚕️ د. <?php echo e($doctor->name); ?>
-
-                                </div>
-                            </template>
-                            <div x-html="linkify(msg.content)"></div>
-                        </div>
-                    </template>
-
-                    <template x-if="sending">
-                        <div class="typing-indicator">
-                            <span></span><span></span><span></span>
-                        </div>
-                    </template>
-                </div>
-
-                <template x-if="chatClosed">
-                    <div class="chat-disabled-msg">
-                        فترة المتابعة انتهت. لو محتاج مساعدة، تواصل مع العيادة. 🏥
+                            </div>
+                        </template>
+                        <div x-html="linkify(msg.content)"></div>
                     </div>
                 </template>
 
-                <template x-if="!chatClosed">
-                    <div class="chat-input-area">
-                        <input class="chat-input" x-model="newMessage" @keydown.enter="sendMessage"
-                            placeholder="اكتب رسالتك..." :disabled="sending">
-                        <button class="chat-send" @click="sendMessage" :disabled="sending || !newMessage.trim()">
-                            ➤
-                        </button>
+                <template x-if="chatSending">
+                    <div class="chat-bubble-item assistant" style="display: flex; gap: 4px; align-items: center; width: 60px;">
+                        <span>•</span>
+                        <span>•</span>
+                        <span>•</span>
                     </div>
                 </template>
             </div>
+
+            <template x-if="chatClosed">
+                <div style="padding: 14px; text-align: center; color: var(--text-secondary); font-size: 0.82rem;">
+                    فترة المتابعة انتهت. لو محتاج مساعدة، يرجى التواصل مع العيادة. 🏥
+                </div>
+            </template>
+
+            <template x-if="!chatClosed">
+                <div class="chat-input-bar-wrap">
+                    <input class="chat-input-styled" x-model="newChatMessage" @keydown.enter="sendChatMessage"
+                        placeholder="اكتب رسالتك..." :disabled="chatSending">
+                    <button class="chat-send-icon-btn" @click="sendChatMessage" :disabled="chatSending || !newChatMessage.trim()">
+                        ➤
+                    </button>
+                </div>
+            </template>
         </div>
-    <?php endif; ?>
+
+    </div>
 
     <!-- Alpine.js -->
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
@@ -1722,13 +2175,26 @@
     <script>
         function portalApp() {
             return {
+                darkMode: localStorage.getItem('portal_theme') === 'dark',
+                activeNav: 'home',
+                openSettingsModal: false,
+                mobileSidebarOpen: false,
+                chatOpen: false,
+                chatMessages: [],
+                newChatMessage: '',
+                chatSending: false,
+                chatLoading: true,
+                chatEscalated: false,
+                chatClosed: <?php echo json_encode($chatClosed ?? false, 15, 512) ?>,
+                directivesHash: null,
+                // All accordions default to CLOSED as requested by user
                 sections: {
-                    medications: true,
-                    medical: true,
-                    doctorDirections: true,
-                    appointments: true,
+                    medications: false,
+                    medical: false,
+                    doctorDirections: false,
+                    appointments: false,
                     prescriptions: false,
-                    radiologies: true,
+                    radiologies: false,
                     upload: false,
                 },
                 meds: {
@@ -1754,7 +2220,43 @@
                 fileSelectionSummary: '',
 
                 init() {
+                    if (this.darkMode) {
+                        document.body.classList.add('dark-mode');
+                    }
                     this.loadMedications();
+                    this.loadChatHistory();
+
+                    setInterval(() => {
+                        this.pollChatHistory();
+                    }, 5000);
+                },
+
+                toggleTheme() {
+                    this.darkMode = !this.darkMode;
+                    if (this.darkMode) {
+                        document.body.classList.add('dark-mode');
+                        localStorage.setItem('portal_theme', 'dark');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                        localStorage.setItem('portal_theme', 'light');
+                    }
+                },
+
+                toggleSection(name, sectionId = null) {
+                    this.sections[name] = !this.sections[name];
+                    if (this.sections[name] && sectionId) {
+                        this.$nextTick(() => {
+                            const el = document.getElementById(sectionId);
+                            if (el) {
+                                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        });
+                    }
+                },
+
+                toggleChatWithBookingPrompt() {
+                    this.chatOpen = true;
+                    this.$nextTick(() => this.scrollToBottom());
                 },
 
                 async loadMedications() {
@@ -1767,6 +2269,123 @@
                     } catch (e) {
                         console.error('Failed loading medications:', e);
                     }
+                },
+
+                async loadChatHistory() {
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>?_t=' + Date.now());
+                        const data = await res.json();
+                        this.chatMessages = data.messages || [];
+                        this.chatEscalated = data.escalated || false;
+                        this.directivesHash = data.directives_hash || '';
+                        this.chatClosed = data.chat_closed || false;
+                    } catch (e) {
+                        console.error('Failed to load chat history', e);
+                    }
+                    this.chatLoading = false;
+                },
+
+                async pollChatHistory() {
+                    if (this.chatSending) return;
+
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>?_t=' + Date.now());
+                        if (!res.ok) return;
+
+                        const data = await res.json();
+                        const newMessages = data.messages || [];
+                        const newDirectivesHash = data.directives_hash || '';
+
+                        if (this.directivesHash !== null && newDirectivesHash !== this.directivesHash) {
+                            location.reload();
+                            return;
+                        }
+                        this.directivesHash = newDirectivesHash;
+
+                        if (newMessages.length > this.chatMessages.length) {
+                            const currentDoctorMsgs = this.chatMessages.filter(m => m.role === 'doctor').length;
+                            const newDoctorMsgs = newMessages.filter(m => m.role === 'doctor').length;
+
+                            this.chatMessages = newMessages;
+                            this.chatEscalated = data.escalated || false;
+                            this.chatClosed = data.chat_closed || false;
+                            this.scrollToBottom();
+
+                            if (newDoctorMsgs > currentDoctorMsgs) {
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 2000);
+                            }
+                        } else {
+                            this.chatEscalated = data.escalated || false;
+                            this.chatClosed = data.chat_closed || false;
+                        }
+                    } catch (e) {
+                        console.error('Failed to poll chat history', e);
+                    }
+                },
+
+                async sendChatMessage() {
+                    const msg = this.newChatMessage.trim();
+                    if (!msg || this.chatSending) return;
+
+                    this.chatMessages.push({ role: 'user', content: msg, timestamp: new Date().toISOString() });
+                    this.newChatMessage = '';
+                    this.chatSending = true;
+                    this.scrollToBottom();
+
+                    try {
+                        const res = await fetch('<?php echo e(route("patient-portal.chat.send", $token)); ?>', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({ message: msg }),
+                        });
+
+                        const data = await res.json();
+
+                        if (data.reply) {
+                            this.chatMessages.push({ role: 'assistant', content: data.reply, timestamp: new Date().toISOString() });
+                        }
+                        if (data.escalated) {
+                            this.chatEscalated = true;
+                        }
+                        if (data.chat_closed) {
+                            this.chatClosed = true;
+                        }
+                    } catch (e) {
+                        this.chatMessages.push({
+                            role: 'system',
+                            content: 'حصل مشكلة في الاتصال. حاول تاني.',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+
+                    this.chatSending = false;
+                    this.scrollToBottom();
+                },
+
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const container = this.$refs.chatMessages;
+                        if (container) container.scrollTop = container.scrollHeight;
+                    });
+                },
+
+                linkify(text) {
+                    if (!text) return '';
+                    const escaped = text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                    return escaped.replace(
+                        /(https?:\/\/[^\s<>"']+)/gi,
+                        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+                    );
                 },
 
                 formatDoseTime(dateStr) {
@@ -1990,10 +2609,6 @@
                     }
                 },
 
-                toggleSection(name) {
-                    this.sections[name] = !this.sections[name];
-                },
-
                 validateFiles(files) {
                     if (!files || files.length === 0) return false;
 
@@ -2001,21 +2616,18 @@
                     const pdfFiles = fileList.filter(f => f.name.toLowerCase().endsWith('.pdf'));
                     const imageFiles = fileList.filter(f => !f.name.toLowerCase().endsWith('.pdf'));
 
-                    // No mixing PDF with images
                     if (pdfFiles.length > 0 && imageFiles.length > 0) {
                         this.uploadAlert = 'لا يمكن رفع صور و PDF معاً. ارفع إما صور (حتى 5) أو ملف PDF واحد فقط.';
                         this.uploadAlertType = 'error';
                         return false;
                     }
 
-                    // Max 1 PDF
                     if (pdfFiles.length > 1) {
                         this.uploadAlert = 'يمكنك رفع ملف PDF واحد فقط.';
                         this.uploadAlertType = 'error';
                         return false;
                     }
 
-                    // Max 5 images
                     if (imageFiles.length > 5) {
                         this.uploadAlert = 'الحد الأقصى للصور هو 5 صور.';
                         this.uploadAlertType = 'error';
@@ -2024,7 +2636,6 @@
 
                     this.uploadAlert = '';
 
-                    // Update summary text
                     if (pdfFiles.length === 1) {
                         this.fileSelectionSummary = '📄 ملف PDF واحد';
                     } else {
@@ -2113,156 +2724,6 @@
                         this.uploadAlert = 'حدث خطأ غير متوقع.';
                         this.uploadAlertType = 'error';
                     }
-                }
-            };
-        }
-
-        function chatWidget() {
-            return {
-                isOpen: false,
-                messages: [],
-                newMessage: '',
-                sending: false,
-                loading: true,
-                escalated: false,
-                chatClosed: <?php echo json_encode($chatClosed ?? false, 15, 512) ?>,
-                directivesHash: null,
-
-                async init() {
-                    await this.loadHistory();
-
-                    // Poll chat history every 5 seconds to receive doctor instructions in real-time
-                    setInterval(() => {
-                        this.pollHistory();
-                    }, 5000);
-                },
-
-                toggleChat() {
-                    this.isOpen = !this.isOpen;
-                    if (this.isOpen) {
-                        this.$nextTick(() => this.scrollToBottom());
-                    }
-                },
-
-                async loadHistory() {
-                    try {
-                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>?_t=' + Date.now());
-                        const data = await res.json();
-                        this.messages = data.messages || [];
-                        this.escalated = data.escalated || false;
-                        this.directivesHash = data.directives_hash || '';
-                        this.chatClosed = data.chat_closed || false;
-                    } catch (e) {
-                        console.error('Failed to load chat history', e);
-                    }
-                    this.loading = false;
-                },
-
-                async pollHistory() {
-                    if (this.sending) return;
-
-                    try {
-                        const res = await fetch('<?php echo e(route("patient-portal.chat.history", $token)); ?>?_t=' + Date.now());
-                        if (!res.ok) return;
-
-                        const data = await res.json();
-                        const newMessages = data.messages || [];
-                        const newDirectivesHash = data.directives_hash || '';
-
-                        // If doctor's instructions (visit notes, radiology note) changed, refresh immediately
-                        if (this.directivesHash !== null && newDirectivesHash !== this.directivesHash) {
-                            location.reload();
-                            return;
-                        }
-                        this.directivesHash = newDirectivesHash;
-
-                        if (newMessages.length > this.messages.length) {
-                            const currentDoctorMsgs = this.messages.filter(m => m.role === 'doctor').length;
-                            const newDoctorMsgs = newMessages.filter(m => m.role === 'doctor').length;
-
-                            this.messages = newMessages;
-                            this.escalated = data.escalated || false;
-                            this.chatClosed = data.chat_closed || false;
-                            this.scrollToBottom();
-
-                            // If a new reply from the doctor is found in chat, reload after 2 seconds
-                            if (newDoctorMsgs > currentDoctorMsgs) {
-                                setTimeout(() => {
-                                    location.reload();
-                                }, 2000);
-                            }
-                        } else {
-                            this.escalated = data.escalated || false;
-                            this.chatClosed = data.chat_closed || false;
-                        }
-                    } catch (e) {
-                        console.error('Failed to poll chat history', e);
-                    }
-                },
-
-                async sendMessage() {
-                    const msg = this.newMessage.trim();
-                    if (!msg || this.sending) return;
-
-                    this.messages.push({ role: 'user', content: msg, timestamp: new Date().toISOString() });
-                    this.newMessage = '';
-                    this.sending = true;
-                    this.scrollToBottom();
-
-                    try {
-                        const res = await fetch('<?php echo e(route("patient-portal.chat.send", $token)); ?>', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                                'Accept': 'application/json',
-                            },
-                            body: JSON.stringify({ message: msg }),
-                        });
-
-                        const data = await res.json();
-
-                        if (data.reply) {
-                            this.messages.push({ role: 'assistant', content: data.reply, timestamp: new Date().toISOString() });
-                        }
-                        if (data.escalated) {
-                            this.escalated = true;
-                        }
-                        if (data.chat_closed) {
-                            this.chatClosed = true;
-                        }
-                    } catch (e) {
-                        this.messages.push({
-                            role: 'system',
-                            content: 'حصل مشكلة في الاتصال. حاول تاني.',
-                            timestamp: new Date().toISOString()
-                        });
-                    }
-
-                    this.sending = false;
-                    this.scrollToBottom();
-                },
-
-                scrollToBottom() {
-                    this.$nextTick(() => {
-                        const container = this.$refs.chatMessages;
-                        if (container) container.scrollTop = container.scrollHeight;
-                    });
-                },
-
-                linkify(text) {
-                    if (!text) return '';
-                    // Escape HTML first to prevent XSS
-                    const escaped = text
-                        .replace(/&/g, '&amp;')
-                        .replace(/</g, '&lt;')
-                        .replace(/>/g, '&gt;')
-                        .replace(/"/g, '&quot;');
-                    // Convert URLs to clickable links
-                    return escaped.replace(
-                        /(https?:\/\/[^\s<>"']+)/gi,
-                        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-                    );
                 }
             };
         }

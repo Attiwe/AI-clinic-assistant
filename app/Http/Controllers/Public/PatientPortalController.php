@@ -8,6 +8,7 @@ use App\Models\AiSummary;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\FollowUp;
+use App\Models\MedicationSchedule;
 use App\Models\Prescription;
 use App\Models\Radiology;
 use App\Models\RadiologyFile;
@@ -150,5 +151,71 @@ class PatientPortalController extends Controller
         }
 
         abort(404, 'الملف غير موجود على الخادم.');
+    }
+
+    /**
+     * GET /patient-portal/{token}/print-pdf
+     * Display a printable complete medical report / PDF for the patient.
+     */
+    public function printPdf(string $token): View
+    {
+        $patient = $this->tokenService->resolveToken($token);
+
+        if (! $patient) {
+            abort(404, 'رابط غير صالح أو منتهي الصلاحية.');
+        }
+
+        $patient->load(['medicalInfo', 'conditions']);
+
+        $doctorId = $patient->doctor_id;
+        $doctor = Doctor::withoutGlobalScopes()->findOrFail($doctorId);
+
+        $appointments = Appointment::withoutGlobalScopes(['doctor', 'branch'])
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->orderBy('appointment_date', 'desc')
+            ->orderBy('appointment_time', 'desc')
+            ->get();
+
+        $prescriptions = Prescription::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->orderBy('prescription_date', 'desc')
+            ->get();
+
+        $radiologies = Radiology::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->with('files')
+            ->orderBy('radiology_date', 'desc')
+            ->get();
+
+        $medicationSchedules = MedicationSchedule::where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->where('is_active', true)
+            ->get();
+
+        $doctorDirectives = AiConversation::withoutGlobalScopes()
+            ->where('patient_id', $patient->id)
+            ->where('doctor_id', $doctorId)
+            ->where('context', 'patient_portal')
+            ->where('doctor_replied', true)
+            ->orderBy('updated_at', 'desc')
+            ->get()
+            ->flatMap(function ($conversation) {
+                return collect($conversation->messages ?? [])
+                    ->filter(fn ($msg) => ($msg['role'] ?? '') === 'doctor');
+            });
+
+        return view('public.portal.print-pdf', compact(
+            'patient',
+            'doctor',
+            'appointments',
+            'prescriptions',
+            'radiologies',
+            'medicationSchedules',
+            'doctorDirectives',
+            'token'
+        ));
     }
 }

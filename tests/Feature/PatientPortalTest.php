@@ -439,3 +439,22 @@ it('shows doctor reply in chat history even after conversation is resolved', fun
     expect($doctorMessages)->toHaveCount(1);
     expect($doctorMessages->first()['content'])->toBe('استمر على الدواء واتواصل معايا لو الوجع زاد');
 });
+
+it('renders printable medical file pdf report with valid token', function () {
+    $token = $this->tokenService->generateToken($this->patient);
+
+    $appointment = Appointment::factory()->create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'diagnosis' => 'نزلة معوية حادة',
+        'doctor_notes' => 'شرب سوائل كثيرة والراحة التامة',
+        'status' => 'completed',
+    ]);
+
+    $response = $this->get(route('patient-portal.print-pdf', $token));
+    $response->assertSuccessful();
+    $response->assertSee($this->patient->name);
+    $response->assertSee('نزلة معوية حادة');
+    $response->assertSee('تقرير السجل الطبي الشامل للمريض');
+    $response->assertSee('طباعة / حفظ كـ PDF');
+});

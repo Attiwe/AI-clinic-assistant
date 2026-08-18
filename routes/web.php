@@ -134,6 +134,9 @@ Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
     Route::get('/{token}', [PatientPortalController::class, 'show'])
         ->name('show');
 
+    Route::get('/{token}/print-pdf', [PatientPortalController::class, 'printPdf'])
+        ->name('print-pdf');
+
     Route::get('/{token}/download/{file}', [PatientPortalController::class, 'downloadFile'])
         ->name('download-file');
 
