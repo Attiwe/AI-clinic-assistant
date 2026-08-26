@@ -1258,7 +1258,7 @@
                 top: 0;
                 right: 0;
                 bottom: 0;
-                width: 300px;
+                width: 320px;
                 max-width: 85vw;
                 height: 100vh;
                 z-index: 1200;
@@ -1293,8 +1293,30 @@
 
         @media (max-width: 640px) {
             .top-navbar {
-                padding: 0 14px;
-                height: 56px;
+                padding: 0 12px;
+                height: 58px;
+            }
+
+            .nav-right-brand {
+                gap: 12px;
+            }
+
+            .nav-left-actions {
+                gap: 6px;
+            }
+
+            .nav-icon-circle-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.85rem;
+                border-radius: 8px;
+            }
+
+            .nav-avatar-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 0.85rem;
+                border-radius: 8px;
             }
 
             .portal-layout-wrapper {
@@ -1303,22 +1325,28 @@
             }
 
             .brand-title-text {
-                font-size: 1.05rem;
+                font-size: 1rem;
+                max-width: 160px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
             .hero-main-card {
-                padding: 18px 14px;
-                border-radius: 14px;
+                padding: 20px 14px;
+                border-radius: 16px;
             }
 
             .hero-clinic-tag {
-                font-size: 0.74rem;
+                font-size: 0.72rem;
                 padding: 4px 10px;
+                margin-bottom: 10px;
             }
 
             .hero-patient-name-big {
-                font-size: 1.45rem;
+                font-size: 1.5rem;
                 margin-bottom: 10px;
+                word-break: break-word;
             }
 
             .hero-meta-capsules {
@@ -1331,11 +1359,11 @@
             }
 
             .accordion-section-card {
-                border-radius: 12px;
+                border-radius: 14px;
             }
 
             .accordion-header-btn {
-                padding: 13px 14px;
+                padding: 14px 14px;
                 font-size: 0.92rem;
             }
 
@@ -1349,6 +1377,35 @@
 
             .accordion-body-content {
                 padding: 14px 12px;
+            }
+
+            .appointment-timeline-box {
+                flex-direction: column;
+                gap: 10px;
+                padding: 14px;
+            }
+
+            .med-push-alert-banner {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .btn-push-action {
+                width: 100%;
+                padding: 8px;
+            }
+
+            .dose-actions-row {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-dose-ctrl {
+                width: 100%;
+                justify-content: center;
+                padding: 8px;
             }
 
             .chat-floating-wrap {
@@ -1377,6 +1434,7 @@
             .modal-popup-panel {
                 padding: 18px 14px;
                 border-radius: 14px;
+                max-width: 92vw;
             }
         }
     </style>

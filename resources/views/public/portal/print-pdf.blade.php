@@ -471,7 +471,8 @@
         /* ── Tables ── */
         .table-container {
             border-radius: 8px;
-            overflow: hidden;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid #e2e8f0;
             margin-bottom: 4px;
         }
@@ -666,6 +667,146 @@
             width: 12px;
             height: 12px;
             color: #0284c7;
+        }
+
+        /* ── Screen Responsive Optimization ── */
+        @media screen and (max-width: 900px) {
+            .a4-page-container {
+                width: 94%;
+                max-width: 210mm;
+                min-height: auto;
+                padding: 16px 18px;
+                margin: 16px auto 32px auto;
+            }
+
+            .patient-grid-4col {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px 16px;
+            }
+
+            .data-table-custom {
+                min-width: 580px;
+            }
+        }
+
+        @media screen and (max-width: 640px) {
+            body {
+                font-size: 11px;
+            }
+
+            .screen-nav-bar {
+                padding: 10px 12px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .screen-nav-title {
+                font-size: 12.5px;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .screen-nav-actions {
+                width: 100%;
+                display: flex;
+                gap: 8px;
+            }
+
+            .btn-print-action,
+            .btn-back-action {
+                flex: 1;
+                justify-content: center;
+                padding: 8px 10px;
+                font-size: 11.5px;
+                border-radius: 8px;
+            }
+
+            .a4-page-container {
+                width: 100%;
+                margin: 0 0 24px 0;
+                padding: 14px 12px;
+                border-radius: 0;
+                box-shadow: none;
+                border: none;
+            }
+
+            .clinic-header-wrap {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+
+            .clinic-header-right {
+                align-items: center;
+            }
+
+            .clinic-main-title {
+                font-size: 17px;
+            }
+
+            .clinic-header-left {
+                width: 100%;
+                min-width: 0;
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .report-banner {
+                flex-direction: column;
+                gap: 4px;
+                text-align: center;
+                padding: 8px 12px;
+            }
+
+            .report-banner-ar {
+                font-size: 13px;
+                justify-content: center;
+            }
+
+            .report-banner-en {
+                font-size: 8px;
+            }
+
+            .patient-grid-4col {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .p-cell {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px dashed #f1f5f9;
+                padding: 4px 0;
+            }
+
+            .p-cell:last-child {
+                border-bottom: none;
+            }
+
+            .p-cell-label {
+                margin-bottom: 0;
+            }
+
+            .official-footer-wrap {
+                flex-direction: column-reverse;
+                gap: 16px;
+                align-items: center;
+            }
+
+            .footer-disclaimer-text {
+                text-align: center;
+                font-size: 8px;
+            }
+
+            .footer-clinic-brand {
+                justify-content: center;
+            }
+
+            .footer-stamp-container {
+                width: 100%;
+                max-width: 220px;
+            }
         }
 
         /* ── Print Media Optimization ── */
