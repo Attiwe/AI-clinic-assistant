@@ -25,3 +25,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 features_overview.md
+/storage/framework/views/*
