@@ -187,6 +187,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
         Route::controller(FollowUpController::class)->prefix('follow-ups')->group(function () {
             Route::get('/needs-review-json', 'needsReviewJson')->name('follow-ups.needs-review-json')->middleware('staff.can:follow_ups.view');
             Route::get('/', 'index')->name('follow-ups.index')->middleware('staff.can:follow_ups.view');
+            Route::post('/', 'store')->name('follow-ups.store')->middleware('staff.can:follow_ups.manage');
             Route::get('/{follow_up}', 'show')->name('follow-ups.show')->middleware('staff.can:follow_ups.view');
             Route::get('/{follow_up}/portal-conversations', 'portalConversations')->name('follow-ups.portal-conversations')->middleware('staff.can:follow_ups.view');
 

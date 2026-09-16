@@ -6,6 +6,7 @@ use App\Contracts\Repositories\FollowUpRepositoryInterface;
 use App\Jobs\DispatchFollowUpMessageJob;
 use App\Models\AiConversation;
 use App\Models\FollowUp;
+use App\Models\Patient;
 use App\Services\AI\AIConversationManager;
 use App\Services\FollowUpService;
 use Illuminate\Http\Request;
@@ -17,6 +18,34 @@ class FollowUpController extends Controller
         protected FollowUpRepositoryInterface $followUpRepository,
         protected FollowUpService $followUpService
     ) {}
+
+    public function store(Request $request)
+    {
+        Gate::authorize('create', FollowUp::class);
+
+        $validated = $request->validate([
+            'patient_id' => 'required|exists:patients,id',
+            'scheduled_at' => 'required|date|after_or_equal:now',
+            'message_sent' => 'nullable|string|max:2000',
+        ]);
+
+        $patient = Patient::where('doctor_id', auth()->id())->findOrFail($validated['patient_id']);
+
+        $followUp = $this->followUpRepository->create([
+            'patient_id' => $patient->id,
+            'doctor_id' => auth()->id(),
+            'branch_id' => $patient->branch_id,
+            'appointment_id' => null,
+            'type' => 'manual',
+            'scheduled_at' => $validated['scheduled_at'],
+            'message_sent' => $validated['message_sent'] ?? null,
+            'status' => 'pending',
+            'risk_level' => 'normal',
+            'portal_chat_enabled' => true,
+        ]);
+
+        return back()->with('success', 'تم جدولة متابعة المريض بنجاح وسيتم إرسالها في الموعد المحدد.');
+    }
 
     public function index(Request $request)
     {

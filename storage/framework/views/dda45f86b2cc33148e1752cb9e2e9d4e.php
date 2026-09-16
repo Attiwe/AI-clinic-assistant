@@ -64,6 +64,11 @@
                         <span>👁️</span> عرض الزيارات
                     </a>
 
+                    <button type="button" onclick="document.getElementById('followUpModal').classList.remove('hidden')"
+                        class="btn bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200/60 text-[11px] sm:text-xs font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1 shadow-2xs w-full cursor-pointer truncate">
+                        <span>💬</span> إضافة متابعة
+                    </button>
+
                     <form action="<?php echo e(route('patients.destroy', $patient)); ?>" method="POST" class="w-full">
                         <?php echo csrf_field(); ?>
                         <?php echo method_field('DELETE'); ?>
@@ -1719,6 +1724,74 @@
 
         </div>
     </div>
+
+    
+    <div id="followUpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in" onclick="event.stopPropagation()">
+            
+            <div class="bg-gradient-to-l from-teal-600 to-teal-500 px-6 py-4 flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
+                    <span>💬</span> إضافة متابعة للمريض
+                </h2>
+                <button type="button" onclick="document.getElementById('followUpModal').classList.add('hidden')"
+                    class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            
+            <form action="<?php echo e(route('follow-ups.store')); ?>" method="POST" class="p-6 space-y-5">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="patient_id" value="<?php echo e($patient->id); ?>">
+
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">المريض</label>
+                    <div class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800">
+                        <?php echo e($patient->name); ?>
+
+                    </div>
+                </div>
+
+                
+                <div>
+                    <label for="followup_scheduled_at" class="block text-xs font-bold text-gray-600 mb-1.5">موعد إرسال المتابعة <span class="text-red-500">*</span></label>
+                    <input type="datetime-local" id="followup_scheduled_at" name="scheduled_at" required
+                        min="<?php echo e(now()->format('Y-m-d\TH:i')); ?>"
+                        value="<?php echo e(now()->addDay()->format('Y-m-d\TH:i')); ?>"
+                        class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                    <p class="text-[10px] text-gray-400 mt-1">سيتم إرسال رسالة المتابعة تلقائياً في هذا الموعد</p>
+                </div>
+
+                
+                <div>
+                    <label for="followup_message" class="block text-xs font-bold text-gray-600 mb-1.5">رسالة المتابعة <span class="text-gray-400 font-normal">(اختياري)</span></label>
+                    <textarea id="followup_message" name="message_sent" rows="3"
+                        placeholder="مثال: كيف حالك بعد الزيارة؟ هل تحسنت الأعراض؟"
+                        class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all resize-none"></textarea>
+                    <p class="text-[10px] text-gray-400 mt-1">اتركها فارغة وسيقوم الذكاء الاصطناعي بإنشاء رسالة مناسبة تلقائياً</p>
+                </div>
+
+                
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 btn bg-teal-600 text-white hover:bg-teal-700 font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm cursor-pointer transition-all">
+                        📅 جدولة المتابعة
+                    </button>
+                    <button type="button" onclick="document.getElementById('followUpModal').classList.add('hidden')"
+                        class="btn bg-gray-100 text-gray-600 hover:bg-gray-200 font-bold py-2.5 px-4 rounded-xl text-sm cursor-pointer transition-all">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <script>
+        document.getElementById('followUpModal')?.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.add('hidden');
+        });
+    </script>
+
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>

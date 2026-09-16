@@ -8,12 +8,14 @@ use App\Models\AiConversation;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\FollowUp;
+use App\Models\Patient;
 use App\Models\Radiology;
 use App\Services\AI\AIConversationManager;
 use App\Services\AI\AIPromptBuilder;
 use App\Services\AiContextBuilderService;
 use App\Services\AiEscalationService;
 use App\Services\PatientPortalTokenService;
+use App\Services\PatientRagService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +28,7 @@ class PatientAiChatController extends Controller
         protected AiEscalationService $escalationService,
         protected AiContextBuilderService $contextBuilder,
         protected AIConversationManager $conversationManager,
+        protected PatientRagService $ragService,
     ) {}
 
     /**
@@ -125,20 +128,48 @@ class PatientAiChatController extends Controller
 
         // ── Safe: Generate AI response with full patient context ──
         try {
-            $patientContext = $this->contextBuilder->buildPortalContext($patient);
-
             // Generate the booking URL if the doctor has a booking slug
             $bookingUrl = $doctor->booking_slug
                 ? url('/book/'.$doctor->booking_slug)
                 : null;
 
-            $systemPrompt = AIPromptBuilder::buildPatientPortalSystemPrompt(
-                $patient->name,
-                $doctor->name,
-                $doctor->specialty ?? '',
-                $patientContext,
-                $bookingUrl
-            );
+            // ── RAG Path: استرجاع السياق من Chroma DB ──
+            $useRag = $this->ragService->isAvailable();
+            $temperature = 0.7; // default
+
+            if ($useRag) {
+                $ragContext = $this->ragService->retrieveContext($message, $patient->id);
+
+                if (! empty($ragContext)) {
+                    // بناء البيانات الأساسية فقط من MySQL (الاسم، العمر، الجنس)
+                    $basicInfo = $this->buildBasicPatientInfo($patient);
+
+                    $systemPrompt = AIPromptBuilder::buildRagPatientPortalSystemPrompt(
+                        $patient->name,
+                        $doctor->name,
+                        $doctor->specialty ?? '',
+                        $ragContext,
+                        $basicInfo,
+                        $bookingUrl
+                    );
+                    $temperature = 0.1; // خفض الحرارة لمنع الهلوسة مع RAG
+                } else {
+                    // RAG فارغ — fallback للنظام القديم
+                    $useRag = false;
+                }
+            }
+
+            // ── Fallback: النظام القديم (MySQL-only context) ──
+            if (! $useRag) {
+                $patientContext = $this->contextBuilder->buildPortalContext($patient);
+                $systemPrompt = AIPromptBuilder::buildPatientPortalSystemPrompt(
+                    $patient->name,
+                    $doctor->name,
+                    $doctor->specialty ?? '',
+                    $patientContext,
+                    $bookingUrl
+                );
+            }
 
             // Build conversation history for context
             $chatMessages = $this->conversationManager->buildContextMessages($conversation, 10);
@@ -150,7 +181,7 @@ class PatientAiChatController extends Controller
             ]);
 
             // Use the AI service directly (bypasses the default WhatsApp system prompt)
-            $aiReply = $this->callAiDirectly($chatMessages, $doctor, $aiService);
+            $aiReply = $this->callAiDirectly($chatMessages, $doctor, $aiService, $temperature);
 
             $this->conversationManager->addMessage($conversation, 'assistant', $aiReply);
 
@@ -294,7 +325,7 @@ class PatientAiChatController extends Controller
     /**
      * Call the AI service with custom system prompt (not the default WhatsApp one).
      */
-    private function callAiDirectly(array $messages, Doctor $doctor, AIServiceInterface $aiService): string
+    private function callAiDirectly(array $messages, Doctor $doctor, AIServiceInterface $aiService, float $temperature = 0.7): string
     {
         // The chat() method prepends the WhatsApp system prompt, but we already have our own.
         // We separate system from messages and pass directly.
@@ -325,5 +356,19 @@ class PatientAiChatController extends Controller
         }
 
         return $aiService->chat($messagesWithContext, $doctor, 800);
+    }
+
+    /**
+     * Build basic patient info string (name, age, gender, blood type) for RAG prompt.
+     */
+    private function buildBasicPatientInfo(Patient $patient): string
+    {
+        $lines = [];
+        $lines[] = "الاسم: {$patient->name}";
+        $lines[] = 'العمر: '.($patient->computed_age ?? 'غير محدد');
+        $lines[] = 'الجنس: '.($patient->gender ?? 'غير محدد');
+        $lines[] = 'فصيلة الدم: '.($patient->blood_type ?? 'غير محدد');
+
+        return implode("\n", $lines);
     }
 }
