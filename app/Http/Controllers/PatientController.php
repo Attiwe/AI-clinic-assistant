@@ -37,7 +37,7 @@ class PatientController extends Controller
         $searchTerm = $request->query('search');
         [$filter, $appointmentStatus] = $this->validateFilters($request);
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
 
         if ($searchTerm) {
             $patients = $this->patientRepository->searchForDoctor($doctorId, $searchTerm, 9, $filter, $appointmentStatus);
@@ -64,7 +64,7 @@ class PatientController extends Controller
         Gate::authorize('create', Patient::class);
 
         $validated = $request->validated();
-        $validated['doctor_id'] = auth()->id();
+        $validated['doctor_id'] = current_actor_doctor_id();
 
         $dto = PatientDTO::fromArray($validated);
 
@@ -75,7 +75,7 @@ class PatientController extends Controller
             // Optionally create an appointment if requested
             if ($request->boolean('has_appointment')) {
                 app(AppointmentService::class)->createAppointment(AppointmentDTO::fromArray([
-                    'doctor_id' => auth()->id(),
+                    'doctor_id' => current_actor_doctor_id(),
                     'patient_id' => $patient->id,
                     'appointment_date' => $validated['appointment_date'],
                     'appointment_time' => $validated['appointment_time'],
@@ -88,7 +88,7 @@ class PatientController extends Controller
             // Optionally create a radiology record if requested
             if ($request->boolean('has_radiology')) {
                 app(RadiologyService::class)->store(RadiologyDTO::fromArray([
-                    'doctor_id' => auth()->id(),
+                    'doctor_id' => current_actor_doctor_id(),
                     'patient_id' => $patient->id,
                     'type' => $validated['radiology_type'],
                     'title' => $validated['radiology_title'],
@@ -114,7 +114,7 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
 
         // Eager-load only the relations we truly need in full
         $patient->load([
@@ -147,12 +147,19 @@ class PatientController extends Controller
         // Resolve branch specialty once — remove all duplicate calls from Blade
         $currentBranchSpecialty = app(CurrentBranch::class)->branch()?->specialty;
 
+        // Get the latest follow-up for this patient under this doctor
+        $latestFollowUp = $patient->followUps()
+            ->where('doctor_id', $doctorId)
+            ->latest()
+            ->first();
+
         $viewData = compact(
             'patient',
             'aiSummary',
             'recentPrescriptions',
             'recentRadiologies',
             'currentBranchSpecialty',
+            'latestFollowUp',
         );
 
         // Pre-compute specialty-specific data to avoid queries in the view
@@ -208,7 +215,7 @@ class PatientController extends Controller
         Gate::authorize('update', $patient);
 
         $validated = $request->validated();
-        $validated['doctor_id'] = auth()->id();
+        $validated['doctor_id'] = current_actor_doctor_id();
 
         $dto = PatientDTO::fromArray($validated);
         $this->patientService->updatePatient($patient, $dto);
@@ -229,7 +236,7 @@ class PatientController extends Controller
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $this->patientRepository->restore($id, auth()->id());
+        $this->patientRepository->restore($id, current_actor_doctor_id());
 
         return redirect()->route('patients.index', ['filter' => 'archived'])->with('success', 'تم استعادة المريض بنجاح.');
     }
@@ -238,7 +245,7 @@ class PatientController extends Controller
     {
         Gate::authorize('viewAny', Patient::class);
 
-        $this->patientRepository->forceDelete($id, auth()->id());
+        $this->patientRepository->forceDelete($id, current_actor_doctor_id());
 
         return redirect()->route('patients.index', ['filter' => 'archived'])->with('success', 'تم حذف المريض نهائياً.');
     }
@@ -294,7 +301,7 @@ class PatientController extends Controller
             return back()->with('error', 'لا يوجد ملخص ذكي لإرساله.');
         }
 
-        SendAiSummaryViaWhatsAppJob::dispatch($patient, $latestSummary, auth()->user());
+        SendAiSummaryViaWhatsAppJob::dispatch($patient, $latestSummary, current_doctor());
 
         return back()->with('success', 'جاري إرسال الملخص الذكي عبر واتساب في الخلفية.');
     }
@@ -309,7 +316,7 @@ class PatientController extends Controller
         [$filter, $appointmentStatus] = $this->validateFilters($request);
         $search = $request->query('search');
 
-        $patients = $this->patientRepository->getFilteredForDoctor(auth()->id(), $filter, $appointmentStatus, $search);
+        $patients = $this->patientRepository->getFilteredForDoctor(current_actor_doctor_id(), $filter, $appointmentStatus, $search);
 
         return $this->csvExportService->export(
             $patients,
@@ -350,8 +357,8 @@ class PatientController extends Controller
         [$filter, $appointmentStatus] = $this->validateFilters($request);
         $searchTerm = $request->query('search');
 
-        $patients = $this->patientRepository->getFilteredForDoctor(auth()->id(), $filter, $appointmentStatus, $searchTerm);
-        $doctor = auth()->user();
+        $patients = $this->patientRepository->getFilteredForDoctor(current_actor_doctor_id(), $filter, $appointmentStatus, $searchTerm);
+        $doctor = current_doctor();
 
         return view('patients.export-pdf', compact('patients', 'filter', 'appointmentStatus', 'searchTerm', 'doctor'));
     }
@@ -391,7 +398,7 @@ class PatientController extends Controller
             }
         }
 
-        $validated['doctor_id'] = auth()->id();
+        $validated['doctor_id'] = current_actor_doctor_id();
         $validated['conditions'] = $conditions;
 
         $dto = PatientDTO::fromArray($validated);

@@ -21,7 +21,7 @@ class PhysioSessionController extends Controller
         $searchTerm = $request->query('search');
 
         $query = PhysioSession::with('patient')
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->where('branch_id', $this->currentBranch->id());
 
         if ($searchTerm) {
@@ -53,7 +53,7 @@ class PhysioSessionController extends Controller
         $this->authorizePatient($patient);
 
         $sessions = $patient->physioSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->orderBy('session_number')
             ->get();
 
@@ -71,7 +71,7 @@ class PhysioSessionController extends Controller
         $this->authorizePatient($patient);
 
         $nextSessionNumber = $patient->physioSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->max('session_number') + 1;
 
         return view('physio.sessions.create', [
@@ -105,7 +105,7 @@ class PhysioSessionController extends Controller
 
         $session = PhysioSession::create(array_merge($validated, [
             'patient_id' => $patient->id,
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'branch_id' => $this->currentBranch->id(),
         ]));
 
@@ -125,7 +125,7 @@ class PhysioSessionController extends Controller
 
         // Load all sessions for the progress chart
         $allSessions = $patient->physioSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->orderBy('session_number')
             ->get(['session_number', 'pain_scale', 'session_date']);
 
@@ -211,6 +211,6 @@ class PhysioSessionController extends Controller
      */
     protected function authorizePatient(Patient $patient): void
     {
-        abort_unless($patient->doctor_id === auth()->id(), 403);
+        abort_unless($patient->doctor_id === current_actor_doctor_id(), 403);
     }
 }

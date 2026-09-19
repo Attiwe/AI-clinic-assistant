@@ -24,7 +24,7 @@ class AccountingController extends Controller
     {
         Gate::authorize('viewAny', Transaction::class);
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
         $period = $request->input('period', 'month');
 
         // Determine date range
@@ -146,7 +146,7 @@ class AccountingController extends Controller
         ]);
 
         Transaction::create([
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'branch_id' => current_branch_id(),
             'patient_id' => $validated['patient_id'] ?? null,
             'type' => 'income',
@@ -203,11 +203,11 @@ class AccountingController extends Controller
     {
         Gate::authorize('viewAny', Transaction::class);
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
         $from = $request->input('from', now()->startOfMonth()->toDateString());
         $to = $request->input('to', now()->endOfMonth()->toDateString());
 
-        $doctor = auth()->user();
+        $doctor = current_doctor();
         $pnl = $this->accountingService->getProfitAndLoss($doctorId, $from, $to);
         $summary = $this->accountingService->getFinancialSummary($doctorId, $from, $to);
 

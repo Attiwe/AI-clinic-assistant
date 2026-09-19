@@ -14,14 +14,20 @@ class StaffController extends Controller
     {
         $doctor = auth()->user();
         $branches = $doctor->branches()->where('is_active', true)->orderBy('name')->get();
+        $currentBranchId = current_branch_id();
 
         $query = StaffMember::where('doctor_id', $doctor->id)
             ->with('branch')
             ->withoutGlobalScope('doctor')
             ->withoutGlobalScope('branch');
 
+        // Filter by branch: use request param if provided, otherwise default to current branch
         if ($request->filled('branch_id')) {
-            $query->where('branch_id', $request->input('branch_id'));
+            if ($request->input('branch_id') !== 'all') {
+                $query->where('branch_id', $request->input('branch_id'));
+            }
+        } elseif ($currentBranchId) {
+            $query->where('branch_id', $currentBranchId);
         }
 
         if ($request->filled('search')) {
@@ -34,8 +40,9 @@ class StaffController extends Controller
         }
 
         $staff = $query->orderBy('name')->paginate(20)->withQueryString();
+        $selectedBranchId = $request->input('branch_id', $currentBranchId);
 
-        return view('staff.index', compact('staff', 'branches'));
+        return view('staff.index', compact('staff', 'branches', 'currentBranchId', 'selectedBranchId'));
     }
 
     public function create()

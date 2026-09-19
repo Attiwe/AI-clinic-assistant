@@ -28,7 +28,7 @@ class RadiologyController extends Controller
         $typeFilter = $request->query('type');
 
         $query = Radiology::with(['patient', 'files'])
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->latest('radiology_date');
 
         if ($searchTerm) {
@@ -95,8 +95,8 @@ class RadiologyController extends Controller
 
         $data = $request->validated();
         $data['patient_id'] = $patient->id;
-        $data['doctor_id'] = auth()->id();
-        $data['branch_id'] = session('active_branch_id');
+        $data['doctor_id'] = current_actor_doctor_id();
+        $data['branch_id'] = current_branch_id();
 
         $dto = RadiologyDTO::fromArray($data);
         $this->radiologyService->createRadiology($dto);

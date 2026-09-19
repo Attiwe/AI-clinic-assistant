@@ -163,6 +163,13 @@
                         @error('appointment_duration_minutes')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div>
+                        <label for="follow_up_duration_days" class="form-label">مدة المتابعة الافتراضية للعيادة (أيام)</label>
+                        <input type="number" id="follow_up_duration_days" name="follow_up_duration_days"
+                            value="{{ old('follow_up_duration_days', $user->follow_up_duration_days ?? 7) }}" min="1"
+                            max="90" required class="form-input text-right" placeholder="مثال: 7">
+                        @error('follow_up_duration_days')<p class="form-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
                         <label for="clinic_address" class="form-label">عنوان العيادة</label>
                         <input type="text" id="clinic_address" name="clinic_address"
                             value="{{ old('clinic_address', $user->clinic_address) }}" class="form-input">

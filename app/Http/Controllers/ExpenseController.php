@@ -96,7 +96,7 @@ class ExpenseController extends Controller
         }
 
         $this->accountingService->recordExpense([
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'category' => $validated['category'],
             'amount' => $validated['amount'],
             'description' => $validated['description'] ?? null,

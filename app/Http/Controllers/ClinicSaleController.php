@@ -29,7 +29,7 @@ class ClinicSaleController extends Controller
         $period = $request->input('period', 'month');
         $search = $request->input('search', '');
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
         $branchId = current_branch_id();
 
         $query = ClinicSale::where('doctor_id', $doctorId)
@@ -78,7 +78,7 @@ class ClinicSaleController extends Controller
             $patient = Patient::find($request->input('patient_id'));
         }
 
-        $patients = Patient::where('doctor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'phone']);
+        $patients = Patient::where('doctor_id', current_actor_doctor_id())->orderBy('name')->get(['id', 'name', 'phone']);
         $invoiceNumber = ClinicSale::generateInvoiceNumber();
 
         return view('clinic-sales.create', compact('patients', 'invoiceNumber', 'patient'));
@@ -93,7 +93,7 @@ class ClinicSaleController extends Controller
 
         $validated = $request->validated();
 
-        $sale = $this->clinicSaleService->createSale($validated, auth()->id(), current_branch_id());
+        $sale = $this->clinicSaleService->createSale($validated, current_actor_doctor_id(), current_branch_id());
 
         return redirect()->route('clinic-sales.show', $sale)
             ->with('success', "تم إتمام البيع بنجاح — فاتورة رقم {$sale->invoice_number}");
@@ -120,7 +120,7 @@ class ClinicSaleController extends Controller
 
         $clinicSale->load(['patient', 'items.medicine']);
 
-        $patients = Patient::where('doctor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'phone']);
+        $patients = Patient::where('doctor_id', current_actor_doctor_id())->orderBy('name')->get(['id', 'name', 'phone']);
 
         $saleItems = $clinicSale->items->map(fn ($item) => [
             'medicine_id' => $item->medicine_id,

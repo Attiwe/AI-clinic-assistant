@@ -75,65 +75,93 @@
         </div>
     </div>
 
-    {{-- Schedules List --}}
+    {{-- Schedules List Accordion --}}
     @if($schedules->isNotEmpty())
-        <div class="space-y-3">
-            <h4 class="text-xs font-bold text-gray-700 mb-2">جداول الأدوية النشطة</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach($schedules as $sched)
-                    @php
-                        $schedAdherence = $sched->adherencePercentage();
-                        $schedWarning = $schedAdherence !== null && $schedAdherence < $adherence['threshold'];
-                    @endphp
-                    <div class="p-4 rounded-xl border {{ $sched->is_active ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60' }} space-y-2">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <h5 class="text-sm font-bold text-gray-900">{{ $sched->medication_name }}</h5>
-                                @if($sched->dosage)
-                                    <span class="text-xs text-indigo-600 font-semibold">{{ $sched->dosage }}</span>
-                                @endif
-                            </div>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full {{ $sched->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600' }}">
-                                {{ $sched->is_active ? 'نشط' : 'متوقف' }}
-                            </span>
-                        </div>
+        <div x-data="{ open: false }" class="mt-4 border border-gray-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs hover:border-gray-300 transition-all">
+            <button type="button" @click="open = !open"
+                class="w-full p-3.5 sm:p-4 bg-gray-50/80 hover:bg-indigo-50/40 flex items-center justify-between gap-3 text-right cursor-pointer transition-colors border-b border-gray-100 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        📋
+                    </span>
+                    <div class="min-w-0">
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-800 group-hover:text-indigo-800 transition-colors">
+                            جداول الأدوية النشطة
+                        </h4>
+                        <p class="text-[10px] text-gray-500 font-normal">عرض ومتابعة جداول التذكير والجرعات المحددة</p>
+                    </div>
+                </div>
 
-                        <div class="text-xs text-gray-500 space-y-0.5">
-                            <p><strong>التكرار:</strong> {{ is_object($sched->frequency_type) ? $sched->frequency_type->label() : $sched->frequency_type }}</p>
-                            @if(!empty($sched->dose_times))
-                                <p><strong>المواعيد:</strong> {{ implode('، ', $sched->dose_times) }}</p>
-                            @endif
-                            @if($sched->instructions)
-                                <p class="text-gray-600 line-clamp-1"><strong>التعليمات:</strong> {{ $sched->instructions }}</p>
-                            @endif
-                        </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                        {{ $schedules->count() }} {{ $schedules->count() === 1 ? 'جدول' : 'جداول' }}
+                    </span>
+                    <div class="w-7 h-7 rounded-lg bg-white border border-gray-200/80 flex items-center justify-center text-gray-400 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-2xs transition-all">
+                        <svg class="w-4 h-4 transform transition-transform duration-300"
+                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+            </button>
 
-                        {{-- Adherence mini-bar --}}
-                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[11px] text-gray-500 font-medium">الالتزام:</span>
-                                <span class="text-xs font-bold {{ $schedWarning ? 'text-amber-600' : 'text-emerald-600' }}">
-                                    {{ $schedAdherence !== null ? $schedAdherence.'%' : 'قيد البدء' }}
+            <div x-show="open" style="display: none;" class="p-3.5 sm:p-4 bg-slate-50/30">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach($schedules as $sched)
+                        @php
+                            $schedAdherence = $sched->adherencePercentage();
+                            $schedWarning = $schedAdherence !== null && $schedAdherence < $adherence['threshold'];
+                        @endphp
+                        <div class="p-4 rounded-xl border {{ $sched->is_active ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60' }} space-y-2 shadow-2xs">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h5 class="text-sm font-bold text-gray-900">{{ $sched->medication_name }}</h5>
+                                    @if($sched->dosage)
+                                        <span class="text-xs text-indigo-600 font-semibold">{{ $sched->dosage }}</span>
+                                    @endif
+                                </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full {{ $sched->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600' }}">
+                                    {{ $sched->is_active ? 'نشط' : 'متوقف' }}
                                 </span>
                             </div>
 
-                            @if(staff_can('prescriptions.manage'))
-                                <div class="flex items-center gap-1.5">
-                                    <a href="{{ route('medication-schedules.edit', [$patient, $sched]) }}" class="text-xs text-gray-500 hover:text-indigo-600 font-bold px-2 py-1 rounded-lg hover:bg-indigo-50">
-                                        تعديل
-                                    </a>
-                                    <form method="POST" action="{{ route('medication-schedules.destroy', [$patient, $sched]) }}" onsubmit="return confirm('هل تريد بالتأكيد إيقاف جدول هذا الدواء؟');" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">
-                                            إيقاف
-                                        </button>
-                                    </form>
+                            <div class="text-xs text-gray-500 space-y-0.5">
+                                <p><strong>التكرار:</strong> {{ is_object($sched->frequency_type) ? $sched->frequency_type->label() : $sched->frequency_type }}</p>
+                                @if(!empty($sched->dose_times))
+                                    <p><strong>المواعيد:</strong> {{ implode('، ', $sched->dose_times) }}</p>
+                                @endif
+                                @if($sched->instructions)
+                                    <p class="text-gray-600 line-clamp-1"><strong>التعليمات:</strong> {{ $sched->instructions }}</p>
+                                @endif
+                            </div>
+
+                            {{-- Adherence mini-bar --}}
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-gray-500 font-medium">الالتزام:</span>
+                                    <span class="text-xs font-bold {{ $schedWarning ? 'text-amber-600' : 'text-emerald-600' }}">
+                                        {{ $schedAdherence !== null ? $schedAdherence.'%' : 'قيد البدء' }}
+                                    </span>
                                 </div>
-                            @endif
+
+                                @if(staff_can('prescriptions.manage'))
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="{{ route('medication-schedules.edit', [$patient, $sched]) }}" class="text-xs text-gray-500 hover:text-indigo-600 font-bold px-2 py-1 rounded-lg hover:bg-indigo-50">
+                                            تعديل
+                                        </a>
+                                        <form method="POST" action="{{ route('medication-schedules.destroy', [$patient, $sched]) }}" onsubmit="return confirm('هل تريد بالتأكيد إيقاف جدول هذا الدواء؟');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">
+                                                إيقاف
+                                            </button>
+                                        </form>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </div>
     @else

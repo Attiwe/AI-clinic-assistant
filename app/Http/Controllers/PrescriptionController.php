@@ -98,7 +98,7 @@ class PrescriptionController extends Controller
             'patient_id' => 'required|exists:patients,id',
         ]);
 
-        $patient = Patient::where('doctor_id', auth()->id())
+        $patient = Patient::where('doctor_id', current_actor_doctor_id())
             ->findOrFail($validated['patient_id']);
 
         Gate::authorize('view', $patient);
@@ -107,7 +107,7 @@ class PrescriptionController extends Controller
             $result = $aiService->checkPrescriptionSafety(
                 $validated['medication_name'],
                 $patient,
-                auth()->user()
+                current_doctor()
             );
 
             return response()->json($result);
@@ -184,7 +184,7 @@ class PrescriptionController extends Controller
         return Prescription::create(array_merge($medicationData, [
             'appointment_id' => $appointment->id,
             'patient_id' => $appointment->patient_id,
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'prescription_date' => now(),
         ]));
     }

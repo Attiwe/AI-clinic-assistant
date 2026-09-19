@@ -14,7 +14,7 @@
                            placeholder="ابحث باسم المريض، اسم الطبيب، أو الطلب..." 
                            class="w-full pl-4 pr-11 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all placeholder-slate-400 bg-white" autocomplete="off">
                     <span class="absolute right-4 top-3 text-slate-400">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                        <x-icon name="search" class="w-4 h-4 text-slate-400" />
                     </span>
                 </div>
                 <button type="submit" class="btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-sm text-sm">بحث</button>
@@ -56,7 +56,10 @@
                                 <td class="py-4 px-6 font-bold text-indigo-950">
                                     {{ $request->title }}
                                     @if($request->body_part)
-                                        <div class="text-xs text-slate-400 font-normal mt-0.5"><i class="fa-solid fa-bone text-[10px]"></i> العضو: {{ $request->body_part }}</div>
+                                        <div class="text-xs text-slate-400 font-normal mt-0.5 flex items-center gap-1">
+                                            <x-icon name="bone" class="w-3 h-3 text-slate-400" />
+                                            <span>العضو: {{ $request->body_part }}</span>
+                                        </div>
                                     @endif
                                 </td>
                                 <td class="py-4 px-6 font-medium text-slate-700">د. {{ $request->doctor?->name }}</td>
@@ -84,8 +87,8 @@
                             <tr>
                                 <td colspan="8" class="py-12 text-center text-slate-400">
                                     <div class="flex flex-col items-center justify-center gap-3">
-                                        <div class="w-16 h-16 rounded-3xl bg-indigo-50/50 flex items-center justify-center border border-indigo-100/30 shadow-inner">
-                                            <i class="fa-solid fa-folder-open text-indigo-600 text-xl"></i>
+                                        <div class="w-16 h-16 rounded-3xl bg-indigo-50/50 flex items-center justify-center border border-indigo-100/30 shadow-inner text-indigo-600">
+                                            <x-icon name="folder-open" class="w-8 h-8" />
                                         </div>
                                         <div>
                                             <p class="font-bold text-slate-700 text-sm">لم يتم العثور على طلبات مطابقة</p>

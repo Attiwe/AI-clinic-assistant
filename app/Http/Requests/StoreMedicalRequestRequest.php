@@ -33,7 +33,7 @@ class StoreMedicalRequestRequest extends FormRequest
                 function ($attribute, $value, $fail) {
                     if ($value) {
                         $patient = Patient::where('id', $value)
-                            ->where('doctor_id', auth()->id())
+                            ->where('doctor_id', current_actor_doctor_id())
                             ->exists();
                         if (! $patient) {
                             $fail('المريض المحدد غير صالح أو غير مرتبط بحسابك.');
@@ -47,7 +47,7 @@ class StoreMedicalRequestRequest extends FormRequest
                 function ($attribute, $value, $fail) {
                     // Ensure the service provider belongs to the authenticated doctor
                     $exists = ServiceProvider::where('id', $value)
-                        ->where('doctor_id', auth()->id())
+                        ->where('doctor_id', current_actor_doctor_id())
                         ->exists();
                     if (! $exists) {
                         $fail('مقدم الخدمة المحدد غير صالح أو غير مرتبط بحسابك.');

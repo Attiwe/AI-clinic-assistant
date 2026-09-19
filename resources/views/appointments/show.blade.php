@@ -432,6 +432,7 @@
                     <p class="text-sm text-gray-500 italic text-center p-4">لا توجد أدوية مسجلة في هذه الروشتة.</p>
                 @else
                     <div x-data="{ 
+                            open: false,
                             editingPrescription: null, 
                             editMedicationName: '', 
                             editDosage: '', 
@@ -442,55 +443,91 @@
                             deletingPrescription: null,
                             deleteMedicationName: '',
                             deleteUrl: ''
-                        }">
-                        <div class="space-y-3 font-sans">
-                            @foreach($appointment->prescriptions as $prescription)
-                                <div
-                                    class="flex justify-between items-center p-3.5 bg-white border border-gray-100 rounded-xl shadow-sm hover:bg-gray-50/50 transition-colors">
-                                    <div class="flex items-center gap-3">
-                                        <span class="text-lg">💊</span>
-                                        <div>
-                                            <div class="font-bold text-gray-900 text-sm tracking-tight">
-                                                {{ $prescription->medication_name }}</div>
-                                            <div class="text-xs text-gray-500 mt-0.5 font-semibold">{{ $prescription->dosage }}
-                                                - {{ $prescription->frequency }}</div>
+                        }"
+                        class="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs transition-all mb-4">
+
+                        {{-- Accordion Toggle Header --}}
+                        <button type="button" @click="open = !open"
+                            class="w-full p-3.5 sm:p-4 bg-slate-50/90 hover:bg-blue-50/40 flex items-center justify-between gap-3 text-right cursor-pointer transition-colors border-b border-slate-100 group select-none">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-blue-100/80 text-blue-700 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition-transform shadow-2xs">💊</span>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-slate-800 text-xs sm:text-sm group-hover:text-blue-800 transition-colors">
+                                        قائمة الأدوية الموصوفة (العلاج)
+                                    </h4>
+                                    <p class="text-[10px] text-slate-500 font-normal">عرض وتعديل جرعات وأصناف العلاج الموصوف</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100/70 text-blue-800 border border-blue-200/70">
+                                    {{ $appointment->prescriptions->count() }} صنف
+                                </span>
+                                <div class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:border-blue-200 shadow-2xs transition-all">
+                                    <svg class="w-4 h-4 transform transition-transform duration-300"
+                                        :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </button>
+
+                        {{-- Accordion Body (Collapsible, closed by default) --}}
+                        <div x-show="open" x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 -translate-y-2"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 -translate-y-2"
+                            class="p-3.5 sm:p-4 space-y-3 bg-white" style="display: none;">
+                            <div class="space-y-3 font-sans">
+                                @foreach($appointment->prescriptions as $prescription)
+                                    <div
+                                        class="flex justify-between items-center p-3.5 bg-white border border-gray-100 rounded-xl shadow-sm hover:bg-gray-50/50 transition-colors">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-lg">💊</span>
+                                            <div>
+                                                <div class="font-bold text-gray-900 text-sm tracking-tight">
+                                                    {{ $prescription->medication_name }}</div>
+                                                <div class="text-xs text-gray-500 mt-0.5 font-semibold">{{ $prescription->dosage }}
+                                                    - {{ $prescription->frequency }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <!-- Edit Button -->
+                                            <button type="button" @click="
+                                                        editingPrescription = {{ $prescription->id }};
+                                                        editMedicationName = '{{ addslashes($prescription->medication_name) }}';
+                                                        editDosage = '{{ addslashes($prescription->dosage) }}';
+                                                        editFrequency = '{{ addslashes($prescription->frequency) }}';
+                                                        editDuration = '{{ addslashes($prescription->duration ?? '') }}';
+                                                        editInstructions = '{{ addslashes($prescription->instructions ?? '') }}';
+                                                        editUrl = '{{ route('prescriptions.update', $prescription) }}';
+                                                    "
+                                                class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors"
+                                                title="تعديل الدواء">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </button>
+
+                                            <!-- Custom Delete Confirmation Trigger -->
+                                            <button type="button" @click="
+                                                        deletingPrescription = {{ $prescription->id }};
+                                                        deleteMedicationName = '{{ addslashes($prescription->medication_name) }}';
+                                                        deleteUrl = '{{ route('prescriptions.destroy', $prescription) }}';
+                                                    "
+                                                class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors"
+                                                title="حذف الدواء">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2">
-                                        <!-- Edit Button -->
-                                        <button type="button" @click="
-                                                    editingPrescription = {{ $prescription->id }};
-                                                    editMedicationName = '{{ addslashes($prescription->medication_name) }}';
-                                                    editDosage = '{{ addslashes($prescription->dosage) }}';
-                                                    editFrequency = '{{ addslashes($prescription->frequency) }}';
-                                                    editDuration = '{{ addslashes($prescription->duration ?? '') }}';
-                                                    editInstructions = '{{ addslashes($prescription->instructions ?? '') }}';
-                                                    editUrl = '{{ route('prescriptions.update', $prescription) }}';
-                                                "
-                                            class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors"
-                                            title="تعديل الدواء">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                        </button>
-
-                                        <!-- Custom Delete Confirmation Trigger -->
-                                        <button type="button" @click="
-                                                    deletingPrescription = {{ $prescription->id }};
-                                                    deleteMedicationName = '{{ addslashes($prescription->medication_name) }}';
-                                                    deleteUrl = '{{ route('prescriptions.destroy', $prescription) }}';
-                                                "
-                                            class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors"
-                                            title="حذف الدواء">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
 
                         <!-- Edit Prescription Modal (AlpineJS) -->
@@ -822,233 +859,6 @@
             </div>
         </div>
 
-            {{-- ====================================================== --}}
-            {{-- Clinical Decision Support (CDS) — AI Health Risk Panel  --}}
-            {{-- ====================================================== --}}
-            @if($appointment->patient)
-                @php
-                    $latestReport = $riskReports->first();
-                    $hasRecentReport = $latestReport && $latestReport->created_at->diffInHours(now()) < 24;
-                @endphp
-                <div class="card bg-slate-900 border-slate-700 text-white relative overflow-hidden">
-                    {{-- Background glow --}}
-                    <div class="absolute -top-10 -right-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="absolute -bottom-10 -left-10 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                    <div class="relative z-10">
-                        {{-- Header --}}
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-700 pb-3 mb-4">
-                            <div>
-                                <h3 class="font-bold text-white flex items-center gap-2 text-sm">
-                                    <span class="w-7 h-7 bg-amber-500/20 border border-amber-500/40 rounded-lg flex items-center justify-center text-base shrink-0">⚠️</span>
-                                    رصد عوامل الخطر الصحية
-                                    <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">Clinical Decision Support</span>
-                                </h3>
-                                <p class="text-xs text-slate-400 mt-1 mr-9">أداة مساعدة سريرية لدعم القرار الطبي — تُعرض للدكتور فقط ولا يتم إرسال أي نص تلقائياً.</p>
-                            </div>
-
-                            <form action="{{ route('health-risk.analyze', $appointment->patient) }}" method="POST" class="shrink-0 w-full sm:w-auto" onsubmit="const b=this.querySelector('#btn-analyze-risk'); if(b){ b.disabled=true; b.innerText='⏳ جاري التحليل...'; }">
-                                @csrf
-                                @if($hasRecentReport)
-                                    <input type="hidden" name="force" value="1">
-                                @endif
-                                <button type="submit" id="btn-analyze-risk"
-                                    class="btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 transition-all cursor-pointer w-full sm:w-auto">
-                                    ⚡ {{ $hasRecentReport ? 'إعادة تحليل المخاطر' : 'طلب تحليل AI للمخاطر' }}
-                                </button>
-                            </form>
-                        </div>
-
-                        {{-- Latest Report Display --}}
-                        @if($latestReport)
-                            @php
-                                $reportText = $latestReport->edited_message_ar ?? $latestReport->formatted_message_ar;
-                                $statusColor = match($latestReport->status) {
-                                    \App\Enums\RiskReportStatus::Draft => 'text-amber-400 bg-amber-500/10 border-amber-500/30',
-                                    \App\Enums\RiskReportStatus::ReviewedApproved => 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
-                                    \App\Enums\RiskReportStatus::ReviewedEdited => 'text-blue-400 bg-blue-500/10 border-blue-500/30',
-                                    \App\Enums\RiskReportStatus::Rejected => 'text-red-400 bg-red-500/10 border-red-500/30',
-                                    \App\Enums\RiskReportStatus::Sent => 'text-purple-400 bg-purple-500/10 border-purple-500/30',
-                                };
-                            @endphp
-
-                            <div class="space-y-4">
-                                {{-- Status bar --}}
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold {{ $statusColor }} border px-2.5 py-1 rounded-full">
-                                        {{ $latestReport->status->icon() }} {{ $latestReport->status->label() }}
-                                    </span>
-                                    <span class="text-xs text-slate-500" dir="ltr">
-                                        تاريخ التحليل: {{ $latestReport->created_at->format('Y-m-d H:i') }}
-                                    </span>
-                                </div>
-
-                                {{-- Findings chips --}}
-                                @if(!empty($latestReport->raw_findings))
-                                    <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3">
-                                        <div class="flex flex-wrap gap-2">
-                                            @foreach($latestReport->raw_findings as $finding)
-                                                @php
-                                                    $severityValue = $finding['severity_level'] ?? $finding['severity'] ?? 'medium';
-                                                    $chipColor = match($severityValue) {
-                                                        'high', 'critical' => 'bg-red-500/15 border-red-500/30 text-red-300',
-                                                        'medium', 'warning' => 'bg-amber-500/15 border-amber-500/30 text-amber-300',
-                                                        default => 'bg-blue-500/15 border-blue-500/30 text-blue-300',
-                                                    };
-                                                @endphp
-                                                <span class="text-[11px] font-semibold {{ $chipColor }} border px-2 py-0.5 rounded-lg">
-                                                    {{ $finding['finding_text_ar'] ?? $finding['message'] ?? $finding['description'] ?? '' }}
-                                                </span>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @else
-                                    @php
-                                        $reportText = $latestReport->edited_message_ar ?? $latestReport->formatted_message_ar;
-                                        $isNoDataCase = str_contains($reportText ?? '', 'لا توجد بيانات طبية كافية');
-                                        $aptPatient = $appointment->patient;
-                                        $patientNowHasData = $aptPatient->prescriptions()->exists()
-                                            || $aptPatient->conditions()->exists()
-                                            || $aptPatient->medicalInfo()->exists()
-                                            || $aptPatient->appointments()->whereNotNull('diagnosis')->where('diagnosis', '!=', '')->exists()
-                                            || $aptPatient->radiologies()->exists()
-                                            || $aptPatient->medicalRequests()->exists();
-                                    @endphp
-                                    @if($isNoDataCase)
-                                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-amber-400 space-y-1">
-                                            @if($patientNowHasData)
-                                                <p>🔄 التقرير السابق قديم — يوجد بيانات طبية جديدة للمريض</p>
-                                                <p class="text-[10px] text-amber-300/60 font-normal">أدوية أو تشخيصات مُسجّلة منذ آخر تحليل — أعد التحليل لتحديث النتائج.</p>
-                                            @else
-                                                <p>⚠️ لا توجد بيانات طبية كافية مسجلة لهذا المريض</p>
-                                                <p class="text-[10px] text-amber-300/60 font-normal">يُرجى استكمال الملف الطبي أولاً (أمراض مزمنة / أدوية / حساسيات) ثم إعادة التحليل.</p>
-                                            @endif
-                                        </div>
-                                    @else
-                                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-400">
-                                            ✅ لم يتم رصد أي عوامل خطر مسجلة وفق القواعد المعتمدة لهذه الحالة
-                                        </div>
-                                    @endif
-                                @endif
-
-                                {{-- Editable report text --}}
-                                @if($latestReport->status === \App\Enums\RiskReportStatus::Draft || $latestReport->status === \App\Enums\RiskReportStatus::ReviewedEdited)
-                                    <div>
-                                        <span class="text-xs font-bold text-slate-300 block mb-1.5">النص النهائي للتقرير (قابل للتعديل قبل الإرسال):</span>
-                                        <form action="{{ route('health-risk.edit', [$appointment->patient, $latestReport]) }}" method="POST" id="edit-risk-form">
-                                            @csrf
-                                            <textarea name="edited_message_ar" rows="4"
-                                                class="w-full bg-slate-800 border border-slate-600 text-slate-100 text-xs rounded-xl p-3 resize-y focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/60 leading-relaxed"
-                                                dir="rtl">{{ $reportText }}</textarea>
-
-                                            <div class="flex flex-wrap gap-2 mt-2 justify-end">
-                                                {{-- Reject --}}
-                                                <form action="{{ route('health-risk.reject', [$appointment->patient, $latestReport]) }}" method="POST" class="inline">
-                                                    @csrf
-                                                    <button type="submit" class="btn bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                                        ✖ رفض
-                                                    </button>
-                                                </form>
-
-                                                {{-- Save edits --}}
-                                                <button type="submit" form="edit-risk-form" class="btn bg-blue-600/80 hover:bg-blue-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                                    ✏️ حفظ التعديلات
-                                                </button>
-
-                                                {{-- Approve --}}
-                                                <form action="{{ route('health-risk.approve', [$appointment->patient, $latestReport]) }}" method="POST" class="inline">
-                                                    @csrf
-                                                    <button type="submit" class="btn bg-emerald-600/80 hover:bg-emerald-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                                        ✅ اعتماد التقرير
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </form>
-                                    </div>
-                                @elseif($latestReport->status === \App\Enums\RiskReportStatus::ReviewedApproved || $latestReport->status === \App\Enums\RiskReportStatus::Sent)
-                                    <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3">
-                                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">{{ $reportText }}</p>
-                                    </div>
-
-                                    @if($latestReport->status === \App\Enums\RiskReportStatus::ReviewedApproved)
-                                        {{-- Send Channel --}}
-                                        <form action="{{ route('health-risk.send', [$appointment->patient, $latestReport]) }}" method="POST"
-                                            class="flex flex-wrap items-center gap-3 pt-2">
-                                            @csrf
-                                            <select name="sent_channel" class="bg-slate-800 border border-slate-600 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                                                <option value="portal">🌐 بوابة المريض</option>
-                                                <option value="whatsapp">💬 واتساب</option>
-                                                <option value="both">🚀 كليهما</option>
-                                            </select>
-                                            <button type="submit" class="btn bg-purple-600/80 hover:bg-purple-600 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                                🚀 إرسال التقرير للمريض
-                                            </button>
-                                        </form>
-                                    @endif
-                                @elseif($latestReport->status === \App\Enums\RiskReportStatus::Rejected)
-                                    <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-xs text-red-400 font-semibold">
-                                        ❌ تم رفض هذا التقرير — يمكنك طلب تحليل جديد في أي وقت.
-                                    </div>
-                                @endif
-
-                                {{-- Audit Log Table --}}
-                                @if($riskReports->count() > 1 || ($riskReports->count() === 1))
-                                    <div class="pt-3 border-t border-slate-700/60">
-                                        <details class="group">
-                                            <summary class="text-xs font-bold text-slate-400 cursor-pointer hover:text-slate-200 transition-colors flex items-center gap-1.5 select-none">
-                                                <span class="group-open:rotate-90 transition-transform inline-block">▶</span>
-                                                📋 سجل التاريخ السريري لجميع التحاليل السابقة (Audit Log):
-                                            </summary>
-                                            <div class="mt-3 overflow-x-auto rounded-xl border border-slate-700">
-                                                <table class="w-full text-xs text-slate-300">
-                                                    <thead class="bg-slate-800 text-slate-400 uppercase tracking-wide">
-                                                        <tr>
-                                                            <th class="px-3 py-2 text-right font-bold">#</th>
-                                                            <th class="px-3 py-2 text-right font-bold">التاريخ</th>
-                                                            <th class="px-3 py-2 text-right font-bold">الحالة</th>
-                                                            <th class="px-3 py-2 text-right font-bold">بواسطة</th>
-                                                            <th class="px-3 py-2 text-right font-bold">المراجع</th>
-                                                            <th class="px-3 py-2 text-right font-bold">قناة الإرسال</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="divide-y divide-slate-700/50">
-                                                        @foreach($riskReports as $idx => $report)
-                                                            <tr class="hover:bg-slate-800/40 transition-colors">
-                                                                <td class="px-3 py-2 font-mono text-slate-500">#{{ $riskReports->count() - $idx }}</td>
-                                                                <td class="px-3 py-2 font-mono text-slate-400" dir="ltr">{{ $report->created_at->format('Y-m-d H:i') }}</td>
-                                                                <td class="px-3 py-2">
-                                                                    @php
-                                                                        $badgeColor = match($report->status) {
-                                                                            \App\Enums\RiskReportStatus::Draft => 'bg-amber-500/20 text-amber-300',
-                                                                            \App\Enums\RiskReportStatus::ReviewedApproved => 'bg-emerald-500/20 text-emerald-300',
-                                                                            \App\Enums\RiskReportStatus::ReviewedEdited => 'bg-blue-500/20 text-blue-300',
-                                                                            \App\Enums\RiskReportStatus::Rejected => 'bg-red-500/20 text-red-300',
-                                                                            \App\Enums\RiskReportStatus::Sent => 'bg-purple-500/20 text-purple-300',
-                                                                        };
-                                                                    @endphp
-                                                                    <span class="text-[10px] font-bold {{ $badgeColor }} px-2 py-0.5 rounded-full">{{ $report->status->label() }}</span>
-                                                                </td>
-                                                                <td class="px-3 py-2 text-slate-400">{{ $report->generatedBy?->name ?? '-' }}</td>
-                                                                <td class="px-3 py-2 text-slate-400">{{ $report->reviewedBy?->name ?? '-' }}</td>
-                                                                <td class="px-3 py-2 text-slate-400">{{ $report->sent_channel?->label() ?? '-' }}</td>
-                                                            </tr>
-                                                        @endforeach
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </details>
-                                    </div>
-                                @endif
-                            </div>
-                        @else
-                            <div class="text-center py-6 text-slate-500">
-                                <p class="text-sm font-semibold mb-1">لم يتم إجراء أي تحليل بعد</p>
-                                <p class="text-xs">اضغط على الزر أعلاه لتشغيل محرك رصد المخاطر الصحية بالذكاء الاصطناعي.</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            @endif
         </div>
     </div>
 

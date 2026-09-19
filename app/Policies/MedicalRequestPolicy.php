@@ -31,4 +31,19 @@ class MedicalRequestPolicy
     {
         return $request->doctor_id === $doctor->id;
     }
+
+    public function delete(Doctor $doctor, MedicalRequest $request): bool
+    {
+        return $request->doctor_id === $doctor->id && $request->status->value === 'cancelled';
+    }
+
+    public function restore(Doctor $doctor, MedicalRequest $request): bool
+    {
+        return $request->doctor_id === $doctor->id;
+    }
+
+    public function forceDelete(Doctor $doctor, MedicalRequest $request): bool
+    {
+        return $request->doctor_id === $doctor->id && $request->status->value === 'cancelled';
+    }
 }

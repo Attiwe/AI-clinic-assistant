@@ -22,12 +22,12 @@ class DentalToothController extends Controller
     {
         $search = $request->string('search')->trim()->value();
 
-        $patients = Patient::where('doctor_id', auth()->id())
+        $patients = Patient::where('doctor_id', current_actor_doctor_id())
             ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
             }))
-            ->withCount(['dentalTeeth as treated_count' => fn ($q) => $q->where('doctor_id', auth()->id())])
+            ->withCount(['dentalTeeth as treated_count' => fn ($q) => $q->where('doctor_id', current_actor_doctor_id())])
             ->orderByDesc('treated_count')
             ->orderBy('name')
             ->paginate(12)
@@ -47,7 +47,7 @@ class DentalToothController extends Controller
         $this->authorizePatient($patient);
 
         $teeth = $patient->dentalTeeth()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->get()
             ->keyBy('tooth_number');
 
@@ -78,7 +78,7 @@ class DentalToothController extends Controller
         DentalTooth::updateOrCreate(
             [
                 'patient_id' => $patient->id,
-                'doctor_id' => auth()->id(),
+                'doctor_id' => current_actor_doctor_id(),
                 'tooth_number' => $validated['tooth_number'],
             ],
             array_merge($validated, [
@@ -101,7 +101,7 @@ class DentalToothController extends Controller
         ])['tooth_number'];
 
         DentalTooth::where('patient_id', $patient->id)
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->where('tooth_number', $toothNumber)
             ->delete();
 
@@ -113,6 +113,6 @@ class DentalToothController extends Controller
      */
     protected function authorizePatient(Patient $patient): void
     {
-        abort_unless($patient->doctor_id === auth()->id(), 403);
+        abort_unless($patient->doctor_id === current_actor_doctor_id(), 403);
     }
 }

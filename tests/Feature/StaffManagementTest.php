@@ -306,6 +306,7 @@ describe('Staff login', function () {
             'email' => 'staff@test.com',
             'password' => bcrypt('password'),
             'is_active' => true,
+            'permissions' => [StaffPermission::DashboardView->value],
         ]);
 
         actingAs($staff, 'staff')

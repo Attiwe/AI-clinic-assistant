@@ -12,8 +12,9 @@
             @if($notifications->isNotEmpty())
                 <form method="POST" action="{{ route('service-provider.notifications.bulk-destroy') }}" onsubmit="return confirm('هل أنت متأكد من تفريغ كافة الإشعارات؟')">
                     @csrf
-                    <button type="submit" class="btn bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer">
-                        🗑️ تفريغ كافة الإشعارات
+                    <button type="submit" class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                        <x-icon name="trash" class="w-3.5 h-3.5 text-red-600" />
+                        <span>تفريغ كافة الإشعارات</span>
                     </button>
                 </form>
             @endif
@@ -24,7 +25,7 @@
                 <div class="p-5 border-b border-slate-50 flex items-start justify-between gap-4 {{ is_null($n->read_at) ? 'bg-indigo-50/15' : '' }}">
                     <div class="flex gap-3">
                         <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
-                            <i class="fa-solid fa-bell"></i>
+                            <x-icon name="bell" class="w-5 h-5" />
                         </div>
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
@@ -49,15 +50,15 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-2 rounded-lg hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors" title="حذف">
-                                <i class="fa-regular fa-trash-can text-sm"></i>
+                                <x-icon name="trash" class="w-4 h-4" />
                             </button>
                         </form>
                     </div>
                 </div>
             @empty
                 <div class="p-12 text-center text-slate-400">
-                    <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner mx-auto mb-3">
-                        <i class="fa-regular fa-bell-slash text-slate-300 text-xl"></i>
+                    <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner mx-auto mb-3 text-slate-300">
+                        <x-icon name="bell-slash" class="w-8 h-8" />
                     </div>
                     <p class="font-bold text-slate-700 text-sm">علبة الوارد فارغة</p>
                     <p class="text-xs text-slate-400 mt-1">لا توجد إشعارات جديدة حالياً.</p>

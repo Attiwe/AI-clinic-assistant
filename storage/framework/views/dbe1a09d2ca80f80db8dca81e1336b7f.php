@@ -118,10 +118,10 @@ unset($__errorArgs, $__bag); ?>
                         </div>
 
                         <!-- Medical Specialty -->
-                        <div class="text-right">
+                        <div class="md:col-span-2 text-right">
                             <label for="specialty" class="block text-sm font-semibold text-gray-700 mb-1.5">التخصص الطبي <span class="text-red-500">*</span></label>
                             <select id="specialty" name="specialty" required 
-                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-805 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
                                 <option value="" disabled <?php echo e(old('specialty') ? '' : 'selected'); ?>>اختر التخصص الطبي</option>
                                 <?php $__currentLoopData = \App\Enums\SpecialtyType::cases(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $type): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <option value="<?php echo e($type->value); ?>" <?php echo e(old('specialty') === $type->value ? 'selected' : ''); ?>>

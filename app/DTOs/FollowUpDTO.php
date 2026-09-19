@@ -18,7 +18,7 @@ readonly class FollowUpDTO
         return new self(
             appointment_id: $data['appointment_id'],
             patient_id: $data['patient_id'],
-            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
             scheduled_at: $data['scheduled_at'] instanceof Carbon ? $data['scheduled_at'] : Carbon::parse($data['scheduled_at'])
         );
     }

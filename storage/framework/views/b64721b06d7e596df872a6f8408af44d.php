@@ -36,14 +36,16 @@
 
                 
                 <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                    <a href="<?php echo e(route('dashboard')); ?>"
-                        class="sidebar-link <?php echo e(request()->routeIs('dashboard') ? 'active' : ''); ?>" id="nav-dashboard">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>لوحة التحكم</span>
-                    </a>
+                    <?php if(staff_can('dashboard.view')): ?>
+                        <a href="<?php echo e(route('dashboard')); ?>"
+                            class="sidebar-link <?php echo e(request()->routeIs('dashboard') ? 'active' : ''); ?>" id="nav-dashboard">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>لوحة التحكم</span>
+                        </a>
+                    <?php endif; ?>
                     <?php if(staff_can('patients.view')): ?>
                         <a href="<?php echo e(route('patients.index')); ?>"
                             class="sidebar-link <?php echo e(request()->routeIs('patients.*') && !request()->routeIs('patients.import') ? 'active' : ''); ?>"
@@ -1040,6 +1042,26 @@
 <?php if (isset($__componentOriginalb7eac87efb73c0c2c26fe03ec80faafd)): ?>
 <?php $component = $__componentOriginalb7eac87efb73c0c2c26fe03ec80faafd; ?>
 <?php unset($__componentOriginalb7eac87efb73c0c2c26fe03ec80faafd); ?>
+<?php endif; ?>
+    <?php if (isset($component)) { $__componentOriginal7db2afc348f39d3d92fbf7ae4049a02d = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal7db2afc348f39d3d92fbf7ae4049a02d = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.extend-followup-modal','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('extend-followup-modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal7db2afc348f39d3d92fbf7ae4049a02d)): ?>
+<?php $attributes = $__attributesOriginal7db2afc348f39d3d92fbf7ae4049a02d; ?>
+<?php unset($__attributesOriginal7db2afc348f39d3d92fbf7ae4049a02d); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal7db2afc348f39d3d92fbf7ae4049a02d)): ?>
+<?php $component = $__componentOriginal7db2afc348f39d3d92fbf7ae4049a02d; ?>
+<?php unset($__componentOriginal7db2afc348f39d3d92fbf7ae4049a02d); ?>
 <?php endif; ?>
 
 

@@ -31,8 +31,15 @@ class DoctorMedicalRequestController extends Controller
         $typeFilter = $request->query('type');
 
         $query = MedicalRequest::with(['patient', 'serviceProvider', 'serviceProvider.providerType'])
-            ->where('doctor_id', auth()->id())
-            ->latest();
+            ->where('doctor_id', current_actor_doctor_id());
+
+        if ($statusFilter === 'archived') {
+            $query->onlyTrashed();
+        } elseif ($statusFilter) {
+            $query->where('status', $statusFilter);
+        }
+
+        $query->latest();
 
         if ($searchTerm) {
             $query->where(function ($q) use ($searchTerm) {
@@ -51,10 +58,6 @@ class DoctorMedicalRequestController extends Controller
             $query->where('request_type', $typeFilter);
         }
 
-        if ($statusFilter) {
-            $query->where('status', $statusFilter);
-        }
-
         $medicalRequests = $query->paginate(15);
 
         if ($request->ajax()) {
@@ -67,16 +70,21 @@ class DoctorMedicalRequestController extends Controller
     /**
      * Display medical requests of a specific patient.
      */
-    public function index(Patient $patient)
+    public function index(Patient $patient, Request $request)
     {
         Gate::authorize('view', $patient);
 
-        $medicalRequests = $patient->medicalRequests()
-            ->with(['serviceProvider', 'serviceProvider.providerType'])
-            ->latest()
-            ->paginate(15);
+        $statusFilter = $request->query('status');
+        $query = $patient->medicalRequests()
+            ->with(['serviceProvider', 'serviceProvider.providerType']);
 
-        return view('medical-requests.index', compact('patient', 'medicalRequests'));
+        if ($statusFilter === 'archived') {
+            $query->onlyTrashed();
+        }
+
+        $medicalRequests = $query->latest()->paginate(15);
+
+        return view('medical-requests.index', compact('patient', 'medicalRequests', 'statusFilter'));
     }
 
     /**
@@ -95,7 +103,7 @@ class DoctorMedicalRequestController extends Controller
             ->take(15)
             ->get() : collect();
 
-        $patients = $patient ? collect([$patient]) : Patient::where('doctor_id', auth()->id())->latest()->get();
+        $patients = $patient ? collect([$patient]) : Patient::where('doctor_id', current_actor_doctor_id())->latest()->get();
 
         return view('medical-requests.create', compact('patient', 'serviceProviders', 'appointments', 'patients'));
     }
@@ -117,8 +125,8 @@ class DoctorMedicalRequestController extends Controller
             $data['patient_id'] = $patientId;
         }
 
-        $data['doctor_id'] = auth()->id();
-        $data['branch_id'] = session('active_branch_id');
+        $data['doctor_id'] = current_actor_doctor_id();
+        $data['branch_id'] = current_branch_id();
 
         // Extract provider_type_id from ServiceProvider
         $sp = ServiceProvider::findOrFail($data['service_provider_id']);
@@ -163,7 +171,7 @@ class DoctorMedicalRequestController extends Controller
         $this->requestService->updateStatus(
             $request,
             'cancelled',
-            'doctor',
+            is_staff() ? 'staff' : 'doctor',
             auth()->id(),
             'تم إلغاء الطلب من قبل الطبيب.'
         );
@@ -252,7 +260,7 @@ class DoctorMedicalRequestController extends Controller
             foreach ($files as $file) {
                 $path = $file->store($directory, 'local');
                 $attachment = $medicalRequest->attachments()->create([
-                    'uploaded_by_type' => 'doctor',
+                    'uploaded_by_type' => is_staff() ? 'staff' : 'doctor',
                     'uploaded_by_id' => auth()->id(),
                     'file_path' => $path,
                     'original_name' => $file->getClientOriginalName(),
@@ -276,5 +284,60 @@ class DoctorMedicalRequestController extends Controller
         }
 
         return back()->with('success', 'تم رفع تقرير التحاليل والنتائج بنجاح إلى ملف الطلب.');
+    }
+
+    /**
+     * Archive (soft-delete) a medical request.
+     */
+    public function destroy(MedicalRequest $request)
+    {
+        if ($request->status->value !== 'cancelled') {
+            return back()->with('error', 'لا يمكن نقل طلب الفحص إلى الأرشيف إلا إذا كانت حالته «ملغي».');
+        }
+
+        Gate::authorize('delete', $request);
+
+        $title = $request->title;
+        $request->delete();
+
+        return back()->with('success', "تم نقل طلب الفحص «{$title}» إلى الأرشيف بنجاح.");
+    }
+
+    /**
+     * Restore an archived medical request.
+     */
+    public function restore(MedicalRequest $request)
+    {
+        Gate::authorize('restore', $request);
+
+        $title = $request->title;
+        $request->restore();
+
+        return back()->with('success', "تم استعادة طلب الفحص «{$title}» من الأرشيف بنجاح.");
+    }
+
+    /**
+     * Permanently delete a medical request and its files.
+     */
+    public function forceDelete(MedicalRequest $request)
+    {
+        if ($request->status->value !== 'cancelled') {
+            return back()->with('error', 'لا يمكن حذف طلب الفحص نهائياً إلا إذا كانت حالته «ملغي».');
+        }
+
+        Gate::authorize('forceDelete', $request);
+
+        $title = $request->title;
+
+        // Delete attachment files from local disk
+        foreach ($request->attachments as $attachment) {
+            if ($attachment->existsOnDisk()) {
+                Storage::disk('local')->delete($attachment->file_path);
+            }
+        }
+
+        $request->forceDelete();
+
+        return back()->with('success', "تم حذف طلب الفحص «{$title}» نهائياً وبشكل كامل من النظام.");
     }
 }

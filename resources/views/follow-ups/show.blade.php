@@ -5,11 +5,19 @@
     <div class="card max-w-3xl mx-auto">
         <div class="flex items-center gap-4 border-b pb-4 mb-6">
             <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl font-bold">
-                {{ mb_substr($followUp->patient->name, 0, 1) }}
+                {{ mb_substr($followUp->patient->name ?? '؟', 0, 1) }}
             </div>
             <div>
-                <h2 class="text-xl font-bold text-gray-900">{{ $followUp->patient->name }}</h2>
-                <p class="text-sm text-gray-500">موعد الإرسال: {{ $followUp->scheduled_at->format('Y-m-d h:i A') }}</p>
+                <h2 class="text-xl font-bold text-gray-900">{{ $followUp->patient->name ?? 'مريض محذوف' }}</h2>
+                <div class="flex items-center gap-3 text-xs text-gray-500 mt-1 flex-wrap">
+                    <span>موعد الإرسال: {{ $followUp->scheduled_at->format('Y-m-d h:i A') }}</span>
+                    <span>•</span>
+                    @if($followUp->computed_expires_at)
+                        <span class="{{ $followUp->isExpired() ? 'text-rose-600 font-bold' : 'text-emerald-700 font-semibold' }}">
+                            {{ $followUp->isExpired() ? '⏰ انتهت فترة المتابعة' : '⏳ سارية حتى ' . $followUp->computed_expires_at->format('Y-m-d') . ' (متبقي ' . $followUp->remaining_days . ' يوم)' }}
+                        </span>
+                    @endif
+                </div>
             </div>
             <div class="mr-auto">
                 <span class="badge bg-{{ $followUp->risk_level === 'critical' ? 'red' : ($followUp->risk_level === 'warning' ? 'yellow' : 'green') }}-100 text-{{ $followUp->risk_level === 'critical' ? 'red' : ($followUp->risk_level === 'warning' ? 'yellow' : 'green') }}-800">
@@ -129,7 +137,12 @@
             @endif
         </div>
 
-        <div class="mt-8 flex gap-3 pt-4 border-t">
+        <div class="mt-8 flex items-center gap-3 pt-4 border-t flex-wrap">
+            <button type="button"
+                    onclick="openExtendModal('{{ route('follow-ups.extend', $followUp) }}', '{{ $followUp->patient?->name ?? 'المريض' }}', '{{ $followUp->computed_expires_at ? ($followUp->isExpired() ? 'منتهية' : 'سارية حتى ' . $followUp->computed_expires_at->format('Y-m-d')) : 'سارية' }}')"
+                    class="btn bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 font-extrabold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer">
+                <x-icon name="clock" class="w-4 h-4" /> تمديد مدة المتابعة
+            </button>
             @if($followUp->requires_doctor_review)
                 <form action="{{ route('follow-ups.review', $followUp) }}" method="POST">
                     @csrf

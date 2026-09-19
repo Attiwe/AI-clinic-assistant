@@ -4,7 +4,7 @@
     <x-slot name="header">
         <div class="flex items-center gap-3">
             <a href="{{ route('medical-requests.index', $request->patient) }}" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors">
-                <i class="fa-solid fa-arrow-right"></i>
+                <x-icon name="arrow-right" class="w-5 h-5" />
             </a>
             <h2>طلب فحص طبي رقم #{{ $request->id }}</h2>
         </div>
@@ -26,19 +26,63 @@
             </div>
 
             <div class="flex items-center gap-2">
-                @if(in_array($request->status->value, ['pending', 'received']))
-                    <form method="POST" action="{{ route('medical-requests.cancel', $request) }}" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟')">
+                @if($request->trashed())
+                    <form method="POST" action="{{ route('medical-requests.restore', $request) }}" onsubmit="return confirm('هل تريد استعادة طلب الفحص من الأرشيف؟')">
                         @csrf
-                        <button type="submit" class="btn btn-secondary text-red-600 hover:bg-red-50 hover:border-red-200 py-2.5 px-5 font-bold rounded-xl flex items-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-ban"></i> إلغاء الطلب
+                        <button type="submit" class="btn bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <x-icon name="rotate-left" class="w-4 h-4" /> استعادة الطلب
                         </button>
                     </form>
+                    @if($request->status->value === 'cancelled')
+                        <form method="POST" action="{{ route('medical-requests.force-delete', $request) }}" id="show-force-delete-form">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button"
+                                    onclick="openDeleteModal(document.getElementById('show-force-delete-form'), 'حذف طلب الفحص نهائياً', '⚠️ تحذير: هل أنت متأكد من حذف هذا الطلب نهائياً وبشكل كامل؟ سيتم مسح كافة البيانات والمرفقات ولن تتمكن من التراجع عنها.')"
+                                    class="btn bg-rose-600 hover:bg-rose-700 text-white py-2.5 px-4 font-bold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                <x-icon name="trash" class="w-4 h-4" /> حذف نهائي
+                            </button>
+                        </form>
+                    @endif
+                @else
+                    @if(in_array($request->status->value, ['pending', 'received']))
+                        <form method="POST" action="{{ route('medical-requests.cancel', $request) }}" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟')">
+                            @csrf
+                            <button type="submit" class="btn btn-secondary text-amber-600 hover:bg-amber-50 hover:border-amber-200 py-2.5 px-4 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                <x-icon name="x-mark" class="w-4 h-4" /> إلغاء الطلب
+                            </button>
+                        </form>
+                    @endif
+                    @if($request->status->value === 'cancelled')
+                        <form method="POST" action="{{ route('medical-requests.destroy', $request) }}" id="show-archive-form">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button"
+                                    onclick="openDeleteModal(document.getElementById('show-archive-form'), 'نقل الطلب إلى الأرشيف', 'هل أنت متأكد من نقل هذا الطلب إلى الأرشيف؟ يمكنك استعادته في أي وقت من تبويب الأرشيف.')"
+                                    class="btn btn-secondary text-red-600 hover:bg-red-50 hover:border-red-200 py-2.5 px-4 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                                    title="نقل إلى الأرشيف">
+                                <x-icon name="trash" class="w-4 h-4" /> أرشفة الطلب
+                            </button>
+                        </form>
+                    @endif
                 @endif
-                <a href="{{ route('medical-requests.index', $request->patient) }}" class="btn btn-secondary py-2.5 px-5 font-bold rounded-xl">
+                <a href="{{ $request->patient ? route('medical-requests.index', $request->patient) : route('medical-requests.global-index') }}" class="btn btn-secondary py-2.5 px-5 font-bold rounded-xl">
                     العودة لقائمة الطلبات
                 </a>
             </div>
         </div>
+
+        @if($request->trashed())
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-rose-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📦</span>
+                    <div>
+                        <p class="font-bold text-sm">هذا الطلب موجود حالياً في الأرشيف (تم نقله للأرشيف في {{ $request->deleted_at->format('Y-m-d H:i') }})</p>
+                        <p class="text-xs text-rose-600 mt-0.5">يمكنك استعادة الطلب ليعود لقائمتك النشطة، أو حذفه نهائياً من النظام.</p>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
@@ -48,12 +92,12 @@
                 {{-- Service Provider Card --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-hospital text-indigo-600 text-sm"></i> مقدم الخدمة (المركز)
+                        <x-icon name="hospital" class="w-4 h-4 text-indigo-600" /> مقدم الخدمة (المركز)
                     </h3>
                     <div class="space-y-4">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-                                <i class="fa-solid {{ $request->serviceProvider?->providerType?->icon ?? 'fa-hospital' }} text-lg"></i>
+                                <x-icon :name="$request->serviceProvider?->providerType?->icon ?? 'hospital'" class="w-5 h-5" />
                             </div>
                             <div>
                                 <h4 class="font-bold text-slate-800 text-sm">{{ $request->serviceProvider?->name }}</h4>
@@ -81,7 +125,7 @@
                 {{-- Status History (Timeline) --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-timeline text-indigo-600 text-sm"></i> مسار حركة الطلب (Timeline)
+                        <x-icon name="clock" class="w-4 h-4 text-indigo-600" /> مسار حركة الطلب (Timeline)
                     </h3>
                     <div class="relative pl-2 pr-6 border-r-2 border-slate-100 space-y-6 py-2">
                         @foreach($request->statusHistory->sortBy('created_at') as $history)
@@ -113,7 +157,7 @@
                 {{-- Request Details Card --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-file-waveform text-indigo-600 text-sm"></i> تفاصيل الطلب المرسل
+                        <x-icon name="file-medical" class="w-4 h-4 text-indigo-600" /> تفاصيل الطلب المرسل
                     </h3>
 
                     <div class="grid grid-cols-2 gap-4 text-xs font-semibold border-b pb-4 mb-4">
@@ -165,7 +209,7 @@
                 <div class="card border-indigo-100 bg-gradient-to-br from-white via-indigo-50/20 to-slate-50/40 shadow-sm">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center justify-between">
                         <span class="flex items-center gap-2">
-                            <i class="fa-solid fa-file-pdf text-red-500 text-base"></i>
+                            <x-icon name="file-pdf" class="w-5 h-5 text-red-500" />
                             <span>رفع تقرير التحاليل/الفحوصات الطبي (PDF / صور)</span>
                         </span>
                         <span class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full font-bold">PDF, JPG, PNG</span>
@@ -192,7 +236,7 @@
                         @endif
 
                         <button type="submit" class="btn btn-primary text-xs py-2.5 px-5 font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> رفع التقرير PDF والنتائج الآن
+                            <x-icon name="upload" class="w-4 h-4" /> رفع التقرير PDF والنتائج الآن
                         </button>
                     </form>
                 </div>
@@ -202,7 +246,7 @@
                     <div class="card bg-gradient-to-br from-white to-indigo-50/10 border-indigo-100 shadow-md shadow-indigo-500/5">
                         <h3 class="font-bold text-indigo-950 border-b pb-3 mb-4 flex items-center justify-between">
                             <span class="flex items-center gap-2">
-                                <i class="fa-solid fa-square-poll-horizontal text-indigo-600 text-sm"></i>
+                                <x-icon name="clipboard-list" class="w-4 h-4 text-indigo-600" />
                                 تقرير الفحص والنتائج الواردة
                             </span>
                             @if($request->completed_at)
@@ -212,14 +256,14 @@
 
                         @if($request->result_summary)
                             <div class="space-y-2 mb-6">
-                                <h4 class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-clipboard-list text-slate-400"></i> ملخص النتيجة (التقرير):</h4>
+                                <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5"><x-icon name="clipboard-list" class="w-3.5 h-3.5 text-slate-400" /> ملخص النتيجة (التقرير):</h4>
                                 <div class="bg-white border border-indigo-100 rounded-2xl p-4 leading-relaxed text-slate-800 font-medium select-all shadow-inner">{{ $request->result_summary }}</div>
                             </div>
                         @endif
 
                         @if($request->center_notes)
                             <div class="space-y-2 mb-6">
-                                <h4 class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-comment text-slate-400"></i> ملاحظات المركز الإضافية:</h4>
+                                <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5"><x-icon name="chat" class="w-3.5 h-3.5 text-slate-400" /> ملاحظات المركز الإضافية:</h4>
                                 <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 leading-relaxed text-slate-600 font-medium">{{ $request->center_notes }}</div>
                             </div>
                         @endif
@@ -227,16 +271,16 @@
                         {{-- Attachments / Uploaded Files --}}
                         @if($request->attachments->isNotEmpty())
                             <div class="space-y-3">
-                                <h4 class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-paperclip text-slate-400"></i> الملفات والمرفقات والتقارير المرفوعة (PDF/صور):</h4>
+                                <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5"><x-icon name="link" class="w-3.5 h-3.5 text-slate-400" /> الملفات والمرفقات والتقارير المرفوعة (PDF/صور):</h4>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @foreach($request->attachments as $file)
                                         <div class="flex items-center justify-between gap-3 p-3 bg-white border border-slate-100 rounded-xl shadow-2xs">
                                             <a href="{{ route('medical-requests.view-attachment', [$request, $file]) }}" target="_blank" class="flex items-center gap-2.5 overflow-hidden flex-1 group" title="عرض ومعاينة الملف">
                                                 <div class="w-10 h-10 rounded-lg bg-slate-50 group-hover:bg-indigo-50 flex items-center justify-center shrink-0 transition-colors">
                                                     @if($file->is_image)
-                                                        <i class="fa-regular fa-image text-slate-500 group-hover:text-indigo-600 text-lg"></i>
+                                                        <x-icon name="image" class="w-5 h-5 text-slate-500 group-hover:text-indigo-600" />
                                                     @else
-                                                        <i class="fa-regular fa-file-pdf text-red-500 group-hover:text-indigo-600 text-lg"></i>
+                                                        <x-icon name="file-pdf" class="w-5 h-5 text-red-500 group-hover:text-indigo-600" />
                                                     @endif
                                                 </div>
                                                 <div class="min-w-0">
@@ -249,12 +293,12 @@
                                                    target="_blank"
                                                    class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-indigo-600 hover:text-white text-slate-500 flex items-center justify-center transition-colors shadow-2xs"
                                                    title="عرض ومعاينة الملف">
-                                                    <i class="fa-regular fa-eye text-sm"></i>
+                                                    <x-icon name="eye" class="w-4 h-4" />
                                                 </a>
                                                 <a href="{{ route('medical-requests.download', [$request, $file]) }}" 
                                                    class="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-600 flex items-center justify-center transition-colors shadow-2xs"
                                                    title="تحميل الملف">
-                                                    <i class="fa-solid fa-download text-sm"></i>
+                                                    <x-icon name="download" class="w-4 h-4" />
                                                 </a>
                                             </div>
                                         </div>
@@ -266,7 +310,7 @@
                 @else
                     <div class="p-8 text-center bg-slate-50 rounded-3xl border border-slate-100 text-slate-400">
                         <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center border border-slate-100 shadow-inner mx-auto mb-3">
-                            <i class="fa-solid fa-hourglass-empty text-slate-300 text-xl animate-pulse"></i>
+                            <x-icon name="hourglass-half" class="w-7 h-7 text-slate-300 animate-pulse" />
                         </div>
                         <p class="font-bold text-slate-700 text-sm">الطلب بانتظار المراجعة والنتائج</p>
                         <p class="text-xs text-slate-400 mt-1">يمكنك استخدام صندوق الرفع بالأعلى لإدراج تقرير PDF وملاحظات النتيجة مباشرة.</p>

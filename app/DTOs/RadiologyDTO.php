@@ -29,7 +29,7 @@ readonly class RadiologyDTO
     {
         return new self(
             patient_id: $data['patient_id'],
-            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
             type: $data['type'],
             title: $data['title'],
             radiology_date: $data['radiology_date'],

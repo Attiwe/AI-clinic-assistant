@@ -24,12 +24,12 @@ readonly class MedicalRequestDTO
     {
         return new self(
             patient_id: $data['patient_id'],
-            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
             service_provider_id: $data['service_provider_id'],
             provider_type_id: $data['provider_type_id'],
             request_type: $data['request_type'],
             title: $data['title'],
-            branch_id: $data['branch_id'] ?? session('active_branch_id'),
+            branch_id: $data['branch_id'] ?? current_branch_id(),
             appointment_id: $data['appointment_id'] ?? null,
             description: $data['description'] ?? null,
             body_part: $data['body_part'] ?? null,

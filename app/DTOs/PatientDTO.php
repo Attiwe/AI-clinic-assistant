@@ -28,7 +28,7 @@ readonly class PatientDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
             name: $data['name'],
             phone: $data['phone'],
             age: $data['age'] ?? null,

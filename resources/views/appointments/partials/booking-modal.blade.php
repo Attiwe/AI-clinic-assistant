@@ -396,9 +396,10 @@
                                     </div>
                                 </div>
                             </div>
-                            @error('patient_id') <p
-                                class="text-xs text-rose-500 mt-2 font-bold flex items-center gap-1"><span>⚠️</span>
-                            {{ $message }}</p> @enderror
+                            @error('patient_id')
+                                <p class="text-xs text-rose-500 mt-2 font-bold flex items-center gap-1"><span>⚠️</span>
+                                    {{ $message }}
+                            </p> @enderror
                         </div>
 
                         {{-- ───── Section 2: التاريخ والوقت ───── --}}
@@ -429,8 +430,10 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    @error('appointment_date') <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    {{ $message }}</p> @enderror
+                                    @error('appointment_date')
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            {{ $message }}
+                                    </p> @enderror
                                 </div>
 
                                 <div>
@@ -448,8 +451,10 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    @error('appointment_time') <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    {{ $message }}</p> @enderror
+                                    @error('appointment_time')
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            {{ $message }}
+                                    </p> @enderror
                                 </div>
                             </div>
                         </div>
@@ -636,7 +641,8 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    @error('type') <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ {{ $message }}
+                                    @error('type')
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ {{ $message }}
                                     </p> @enderror
                                 </div>
 
@@ -654,8 +660,10 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    @error('chief_complaint') <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    {{ $message }}</p> @enderror
+                                    @error('chief_complaint')
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            {{ $message }}
+                                    </p> @enderror
                                 </div>
                             </div>
 
@@ -664,7 +672,8 @@
                                 <textarea name="notes" x-model="notes" rows="3"
                                     placeholder="اكتب أي تفاصيل أو توصيات سريرية أولية هنا..."
                                     class="w-full rounded-2xl border-2 border-gray-200 px-5 py-3.5 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 bg-gray-50/50 hover:bg-white focus:bg-white placeholder-gray-400/60 text-right font-semibold text-gray-800 resize-none"></textarea>
-                                @error('notes') <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ {{ $message }}</p>
+                                @error('notes')
+                                    <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ {{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
@@ -799,10 +808,10 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 mb-1.5">الطبيب المرشِح / المحيل (اختياري)</label>
+                        <label class="block text-[10px] font-bold text-gray-500 mb-1.5">الطبيب المرشِح / المحيل
+                            (اختياري)</label>
                         <div class="relative flex items-center">
-                            <input type="text" x-model="newPatientReferredByDoctor"
-                                placeholder="مثال: د. أحمد محمد..."
+                            <input type="text" x-model="newPatientReferredByDoctor" placeholder="مثال: د. أحمد محمد..."
                                 class="w-full rounded-xl border border-gray-200/80 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 pr-10 pl-4 py-2.5 text-xs outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
                             <span class="absolute right-3.5 text-sm pointer-events-none text-gray-400">🩺</span>
                         </div>

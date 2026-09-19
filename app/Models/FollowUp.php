@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\BelongsToDoctor;
+use Carbon\Carbon;
 use Database\Factories\FollowUpFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,8 @@ class FollowUp extends Model
         'branch_id',
         'type',
         'scheduled_at',
+        'duration_days',
+        'expires_at',
         'sent_at',
         'message_sent',
         'patient_reply',
@@ -42,6 +45,8 @@ class FollowUp extends Model
     {
         return [
             'scheduled_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'duration_days' => 'integer',
             'sent_at' => 'datetime',
             'reply_received_at' => 'datetime',
             'doctor_reviewed_at' => 'datetime',
@@ -111,9 +116,37 @@ class FollowUp extends Model
 
     public function isExpired(): bool
     {
-        $durationDays = $this->doctor->follow_up_duration_days ?? 7;
+        if ($this->expires_at) {
+            return $this->expires_at->isPast();
+        }
 
-        return $this->scheduled_at && $this->scheduled_at->addDays($durationDays)->isPast();
+        $durationDays = $this->duration_days ?? $this->doctor?->follow_up_duration_days ?? 7;
+
+        return $this->scheduled_at && $this->scheduled_at->copy()->addDays($durationDays)->isPast();
+    }
+
+    public function getEffectiveDurationDaysAttribute(): int
+    {
+        return $this->duration_days ?? $this->doctor?->follow_up_duration_days ?? 7;
+    }
+
+    public function getComputedExpiresAtAttribute(): ?Carbon
+    {
+        if ($this->expires_at) {
+            return $this->expires_at;
+        }
+
+        return $this->scheduled_at ? $this->scheduled_at->copy()->addDays($this->effective_duration_days) : null;
+    }
+
+    public function getRemainingDaysAttribute(): int
+    {
+        $expiresAt = $this->computed_expires_at;
+        if (! $expiresAt || $expiresAt->isPast()) {
+            return 0;
+        }
+
+        return (int) ceil(now()->diffInHours($expiresAt, false) / 24);
     }
 
     public function getStatusLabelAttribute(): string

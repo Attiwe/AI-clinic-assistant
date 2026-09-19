@@ -28,6 +28,7 @@ class AiSummary extends Model
             'radiology_analysis' => 'array',
             'medications_analysis' => 'array',
             'cds_alerts' => 'array',
+            'recommendations' => 'array',
         ];
     }
 

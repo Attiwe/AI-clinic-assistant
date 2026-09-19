@@ -5,7 +5,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    <i class="fa-solid fa-file-waveform text-indigo-600"></i> طلبات الفحوصات الطبية المرسلة
+                    <x-icon name="file-medical" class="w-6 h-6 text-indigo-600" /> طلبات الفحوصات الطبية المرسلة
                 </h2>
                 <p class="text-gray-500 mt-1 text-sm">
                     متابعة الطلبات الموجهة إلى مراكز الأشعة ومعامل التحاليل الخارجية وتلقي النتائج لحظياً.
@@ -21,11 +21,12 @@
             $totalCount = \App\Models\MedicalRequest::where('doctor_id', auth()->id())->count();
             $pendingCount = \App\Models\MedicalRequest::where('doctor_id', auth()->id())->whereIn('status', ['pending', 'received', 'under_review', 'in_progress'])->count();
             $completedCount = \App\Models\MedicalRequest::where('doctor_id', auth()->id())->where('status', 'completed')->count();
+            $archivedCount = \App\Models\MedicalRequest::onlyTrashed()->where('doctor_id', auth()->id())->count();
         @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="bg-white rounded-3xl p-6 border border-indigo-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-indigo-500/5 hover:-translate-y-0.5">
                 <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-inner shrink-0">
-                    <i class="fa-solid fa-folder-open"></i>
+                    <x-icon name="folder-open" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs font-semibold text-gray-400">إجمالي الطلبات</p>
@@ -34,7 +35,7 @@
             </div>
             <div class="bg-white rounded-3xl p-6 border border-amber-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/5 hover:-translate-y-0.5">
                 <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner shrink-0">
-                    <i class="fa-solid fa-hourglass-half"></i>
+                    <x-icon name="hourglass-half" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs font-semibold text-gray-400">تحت التنفيذ / المعالجة</p>
@@ -43,11 +44,20 @@
             </div>
             <div class="bg-white rounded-3xl p-6 border border-emerald-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/5 hover:-translate-y-0.5">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner shrink-0">
-                    <i class="fa-solid fa-circle-check"></i>
+                    <x-icon name="circle-check" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs font-semibold text-gray-400">طلبات مكتملة</p>
                     <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $completedCount }}</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-rose-50 shadow-sm flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-rose-500/5 hover:-translate-y-0.5">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-inner shrink-0">
+                    <x-icon name="trash" class="w-6 h-6" />
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-400">الأرشيف</p>
+                    <p class="text-2xl font-bold text-rose-600 mt-1">{{ $archivedCount }}</p>
                 </div>
             </div>
         </div>
@@ -71,7 +81,7 @@
                                 placeholder="ابحث باسم المريض، المركز، أو الفحص..." 
                                 class="w-full pl-4 pr-11 py-3 text-sm rounded-2xl border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white" autocomplete="off">
                             <span class="absolute right-4 top-3.5 text-gray-400">
-                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <x-icon name="search" class="w-4 h-4" />
                             </span>
                         </form>
 
@@ -92,6 +102,7 @@
                         <a href="{{ route('medical-requests.global-index', ['status' => 'pending', 'search' => $searchTerm, 'type' => $typeFilter]) }}" data-filter="pending" class="request-filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $statusFilter === 'pending' ? 'bg-white text-indigo-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">بانتظار الاستلام</a>
                         <a href="{{ route('medical-requests.global-index', ['status' => 'in_progress', 'search' => $searchTerm, 'type' => $typeFilter]) }}" data-filter="in_progress" class="request-filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $statusFilter === 'in_progress' ? 'bg-white text-indigo-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">جاري المعالجة</a>
                         <a href="{{ route('medical-requests.global-index', ['status' => 'completed', 'search' => $searchTerm, 'type' => $typeFilter]) }}" data-filter="completed" class="request-filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $statusFilter === 'completed' ? 'bg-white text-indigo-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">مكتمل</a>
+                        <a href="{{ route('medical-requests.global-index', ['status' => 'archived', 'search' => $searchTerm, 'type' => $typeFilter]) }}" data-filter="archived" class="request-filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 whitespace-nowrap {{ $statusFilter === 'archived' ? 'bg-white text-rose-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-900' }}">📦 الأرشيف ({{ $archivedCount }})</a>
                     </div>
                 </div>
             </div>

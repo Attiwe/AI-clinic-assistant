@@ -1,4 +1,4 @@
-<div class="overflow-x-auto relative rounded-2xl border border-gray-100 shadow-sm bg-white">
+<div class="overflow-x-auto relative rounded-2xl border border-gray-100 shadow-sm bg-white min-h-[360px]">
     <table class="w-full text-right border-collapse">
         <thead>
             <tr class="bg-gray-50/70 border-b border-gray-100 text-gray-500 text-xs font-bold uppercase tracking-wider sticky top-0 backdrop-blur-md z-10">
@@ -190,12 +190,7 @@
                                 $payStatusColor = match($payStatus) {
                                     'paid' => 'text-emerald-600 bg-emerald-50 border-emerald-100 hover:bg-emerald-100/80',
                                     'partial' => 'text-amber-600 bg-amber-50 border-amber-100 hover:bg-amber-100/80',
-                                    default => 'text-gray-400 bg-gray-50 border-gray-200 hover:bg-gray-100/80',
-                                };
-                                $payIcon = match($payStatus) {
-                                    'paid' => '💰',
-                                    'partial' => '⏳',
-                                    default => '💵',
+                                    default => 'text-gray-500 bg-gray-50 border-gray-200 hover:bg-gray-100/80',
                                 };
                             @endphp
                             <button type="button" 
@@ -208,92 +203,174 @@
                                     })"
                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer {{ $payStatusColor }}"
                                     title="تعديل تفاصيل الدفع ({{ $apt->payment_status_label }})">
-                                <span>{{ $payIcon }}</span>
+                                @if($payStatus === 'paid')
+                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                @elseif($payStatus === 'partial')
+                                    <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                @else
+                                    <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                @endif
                                 <span>{{ $apt->payment_status_label }}</span>
                             </button>
                         @endif
                     </td>
 
                     <!-- Actions Column -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center" x-data="{ open: false }" :class="open ? 'relative z-30' : 'relative'">
                         @if($apt->trashed())
-                            <div class="flex items-center justify-center gap-2">
-                                <button type="button" 
-                                        @click="$dispatch('open-archived-apt-info', {
-                                            id: '{{ $apt->id }}',
-                                            patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
-                                            date: '{{ $apt->appointment_date->format('Y-m-d') }}',
-                                            time: '{{ \Carbon\Carbon::parse($apt->appointment_time)->format('h:i A') }}',
-                                            type: '{{ $apt->type_label }}',
-                                            status: '{{ $apt->status_label }}',
-                                            notes: '{{ addslashes(preg_replace('/\s+/', ' ', $apt->notes ?? 'لا توجد')) }}',
-                                            cancellation_reason: '{{ addslashes(preg_replace('/\s+/', ' ', $apt->cancellation_reason ?? 'لا يوجد سبب محدد')) }}',
-                                            restore_url: '{{ route('appointments.restore', $apt->id) }}',
-                                            force_delete_url: '{{ route('appointments.force-delete', $apt->id) }}'
-                                        })"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors shadow-sm cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" /></svg>
-                                    <span>عرض الأرشيف</span>
-                                </button>
-                            </div>
-                        @else
-                            <div class="flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
-                                
-                                <!-- Show details -->
-                                <a href="{{ route('appointments.show', $apt) }}" 
-                                   class="p-2 rounded-xl bg-blue-50/50 hover:bg-blue-100 border border-blue-100/50 text-blue-600 transition-colors shadow-sm cursor-pointer"
-                                   title="عرض تفاصيل الموعد">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                                </a>
-
-                                <!-- Record payment -->
-                                <button type="button" 
-                                        @click="$dispatch('open-payment-modal', {
-                                            action: '{{ route('appointments.payment', $apt) }}',
-                                            patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
-                                            fee: '{{ $apt->fee ?? 0 }}',
-                                            paid_amount: '{{ $apt->paid_amount ?? 0 }}',
-                                            payment_method: '{{ $apt->payment_method ?? 'cash' }}'
-                                        })"
-                                        class="p-2 rounded-xl bg-violet-50/50 hover:bg-violet-100 border border-violet-100/50 text-violet-600 transition-colors shadow-sm cursor-pointer"
-                                        title="تسجيل الدفع والرسوم">
-                                    <span>💵</span>
+                            <div class="relative inline-block text-right">
+                                <button type="button"
+                                        @click="open = !open"
+                                        @click.away="open = false"
+                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-bold text-gray-700 shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-300 active:scale-95">
+                                    <span>الإجراءات</span>
+                                    <svg class="w-3.5 h-3.5 text-gray-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
                                 </button>
 
-                                <!-- Edit appointment -->
-                                <a href="{{ route('appointments.edit', $apt) }}" 
-                                   class="p-2 rounded-xl bg-amber-50/50 hover:bg-amber-100 border border-amber-100/50 text-amber-600 transition-colors shadow-sm cursor-pointer"
-                                   title="تعديل الموعد">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                                </a>
-
-                                <!-- Cancel appointment (custom modal) -->
-                                @if($apt->status !== 'completed' && $apt->status !== 'cancelled')
+                                <div x-show="open"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="absolute left-0 {{ $loop->remaining < 2 && $appointments->count() > 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5' }} w-48 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 text-right space-y-0.5"
+                                     style="display: none;">
                                     <button type="button" 
-                                            @click="$dispatch('open-cancel-apt-modal', {
+                                            @click="open = false; $dispatch('open-archived-apt-info', {
                                                 id: '{{ $apt->id }}',
                                                 patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
-                                                action: '{{ route('appointments.cancel', $apt) }}'
+                                                date: '{{ $apt->appointment_date->format('Y-m-d') }}',
+                                                time: '{{ \Carbon\Carbon::parse($apt->appointment_time)->format('h:i A') }}',
+                                                type: '{{ $apt->type_label }}',
+                                                status: '{{ $apt->status_label }}',
+                                                notes: '{{ addslashes(preg_replace('/\s+/', ' ', $apt->notes ?? 'لا توجد')) }}',
+                                                cancellation_reason: '{{ addslashes(preg_replace('/\s+/', ' ', $apt->cancellation_reason ?? 'لا يوجد سبب محدد')) }}',
+                                                restore_url: '{{ route('appointments.restore', $apt->id) }}',
+                                                force_delete_url: '{{ route('appointments.force-delete', $apt->id) }}'
                                             })"
-                                            class="p-2 rounded-xl bg-orange-50/50 hover:bg-orange-100 border border-orange-100/50 text-orange-600 transition-colors shadow-sm cursor-pointer"
-                                            title="إلغاء الحجز">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                            class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer text-right">
+                                        <span class="w-6 h-6 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" /></svg>
+                                        </span>
+                                        <span>عرض بيانات الأرشيف</span>
                                     </button>
-                                @endif
-
-                                <!-- Delete/Archive appointment -->
-                                <button type="button" 
-                                        @click="$dispatch('open-archive-apt-modal', {
-                                            id: '{{ $apt->id }}',
-                                            patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
-                                            date: '{{ $apt->appointment_date->format('Y-m-d') }}',
-                                            action: '{{ route('appointments.destroy', $apt) }}'
-                                        })"
-                                        class="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-100 border border-rose-100/50 text-rose-600 transition-colors shadow-sm cursor-pointer"
-                                        title="أرشفة الموعد">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </div>
+                            </div>
+                        @else
+                            <div class="relative inline-block text-right">
+                                <button type="button"
+                                        @click="open = !open"
+                                        @click.away="open = false"
+                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200/90 text-xs font-bold text-gray-700 shadow-sm hover:shadow transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 active:scale-95"
+                                        :class="open ? 'bg-gray-50 ring-2 ring-blue-500/20 border-blue-200' : ''">
+                                    <span>الإجراءات</span>
+                                    <svg class="w-3.5 h-3.5 text-gray-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
                                 </button>
 
+                                <div x-show="open"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="absolute left-0 {{ $loop->remaining < 2 && $appointments->count() > 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5' }} w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 text-right space-y-0.5 divide-y divide-gray-50"
+                                     style="display: none;">
+                                    
+                                    <div class="space-y-0.5">
+                                        <!-- Show details -->
+                                        <a href="{{ route('appointments.show', $apt) }}"
+                                           class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-blue-600 hover:bg-blue-50/70 rounded-xl transition-colors">
+                                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                            </span>
+                                            <span>عرض تفاصيل الموعد</span>
+                                        </a>
+
+                                        <!-- Record payment -->
+                                        <button type="button"
+                                                @click="open = false; $dispatch('open-payment-modal', {
+                                                    action: '{{ route('appointments.payment', $apt) }}',
+                                                    patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
+                                                    fee: '{{ $apt->fee ?? 0 }}',
+                                                    paid_amount: '{{ $apt->paid_amount ?? 0 }}',
+                                                    payment_method: '{{ $apt->payment_method ?? 'cash' }}'
+                                                })"
+                                                class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-emerald-600 hover:bg-emerald-50/70 rounded-xl transition-colors cursor-pointer text-right">
+                                            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                                </svg>
+                                            </span>
+                                            <span>تسجيل الدفع والرسوم</span>
+                                        </button>
+
+                                        <!-- Edit appointment -->
+                                        <a href="{{ route('appointments.edit', $apt) }}"
+                                           class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-amber-600 hover:bg-amber-50/70 rounded-xl transition-colors">
+                                            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </span>
+                                            <span>تعديل الموعد</span>
+                                        </a>
+
+                                        <!-- Cancel appointment -->
+                                        @if($apt->status !== 'completed' && $apt->status !== 'cancelled')
+                                            <button type="button"
+                                                    @click="open = false; $dispatch('open-cancel-apt-modal', {
+                                                        id: '{{ $apt->id }}',
+                                                        patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
+                                                        action: '{{ route('appointments.cancel', $apt) }}'
+                                                    })"
+                                                    class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:bg-orange-50/70 rounded-xl transition-colors cursor-pointer text-right">
+                                                <span class="w-6 h-6 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                                    </svg>
+                                                </span>
+                                                <span>إلغاء الحجز</span>
+                                            </button>
+                                        @endif
+                                    </div>
+
+                                    <div class="pt-1 mt-1">
+                                        <!-- Delete/Archive appointment -->
+                                        <button type="button"
+                                                @click="open = false; $dispatch('open-archive-apt-modal', {
+                                                    id: '{{ $apt->id }}',
+                                                    patient_name: '{{ addslashes($apt->patient?->name ?? "مريض محذوف") }}',
+                                                    date: '{{ $apt->appointment_date->format('Y-m-d') }}',
+                                                    action: '{{ route('appointments.destroy', $apt) }}'
+                                                })"
+                                                class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50/70 rounded-xl transition-colors cursor-pointer text-right">
+                                            <span class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </span>
+                                            <span>أرشفة الموعد</span>
+                                        </button>
+                                    </div>
+
+                                </div>
                             </div>
                         @endif
                     </td>
@@ -303,8 +380,10 @@
                 <tr>
                     <td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
-                            <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
-                                📅
+                            <div class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner text-blue-500">
+                                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
                             </div>
                             <div>
                                 <p class="font-bold text-gray-700 text-base">لا توجد مواعيد متاحة</p>

@@ -86,6 +86,136 @@
                 </div>
             </div>
 
+            {{-- Follow-up Status & Renew Card --}}
+            @php
+                $hasActiveFollowUp = $latestFollowUp && in_array($latestFollowUp->status, ['pending', 'sent']) && !$latestFollowUp->isExpired();
+                $isExpired = $latestFollowUp && $latestFollowUp->isExpired();
+                $followUpEnded = $latestFollowUp && in_array($latestFollowUp->status, ['replied', 'escalated', 'missed']);
+                $canRenew = !$hasActiveFollowUp && ($isExpired || $followUpEnded || !$latestFollowUp);
+            @endphp
+            <div x-data="{ showDays: false, days: 7 }"
+                class="card border {{ $hasActiveFollowUp ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/40 to-white' : ($canRenew ? 'border-amber-200 bg-gradient-to-br from-amber-50/40 to-white' : 'border-gray-200 bg-white') }} shadow-sm rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3
+                        class="font-bold text-sm flex items-center gap-2 {{ $hasActiveFollowUp ? 'text-emerald-800' : ($canRenew ? 'text-amber-800' : 'text-gray-800') }}">
+                        <span
+                            class="w-7 h-7 rounded-lg flex items-center justify-center text-sm {{ $hasActiveFollowUp ? 'bg-emerald-100 text-emerald-600' : ($canRenew ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-500') }}">
+                            🔄
+                        </span>
+                        متابعة المريض
+                    </h3>
+                    @if($hasActiveFollowUp)
+                        <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                            </span>
+                            نشطة
+                        </span>
+                    @elseif($isExpired || $followUpEnded)
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                            ⏰ منتهية
+                        </span>
+                    @else
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                            لا توجد متابعة
+                        </span>
+                    @endif
+                </div>
+
+                @if($latestFollowUp)
+                    <div class="text-xs text-gray-600 space-y-1.5 bg-gray-50/80 rounded-xl p-3 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500">الحالة:</span>
+                            <span
+                                class="font-bold {{ $hasActiveFollowUp ? 'text-emerald-700' : 'text-gray-700' }}">{{ $latestFollowUp->status_label }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500">الموعد المجدول:</span>
+                            <span class="font-medium text-gray-800"
+                                dir="ltr">{{ $latestFollowUp->scheduled_at->format('Y-m-d') }}</span>
+                        </div>
+                        @if($latestFollowUp->sent_at)
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">تم الإرسال:</span>
+                                <span class="font-medium text-gray-800">{{ $latestFollowUp->sent_at->diffForHumans() }}</span>
+                            </div>
+                        @endif
+                        @if($latestFollowUp->patient_reply)
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">رد المريض:</span>
+                                <span
+                                    class="font-medium text-gray-800">{{ $latestFollowUp->reply_received_at?->diffForHumans() ?? 'تم' }}</span>
+                            </div>
+                        @endif
+                        @if($latestFollowUp->computed_expires_at)
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">فترة المتابعة:</span>
+                                <span
+                                    class="font-bold {{ $latestFollowUp->isExpired() ? 'text-rose-600' : 'text-emerald-700' }}">
+                                    @if($latestFollowUp->isExpired())
+                                        <span>انتهت ({{ $latestFollowUp->computed_expires_at->format('Y-m-d') }})</span>
+                                    @else
+                                        <span>متبقي {{ $latestFollowUp->remaining_days }} يوم</span>
+                                    @endif
+                                </span>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                @if($canRenew)
+                    <form action="{{ route('follow-ups.renew', $patient) }}" method="POST" class="space-y-2">
+                        @csrf
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="showDays = !showDays"
+                                class="text-[10px] text-amber-700 hover:text-amber-900 font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="showDays ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                                تحديد مدة المتابعة
+                            </button>
+                        </div>
+                        <div x-show="showDays" x-transition class="flex flex-wrap gap-1.5">
+                            <template x-for="d in [3, 5, 7, 14, 21, 30]" :key="d">
+                                <button type="button" @click="days = d"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer"
+                                    :class="days === d ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-700'">
+                                    <span x-text="d"></span> يوم
+                                </button>
+                            </template>
+                        </div>
+                        <input type="hidden" name="days" :value="days">
+                        <button type="submit"
+                            class="btn w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 rounded-xl shadow-sm cursor-pointer transition-all bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                            onclick="return confirm('هل تريد تجديد متابعة المريض؟ سيتم إرسال رسالة المتابعة بعد المدة المحددة.')">
+                            <span class="flex items-center justify-center gap-1.5">
+                                <x-icon name="refresh" class="w-4 h-4" /> تجديد المتابعة
+                                <span class="text-[10px] font-normal opacity-80" x-text="'(بعد ' + days + ' يوم)'"></span>
+                            </span>
+                        </button>
+                    </form>
+                @elseif($hasActiveFollowUp)
+                    <div class="space-y-2">
+                        <button type="button"
+                            onclick="openExtendModal('{{ route('follow-ups.extend', $latestFollowUp) }}', '{{ $patient->name }}', '{{ $latestFollowUp->computed_expires_at ? ($latestFollowUp->isExpired() ? 'منتهية' : 'سارية حتى ' . $latestFollowUp->computed_expires_at->format('Y-m-d')) : 'سارية' }}')"
+                            class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 rounded-xl shadow-xs cursor-pointer transition-all">
+                            <x-icon name="clock" class="w-4 h-4" /> تمديد مدة المتابعة
+                        </button>
+                        <a href="{{ route('follow-ups.show', $latestFollowUp) }}"
+                            class="btn btn-secondary w-full text-xs font-bold py-2 text-center text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex items-center justify-center gap-1.5">
+                            <x-icon name="eye" class="w-4 h-4" /> عرض تفاصيل المتابعة
+                        </a>
+                    </div>
+                @endif
+            </div>
+
             <!-- Basic Info -->
             <div class="card p-4 sm:p-5">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 text-base">المعلومات الشخصية</h3>
@@ -606,13 +736,6 @@
                                         <span class="text-slate-400">• {{ $rad->files->count() }} ملف</span>
                                     @endif
                                 </div>
-                                {{-- زر التحليل الذكي — ملف واحد لكل فحص --}}
-                                @if($rad->files->count() > 0)
-                                    @php $firstFile = $rad->files->first(); @endphp
-                                    <div class="mt-1.5">
-                                        <x-ai-file-analyzer :fileId="$firstFile->id" :existingAnalysis="$firstFile->extra_data['ai_analysis'] ?? null" />
-                                    </div>
-                                @endif
                             </div>
                         @empty
                             <p class="text-xs text-slate-400 italic text-center py-2">لا توجد أشعة أو تحاليل مسجلة.</p>
@@ -1045,7 +1168,8 @@
                                                         @if(!empty($item['clinical_significance']))
                                                             <p class="mt-1 text-[11px] text-indigo-300 italic"><span
                                                                     class="font-bold">الأهمية السريرية:</span>
-                                                                {{ $item['clinical_significance'] }}</p>
+                                                                {{ $item['clinical_significance'] }}
+                                                            </p>
                                                         @endif
                                                     </div>
                                                 @endif
@@ -1459,10 +1583,10 @@
                             @foreach($allMessages as $msg)
                                         <div class="flex flex-col {{ $msg['role'] === 'user' ? 'items-start' : 'items-end' }}">
                                             <div class="rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm max-w-[92%] sm:max-w-[85%] shadow-2xs {{ 
-                                                                    $msg['role'] === 'user' ? 'bg-white text-slate-900 border border-gray-100 rounded-br-none' : (
+                                                                                                                    $msg['role'] === 'user' ? 'bg-white text-slate-900 border border-gray-100 rounded-br-none' : (
                                 $msg['role'] === 'doctor' ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-950 border border-emerald-200 font-semibold rounded-bl-none' :
                                 'bg-sky-50 text-sky-900 border border-sky-100 rounded-bl-none')
-                                                                }}">
+                                                                                                                }}">
                                                 <div class="text-[10px] font-bold opacity-70 mb-1">
                                                     {{ $msg['role'] === 'user' ? '👤 ' . $patient->name : ($msg['role'] === 'doctor' ? '👨‍⚕️ د. ' . (auth()->user()->name ?? 'الطبيب') : '🤖 المساعد الذكي') }}
                                                 </div>

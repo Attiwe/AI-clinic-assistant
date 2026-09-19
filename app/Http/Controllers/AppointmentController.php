@@ -34,7 +34,7 @@ class AppointmentController extends Controller
         $filter = $this->getFilter($request);
         $search = $request->query('search');
 
-        $appointments = $this->appointmentRepository->paginateForDoctor(auth()->id(), 15, $filter, $search);
+        $appointments = $this->appointmentRepository->paginateForDoctor(current_actor_doctor_id(), 15, $filter, $search);
 
         if ($request->ajax()) {
             return view('appointments.partials.table', compact('appointments', 'filter', 'search'))->render();
@@ -48,7 +48,7 @@ class AppointmentController extends Controller
         Gate::authorize('create', Appointment::class);
 
         $patientId = $request->query('patient_id');
-        $patients = $this->patientRepository->paginateForDoctor(auth()->id(), 100);
+        $patients = $this->patientRepository->paginateForDoctor(current_actor_doctor_id(), 100);
 
         return view('appointments.create', compact('patients', 'patientId'));
     }
@@ -80,7 +80,7 @@ class AppointmentController extends Controller
     public function edit(Appointment $appointment)
     {
         Gate::authorize('update', $appointment);
-        $patients = $this->patientRepository->paginateForDoctor(auth()->id(), 100);
+        $patients = $this->patientRepository->paginateForDoctor(current_actor_doctor_id(), 100);
 
         return view('appointments.edit', compact('appointment', 'patients'));
     }
@@ -198,12 +198,12 @@ class AppointmentController extends Controller
     public function restore(Request $request, $id)
     {
         // First retrieve the soft deleted appointment
-        $appointment = Appointment::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+        $appointment = Appointment::onlyTrashed()->where('doctor_id', current_actor_doctor_id())->findOrFail($id);
 
         // Authorize using the update policy since it represents editing/restoring the appointment
         Gate::authorize('update', $appointment);
 
-        $this->appointmentRepository->restore($id, auth()->id());
+        $this->appointmentRepository->restore($id, current_actor_doctor_id());
 
         return redirect()->route('appointments.index', ['filter' => 'archived'])->with('success', 'تم استعادة الموعد بنجاح.');
     }
@@ -211,12 +211,12 @@ class AppointmentController extends Controller
     public function forceDelete(Request $request, $id)
     {
         // First retrieve the soft deleted appointment
-        $appointment = Appointment::onlyTrashed()->where('doctor_id', auth()->id())->findOrFail($id);
+        $appointment = Appointment::onlyTrashed()->where('doctor_id', current_actor_doctor_id())->findOrFail($id);
 
         // Authorize using the delete policy
         Gate::authorize('delete', $appointment);
 
-        $this->appointmentRepository->forceDelete($id, auth()->id());
+        $this->appointmentRepository->forceDelete($id, current_actor_doctor_id());
 
         return redirect()->route('appointments.index', ['filter' => 'archived'])->with('success', 'تم حذف الموعد نهائياً.');
     }
@@ -230,7 +230,7 @@ class AppointmentController extends Controller
         ]);
 
         $hasConflict = Appointment::hasConflict(
-            auth()->id(),
+            current_actor_doctor_id(),
             $validated['appointment_date'],
             $validated['appointment_time'],
             $validated['exclude_id'] ?? null,
@@ -248,7 +248,7 @@ class AppointmentController extends Controller
         ]);
 
         $result = $this->availableSlotService->getAvailableSlotsForDoctorAndDate(
-            auth()->user(),
+            current_doctor(),
             $validated['date'],
             $validated['exclude_id'] ?? null,
             current_branch_id()
@@ -267,7 +267,7 @@ class AppointmentController extends Controller
         $filter = $this->getFilter($request);
         $search = $request->query('search');
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
         $appointments = $this->appointmentRepository->getFilteredForDoctor($doctorId, $filter, $search);
 
         return $this->csvExportService->export(
@@ -306,10 +306,10 @@ class AppointmentController extends Controller
         $filter = $this->getFilter($request);
         $search = $request->query('search');
 
-        $doctorId = auth()->id();
+        $doctorId = current_actor_doctor_id();
         $appointments = $this->appointmentRepository->getFilteredForDoctor($doctorId, $filter, $search);
 
-        $doctor = auth()->user();
+        $doctor = current_doctor();
 
         return view('appointments.export-pdf', compact('appointments', 'filter', 'search', 'doctor'));
     }

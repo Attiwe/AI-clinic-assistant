@@ -60,22 +60,23 @@
             --top-nav-height: 64px;
         }
 
-        /* Dark Theme Support */
+        /* Dark Theme Support — Refined Medical Slate Palette (Harmonized with System) */
         body.dark-mode {
-            --bg: #060e1a;
-            --card: #0c1a2e;
-            --card-subtle: #081527;
-            --card-hover: #11243f;
-            --text: #f1f5f9;
+            --bg: #090e17;
+            --card: #111a28;
+            --card-subtle: #172235;
+            --card-hover: #1c2b42;
+            --text: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            --border: #172a47;
-            --border-light: #0e1e36;
-            --primary-light: #102e54;
-            --primary-surface: #0a203c;
-            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.7);
+            --border: #1e2e44;
+            --border-light: #162335;
+            --primary-light: rgba(37, 99, 235, 0.18);
+            --primary-surface: rgba(37, 99, 235, 0.10);
+            --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.4);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+            --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.65);
         }
 
         body, button, input, select, textarea {
@@ -109,9 +110,10 @@
         }
 
         body.dark-mode .top-navbar {
-            background: rgba(12, 26, 46, 0.92);
+            background: rgba(17, 26, 40, 0.92);
             backdrop-filter: blur(16px);
-            border-bottom-color: rgba(23, 42, 71, 0.6);
+            border-bottom-color: rgba(30, 46, 68, 0.8);
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
         }
 
         .nav-right-brand {
@@ -238,15 +240,15 @@
             width: 38px;
             height: 38px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.92rem;
             font-weight: 900;
-            border: 2px solid rgba(56, 189, 248, 0.3);
-            box-shadow: 0 2px 8px rgba(11, 31, 58, 0.2);
+            border: 2px solid rgba(147, 197, 253, 0.4);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
         }
 
         /* ── Main Layout: Sidebar on RIGHT, Content on LEFT (in RTL) ── */
@@ -286,7 +288,7 @@
             width: 56px;
             height: 56px;
             border-radius: 16px;
-            background: linear-gradient(135deg, #072a53 0%, #034b8c 50%, #0ea5e9 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #0284c7 100%);
             color: #ffffff;
             display: flex;
             align-items: center;
@@ -294,8 +296,8 @@
             font-size: 1.5rem;
             font-weight: 900;
             margin: 0 auto 12px auto;
-            box-shadow: 0 4px 16px rgba(7, 42, 83, 0.3);
-            border: 2px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+            border: 2px solid rgba(147, 197, 253, 0.35);
         }
 
         .sidebar-name-title {
@@ -347,7 +349,7 @@
             justify-content: center;
             gap: 8px;
             width: 100%;
-            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: white;
             padding: 12px 16px;
             border-radius: 12px;
@@ -357,14 +359,14 @@
             border: none;
             cursor: pointer;
             transition: all 0.25s ease;
-            box-shadow: 0 4px 14px rgba(11, 31, 58, 0.25);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
             margin-bottom: 16px;
         }
 
         .btn-new-appointment:hover {
-            background: linear-gradient(135deg, #112d52 0%, #164a82 100%);
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(11, 31, 58, 0.35);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
         }
 
         .sidebar-nav-items {
@@ -468,6 +470,16 @@
             overflow: hidden;
             box-shadow: 0 12px 36px rgba(7, 42, 83, 0.32), 0 4px 12px rgba(0, 0, 0, 0.12);
             text-align: center;
+        }
+
+        body.dark-mode .hero-main-card {
+            background: linear-gradient(135deg, #0d1726 0%, #14233a 50%, #0d1a2d 100%);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 35px rgba(37, 99, 235, 0.08);
+        }
+
+        body.dark-mode .hero-main-card::before {
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 60%);
         }
 
         .hero-main-card::before {
@@ -641,8 +653,9 @@
         }
 
         body.dark-mode .accordion-badge-pill {
-            background: #163863;
-            color: var(--accent-blue);
+            background: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
         }
 
         .accordion-chevron-icon {
@@ -699,8 +712,9 @@
         }
 
         body.dark-mode .visit-icon-box {
-            background: linear-gradient(135deg, #163863 0%, #1e4a7d 100%);
-            color: var(--accent-blue);
+            background: rgba(37, 99, 235, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.25);
         }
 
         .visit-note-info {
@@ -813,8 +827,8 @@
         }
 
         body.dark-mode .med-push-alert-banner {
-            background: linear-gradient(135deg, #0e2748 0%, #133866 100%);
-            border-color: #1e4a7d;
+            background: linear-gradient(135deg, #131e30 0%, #17273e 100%);
+            border-color: rgba(56, 189, 248, 0.25);
         }
 
         .btn-push-action {
@@ -887,8 +901,9 @@
         }
 
         body.dark-mode .dose-frequency-pill {
-            background: #163863;
+            background: rgba(37, 99, 235, 0.2);
             color: #7dd3fc;
+            border: 1px solid rgba(59, 130, 246, 0.25);
         }
 
         .dose-actions-row {
@@ -945,167 +960,444 @@
         /* ── Floating AI Clinic Assistant (Bottom-Left) ── */
         .chat-floating-wrap {
             position: fixed;
-            bottom: 20px;
-            left: 20px;
+            bottom: 22px;
+            left: 22px;
             z-index: 1000;
         }
 
+        /* ── Animated Speech Bubble with Bouncing Dots ── */
+        .animated-speech-bubble {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: speechBubbleFloat 2.8s infinite ease-in-out;
+        }
+
+        .speech-bubble-svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.12));
+        }
+
+        .bubble-anim-dot {
+            animation: chatDotBounce 1.3s infinite ease-in-out both;
+            transform-origin: center;
+        }
+
+        .bubble-anim-dot.dot-1 {
+            animation-delay: 0s;
+        }
+
+        .bubble-anim-dot.dot-2 {
+            animation-delay: 0.2s;
+        }
+
+        .bubble-anim-dot.dot-3 {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes chatDotBounce {
+            0%, 80%, 100% {
+                transform: translateY(0);
+                opacity: 0.35;
+            }
+            40% {
+                transform: translateY(-3.5px);
+                opacity: 1;
+            }
+        }
+
+        @keyframes speechBubbleFloat {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-2.5px) scale(1.04);
+            }
+        }
+
         .chat-floating-button {
-            width: 54px;
-            height: 54px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #0b1f3a 0%, #0284c7 50%, #0ea5e9 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #0284c7 60%, #0ea5e9 100%);
             color: white;
-            border: none;
+            border: 2px solid rgba(255, 255, 255, 0.25);
             cursor: pointer;
-            font-size: 1.35rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 24px rgba(2, 132, 199, 0.4);
-            transition: all 0.25s ease;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
             animation: chatBtnPulse 3s infinite;
         }
 
         @keyframes chatBtnPulse {
-            0%, 100% { box-shadow: 0 6px 24px rgba(2, 132, 199, 0.4); }
-            50% { box-shadow: 0 6px 28px rgba(2, 132, 199, 0.55), 0 0 0 6px rgba(2, 132, 199, 0.1); }
+            0%, 100% {
+                box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 8px 28px rgba(37, 99, 235, 0.65), 0 0 0 8px rgba(37, 99, 235, 0.15);
+                transform: scale(1.03);
+            }
         }
 
         .chat-floating-button:hover {
             transform: scale(1.08);
-            box-shadow: 0 8px 28px rgba(2, 132, 199, 0.5);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.55);
             animation: none;
         }
 
         .chat-popup-window {
             position: fixed;
-            bottom: 84px;
-            left: 20px;
-            width: 350px;
-            max-width: calc(100vw - 40px);
-            height: 470px;
-            max-height: calc(100vh - 110px);
+            bottom: 90px;
+            left: 22px;
+            width: 375px;
+            max-width: calc(100vw - 32px);
+            height: 520px;
+            max-height: calc(100vh - 120px);
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            box-shadow: var(--shadow-lg);
+            border-radius: 20px;
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.05);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             z-index: 999;
             transform-origin: bottom left;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.dark-mode .chat-popup-window {
+            background: #111a28;
+            border-color: #1e2e44;
+            box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.07);
         }
 
         .chat-popup-header {
-            background: linear-gradient(135deg, #0b1f3a 0%, #0f3460 100%);
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
             color: white;
-            padding: 14px 16px;
+            padding: 12px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            position: relative;
         }
 
-        .chat-popup-title {
+        body.dark-mode .chat-popup-header {
+            background: linear-gradient(135deg, #0f1c30 0%, #172a48 50%, #1a365d 100%);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .chat-header-info {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.88rem;
+            gap: 10px;
+        }
+
+        .chat-header-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .chat-online-badge-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        body.dark-mode .chat-online-badge-dot {
+            border-color: #111a28;
+        }
+
+        .chat-header-text {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+        }
+
+        .chat-header-main-title {
+            font-size: 0.92rem;
             font-weight: 800;
+            line-height: 1.25;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .chat-header-sub-title {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
+        }
+
+        .chat-status-pulse {
+            width: 6px;
+            height: 6px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px #4ade80;
         }
 
         .chat-close-icon-btn {
-            background: transparent;
-            border: none;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 1.1rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            padding: 2px 6px;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
         }
 
         .chat-close-icon-btn:hover {
-            color: white;
+            background: rgba(255, 255, 255, 0.28);
+            transform: scale(1.05);
         }
 
         .chat-messages-container {
             flex: 1;
             overflow-y: auto;
-            padding: 14px;
+            padding: 16px 14px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
             background: var(--bg);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+
+        .chat-messages-container::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-messages-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages-container::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+
+        .chat-messages-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.6);
         }
 
         .chat-bubble-item {
-            max-width: 85%;
+            max-width: 86%;
             padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 0.84rem;
-            line-height: 1.55;
+            font-size: 0.85rem;
+            line-height: 1.6;
             word-break: break-word;
+            position: relative;
+            transition: all 0.2s ease;
         }
 
         .chat-bubble-item.user {
             align-self: flex-end;
-            background: var(--navy-dark);
-            color: white;
-            border-bottom-left: 3px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-radius: 16px 16px 4px 16px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
         }
 
         .chat-bubble-item.assistant {
             align-self: flex-start;
-            background: var(--card);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-bottom-right: 3px;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px 16px 16px 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        body.dark-mode .chat-bubble-item.assistant {
+            background: #172235;
+            color: #f1f5f9;
+            border-color: #1e2e44;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
         .chat-bubble-item.doctor {
             align-self: flex-start;
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #86efac;
-            border-bottom-right: 3px;
+            background: #f0fdf4;
+            color: #14532d;
+            border: 1px solid #bbf7d0;
+            border-radius: 16px 16px 16px 4px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.06);
+        }
+
+        body.dark-mode .chat-bubble-item.doctor {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-sender-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .chat-sender-label.assistant-label {
+            color: #2563eb;
+        }
+
+        body.dark-mode .chat-sender-label.assistant-label {
+            color: #60a5fa;
+        }
+
+        .chat-sender-label.doctor-label {
+            color: #059669;
+        }
+
+        body.dark-mode .chat-sender-label.doctor-label {
+            color: #34d399;
+        }
+
+        .badge-role {
+            font-size: 0.65rem;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #047857;
+            font-weight: 700;
+        }
+
+        body.dark-mode .badge-role {
+            background: rgba(16, 185, 129, 0.25);
+            color: #6ee7b7;
+        }
+
+        .typing-bubble {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 7px;
+            padding: 11px 16px !important;
+            width: auto !important;
+            border-radius: 16px 16px 16px 4px !important;
+            background: var(--card) !important;
+            border: 1px solid var(--border) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2563eb;
+            display: inline-block;
+            animation: typingWave 1.3s infinite ease-in-out both;
+        }
+
+        body.dark-mode .typing-dot {
+            background: #60a5fa;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingWave {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.35;
+            }
+            30% {
+                transform: translateY(-6px);
+                opacity: 1;
+            }
         }
 
         .chat-input-bar-wrap {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 14px;
+            gap: 10px;
+            padding: 12px 14px;
             background: var(--card);
             border-top: 1px solid var(--border);
         }
 
         .chat-input-styled {
             flex: 1;
-            padding: 9px 14px;
-            border: 1px solid var(--border);
-            border-radius: 20px;
+            padding: 10px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
             font-family: var(--font);
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             background: var(--card-subtle);
             color: var(--text);
             outline: none;
+            transition: all 0.2s ease;
         }
 
         .chat-input-styled:focus {
-            border-color: var(--primary);
+            border-color: #2563eb;
             background: var(--card);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
         .chat-send-icon-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #0284c7;
+            background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
             color: white;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+        }
+
+        .chat-send-icon-btn:hover:not(:disabled) {
+            transform: scale(1.08);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+        }
+
+        .chat-send-icon-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .chat-send-icon-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         /* ── Modal Dialog ── */
@@ -1208,8 +1500,9 @@
         }
 
         body.dark-mode .drawer-badge-tag {
-            background: #163863;
-            color: var(--accent-blue);
+            background: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
         }
 
         .drawer-close-btn {
@@ -1605,7 +1898,16 @@
                     <li>
                         <button type="button" class="sidebar-link-btn" :class="{ active: chatOpen }" @click="mobileSidebarOpen = false; chatOpen = true; $nextTick(() => scrollToBottom())">
                             <div class="sidebar-btn-content">
-                                <span class="sidebar-icon-wrap">💬</span>
+                                <span class="sidebar-icon-wrap">
+                                    <span class="animated-speech-bubble" style="color: var(--primary);">
+                                        <svg class="speech-bubble-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 22px; height: 22px;">
+                                            <path d="M19.5 12C19.5 7.85786 16.1421 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 13.8058 5.13847 15.464 6.20815 16.7648C6.39865 16.9965 6.44498 17.3168 6.32688 17.5921L5.27599 20.0441C5.10931 20.433 5.48835 20.812 5.87728 20.6454L8.32924 19.5945C8.60454 19.4764 8.92489 19.5227 9.15655 19.7132C10.0213 20.4239 11.0028 20.5 12 20.5C16.1421 20.5 19.5 17.1421 19.5 12Z" fill="currentColor"/>
+                                            <circle class="bubble-anim-dot dot-1" cx="8.5" cy="12" r="1.4" fill="#ffffff"/>
+                                            <circle class="bubble-anim-dot dot-2" cx="12" cy="12" r="1.4" fill="#ffffff"/>
+                                            <circle class="bubble-anim-dot dot-3" cx="15.5" cy="12" r="1.4" fill="#ffffff"/>
+                                        </svg>
+                                    </span>
+                                </span>
                                 <span>التحدث مع فريق متابعة العيادة</span>
                             </div>
                         </button>
@@ -1661,7 +1963,16 @@
                     <div class="accordion-header-btn" :class="{ 'is-open': sections.doctorDirections }" @click="toggleSection('doctorDirections')">
                         <span class="accordion-chevron-icon" :class="{ 'rotate-closed': !sections.doctorDirections }">▼</span>
                         <div class="accordion-title-wrap">
-                            <span class="accordion-title-icon">💬</span>
+                            <span class="accordion-title-icon" style="display: inline-flex; align-items: center;">
+                                <span class="animated-speech-bubble" style="color: var(--primary);">
+                                    <svg class="speech-bubble-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 22px; height: 22px;">
+                                        <path d="M19.5 12C19.5 7.85786 16.1421 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 13.8058 5.13847 15.464 6.20815 16.7648C6.39865 16.9965 6.44498 17.3168 6.32688 17.5921L5.27599 20.0441C5.10931 20.433 5.48835 20.812 5.87728 20.6454L8.32924 19.5945C8.60454 19.4764 8.92489 19.5227 9.15655 19.7132C10.0213 20.4239 11.0028 20.5 12 20.5C16.1421 20.5 19.5 17.1421 19.5 12Z" fill="currentColor"/>
+                                        <circle class="bubble-anim-dot dot-1" cx="8.5" cy="12" r="1.4" fill="#ffffff"/>
+                                        <circle class="bubble-anim-dot dot-2" cx="12" cy="12" r="1.4" fill="#ffffff"/>
+                                        <circle class="bubble-anim-dot dot-3" cx="15.5" cy="12" r="1.4" fill="#ffffff"/>
+                                    </svg>
+                                </span>
+                            </span>
                             <span>توجيهات الطبيب للمريض</span>
                         </div>
                     </div>
@@ -2147,55 +2458,98 @@
 
         <!-- FAB Button -->
         <button class="chat-floating-button" @click="chatOpen = !chatOpen; if(chatOpen) $nextTick(() => scrollToBottom())" :class="{ active: chatOpen }" title="فريق متابعة العيادة والمساعد الذكي" aria-label="Open Chat">
-            <span x-show="!chatOpen">💬</span>
-            <span x-show="chatOpen">✕</span>
+            <span x-show="!chatOpen" style="display: flex; align-items: center; justify-content: center;">
+                <span class="animated-speech-bubble">
+                    <svg class="speech-bubble-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 28px; height: 28px;">
+                        <path d="M19.5 12C19.5 7.85786 16.1421 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 13.8058 5.13847 15.464 6.20815 16.7648C6.39865 16.9965 6.44498 17.3168 6.32688 17.5921L5.27599 20.0441C5.10931 20.433 5.48835 20.812 5.87728 20.6454L8.32924 19.5945C8.60454 19.4764 8.92489 19.5227 9.15655 19.7132C10.0213 20.4239 11.0028 20.5 12 20.5C16.1421 20.5 19.5 17.1421 19.5 12Z" fill="#ffffff"/>
+                        <circle class="bubble-anim-dot dot-1" cx="8.5" cy="12" r="1.4" fill="#2563eb"/>
+                        <circle class="bubble-anim-dot dot-2" cx="12" cy="12" r="1.4" fill="#2563eb"/>
+                        <circle class="bubble-anim-dot dot-3" cx="15.5" cy="12" r="1.4" fill="#2563eb"/>
+                    </svg>
+                </span>
+            </span>
+            <span x-show="chatOpen" style="display: flex; align-items: center; justify-content: center;">
+                <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </span>
         </button>
 
         <!-- Popup Window -->
         <div class="chat-popup-window" x-show="chatOpen" x-transition style="display: none;">
             <div class="chat-popup-header">
-                <div class="chat-popup-title">
-                    <span>🏥</span>
-                    <span>فريق متابعة العيادة</span>
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar">
+                        <span class="animated-speech-bubble">
+                            <svg class="speech-bubble-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 22px; height: 22px;">
+                                <path d="M19.5 12C19.5 7.85786 16.1421 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 13.8058 5.13847 15.464 6.20815 16.7648C6.39865 16.9965 6.44498 17.3168 6.32688 17.5921L5.27599 20.0441C5.10931 20.433 5.48835 20.812 5.87728 20.6454L8.32924 19.5945C8.60454 19.4764 8.92489 19.5227 9.15655 19.7132C10.0213 20.4239 11.0028 20.5 12 20.5C16.1421 20.5 19.5 17.1421 19.5 12Z" fill="#ffffff"/>
+                                <circle class="bubble-anim-dot dot-1" cx="8.5" cy="12" r="1.4" fill="#0284c7"/>
+                                <circle class="bubble-anim-dot dot-2" cx="12" cy="12" r="1.4" fill="#0284c7"/>
+                                <circle class="bubble-anim-dot dot-3" cx="15.5" cy="12" r="1.4" fill="#0284c7"/>
+                            </svg>
+                        </span>
+                        <span class="chat-online-badge-dot" title="متصل"></span>
+                    </div>
+                    <div class="chat-header-text">
+                        <div class="chat-header-main-title">فريق متابعة العيادة</div>
+                        <div class="chat-header-sub-title">
+                            <span class="chat-status-pulse"></span>
+                            المساعد الطبي الذكي • متصل الآن
+                        </div>
+                    </div>
                 </div>
-                <button type="button" class="chat-close-icon-btn" @click="chatOpen = false">✕</button>
+                <button type="button" class="chat-close-icon-btn" @click="chatOpen = false" title="إغلاق النافذة" aria-label="Close Chat">
+                    <svg style="width: 17px; height: 17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
 
             <template x-if="chatEscalated">
-                <div style="background: #fef3c7; color: #92400e; padding: 8px 12px; font-size: 0.78rem; font-weight: 700; text-align: center;">
-                    ⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب
+                <div style="background: rgba(245, 158, 11, 0.12); color: #d97706; border-bottom: 1px solid rgba(245, 158, 11, 0.25); padding: 9px 14px; font-size: 0.78rem; font-weight: 700; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <span>⚠️ تم تحويل استفسارك للدكتور — سيتواصل معاك قريب</span>
                 </div>
             </template>
 
             <div class="chat-messages-container" x-ref="chatMessages">
                 <template x-if="chatMessages.length === 0 && !chatLoading">
-                    <div class="chat-bubble-item assistant" style="align-self: center; text-align: center; max-width: 95%;">
-                        أهلاً بك يا {{ $patient->name }}! 😊 من هنا تقدر تسأل وتستفسر عن علاجك وجرعاتك ومتابعتك الطبية.
+                    <div class="chat-bubble-item assistant" style="align-self: center; text-align: center; max-width: 92%; border-radius: 16px; margin: auto 0;">
+                        <div style="font-size: 1.8rem; margin-bottom: 6px;">👋</div>
+                        <div style="font-weight: 800; margin-bottom: 4px; color: var(--primary-dark);">أهلاً بك يا {{ $patient->name }}!</div>
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                            من هنا تقدر تسأل وتستفسر عن أدويتك ومواعيدك ومتابعتك الطبية مباشرة مع العيادة.
+                        </div>
                     </div>
                 </template>
 
                 <template x-for="(msg, i) in chatMessages" :key="i">
                     <div class="chat-bubble-item" :class="msg.role">
                         <template x-if="msg.role === 'doctor'">
-                            <div style="font-size: 0.72rem; font-weight: 900; color: #047857; margin-bottom: 2px;">
-                                👨‍⚕️ د. {{ $doctor->name }}
+                            <div class="chat-sender-label doctor-label">
+                                <span>👨‍⚕️ د. {{ $doctor->name }}</span>
+                                <span class="badge-role">طبيب العيادة</span>
                             </div>
                         </template>
-                        <div x-html="linkify(msg.content)"></div>
+                        <template x-if="msg.role === 'assistant'">
+                            <div class="chat-sender-label assistant-label">
+                                <span>🤖 المساعد الطبي</span>
+                            </div>
+                        </template>
+                        <div class="chat-bubble-text" x-html="linkify(msg.content)"></div>
                     </div>
                 </template>
 
                 <template x-if="chatSending">
-                    <div class="chat-bubble-item assistant" style="display: flex; gap: 4px; align-items: center; width: 60px;">
-                        <span>•</span>
-                        <span>•</span>
-                        <span>•</span>
+                    <div class="chat-bubble-item assistant typing-bubble">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
                     </div>
                 </template>
             </div>
 
             <template x-if="chatClosed">
-                <div style="padding: 14px; text-align: center; color: var(--text-secondary); font-size: 0.82rem;">
+                <div style="padding: 14px; text-align: center; color: var(--text-secondary); font-size: 0.82rem; border-top: 1px solid var(--border); background: var(--card-subtle);">
                     فترة المتابعة انتهت. لو محتاج مساعدة، يرجى التواصل مع العيادة. 🏥
                 </div>
             </template>
@@ -2203,9 +2557,11 @@
             <template x-if="!chatClosed">
                 <div class="chat-input-bar-wrap">
                     <input class="chat-input-styled" x-model="newChatMessage" @keydown.enter="sendChatMessage"
-                        placeholder="اكتب رسالتك..." :disabled="chatSending">
-                    <button class="chat-send-icon-btn" @click="sendChatMessage" :disabled="chatSending || !newChatMessage.trim()">
-                        ➤
+                        placeholder="اكتب استفسارك الطبي هنا..." :disabled="chatSending">
+                    <button class="chat-send-icon-btn" @click="sendChatMessage" :disabled="chatSending || !newChatMessage.trim()" title="إرسال" aria-label="Send">
+                        <svg style="width: 17px; height: 17px; transform: rotate(-90deg);" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+                        </svg>
                     </button>
                 </div>
             </template>

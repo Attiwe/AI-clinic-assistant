@@ -23,7 +23,7 @@ class TrendRiskPredictionService
                     $warnings[] = [
                         'type' => 'clinical_progress_decrease',
                         'severity' => 'warning',
-                        'message' => 'هناك تراجع في مؤشر التحسن السريري مقارنة بالجلسة السابقة.'
+                        'message' => 'هناك تراجع في مؤشر التحسن السريري مقارنة بالجلسة السابقة.',
                     ];
                 }
             }
@@ -37,7 +37,7 @@ class TrendRiskPredictionService
                 $warnings[] = [
                     'type' => 'weight_trend_warning',
                     'severity' => 'warning',
-                    'message' => 'يوجد انحراف في اتجاه الوزن الحالي عن الهدف الطبي المحدد للمريض.'
+                    'message' => 'يوجد انحراف في اتجاه الوزن الحالي عن الهدف الطبي المحدد للمريض.',
                 ];
             }
         }
@@ -48,12 +48,12 @@ class TrendRiskPredictionService
             $warnings[] = [
                 'type' => 'frequent_missed_appointments',
                 'severity' => 'warning',
-                'message' => 'المريض تغيب عن ' . $missedCount . ' مواعيد سابقة، مما قد يؤثر على خطة العلاج.'
+                'message' => 'المريض تغيب عن '.$missedCount.' مواعيد سابقة، مما قد يؤثر على خطة العلاج.',
             ];
         }
 
         return [
-            'has_trends' => !empty($warnings),
+            'has_trends' => ! empty($warnings),
             'trend_warnings' => $warnings,
         ];
     }

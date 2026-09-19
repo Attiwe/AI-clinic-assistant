@@ -1,4 +1,4 @@
-<div class="overflow-x-auto relative rounded-2xl border border-gray-100 shadow-sm bg-white">
+<div class="overflow-x-auto relative rounded-2xl border border-gray-100 shadow-sm bg-white min-h-[360px]">
     <table class="w-full text-right border-collapse">
         <thead>
             <tr
@@ -79,9 +79,12 @@
 
                                     @if($patient->is_flagged)
                                         <span
-                                            class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-600 border border-rose-100"
+                                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-600 border border-rose-100"
                                             title="{{ $patient->flag_reason }}">
-                                            🚩 هام
+                                            <svg class="w-3 h-3 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                                            </svg>
+                                            <span>هام</span>
                                         </span>
                                     @endif
                                 </div>
@@ -136,16 +139,20 @@
                         @endphp
                         @if($outstanding > 0)
                             <span
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-100 bg-amber-50 text-amber-700 shadow-sm"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-100 bg-amber-50 text-amber-700 shadow-sm"
                                 title="مستحقات غير مدفوعة">
-                                <span>💸</span>
+                                <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
                                 <span>مستحق: {{ number_format($outstanding, 2) }} ج.م</span>
                             </span>
                         @elseif($totalPaid > 0)
                             <span
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm"
                                 title="تم سداد كافة الرسوم">
-                                <span>✅</span>
+                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                                 <span>مدفوع / خالص</span>
                             </span>
                         @else
@@ -157,16 +164,20 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         @if($patient->radiologies->count() > 0)
                             <a href="{{ route('radiologies.index', $patient) }}"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-colors shadow-sm"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-colors shadow-sm"
                                 title="عرض سجل الأشعة والتحاليل">
-                                <span>🩻</span>
+                                <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                </svg>
                                 <span>{{ $patient->radiologies->count() }} فحص</span>
                             </a>
                         @else
                             <a href="{{ route('radiologies.create', $patient) }}"
-                                class="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-blue-600 transition-colors font-bold"
+                                class="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-blue-600 transition-colors font-bold"
                                 title="إضافة أشعة أو تحليل جديد">
-                                <span class="text-sm font-black">+</span>
+                                <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
                                 <span>إضافة فحص</span>
                             </a>
                         @endif
@@ -199,68 +210,130 @@
                     </td>
 
                     <!-- Actions -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center" x-data="{ open: false }" :class="open ? 'relative z-30' : 'relative'">
                         @if($patient->trashed())
-                                        <div class="flex items-center justify-center gap-2">
-                                            <button type="button" data-archived-patient="{{ json_encode([
-                                'id' => $patient->id,
-                                'name' => $patient->name,
-                                'deleted_at' => $patient->deleted_at?->format('Y-m-d H:i'),
-                                'archive_reason' => $patient->archive_reason ?? 'لا يوجد سبب محدد',
-                                'restore_url' => route('patients.restore', $patient->id),
-                                'force_delete_url' => route('patients.force-delete', $patient->id)
-                            ]) }}"
-                                                @click="$dispatch('open-archived-info', JSON.parse($el.getAttribute('data-archived-patient')))"
-                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors shadow-sm cursor-pointer">
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
-                                                </svg>
-                                                <span>عرض الأرشيف</span>
-                                            </button>
-                                        </div>
+                            <div class="relative inline-block text-right">
+                                <button type="button"
+                                        @click="open = !open"
+                                        @click.away="open = false"
+                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-bold text-gray-700 shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-300 active:scale-95">
+                                    <span>الإجراءات</span>
+                                    <svg class="w-3.5 h-3.5 text-gray-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+
+                                <div x-show="open"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="absolute left-0 {{ $loop->remaining < 2 && $patients->count() > 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5' }} w-48 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 text-right space-y-0.5"
+                                     style="display: none;">
+                                    <button type="button" 
+                                            data-archived-patient="{{ json_encode([
+                                                'id' => $patient->id,
+                                                'name' => $patient->name,
+                                                'deleted_at' => $patient->deleted_at?->format('Y-m-d H:i'),
+                                                'archive_reason' => $patient->archive_reason ?? 'لا يوجد سبب محدد',
+                                                'restore_url' => route('patients.restore', $patient->id),
+                                                'force_delete_url' => route('patients.force-delete', $patient->id)
+                                            ]) }}"
+                                            @click="open = false; $dispatch('open-archived-info', JSON.parse($el.getAttribute('data-archived-patient')))"
+                                            class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer text-right">
+                                        <span class="w-6 h-6 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+                                            </svg>
+                                        </span>
+                                        <span>عرض بيانات الأرشيف</span>
+                                    </button>
+                                </div>
+                            </div>
                         @else
-                                        <div
-                                            class="flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+                            <div class="relative inline-block text-right">
+                                <button type="button"
+                                        @click="open = !open"
+                                        @click.away="open = false"
+                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200/90 text-xs font-bold text-gray-700 shadow-sm hover:shadow transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 active:scale-95"
+                                        :class="open ? 'bg-gray-50 ring-2 ring-blue-500/20 border-blue-200' : ''">
+                                    <span>الإجراءات</span>
+                                    <svg class="w-3.5 h-3.5 text-gray-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
 
-                                            <!-- View -->
-                                            <a href="{{ route('patients.show', $patient) }}"
-                                                class="p-2 rounded-xl bg-blue-50/50 hover:bg-blue-100 border border-blue-100/50 text-blue-600 transition-colors shadow-sm cursor-pointer"
-                                                title="عرض ملف المريض">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                <div x-show="open"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="absolute left-0 {{ $loop->remaining < 2 && $patients->count() > 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5' }} w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-1.5 z-50 text-right space-y-0.5 divide-y divide-gray-50"
+                                     style="display: none;">
+                                    
+                                    <div class="space-y-0.5">
+                                        <!-- View -->
+                                        <a href="{{ route('patients.show', $patient) }}"
+                                           class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-blue-600 hover:bg-blue-50/70 rounded-xl transition-colors">
+                                            <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                 </svg>
-                                            </a>
+                                            </span>
+                                            <span>عرض ملف المريض</span>
+                                        </a>
 
-                                            <!-- Edit -->
-                                            <a href="{{ route('patients.edit', $patient) }}"
-                                                class="p-2 rounded-xl bg-amber-50/50 hover:bg-amber-100 border border-amber-100/50 text-amber-600 transition-colors shadow-sm cursor-pointer"
-                                                title="تعديل البيانات">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        <!-- Edit -->
+                                        <a href="{{ route('patients.edit', $patient) }}"
+                                           class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-amber-600 hover:bg-amber-50/70 rounded-xl transition-colors">
+                                            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                 </svg>
-                                            </a>
+                                            </span>
+                                            <span>تعديل البيانات</span>
+                                        </a>
 
-                                            <!-- Archive / Delete -->
-                                            <button type="button" data-archive-info="{{ json_encode([
-                                'id' => $patient->id,
-                                'name' => $patient->name,
-                                'action' => route('patients.destroy', $patient)
-                            ]) }}"
-                                                @click="$dispatch('open-archive-modal', JSON.parse($el.getAttribute('data-archive-info')))"
-                                                class="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-100 border border-rose-100/50 text-rose-600 transition-colors shadow-sm cursor-pointer"
-                                                title="نقل المريض للأرشيف">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        <!-- Radiologies & Lab -->
+                                        <a href="{{ route('radiologies.index', $patient) }}"
+                                           class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-gray-700 hover:text-teal-600 hover:bg-teal-50/70 rounded-xl transition-colors">
+                                            <span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                                 </svg>
-                                            </button>
+                                            </span>
+                                            <span>سجل الأشعة والتحاليل</span>
+                                        </a>
+                                    </div>
 
-                                        </div>
+                                    <div class="pt-1 mt-1">
+                                        <!-- Archive / Delete -->
+                                        <button type="button" 
+                                                data-archive-info="{{ json_encode([
+                                                    'id' => $patient->id,
+                                                    'name' => $patient->name,
+                                                    'action' => route('patients.destroy', $patient)
+                                                ]) }}"
+                                                @click="open = false; $dispatch('open-archive-modal', JSON.parse($el.getAttribute('data-archive-info')))"
+                                                class="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50/70 rounded-xl transition-colors cursor-pointer text-right">
+                                            <span class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </span>
+                                            <span>أرشفة ملف المريض</span>
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
                         @endif
                     </td>
 
@@ -270,8 +343,10 @@
                     <td colspan="9" class="px-6 py-12 text-center text-gray-400 text-sm">
                         <div class="flex flex-col items-center justify-center gap-3">
                             <div
-                                class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner">
-                                📂
+                                class="w-16 h-16 rounded-3xl bg-blue-50/50 flex items-center justify-center border border-blue-100/30 shadow-inner text-blue-500">
+                                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                </svg>
                             </div>
                             <div>
                                 <p class="font-bold text-gray-700 text-base">لا توجد نتائج مطابقة</p>
