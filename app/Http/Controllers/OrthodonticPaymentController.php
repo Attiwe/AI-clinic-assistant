@@ -23,7 +23,7 @@ class OrthodonticPaymentController extends Controller
      */
     public function store(Request $request, OrthodonticCase $case): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1',
@@ -41,7 +41,7 @@ class OrthodonticPaymentController extends Controller
         DB::transaction(function () use ($case, $validated) {
             OrthodonticPayment::create(array_merge($validated, [
                 'orthodontic_case_id' => $case->id,
-                'doctor_id' => auth()->id(),
+                'doctor_id' => current_actor_doctor_id(),
                 'branch_id' => $case->branch_id,
                 'status' => 'paid',
             ]));
@@ -65,7 +65,7 @@ class OrthodonticPaymentController extends Controller
      */
     public function pay(Request $request, OrthodonticCase $case, OrthodonticPayment $payment): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
         abort_unless($payment->orthodontic_case_id === $case->id, 404);
 
         $validated = $request->validate([
@@ -96,7 +96,7 @@ class OrthodonticPaymentController extends Controller
      */
     public function destroy(OrthodonticCase $case, OrthodonticPayment $payment): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
         abort_unless($payment->orthodontic_case_id === $case->id, 404);
 
         DB::transaction(function () use ($case, $payment) {

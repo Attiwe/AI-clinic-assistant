@@ -58,12 +58,12 @@
 
                     <div class="flex flex-col sm:flex-row md:flex-col gap-3 w-full md:w-auto shrink-0">
                         <button type="button" onclick="copyCredentials()" class="btn bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 flex items-center justify-center gap-2 font-bold py-2.5 px-5 shadow-sm rounded-xl transition-all cursor-pointer">
-                            <i class="fa-regular fa-copy text-slate-500"></i>
+                            <x-icon name="copy" class="w-4 h-4 text-slate-500" />
                             <span id="copy-btn-text">نسخ البيانات بالكامل</span>
                         </button>
                         
                         <a href="https://wa.me/?text={{ $encodedShareText }}" target="_blank" class="btn bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 font-bold py-2.5 px-5 shadow-md shadow-emerald-600/10 rounded-xl transition-all">
-                            <i class="fa-brands fa-whatsapp text-white"></i>
+                            <x-icon name="whatsapp" class="w-4 h-4 text-white" />
                             <span>مشاركة التفاصيل عبر واتساب</span>
                         </a>
                     </div>
@@ -91,7 +91,7 @@
                 <div class="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden sticky top-24">
                     <div class="bg-gray-50 border-b border-gray-100/60 p-5">
                         <h3 class="font-bold text-gray-900 flex items-center gap-2 text-base">
-                            <i class="fa-solid fa-plus text-indigo-600"></i> تسجيل مقدم خدمة جديد
+                            <x-icon name="plus" class="w-4 h-4 text-indigo-600" /> تسجيل مقدم خدمة جديد
                         </h3>
                     </div>
 
@@ -165,7 +165,7 @@
                         </div>
 
                         <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all duration-300 cursor-pointer">
-                            <i class="fa-solid fa-floppy-disk text-white"></i> إنشاء الحساب وتوليد الرابط
+                            <x-icon name="save" class="w-4 h-4 text-white" /> إنشاء الحساب وتوليد الرابط
                         </button>
                     </form>
                     @endif
@@ -181,7 +181,7 @@
                             <h3 class="text-base font-bold text-gray-900">المراكز والجهات المسجلة</h3>
                             @if($serviceProviders->isNotEmpty())
                                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-600 text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1.5 border border-indigo-100">
-                                    <i class="fa-solid fa-floppy-disk text-xs"></i> حفظ الافتراضيين لعيادتي
+                                    <x-icon name="save" class="w-3.5 h-3.5" /> حفظ الافتراضيين لعيادتي
                                 </button>
                             @endif
                         </div>
@@ -207,7 +207,7 @@
                                                 <div class="font-bold text-gray-900 flex items-center gap-2">
                                                     <span>{{ $sp->name }}</span>
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-150 text-indigo-800 border border-indigo-200">
-                                                        <i class="fa-solid {{ $sp->providerType?->icon ?? 'fa-hospital' }} text-[10px]"></i>
+                                                        <x-icon :name="$sp->providerType?->icon ?? 'hospital'" class="w-3 h-3" />
                                                         {{ $sp->providerType?->name }}
                                                     </span>
                                                 </div>
@@ -228,7 +228,7 @@
                                                         onclick="openDeleteModal(document.getElementById('delete-form-{{ $sp->id }}'), 'حذف مقدم الخدمة', 'هل أنت متأكد من حذف مقدم الخدمة «{{ $sp->name }}» نهائياً؟ لا يمكن التراجع عن هذا الإجراء وسيتم إلغاء وصولهم لجميع طلبات الفحوصات.')"
                                                         class="inline-flex w-8 h-8 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white items-center justify-center transition-all shadow-sm cursor-pointer" 
                                                         title="حذف">
-                                                    <i class="fa-regular fa-trash-can text-sm"></i>
+                                                    <x-icon name="trash" class="w-4 h-4" />
                                                 </button>
                                             </td>
                                         </tr>
@@ -237,7 +237,7 @@
                                             <td colspan="5" class="py-12 text-center text-gray-400">
                                                 <div class="flex flex-col items-center justify-center gap-3">
                                                     <div class="w-16 h-16 rounded-3xl bg-indigo-50/50 flex items-center justify-center border border-indigo-100/30 shadow-inner">
-                                                        <i class="fa-solid fa-hospital-user text-indigo-600 text-2xl"></i>
+                                                        <x-icon name="hospital-user" class="w-8 h-8 text-indigo-600" />
                                                     </div>
                                                     <div>
                                                         <p class="font-bold text-gray-700 text-base">لم يتم إضافة مقدمي خدمات بعد</p>

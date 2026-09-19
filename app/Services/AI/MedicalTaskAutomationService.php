@@ -19,14 +19,14 @@ class MedicalTaskAutomationService
             ->where('appointment_date', '>=', now())
             ->exists();
 
-        if ($lastVisit && $lastVisit->diffInDays(now()) >= 30 && !$hasUpcoming) {
+        if ($lastVisit && $lastVisit->diffInDays(now()) >= 30 && ! $hasUpcoming) {
             // Check if reminder was already sent in last 30 days
             $recentMessage = $patient->portalMessages()
                 ->where('message', 'LIKE', '%متابعة روتينية%')
                 ->where('created_at', '>=', now()->subDays(30))
                 ->exists();
 
-            if (!$recentMessage) {
+            if (! $recentMessage) {
                 PatientPortalMessage::create([
                     'patient_id' => $patient->id,
                     'doctor_id' => $patient->doctor_id,

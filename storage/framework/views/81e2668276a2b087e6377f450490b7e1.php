@@ -62,7 +62,7 @@
     </div>
 
     
-    <?php if(current_doctor() && current_doctor()->booking_slug): ?>
+    <?php if(!is_staff() && current_doctor() && current_doctor()->booking_slug): ?>
         <?php
             $bookingUrl = url('/book/' . current_doctor()->booking_slug);
             $waText = urlencode("احجز موعدك مع " . current_doctor()->name . " عبر الرابط:\n" . $bookingUrl);
@@ -393,28 +393,46 @@
             <div class="card p-5 hover:shadow-md hover:border-slate-200 transition-all duration-300">
                 <h3 class="font-bold text-slate-800 text-sm mb-4">إجراءات سريعة</h3>
                 <div class="grid grid-cols-2 gap-3">
-                    <a href="<?php echo e(route('patients.create')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
-                        <span class="text-xl mb-1 group-hover:scale-110 transition-transform">👤</span>
-                        <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">إضافة مريض</span>
-                    </a>
-                    <button type="button" @click="$dispatch('open-booking-modal')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer w-full">
-                        <span class="text-xl mb-1 group-hover:scale-110 transition-transform">📅</span>
-                        <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">حجز موعد</span>
-                    </button>
-                    <a href="<?php echo e(route('subscription.index')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
-                        <span class="text-xl mb-1 group-hover:scale-110 transition-transform">💳</span>
-                        <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الاشتراك</span>
-                    </a>
-                    <a href="<?php echo e(route('settings.edit')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
-                        <span class="text-xl mb-1 group-hover:scale-110 transition-transform">⚙️</span>
-                        <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الإعدادات</span>
-                    </a>
+                    <?php if(staff_can('patients.create')): ?>
+                        <a href="<?php echo e(route('patients.create')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">👤</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">إضافة مريض</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if(staff_can('appointments.create')): ?>
+                        <button type="button" @click="$dispatch('open-booking-modal')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer w-full">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">📅</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">حجز موعد</span>
+                        </button>
+                    <?php endif; ?>
+                    <?php if(is_doctor()): ?>
+                        <a href="<?php echo e(route('subscription.index')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">💳</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الاشتراك</span>
+                        </a>
+                        <a href="<?php echo e(route('settings.edit')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">⚙️</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">الإعدادات</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if(is_staff() && staff_can('patients.view')): ?>
+                        <a href="<?php echo e(route('patients.index')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">👥</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">المرضى</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if(is_staff() && staff_can('appointments.view')): ?>
+                        <a href="<?php echo e(route('appointments.index')); ?>" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform">📋</span>
+                            <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">المواعيد</span>
+                        </a>
+                    <?php endif; ?>
 
                 </div>
             </div>
 
             
-            <?php if($whatsappQuota): ?>
+            <?php if(!is_staff() && $whatsappQuota): ?>
             <div
                 class="card p-5 <?php echo e($whatsappQuota['is_exhausted'] ? 'border-red-200 bg-gradient-to-br from-red-50/50 via-white to-white' : ($whatsappQuota['is_near_limit'] ? 'border-yellow-200 bg-gradient-to-br from-yellow-50/40 via-white to-white' : 'hover:shadow-md hover:border-slate-200 transition-all duration-300')); ?>">
                 <h3 class="font-bold text-gray-900 text-sm mb-4 flex items-center gap-2">

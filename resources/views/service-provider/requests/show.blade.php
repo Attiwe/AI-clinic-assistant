@@ -27,13 +27,13 @@
                         <input type="hidden" name="status" value="received">
                         <button type="submit"
                             class="btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="fa-solid fa-arrow-down-long"></i> تأكيد استلام الطلب
+                            <x-icon name="arrow-down-long" class="w-3.5 h-3.5" /> تأكيد استلام الطلب
                         </button>
                     </form>
 
                     <button type="button" onclick="toggleRejectionForm()"
                         class="btn bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 py-2 px-5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-circle-xmark"></i> رفض الطلب
+                        <x-icon name="x-mark" class="w-3.5 h-3.5" /> رفض الطلب
                     </button>
                 @endif
 
@@ -44,7 +44,7 @@
                         <input type="hidden" name="status" value="under_review">
                         <button type="submit"
                             class="btn bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-100 py-2 px-5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-magnifying-glass"></i> قيد المراجعة والتحضير
+                            <x-icon name="search" class="w-3.5 h-3.5" /> قيد المراجعة والتحضير
                         </button>
                     </form>
                     <form method="POST" action="{{ route('service-provider.requests.update-status', $request) }}"
@@ -53,7 +53,7 @@
                         <input type="hidden" name="status" value="in_progress">
                         <button type="submit"
                             class="btn bg-orange-600 hover:bg-orange-700 text-white py-2 px-5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="fa-solid fa-dna animate-pulse"></i> بدء تنفيذ الفحص
+                            <x-icon name="dna" class="w-3.5 h-3.5 animate-pulse" /> بدء تنفيذ الفحص
                         </button>
                     </form>
                 @endif
@@ -64,7 +64,7 @@
                         <input type="hidden" name="status" value="in_progress">
                         <button type="submit"
                             class="btn bg-orange-600 hover:bg-orange-700 text-white py-2 px-5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="fa-solid fa-dna animate-pulse"></i> بدء تنفيذ الفحص
+                            <x-icon name="dna" class="w-3.5 h-3.5 animate-pulse" /> بدء تنفيذ الفحص
                         </button>
                     </form>
                 @endif
@@ -106,7 +106,7 @@
                 {{-- Patient Info --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-id-card text-indigo-600 text-sm"></i> بيانات المريض
+                        <x-icon name="id-card" class="w-4 h-4 text-indigo-600" /> بيانات المريض
                     </h3>
                     <div class="space-y-3">
                         <div>
@@ -127,7 +127,7 @@
                 {{-- Doctor Info --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-user-doctor text-indigo-600 text-sm"></i> الطبيب المرسل
+                        <x-icon name="user-doctor" class="w-4 h-4 text-indigo-600" /> الطبيب المرسل
                     </h3>
                     <div class="space-y-3">
                         <div>
@@ -146,7 +146,7 @@
                 {{-- Timeline --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-timeline text-indigo-600 text-sm"></i> جدول مسار الطلب
+                        <x-icon name="clock" class="w-4 h-4 text-indigo-600" /> جدول مسار الطلب
                     </h3>
                     <div class="relative pl-1 pr-5 border-r-2 border-slate-100 space-y-5 py-1">
                         @foreach($request->statusHistory->sortBy('created_at') as $history)
@@ -180,7 +180,7 @@
                 {{-- Request Details --}}
                 <div class="card">
                     <h3 class="font-bold text-slate-900 border-b pb-3 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-file-waveform text-indigo-600 text-sm"></i> بيانات الفحص المطلوبة
+                        <x-icon name="file-medical" class="w-4 h-4 text-indigo-600" /> بيانات الفحص المطلوبة
                     </h3>
 
                     <div class="space-y-5">
@@ -220,7 +220,7 @@
                 @if($request->status->value === 'in_progress')
                     <div class="card bg-gradient-to-br from-white via-indigo-50/5 to-white border-indigo-100 shadow-md">
                         <h3 class="font-bold text-indigo-950 border-b pb-3 mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-square-poll-horizontal text-indigo-600 text-sm"></i> رفع تقارير ونتائج
+                            <x-icon name="clipboard-list" class="w-4 h-4 text-indigo-600" /> رفع تقارير ونتائج
                             الفحص الطبي
                         </h3>
 
@@ -254,8 +254,10 @@
                                 <label class="flex items-center gap-2 cursor-pointer">
                                     <input type="checkbox" name="is_abnormal" value="1"
                                         class="w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
-                                    <span class="text-xs font-bold text-red-700">⚠️ النتيجة غير طبيعية (Abnormal
-                                        Result)</span>
+                                    <span class="text-xs font-bold text-red-700 flex items-center gap-1">
+                                        <x-icon name="warning" class="w-4 h-4 text-amber-500" />
+                                        النتيجة غير طبيعية (Abnormal Result)
+                                    </span>
                                 </label>
                             </div>
 
@@ -270,11 +272,12 @@
                                         onchange="handleFileSelect(this)">
                                     <div class="flex flex-col items-center gap-3">
                                         <div
-                                            class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-xl">
-                                            📤</div>
+                                            class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                            <x-icon name="upload" class="w-6 h-6 text-indigo-600" />
+                                        </div>
                                         <div>
                                             <p class="font-bold text-slate-700 text-sm">اسحب التقارير/الصور هنا أو اضغط
-                                                للاختيار</p>
+                                                 للاختيار</p>
                                             <p class="text-[10px] text-slate-400 mt-1">PDF, JPG, PNG (الحد الأقصى 10MB للملف
                                                 الواحد)</p>
                                         </div>
@@ -291,7 +294,7 @@
 
                             <button type="submit"
                                 class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all duration-300 cursor-pointer">
-                                <i class="fa-solid fa-circle-check text-white"></i> إنهاء الطلب وتسليم التقرير للطبيب
+                                <x-icon name="circle-check" class="w-4 h-4 text-white" /> إنهاء الطلب وتسليم التقرير للطبيب
                             </button>
                         </form>
                     </div>
@@ -302,7 +305,7 @@
                     <div class="card bg-gradient-to-br from-white to-emerald-50/10 border-emerald-100 shadow-md">
                         <h3 class="font-bold text-emerald-950 border-b pb-3 mb-4 flex items-center justify-between">
                             <span class="flex items-center gap-2">
-                                <i class="fa-solid fa-square-poll-horizontal text-emerald-600 text-sm"></i>
+                                <x-icon name="clipboard-list" class="w-4 h-4 text-emerald-600" />
                                 تقرير الفحص والنتائج المسلمة
                             </span>
                             @if($request->completed_at)
@@ -341,9 +344,9 @@
                                                 <div
                                                     class="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center shrink-0">
                                                     @if($file->is_image)
-                                                        <i class="fa-regular fa-image text-slate-500 text-lg"></i>
+                                                        <x-icon name="image" class="w-5 h-5 text-slate-500" />
                                                     @else
-                                                        <i class="fa-regular fa-file-pdf text-red-500 text-lg"></i>
+                                                        <x-icon name="file-pdf" class="w-5 h-5 text-red-500" />
                                                     @endif
                                                 </div>
                                                 <div class="min-w-0">
@@ -356,7 +359,7 @@
                                             <a href="{{ route('service-provider.requests.download', [$request, $file]) }}"
                                                 class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-600 flex items-center justify-center shrink-0 transition-colors shadow-2xs"
                                                 title="تحميل">
-                                                <i class="fa-solid fa-download text-sm"></i>
+                                                <x-icon name="download" class="w-4 h-4" />
                                             </a>
                                         </div>
                                     @endforeach

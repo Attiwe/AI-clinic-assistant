@@ -81,6 +81,11 @@ class Branch extends Model
         return $this->hasMany(AiSummary::class);
     }
 
+    public function staffMembers(): HasMany
+    {
+        return $this->hasMany(StaffMember::class);
+    }
+
     /**
      * Retrieve the model for a bound value.
      *

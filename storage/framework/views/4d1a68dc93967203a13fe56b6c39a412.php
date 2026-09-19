@@ -400,9 +400,11 @@
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p
-                                class="text-xs text-rose-500 mt-2 font-bold flex items-center gap-1"><span>⚠️</span>
-                            <?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?>
+                                <p class="text-xs text-rose-500 mt-2 font-bold flex items-center gap-1"><span>⚠️</span>
+                                    <?php echo e($message); ?>
+
+                            </p> <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -440,8 +442,11 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    <?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?>
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            <?php echo e($message); ?>
+
+                                    </p> <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -466,8 +471,11 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    <?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?>
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            <?php echo e($message); ?>
+
+                                    </p> <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -661,7 +669,8 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ <?php echo e($message); ?>
+$message = $__bag->first($__errorArgs[0]); ?>
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ <?php echo e($message); ?>
 
                                     </p> <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
@@ -687,8 +696,11 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
-                                    <?php echo e($message); ?></p> <?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?>
+                                        <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️
+                                            <?php echo e($message); ?>
+
+                                    </p> <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
@@ -704,7 +716,8 @@ unset($__errorArgs, $__bag); ?>
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ <?php echo e($message); ?></p>
+$message = $__bag->first($__errorArgs[0]); ?>
+                                    <p class="text-xs text-rose-500 mt-1.5 font-bold">⚠️ <?php echo e($message); ?></p>
                                 <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
@@ -842,10 +855,10 @@ unset($__errorArgs, $__bag); ?>
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 mb-1.5">الطبيب المرشِح / المحيل (اختياري)</label>
+                        <label class="block text-[10px] font-bold text-gray-500 mb-1.5">الطبيب المرشِح / المحيل
+                            (اختياري)</label>
                         <div class="relative flex items-center">
-                            <input type="text" x-model="newPatientReferredByDoctor"
-                                placeholder="مثال: د. أحمد محمد..."
+                            <input type="text" x-model="newPatientReferredByDoctor" placeholder="مثال: د. أحمد محمد..."
                                 class="w-full rounded-xl border border-gray-200/80 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 pr-10 pl-4 py-2.5 text-xs outline-none transition-all bg-white font-semibold text-gray-800 shadow-sm">
                             <span class="absolute right-3.5 text-sm pointer-events-none text-gray-400">🩺</span>
                         </div>

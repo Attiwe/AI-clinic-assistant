@@ -18,13 +18,13 @@ class DoctorServiceProviderController extends Controller
     {
         Gate::authorize('viewAny', ServiceProvider::class);
 
-        $doctor = auth()->user();
+        $doctor = current_doctor();
         $serviceProviders = ServiceProvider::with('providerType')->orderBy('name', 'asc')->paginate(10);
         $providerTypes = ProviderType::active()->orderBy('sort_order', 'asc')->get();
 
         $limitService = app(SubscriptionLimitService::class);
-        $maxServiceProviders = $limitService->maxMedicalCenters($doctor);
-        $limitReached = ! $limitService->canAddMedicalCenter($doctor);
+        $maxServiceProviders = $doctor ? $limitService->maxMedicalCenters($doctor) : 0;
+        $limitReached = $doctor ? ! $limitService->canAddMedicalCenter($doctor) : true;
 
         return view('settings.service-providers.index', compact(
             'serviceProviders',
@@ -40,9 +40,9 @@ class DoctorServiceProviderController extends Controller
     public function store(Request $request)
     {
         if (Gate::denies('create', ServiceProvider::class)) {
-            $doctor = auth()->user();
+            $doctor = current_doctor();
             $limitService = app(SubscriptionLimitService::class);
-            $max = $limitService->maxMedicalCenters($doctor);
+            $max = $doctor ? $limitService->maxMedicalCenters($doctor) : 0;
             if ($max !== null) {
                 return redirect()->route('settings.service-providers.index')
                     ->with('error', 'لقد وصلت إلى الحد الأقصى لعدد مراكز الأشعة/المختبرات المتصلة المسموح بها في اشتراكك.');
@@ -60,7 +60,7 @@ class DoctorServiceProviderController extends Controller
         ]);
 
         $serviceProvider = ServiceProvider::create([
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'provider_type_id' => $validated['provider_type_id'],
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -105,7 +105,7 @@ class DoctorServiceProviderController extends Controller
             'default_service_provider_ids.*' => 'exists:service_providers,id',
         ]);
 
-        auth()->user()->update([
+        current_doctor()?->update([
             'default_service_provider_ids' => $validated['default_service_provider_ids'] ?? [],
         ]);
 

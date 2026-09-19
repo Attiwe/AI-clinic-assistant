@@ -31,7 +31,7 @@ class PatientImportController extends Controller
     {
         Gate::authorize('create', Patient::class);
 
-        $imports = PatientImport::where('doctor_id', auth()->id())
+        $imports = PatientImport::where('doctor_id', current_actor_doctor_id())
             ->latest()
             ->paginate(10);
 
@@ -87,7 +87,7 @@ class PatientImportController extends Controller
         // Create audit record
         $importRecord = PatientImport::create([
             'batch_uuid' => $batchUuid,
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'original_filename' => $originalFilename,
             'stored_filepath' => $storedPath,
             'file_size_bytes' => $fileSize,
@@ -127,7 +127,7 @@ class PatientImportController extends Controller
             $importRecord->delete();
 
             Log::error('PatientImport: failed to read uploaded file', [
-                'doctor_id' => auth()->id(),
+                'doctor_id' => current_actor_doctor_id(),
                 'filename' => $originalFilename,
                 'error' => $e->getMessage(),
             ]);
@@ -163,7 +163,7 @@ class PatientImportController extends Controller
         $import = PatientImport::where('batch_uuid', $request->batch_uuid)->firstOrFail();
 
         $config = new ImportConfigDTO(
-            doctorId: auth()->id(),
+            doctorId: current_actor_doctor_id(),
             batchUuid: $import->batch_uuid,
             filePath: $import->stored_filepath,
             columnMapping: $request->mapping,
@@ -244,7 +244,7 @@ class PatientImportController extends Controller
         $import = PatientImport::where('batch_uuid', $request->batch_uuid)->firstOrFail();
 
         $config = new ImportConfigDTO(
-            doctorId: auth()->id(),
+            doctorId: current_actor_doctor_id(),
             batchUuid: $import->batch_uuid,
             filePath: $import->stored_filepath,
             columnMapping: $request->mapping,
@@ -317,7 +317,7 @@ class PatientImportController extends Controller
     {
         Gate::authorize('create', Patient::class);
 
-        $import = PatientImport::where('doctor_id', auth()->id())
+        $import = PatientImport::where('doctor_id', current_actor_doctor_id())
             ->where('batch_uuid', $uuid)
             ->firstOrFail();
 
@@ -341,7 +341,7 @@ class PatientImportController extends Controller
     {
         Gate::authorize('create', Patient::class);
 
-        $import = PatientImport::where('doctor_id', auth()->id())
+        $import = PatientImport::where('doctor_id', current_actor_doctor_id())
             ->where('batch_uuid', $uuid)
             ->firstOrFail();
 

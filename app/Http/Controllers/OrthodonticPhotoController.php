@@ -15,7 +15,7 @@ class OrthodonticPhotoController extends Controller
      */
     public function store(Request $request, OrthodonticCase $case): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
 
         $validated = $request->validate([
             'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
@@ -25,12 +25,12 @@ class OrthodonticPhotoController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $directory = 'orthodontics/'.auth()->id()."/{$case->patient_id}";
+            $directory = 'orthodontics/'.current_actor_doctor_id()."/{$case->patient_id}";
             $path = $request->file('photo')->store($directory, 'public');
 
             OrthodonticPhoto::create([
                 'orthodontic_case_id' => $case->id,
-                'doctor_id' => auth()->id(),
+                'doctor_id' => current_actor_doctor_id(),
                 'photo_path' => $path,
                 'photo_type' => $validated['photo_type'],
                 'description' => $validated['description'],
@@ -48,7 +48,7 @@ class OrthodonticPhotoController extends Controller
      */
     public function destroy(OrthodonticCase $case, OrthodonticPhoto $photo): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
         abort_unless($photo->orthodontic_case_id === $case->id, 404);
 
         if ($photo->photo_path) {

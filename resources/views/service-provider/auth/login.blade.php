@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل دخول المركز — مساعد العيادة الذكي</title>
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
             <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-blue-700 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/20">
-                <i class="fa-solid fa-hospital-user text-white text-2xl"></i>
+                <x-icon name="hospital-user" class="text-white w-8 h-8" />
             </div>
             <h1 class="text-2xl font-bold text-slate-900">بوابة مقدمي الخدمات الطبية</h1>
             <p class="text-slate-500 mt-2">سجل دخولك لعرض وتلبية الطلبات الطبية المستلمة</p>

@@ -20,27 +20,140 @@
     </x-slot>
 
     <div class="max-w-4xl mx-auto">
-        <form action="{{ $patient ? route('medical-requests.store', $patient) : route('medical-requests.store-global') }}" method="POST" class="space-y-6">
+        <form action="{{ $patient ? route('medical-requests.store', $patient) : route('medical-requests.store-global') }}" method="POST" class="space-y-6"
+            onsubmit="const pid = document.querySelector('input[name=\'patient_id\']'); if(pid && !pid.value) { alert('يرجى اختيار المريض من القائمة أولاً'); document.getElementById('patient-search-input')?.focus(); return false; }">
             @csrf
 
             @if(!$patient)
-                {{-- Patient Selection Card --}}
-                <div class="card">
+                {{-- Patient Selection Card with Live Search --}}
+                <div class="card" x-data="{
+                    patients: {{ Js::from($patients->map(fn($p) => ['id' => $p->id, 'name' => $p->name, 'phone' => $p->phone ?? 'غير مسجل'])) }},
+                    selectedPatientId: '{{ old('patient_id') }}',
+                    selectedPatientName: '',
+                    searchQuery: '',
+                    dropdownOpen: false,
+
+                    init() {
+                        if (this.selectedPatientId) {
+                            const found = this.patients.find(p => p.id == this.selectedPatientId);
+                            if (found) {
+                                this.selectedPatientName = found.name;
+                                this.searchQuery = found.name;
+                            }
+                        }
+                    },
+
+                    selectPatient(p) {
+                        this.selectedPatientId = p.id;
+                        this.selectedPatientName = p.name;
+                        this.searchQuery = p.name;
+                        this.dropdownOpen = false;
+                    },
+
+                    clearPatient() {
+                        this.selectedPatientId = '';
+                        this.selectedPatientName = '';
+                        this.searchQuery = '';
+                        this.dropdownOpen = true;
+                        this.$nextTick(() => this.$refs.patientSearchInput?.focus());
+                    },
+
+                    get filteredPatients() {
+                        if (!this.searchQuery || this.searchQuery === this.selectedPatientName) {
+                            return this.patients;
+                        }
+                        const q = this.searchQuery.toLowerCase().trim();
+                        return this.patients.filter(p =>
+                            (p.name && p.name.toLowerCase().includes(q)) ||
+                            (p.phone && p.phone.toLowerCase().includes(q))
+                        );
+                    }
+                }">
                     <h3 class="font-bold text-gray-900 border-b pb-3 mb-5 flex items-center gap-2">
-                        <i class="fa-solid fa-user-injured text-indigo-600"></i>
+                        <x-icon name="user" class="w-5 h-5 text-indigo-600" />
                         تحديد المريض <span class="text-red-500">*</span>
                     </h3>
-                    <div>
-                        <label for="patient_id" class="block text-sm font-bold text-gray-700 mb-2">اختر المريض من قائمتك</label>
-                        <select name="patient_id" id="patient_id" required class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all">
-                            <option value="">اختر المريض...</option>
-                            @foreach($patients as $p)
-                                <option value="{{ $p->id }}" {{ old('patient_id') == $p->id ? 'selected' : '' }}>
-                                    {{ $p->name }} (هاتف: {{ $p->phone ?? 'غير مسجل' }})
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('patient_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+
+                    <div class="relative">
+                        <label for="patient-search-input" class="block text-sm font-bold text-gray-700 mb-2">
+                            اختر المريض من قائمتك <span class="text-xs font-normal text-gray-500">(اكتب اسم المريض أو رقم الهاتف للبحث السريع)</span>
+                        </label>
+
+                        <input type="hidden" name="patient_id" :value="selectedPatientId">
+
+                        <div class="relative flex items-center">
+                            {{-- Search Icon on right side (RTL) --}}
+                            <div class="absolute right-4 text-gray-400 pointer-events-none flex items-center">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+
+                            <input type="text"
+                                id="patient-search-input"
+                                x-ref="patientSearchInput"
+                                x-model="searchQuery"
+                                @focus="dropdownOpen = true"
+                                @input="dropdownOpen = true; if(selectedPatientName && searchQuery !== selectedPatientName) { selectedPatientId = ''; selectedPatientName = ''; }"
+                                @keydown.escape="dropdownOpen = false"
+                                @click.away="setTimeout(() => { if (!selectedPatientId) { searchQuery = ''; } }, 200); dropdownOpen = false;"
+                                placeholder="اكتب اسم المريض للبحث..."
+                                autocomplete="off"
+                                class="w-full rounded-xl border border-gray-200 pr-11 pl-28 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200 text-right"
+                                :class="selectedPatientId ? 'bg-indigo-50/40 border-indigo-300 text-indigo-900 font-bold' : 'bg-white text-gray-800'">
+
+                            {{-- Actions on left side (RTL) --}}
+                            <div class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                                <template x-if="selectedPatientId">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">
+                                            ✓ تم الاختيار
+                                        </span>
+                                        <button type="button" @click="clearPatient()"
+                                            title="تغيير المريض"
+                                            class="text-xs font-bold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg transition-colors cursor-pointer">
+                                            ✕
+                                        </button>
+                                    </div>
+                                </template>
+                                <template x-if="!selectedPatientId && searchQuery">
+                                    <button type="button" @click="searchQuery = ''"
+                                        title="مسح البحث"
+                                        class="text-xs text-gray-400 hover:text-gray-600 p-1.5 cursor-pointer">
+                                        ✕
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        {{-- Search Results Dropdown List --}}
+                        <div x-show="dropdownOpen"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            class="absolute z-30 w-full mt-1.5 bg-white rounded-2xl border border-gray-200 shadow-2xl max-h-64 overflow-y-auto divide-y divide-gray-100 text-right"
+                            style="display: none;">
+
+                            <template x-for="p in filteredPatients" :key="p.id">
+                                <div @click="selectPatient(p)"
+                                    class="px-4 py-3 hover:bg-indigo-50/70 flex items-center justify-between cursor-pointer transition-colors"
+                                    :class="selectedPatientId == p.id ? 'bg-indigo-50/60 font-bold text-indigo-900' : ''">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                            <span x-text="p.name.charAt(0)"></span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-gray-800" x-text="p.name"></span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg" dir="ltr" x-text="p.phone"></span>
+                                </div>
+                            </template>
+
+                            <div x-show="filteredPatients.length === 0" class="p-5 text-center text-sm text-gray-500 bg-gray-50">
+                                <p class="font-medium text-gray-600">🔍 لم يتم العثور على مريض بهذا الاسم</p>
+                            </div>
+                        </div>
+
+                        @error('patient_id') <p class="text-red-500 text-xs mt-1.5 font-bold">{{ $message }}</p> @enderror
                     </div>
                 </div>
             @endif
@@ -48,7 +161,7 @@
             {{-- Interactive Request Type Selection Card --}}
             <div class="card">
                 <h3 class="font-bold text-gray-900 border-b pb-3 mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-file-medical text-indigo-600"></i>
+                    <x-icon name="file-medical" class="w-5 h-5 text-indigo-600" />
                     نوع الفحص المطلوب <span class="text-red-500">*</span>
                 </h3>
                 
@@ -56,12 +169,12 @@
                 <div class="grid grid-cols-2 gap-4" id="type-selector">
                     <button type="button" data-value="radiology"
                         class="type-card flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-slate-100 bg-white hover:border-indigo-300 hover:bg-indigo-50/10 transition-all text-center cursor-pointer">
-                        <span class="text-3xl mb-2">☢️</span>
+                        <x-icon name="bone" class="w-8 h-8 text-indigo-600 mb-2" />
                         <span class="text-sm font-bold text-slate-700">طلب أشعة (Radiology)</span>
                     </button>
                     <button type="button" data-value="lab_test"
                         class="type-card flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-slate-100 bg-white hover:border-indigo-300 hover:bg-indigo-50/10 transition-all text-center cursor-pointer">
-                        <span class="text-3xl mb-2">🧪</span>
+                        <x-icon name="vial" class="w-8 h-8 text-teal-600 mb-2" />
                         <span class="text-sm font-bold text-slate-700">طلب تحليل (Laboratory)</span>
                     </button>
                 </div>
@@ -71,7 +184,7 @@
             {{-- Service Provider Selection Card --}}
             <div class="card">
                 <h3 class="font-bold text-gray-900 border-b pb-3 mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-hospital text-indigo-600"></i>
+                    <x-icon name="hospital" class="w-5 h-5 text-indigo-600" />
                     توجيه الطلب إلى مقدم الخدمة (المركز) <span class="text-red-500">*</span>
                 </h3>
                 
@@ -102,7 +215,7 @@
             {{-- Main Form Fields --}}
             <div class="card space-y-5">
                 <h3 class="font-bold text-gray-900 border-b pb-3 mb-2 flex items-center gap-2">
-                    <i class="fa-solid fa-file-waveform text-indigo-600"></i>
+                    <x-icon name="file-medical" class="w-5 h-5 text-indigo-600" />
                     بيانات طلب الفحص الأساسية
                 </h3>
 
@@ -174,8 +287,8 @@
 
             {{-- Submit --}}
             <div class="flex items-center gap-3">
-                <button type="submit" class="btn btn-primary px-8 py-3 text-center justify-center font-bold">
-                    💾 إرسال الطلب للمركز فورا
+                <button type="submit" class="btn btn-primary px-8 py-3 text-center justify-center font-bold flex items-center gap-2">
+                    <x-icon name="save" class="w-4 h-4" /> إرسال الطلب للمركز فورا
                 </button>
                 <a href="{{ $patient ? route('medical-requests.index', $patient) : route('medical-requests.global-index') }}" class="btn btn-secondary px-6 py-3 font-bold">
                     إلغاء

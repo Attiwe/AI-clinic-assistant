@@ -36,14 +36,16 @@
 
                 {{-- Navigation --}}
                 <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                    <a href="{{ route('dashboard') }}"
-                        class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" id="nav-dashboard">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>لوحة التحكم</span>
-                    </a>
+                    @if(staff_can('dashboard.view'))
+                        <a href="{{ route('dashboard') }}"
+                            class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" id="nav-dashboard">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>لوحة التحكم</span>
+                        </a>
+                    @endif
                     @if(staff_can('patients.view'))
                         <a href="{{ route('patients.index') }}"
                             class="sidebar-link {{ request()->routeIs('patients.*') && !request()->routeIs('patients.import') ? 'active' : '' }}"
@@ -1014,6 +1016,7 @@
     @endif
 
     <x-delete-modal />
+    <x-extend-followup-modal />
 
 
 

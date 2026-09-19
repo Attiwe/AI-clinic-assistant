@@ -280,10 +280,6 @@
                                             </form>
                                         </div>
                                     </div>
-                                    <!-- AI File Analyzer Integration -->
-                                    <div class="px-3 pb-3">
-                                        <x-ai-file-analyzer :fileId="$file->id" :existingAnalysis="$file->extra_data['ai_analysis'] ?? null" />
-                                    </div>
                                 </div>
                             @endforeach
                         </div>

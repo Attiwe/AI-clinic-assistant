@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\StaffMember;
 use App\Services\WhatsApp\WhatsAppQuotaService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 
 class StaffDashboardController extends Controller
 {
@@ -21,7 +22,7 @@ class StaffDashboardController extends Controller
             ->withoutGlobalScope('branch')
             ->where('branch_id', $branch->id)
             ->whereDate('appointment_date', $today)
-            ->with('patient')
+            ->with(['patient.conditions', 'patient.medicalInfo', 'patient.appointments'])
             ->orderBy('appointment_time')
             ->get();
 
@@ -51,6 +52,27 @@ class StaffDashboardController extends Controller
             'scheduled' => (int) $scheduledThisMonth,
         ];
 
+        // Get dynamic appointment trend for the last 7 days (branch-scoped)
+        $startDate = now()->subDays(6)->toDateString();
+        $endDate = now()->toDateString();
+
+        $trendCounts = $doctor->appointments()
+            ->withoutGlobalScope('branch')
+            ->where('branch_id', $branch->id)
+            ->whereBetween('appointment_date', [$startDate, $endDate])
+            ->selectRaw('DATE(appointment_date) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
+        $trendData = collect(range(6, 0))->map(function ($i) use ($trendCounts) {
+            $date = now()->subDays($i);
+
+            return [
+                'day' => $date->translatedFormat('l'),
+                'count' => $trendCounts[$date->toDateString()] ?? 0,
+            ];
+        });
+
         $whatsappQuota = null;
         if (class_exists(WhatsAppQuotaService::class)) {
             try {
@@ -63,12 +85,41 @@ class StaffDashboardController extends Controller
 
         return view('dashboard.index', [
             'todayAppointments' => $todayAppointments,
-            'trendData' => collect(),
+            'trendData' => $trendData,
             'distributionData' => $distributionData,
             'whatsappQuota' => $whatsappQuota,
             'stats' => [
                 'monthly_appointments' => $monthlyAppointments,
             ],
         ]);
+    }
+
+    /**
+     * Redirect staff to their first permitted page when they don't have dashboard access.
+     */
+    public function redirectToFirstAllowedPage(): RedirectResponse
+    {
+        $permissionRouteMap = [
+            'patients.view' => 'patients.index',
+            'appointments.view' => 'appointments.index',
+            'follow_ups.view' => 'follow-ups.index',
+            'radiologies.view' => 'radiologies.global-index',
+            'medical_requests.view' => 'medical-requests.global-index',
+            'accounting.view' => 'accounting.dashboard',
+            'expenses.view' => 'expenses.index',
+            'cash_register.view' => 'cash-register.today',
+            'clinic_pharmacy.view' => 'clinic-medicines.index',
+            'sales.view' => 'clinic-sales.index',
+            'notifications.view' => 'notifications.index',
+        ];
+
+        foreach ($permissionRouteMap as $permission => $routeName) {
+            if (staff_can($permission)) {
+                return redirect()->route($routeName);
+            }
+        }
+
+        // No permissions at all — show a 403
+        abort(403, 'ليس لديك صلاحية للوصول إلى أي صفحة. تواصل مع مدير العيادة.');
     }
 }

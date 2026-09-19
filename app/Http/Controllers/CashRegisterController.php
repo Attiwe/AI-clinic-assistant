@@ -32,7 +32,7 @@ class CashRegisterController extends Controller
      */
     public function today(): View
     {
-        $register = $this->accountingService->getOrCreateTodayRegister(auth()->id());
+        $register = $this->accountingService->getOrCreateTodayRegister(current_actor_doctor_id());
         $register->recalculate();
 
         // Get today's transactions for detail view
@@ -50,7 +50,7 @@ class CashRegisterController extends Controller
      */
     public function close(Request $request): RedirectResponse
     {
-        $register = $this->accountingService->getOrCreateTodayRegister(auth()->id());
+        $register = $this->accountingService->getOrCreateTodayRegister(current_actor_doctor_id());
 
         if ($register->is_closed) {
             return back()->with('info', 'خزينة اليوم مغلقة بالفعل.');

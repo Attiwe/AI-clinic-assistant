@@ -8,7 +8,8 @@
 
             <div class="card space-y-6">
                 <h3 class="font-bold text-slate-900 border-b pb-3 mb-2 flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-indigo-600"></i> خيارات التشغيل
+                    <x-icon name="sliders" class="w-5 h-5 text-indigo-600" />
+                    <span>خيارات التشغيل</span>
                 </h3>
 
                 {{-- Toggles --}}
@@ -54,8 +55,9 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <button type="submit" class="btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-2xl text-sm shadow-md transition-all">
-                    💾 حفظ إعدادات التشغيل
+                <button type="submit" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-2xl text-sm shadow-md transition-all cursor-pointer">
+                    <x-icon name="save" class="w-4 h-4" />
+                    <span>حفظ إعدادات التشغيل</span>
                 </button>
             </div>
         </form>

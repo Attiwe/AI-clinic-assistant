@@ -30,7 +30,7 @@ class OrthodonticCaseController extends Controller
     public function dashboard(): View
     {
         $stats = $this->orthodonticService->getDashboardStats(
-            auth()->id(),
+            current_actor_doctor_id(),
             $this->currentBranch->id()
         );
 
@@ -46,7 +46,7 @@ class OrthodonticCaseController extends Controller
         $status = $request->string('status')->trim()->value();
         $braceType = $request->string('brace_type')->trim()->value();
 
-        $query = OrthodonticCase::where('doctor_id', auth()->id())
+        $query = OrthodonticCase::where('doctor_id', current_actor_doctor_id())
             ->with(['patient', 'branch']);
 
         if ($search) {
@@ -83,7 +83,7 @@ class OrthodonticCaseController extends Controller
             $this->authorizePatient($selectedPatient);
         }
 
-        $patients = Patient::where('doctor_id', auth()->id())->orderBy('name')->get();
+        $patients = Patient::where('doctor_id', current_actor_doctor_id())->orderBy('name')->get();
         $braceTypes = BraceType::cases();
         $statuses = OrthodonticCaseStatus::cases();
 
@@ -107,7 +107,7 @@ class OrthodonticCaseController extends Controller
 
         $case = DB::transaction(function () use ($validated, $paidAmount) {
             $case = OrthodonticCase::create(array_merge($validated, [
-                'doctor_id' => auth()->id(),
+                'doctor_id' => current_actor_doctor_id(),
                 'branch_id' => $this->currentBranch->id(),
                 'paid_amount' => $paidAmount,
             ]));
@@ -116,7 +116,7 @@ class OrthodonticCaseController extends Controller
             if ($paidAmount > 0) {
                 OrthodonticPayment::create([
                     'orthodontic_case_id' => $case->id,
-                    'doctor_id' => auth()->id(),
+                    'doctor_id' => current_actor_doctor_id(),
                     'branch_id' => $this->currentBranch->id(),
                     'amount' => $paidAmount,
                     'payment_date' => $validated['start_date'],
@@ -201,7 +201,7 @@ class OrthodonticCaseController extends Controller
                 $case,
                 (float) $validated['installment_amount'],
                 $validated['start_date'],
-                auth()->id()
+                current_actor_doctor_id()
             );
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
@@ -215,6 +215,6 @@ class OrthodonticCaseController extends Controller
      */
     protected function authorizePatient(Patient $patient): void
     {
-        abort_unless($patient->doctor_id === auth()->id(), 403);
+        abort_unless($patient->doctor_id === current_actor_doctor_id(), 403);
     }
 }

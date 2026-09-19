@@ -3,7 +3,6 @@
 namespace App\Services\AI;
 
 use App\Models\Prescription;
-use Illuminate\Support\Str;
 
 class DigitalSignatureService
 {
@@ -38,6 +37,7 @@ class DigitalSignatureService
     public function verifyPrescription(Prescription $prescription): bool
     {
         $extraData = $prescription->extra_data ?? [];
+
         return isset($extraData['digital_signature']['hash']);
     }
 }

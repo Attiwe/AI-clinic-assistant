@@ -28,10 +28,11 @@
                 </div>
                 <div class="w-full sm:w-48">
                     <select name="branch_id" class="form-input w-full" id="staff-branch-filter">
-                        <option value="">كل الفروع</option>
+                        <option value="all" {{ $selectedBranchId === 'all' ? 'selected' : '' }}>كل الفروع</option>
                         @foreach($branches as $branch)
-                            <option value="{{ $branch->id }}" {{ request('branch_id') == $branch->id ? 'selected' : '' }}>
+                            <option value="{{ $branch->id }}" {{ (string) $selectedBranchId === (string) $branch->id ? 'selected' : '' }}>
                                 {{ $branch->name }}
+                                @if($branch->id == $currentBranchId) (الحالي) @endif
                             </option>
                         @endforeach
                     </select>

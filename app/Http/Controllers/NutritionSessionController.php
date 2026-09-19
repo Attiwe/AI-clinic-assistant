@@ -24,7 +24,7 @@ class NutritionSessionController extends Controller
         $this->authorizePatient($patient);
 
         $sessions = $patient->nutritionSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->orderBy('session_number')
             ->get();
 
@@ -42,7 +42,7 @@ class NutritionSessionController extends Controller
         $this->authorizePatient($patient);
 
         $lastSession = $patient->nutritionSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->latest('session_date')
             ->first();
 
@@ -73,7 +73,7 @@ class NutritionSessionController extends Controller
         }
 
         $lastSession = $patient->nutritionSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->latest('session_number')
             ->first();
 
@@ -81,7 +81,7 @@ class NutritionSessionController extends Controller
 
         $session = NutritionSession::create(array_merge($validated, [
             'patient_id' => $patient->id,
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'branch_id' => $this->currentBranch->id(),
             'session_number' => $nextSessionNumber,
         ]));
@@ -102,7 +102,7 @@ class NutritionSessionController extends Controller
 
         // Load all sessions for progress tracking
         $allSessions = $patient->nutritionSessions()
-            ->where('doctor_id', auth()->id())
+            ->where('doctor_id', current_actor_doctor_id())
             ->orderBy('session_number')
             ->get(['session_number', 'weight', 'bmi', 'session_date']);
 
@@ -135,7 +135,7 @@ class NutritionSessionController extends Controller
      */
     protected function authorizePatient(Patient $patient): void
     {
-        abort_unless($patient->doctor_id === auth()->id(), 403);
+        abort_unless($patient->doctor_id === current_actor_doctor_id(), 403);
     }
 
     /**

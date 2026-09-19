@@ -10,7 +10,6 @@ use App\Services\AI\DigitalSignatureService;
 use App\Services\AI\MedicalTaskAutomationService;
 use App\Services\AI\TrendRiskPredictionService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PatientIntelligenceController extends Controller
@@ -41,7 +40,7 @@ class PatientIntelligenceController extends Controller
             'insights' => [
                 'trends' => $trends,
                 'summary' => 'تم تحليل التاريخ المرضي والمؤشرات الحيوية للمريض بنجاح وتوليد الرؤى الوقائية.',
-            ]
+            ],
         ]);
     }
 
@@ -51,24 +50,24 @@ class PatientIntelligenceController extends Controller
     public function analyzeFile(RadiologyFile $radiologyFile): JsonResponse
     {
         $doctor = Auth::user(); // Assuming the doctor is logged in
-        
+
         $analysis = $this->visionService->analyzeFile($radiologyFile, $doctor);
 
         if (isset($analysis['error'])) {
             return response()->json([
                 'status' => 'error',
-                'message' => $analysis['error']
+                'message' => $analysis['error'],
             ], 422);
         }
 
         // Store the AI analysis result in the file's extra_data or description
         $radiologyFile->update([
-            'extra_data' => array_merge($radiologyFile->extra_data ?? [], ['ai_analysis' => $analysis])
+            'extra_data' => array_merge($radiologyFile->extra_data ?? [], ['ai_analysis' => $analysis]),
         ]);
 
         return response()->json([
             'status' => 'success',
-            'data' => $analysis
+            'data' => $analysis,
         ]);
     }
 
@@ -83,7 +82,7 @@ class PatientIntelligenceController extends Controller
             'status' => 'success',
             'message' => 'تم توقيع الروشتة رقمياً بنجاح.',
             'signature' => $signature,
-            'signed_at' => now()->toDateTimeString()
+            'signed_at' => now()->toDateTimeString(),
         ]);
     }
 
@@ -97,7 +96,7 @@ class PatientIntelligenceController extends Controller
         return response()->json([
             'status' => 'success',
             'is_valid' => $isValid,
-            'details' => $prescription->extra_data['digital_signature'] ?? null
+            'details' => $prescription->extra_data['digital_signature'] ?? null,
         ]);
     }
 }

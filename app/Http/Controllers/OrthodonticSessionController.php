@@ -14,7 +14,7 @@ class OrthodonticSessionController extends Controller
      */
     public function store(Request $request, OrthodonticCase $case): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
 
         $validated = $request->validate([
             'session_date' => 'required|date',
@@ -27,7 +27,7 @@ class OrthodonticSessionController extends Controller
 
         OrthodonticSession::create(array_merge($validated, [
             'orthodontic_case_id' => $case->id,
-            'doctor_id' => auth()->id(),
+            'doctor_id' => current_actor_doctor_id(),
             'branch_id' => $case->branch_id,
             'session_number' => $nextSessionNumber,
         ]));
@@ -42,7 +42,7 @@ class OrthodonticSessionController extends Controller
      */
     public function destroy(OrthodonticCase $case, OrthodonticSession $session): RedirectResponse
     {
-        abort_unless($case->doctor_id === auth()->id(), 403);
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
         abort_unless($session->orthodontic_case_id === $case->id, 404);
 
         $sessionNum = $session->session_number;

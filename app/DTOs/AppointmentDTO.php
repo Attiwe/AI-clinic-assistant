@@ -19,7 +19,7 @@ readonly class AppointmentDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            doctor_id: $data['doctor_id'] ?? auth()->id(),
+            doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
             patient_id: $data['patient_id'],
             appointment_date: $data['appointment_date'],
             appointment_time: $data['appointment_time'],

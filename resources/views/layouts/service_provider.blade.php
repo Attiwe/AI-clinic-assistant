@@ -7,7 +7,6 @@
     <title>{{ $title ?? 'لوحة المركز' }} — مساعد العيادة الذكي</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         [x-cloak] { display: none !important; }
     </style>
@@ -23,7 +22,7 @@
                 {{-- Logo --}}
                 <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-700 flex items-center justify-center shadow-md shadow-indigo-100">
-                        <i class="fa-solid {{ $provider?->providerType?->icon ?? 'fa-hospital' }} text-white text-lg"></i>
+                        <x-icon :name="$provider?->providerType?->icon ?? 'hospital'" class="text-white w-5 h-5" />
                     </div>
                     <div>
                         <h1 class="text-sm font-bold text-slate-900 truncate max-w-[150px]">{{ $provider?->name ?? 'بوابة الخدمات' }}</h1>
@@ -34,26 +33,26 @@
                 {{-- Navigation --}}
                 <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
                     <a href="{{ route('service-provider.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('service-provider.dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-chart-line text-lg {{ request()->routeIs('service-provider.dashboard') ? 'text-indigo-600' : 'text-slate-400' }}"></i>
+                        <x-icon name="chart-line" class="w-5 h-5 {{ request()->routeIs('service-provider.dashboard') ? 'text-indigo-600' : 'text-slate-400' }}" />
                         <span>الرئيسية</span>
                     </a>
                     <a href="{{ route('service-provider.requests.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('service-provider.requests.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-file-medical text-lg {{ request()->routeIs('service-provider.requests.*') ? 'text-indigo-600' : 'text-slate-400' }}"></i>
+                        <x-icon name="file-medical" class="w-5 h-5 {{ request()->routeIs('service-provider.requests.*') ? 'text-indigo-600' : 'text-slate-400' }}" />
                         <span>الطلبات الواردة</span>
                     </a>
                     <a href="{{ route('service-provider.notifications.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('service-provider.notifications.index') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-bell text-lg {{ request()->routeIs('service-provider.notifications.index') ? 'text-indigo-600' : 'text-slate-400' }}"></i>
+                        <x-icon name="bell" class="w-5 h-5 {{ request()->routeIs('service-provider.notifications.index') ? 'text-indigo-600' : 'text-slate-400' }}" />
                         <span>التنبيهات</span>
                         @if($provider && $provider->unreadNotificationsCount() > 0)
                             <span class="mr-auto bg-indigo-600 text-white text-xs px-2.5 py-0.5 rounded-full font-bold" id="sidebar-notifications-count">{{ $provider->unreadNotificationsCount() }}</span>
                         @endif
                     </a>
                     <a href="{{ route('service-provider.profile.edit') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('service-provider.profile.edit') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-user-gear text-lg {{ request()->routeIs('service-provider.profile.edit') ? 'text-indigo-600' : 'text-slate-400' }}"></i>
+                        <x-icon name="user-gear" class="w-5 h-5 {{ request()->routeIs('service-provider.profile.edit') ? 'text-indigo-600' : 'text-slate-400' }}" />
                         <span>الملف الشخصي</span>
                     </a>
                     <a href="{{ route('service-provider.settings.edit') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {{ request()->routeIs('service-provider.settings.edit') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <i class="fa-solid fa-sliders text-lg {{ request()->routeIs('service-provider.settings.edit') ? 'text-indigo-600' : 'text-slate-400' }}"></i>
+                        <x-icon name="sliders" class="w-5 h-5 {{ request()->routeIs('service-provider.settings.edit') ? 'text-indigo-600' : 'text-slate-400' }}" />
                         <span>الإعدادات</span>
                     </a>
                 </nav>
@@ -70,7 +69,7 @@
                 <div class="flex items-center justify-between px-4 lg:px-8 py-3">
                     <div class="flex items-center gap-1.5 sm:gap-3">
                         <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900" id="menu-toggle">
-                            <i class="fa-solid fa-bars text-lg"></i>
+                            <x-icon name="bars" class="w-5 h-5" />
                         </button>
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 truncate max-w-[150px] sm:max-w-none" title="{{ strip_tags($header ?? 'لوحة التحكم') }}">{{ $header ?? 'لوحة التحكم' }}</h2>
                     </div>
@@ -78,7 +77,7 @@
                         {{-- Notifications Bell --}}
                         <div class="relative" id="provider-notification-bell">
                             <a href="{{ route('service-provider.notifications.index') }}" class="p-2 rounded-xl hover:bg-slate-100 relative inline-flex items-center text-slate-500 hover:text-slate-900 transition-colors" id="provider-notifications-btn">
-                                <i class="fa-solid fa-bell text-lg"></i>
+                                <x-icon name="bell" class="w-5 h-5" />
                                 @if($provider && $provider->unreadNotificationsCount() > 0)
                                     <span class="absolute -top-0.5 -left-0.5 w-4.5 h-4.5 bg-indigo-600 text-white text-[10px] rounded-full flex items-center justify-center font-bold" id="bell-notifications-count">{{ $provider->unreadNotificationsCount() }}</span>
                                 @endif
@@ -97,7 +96,7 @@
                         <form method="POST" action="{{ route('service-provider.logout') }}">
                             @csrf
                             <button type="submit" class="p-2 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors" id="logout-btn" title="تسجيل الخروج">
-                                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                                <x-icon name="logout" class="w-5 h-5" />
                             </button>
                         </form>
                     </div>
@@ -108,13 +107,13 @@
             <div class="px-4 lg:px-8">
                 @if(session('success'))
                 <div class="flex items-center gap-3 bg-emerald-50 text-emerald-700 p-4 rounded-xl mt-4 border border-emerald-100 animate-fadeIn" id="flash-success">
-                    <i class="fa-solid fa-circle-check text-lg shrink-0 text-emerald-600"></i>
+                    <x-icon name="circle-check" class="w-5 h-5 shrink-0 text-emerald-600" />
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
                 @endif
                 @if(session('error'))
                 <div class="flex items-center gap-3 bg-red-50 text-red-700 p-4 rounded-xl mt-4 border border-red-100 animate-fadeIn" id="flash-error">
-                    <i class="fa-solid fa-triangle-exclamation text-lg shrink-0 text-red-600"></i>
+                    <x-icon name="warning" class="w-5 h-5 shrink-0 text-red-600" />
                     <span class="text-sm font-semibold">{{ session('error') }}</span>
                 </div>
                 @endif

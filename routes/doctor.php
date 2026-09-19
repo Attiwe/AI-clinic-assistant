@@ -30,6 +30,7 @@ use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,8 +42,24 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
 
     // Core application routes (require active subscription or trial)
     Route::middleware(['subscription'])->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::post('/dashboard/request-pharmacy', [DashboardController::class, 'requestPharmacy'])->name('dashboard.request-pharmacy');
+        // Dashboard — route staff to their own controller, doctors to the main one
+        Route::get('/dashboard', function () {
+            if (is_staff()) {
+                // Check if staff has dashboard permission
+                if (! staff_can('dashboard.view')) {
+                    return app(StaffDashboardController::class)->redirectToFirstAllowedPage();
+                }
+
+                return app(StaffDashboardController::class)->index();
+            }
+
+            return app(DashboardController::class)->index(request());
+        })->name('dashboard');
+
+        // Doctor-only dashboard actions
+        Route::middleware(['auth:web'])->group(function () {
+            Route::post('/dashboard/request-pharmacy', [DashboardController::class, 'requestPharmacy'])->name('dashboard.request-pharmacy');
+        });
 
         // ── Doctor-Only Routes (Staff cannot access) ──
         Route::middleware(['auth:web'])->group(function () {
@@ -195,6 +212,8 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/{follow_up}/send', 'sendNow')->name('follow-ups.send')->middleware('staff.can:follow_ups.manage');
             Route::post('/{id}/restore', 'restore')->name('follow-ups.restore')->middleware('staff.can:follow_ups.manage');
             Route::delete('/{follow_up}', 'destroy')->name('follow-ups.destroy')->middleware('staff.can:follow_ups.manage');
+            Route::post('/patient/{patient}/renew', 'renewFollowUp')->name('follow-ups.renew')->middleware('staff.can:follow_ups.manage');
+            Route::post('/{follow_up}/extend', 'extendDuration')->name('follow-ups.extend')->middleware('staff.can:follow_ups.manage');
         });
         Route::post('/ai-conversations/{conversation}/doctor-reply', [FollowUpController::class, 'replyToConversation'])->name('ai-conversations.doctor-reply')->middleware('staff.can:follow_ups.manage');
 
@@ -222,8 +241,11 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::get('/', 'globalIndex')->name('medical-requests.global-index')->middleware('staff.can:medical_requests.view');
             Route::get('/create', 'create')->name('medical-requests.create-global')->middleware('staff.can:medical_requests.manage');
             Route::post('/', 'store')->name('medical-requests.store-global')->middleware('staff.can:medical_requests.manage');
-            Route::get('/{request}', 'show')->name('medical-requests.show')->middleware('staff.can:medical_requests.view');
+            Route::get('/{request}', 'show')->name('medical-requests.show')->withTrashed()->middleware('staff.can:medical_requests.view');
             Route::post('/{request}/cancel', 'cancel')->name('medical-requests.cancel')->middleware('staff.can:medical_requests.manage');
+            Route::delete('/{request}', 'destroy')->name('medical-requests.destroy')->middleware('staff.can:medical_requests.manage');
+            Route::post('/{request}/restore', 'restore')->name('medical-requests.restore')->withTrashed()->middleware('staff.can:medical_requests.manage');
+            Route::delete('/{request}/force-delete', 'forceDelete')->name('medical-requests.force-delete')->withTrashed()->middleware('staff.can:medical_requests.manage');
             Route::post('/{medicalRequest}/upload-attachment', 'uploadAttachment')->name('medical-requests.upload-attachment')->middleware('staff.can:medical_requests.manage');
         });
 

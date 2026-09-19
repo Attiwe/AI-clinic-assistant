@@ -7,7 +7,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center gap-4 transition-all duration-300 hover:shadow-md">
                 <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
-                    <i class="fa-solid fa-folder-open text-xl"></i>
+                    <x-icon name="folder-open" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">إجمالي الطلبات</p>
@@ -19,7 +19,7 @@
 
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center gap-4 transition-all duration-300 hover:shadow-md">
                 <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
-                    <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                    <x-icon name="clock" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">جديد وارد</p>
@@ -31,7 +31,7 @@
 
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center gap-4 transition-all duration-300 hover:shadow-md">
                 <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 font-bold">
-                    <i class="fa-solid fa-spinner text-xl animate-spin"></i>
+                    <x-icon name="refresh" class="w-6 h-6 animate-spin" />
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">قيد المعالجة</p>
@@ -43,7 +43,7 @@
 
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center gap-4 transition-all duration-300 hover:shadow-md">
                 <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
-                    <i class="fa-solid fa-circle-check text-xl"></i>
+                    <x-icon name="circle-check" class="w-6 h-6" />
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium font-bold">مكتملة</p>
@@ -58,7 +58,7 @@
         <div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
             <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-indigo-600"></i>
+                    <x-icon name="clipboard-list" class="w-4 h-4 text-indigo-600" />
                     الطلبات الواردة حديثاً
                 </h3>
                 <a href="{{ route('service-provider.requests.index') }}" class="text-xs font-bold text-indigo-600 hover:underline">عرض كل الطلبات ←</a>
@@ -113,8 +113,8 @@
                             <tr>
                                 <td colspan="7" class="py-12 text-center text-slate-400">
                                     <div class="flex flex-col items-center justify-center gap-3">
-                                        <div class="w-16 h-16 rounded-3xl bg-indigo-50/50 flex items-center justify-center border border-indigo-100/30 shadow-inner">
-                                            <i class="fa-solid fa-folder-open text-indigo-600 text-xl"></i>
+                                        <div class="w-16 h-16 rounded-3xl bg-indigo-50/50 flex items-center justify-center border border-indigo-100/30 shadow-inner text-indigo-600">
+                                            <x-icon name="folder-open" class="w-8 h-8" />
                                         </div>
                                         <div>
                                             <p class="font-bold text-slate-700 text-sm">لا توجد طلبات مستلمة بعد</p>
@@ -134,7 +134,7 @@
     <div id="realtime-alert" class="fixed bottom-6 left-6 max-w-sm w-full bg-white border border-indigo-100 shadow-2xl rounded-2xl p-4 hidden animate-slideUp z-50">
         <div class="flex items-start gap-3">
             <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-bell text-lg animate-bounce"></i>
+                <x-icon name="bell" class="w-5 h-5 animate-bounce" />
             </div>
             <div class="flex-1 min-w-0">
                 <h4 class="text-sm font-bold text-slate-800">طلب فحص طبي جديد!</h4>

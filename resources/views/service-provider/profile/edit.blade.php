@@ -9,7 +9,8 @@
             {{-- Basic Info --}}
             <div class="card">
                 <h3 class="font-bold text-slate-900 border-b pb-3 mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-hospital-user text-indigo-600"></i> البيانات الأساسية للمركز
+                    <x-icon name="hospital-user" class="w-5 h-5 text-indigo-600" />
+                    <span>البيانات الأساسية للمركز</span>
                 </h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -49,11 +50,11 @@
                 </div>
 
                 <div class="mt-6 flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 text-slate-300">
                         @if($provider->logo)
                             <img src="{{ asset('storage/' . $provider->logo) }}" class="w-full h-full object-cover">
                         @else
-                            <i class="fa-solid fa-image text-slate-300 text-2xl"></i>
+                            <x-icon name="image" class="w-8 h-8" />
                         @endif
                     </div>
                     <div class="flex-1">
@@ -68,7 +69,8 @@
             {{-- Reset Password --}}
             <div class="card">
                 <h3 class="font-bold text-slate-900 border-b pb-3 mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-key text-indigo-600"></i> تعديل كلمة المرور للدخول
+                    <x-icon name="key" class="w-5 h-5 text-indigo-600" />
+                    <span>تعديل كلمة المرور للدخول</span>
                 </h3>
                 <p class="text-xs text-slate-400 mb-4">اترك الحقول فارغة إذا كنت لا ترغب في تغيير كلمة المرور الحالية.</p>
 
@@ -89,8 +91,9 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <button type="submit" class="btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-2xl text-sm shadow-md transition-all">
-                    💾 حفظ تعديلات الملف الشخصي
+                <button type="submit" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-2xl text-sm shadow-md transition-all cursor-pointer">
+                    <x-icon name="save" class="w-4 h-4" />
+                    <span>حفظ تعديلات الملف الشخصي</span>
                 </button>
             </div>
         </form>

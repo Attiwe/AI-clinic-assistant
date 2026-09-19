@@ -161,7 +161,7 @@ class OpenAIService implements AIServiceInterface
                 ['role' => 'system', 'content' => 'You are a clinical pharmacist. Always respond in valid JSON with keys: is_safe (bool), risk_level (safe|warning|critical), alerts (array), alternatives (array), notes (string). Match the language of the patient data. Return ONLY valid JSON, no markdown. Be concise.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
-            'max_tokens' => 500,
+            'max_tokens' => 1000,
             'temperature' => 0.1,
         ];
 
@@ -356,6 +356,12 @@ class OpenAIService implements AIServiceInterface
     {
         $url = rtrim($this->baseUrl, '/').'/chat/completions';
 
+        // When using OpenRouter, disable excessive reasoning tokens so models generate direct content
+        // rather than exhausting all max_tokens inside thinking/reasoning blocks
+        if (str_contains($this->baseUrl, 'openrouter.ai') && ! isset($payload['reasoning'])) {
+            $payload['reasoning'] = ['effort' => 'none'];
+        }
+
         $response = Http::withToken($apiKey)
             ->withHeaders([
                 'HTTP-Referer' => config('app.url', 'http://localhost'),
@@ -371,10 +377,13 @@ class OpenAIService implements AIServiceInterface
             $errorMsg = $body['error']['message'] ?? ($body['message'] ?? 'Unknown error');
 
             // Fallback to free working model if OpenRouter returns credit or model error (HTTP 402, 404, 429)
-            if (($status === 402 || $status === 404 || $status === 429) && ($payload['model'] ?? '') !== 'nvidia/nemotron-3-nano-30b-a3b:free' && str_contains($this->baseUrl, 'openrouter.ai')) {
-                Log::channel('ai')->info('Retrying AI request with nvidia/nemotron-3-nano-30b-a3b:free fallback...');
-                $payload['model'] = 'nvidia/nemotron-3-nano-30b-a3b:free';
-                $payload['max_tokens'] = 1000;
+            if (($status === 402 || $status === 404 || $status === 429) && ($payload['model'] ?? '') !== 'inclusionai/ling-3.0-flash-sante:free' && str_contains($this->baseUrl, 'openrouter.ai')) {
+                Log::channel('ai')->info('Retrying AI request with inclusionai/ling-3.0-flash-sante:free fallback...');
+                $payload['model'] = 'inclusionai/ling-3.0-flash-sante:free';
+                if (isset($payload['max_tokens'])) {
+                    $payload['max_tokens'] = max(1000, (int) $payload['max_tokens']);
+                }
+                $payload['reasoning'] = ['effort' => 'none'];
                 $response = Http::withToken($apiKey)
                     ->withHeaders([
                         'HTTP-Referer' => config('app.url', 'http://localhost'),
@@ -386,9 +395,19 @@ class OpenAIService implements AIServiceInterface
 
                 if ($response->successful()) {
                     $data = $response->json();
+                    $choice = $data['choices'][0]['message'] ?? [];
+                    $content = $choice['content'] ?? '';
+                    if (empty($content) && ! empty($choice['reasoning'])) {
+                        $content = $choice['reasoning'];
+                    }
+                    $content = preg_replace('/<think>[\s\S]*?<\/think>\s*/i', '', (string) $content);
 
-                    return $data['choices'][0]['message']['content'] ?? '';
+                    return trim($content);
                 }
+
+                $status = $response->status();
+                $body = $response->json();
+                $errorMsg = $body['error']['message'] ?? ($body['message'] ?? 'Unknown error');
             }
 
             Log::channel('ai')->error('AI API Request failed', [
@@ -401,8 +420,14 @@ class OpenAIService implements AIServiceInterface
         }
 
         $data = $response->json();
+        $choice = $data['choices'][0]['message'] ?? [];
+        $content = $choice['content'] ?? '';
+        if (empty($content) && ! empty($choice['reasoning'])) {
+            $content = $choice['reasoning'];
+        }
+        $content = preg_replace('/<think>[\s\S]*?<\/think>\s*/i', '', (string) $content);
 
-        return $data['choices'][0]['message']['content'] ?? '';
+        return trim($content);
     }
 
     /**

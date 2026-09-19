@@ -96,6 +96,193 @@
                 </div>
             </div>
 
+            
+            <?php
+                $hasActiveFollowUp = $latestFollowUp && in_array($latestFollowUp->status, ['pending', 'sent']) && !$latestFollowUp->isExpired();
+                $isExpired = $latestFollowUp && $latestFollowUp->isExpired();
+                $followUpEnded = $latestFollowUp && in_array($latestFollowUp->status, ['replied', 'escalated', 'missed']);
+                $canRenew = !$hasActiveFollowUp && ($isExpired || $followUpEnded || !$latestFollowUp);
+            ?>
+            <div x-data="{ showDays: false, days: 7 }"
+                class="card border <?php echo e($hasActiveFollowUp ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/40 to-white' : ($canRenew ? 'border-amber-200 bg-gradient-to-br from-amber-50/40 to-white' : 'border-gray-200 bg-white')); ?> shadow-sm rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3
+                        class="font-bold text-sm flex items-center gap-2 <?php echo e($hasActiveFollowUp ? 'text-emerald-800' : ($canRenew ? 'text-amber-800' : 'text-gray-800')); ?>">
+                        <span
+                            class="w-7 h-7 rounded-lg flex items-center justify-center text-sm <?php echo e($hasActiveFollowUp ? 'bg-emerald-100 text-emerald-600' : ($canRenew ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-500')); ?>">
+                            🔄
+                        </span>
+                        متابعة المريض
+                    </h3>
+                    <?php if($hasActiveFollowUp): ?>
+                        <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                            </span>
+                            نشطة
+                        </span>
+                    <?php elseif($isExpired || $followUpEnded): ?>
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                            ⏰ منتهية
+                        </span>
+                    <?php else: ?>
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                            لا توجد متابعة
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <?php if($latestFollowUp): ?>
+                    <div class="text-xs text-gray-600 space-y-1.5 bg-gray-50/80 rounded-xl p-3 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500">الحالة:</span>
+                            <span
+                                class="font-bold <?php echo e($hasActiveFollowUp ? 'text-emerald-700' : 'text-gray-700'); ?>"><?php echo e($latestFollowUp->status_label); ?></span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500">الموعد المجدول:</span>
+                            <span class="font-medium text-gray-800"
+                                dir="ltr"><?php echo e($latestFollowUp->scheduled_at->format('Y-m-d')); ?></span>
+                        </div>
+                        <?php if($latestFollowUp->sent_at): ?>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">تم الإرسال:</span>
+                                <span class="font-medium text-gray-800"><?php echo e($latestFollowUp->sent_at->diffForHumans()); ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if($latestFollowUp->patient_reply): ?>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">رد المريض:</span>
+                                <span
+                                    class="font-medium text-gray-800"><?php echo e($latestFollowUp->reply_received_at?->diffForHumans() ?? 'تم'); ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if($latestFollowUp->computed_expires_at): ?>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-500">فترة المتابعة:</span>
+                                <span
+                                    class="font-bold <?php echo e($latestFollowUp->isExpired() ? 'text-rose-600' : 'text-emerald-700'); ?>">
+                                    <?php if($latestFollowUp->isExpired()): ?>
+                                        <span>انتهت (<?php echo e($latestFollowUp->computed_expires_at->format('Y-m-d')); ?>)</span>
+                                    <?php else: ?>
+                                        <span>متبقي <?php echo e($latestFollowUp->remaining_days); ?> يوم</span>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if($canRenew): ?>
+                    <form action="<?php echo e(route('follow-ups.renew', $patient)); ?>" method="POST" class="space-y-2">
+                        <?php echo csrf_field(); ?>
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="showDays = !showDays"
+                                class="text-[10px] text-amber-700 hover:text-amber-900 font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="showDays ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                                تحديد مدة المتابعة
+                            </button>
+                        </div>
+                        <div x-show="showDays" x-transition class="flex flex-wrap gap-1.5">
+                            <template x-for="d in [3, 5, 7, 14, 21, 30]" :key="d">
+                                <button type="button" @click="days = d"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer"
+                                    :class="days === d ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-700'">
+                                    <span x-text="d"></span> يوم
+                                </button>
+                            </template>
+                        </div>
+                        <input type="hidden" name="days" :value="days">
+                        <button type="submit"
+                            class="btn w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 rounded-xl shadow-sm cursor-pointer transition-all bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                            onclick="return confirm('هل تريد تجديد متابعة المريض؟ سيتم إرسال رسالة المتابعة بعد المدة المحددة.')">
+                            <span class="flex items-center justify-center gap-1.5">
+                                <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['name' => 'refresh','class' => 'w-4 h-4']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('icon'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['name' => 'refresh','class' => 'w-4 h-4']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $attributes = $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $component = $__componentOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?> تجديد المتابعة
+                                <span class="text-[10px] font-normal opacity-80" x-text="'(بعد ' + days + ' يوم)'"></span>
+                            </span>
+                        </button>
+                    </form>
+                <?php elseif($hasActiveFollowUp): ?>
+                    <div class="space-y-2">
+                        <button type="button"
+                            onclick="openExtendModal('<?php echo e(route('follow-ups.extend', $latestFollowUp)); ?>', '<?php echo e($patient->name); ?>', '<?php echo e($latestFollowUp->computed_expires_at ? ($latestFollowUp->isExpired() ? 'منتهية' : 'سارية حتى ' . $latestFollowUp->computed_expires_at->format('Y-m-d')) : 'سارية'); ?>')"
+                            class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 rounded-xl shadow-xs cursor-pointer transition-all">
+                            <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['name' => 'clock','class' => 'w-4 h-4']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('icon'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['name' => 'clock','class' => 'w-4 h-4']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $attributes = $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $component = $__componentOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?> تمديد مدة المتابعة
+                        </button>
+                        <a href="<?php echo e(route('follow-ups.show', $latestFollowUp)); ?>"
+                            class="btn btn-secondary w-full text-xs font-bold py-2 text-center text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex items-center justify-center gap-1.5">
+                            <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['name' => 'eye','class' => 'w-4 h-4']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('icon'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['name' => 'eye','class' => 'w-4 h-4']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $attributes = $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__attributesOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc)): ?>
+<?php $component = $__componentOriginalce262628e3a8d44dc38fd1f3965181bc; ?>
+<?php unset($__componentOriginalce262628e3a8d44dc38fd1f3965181bc); ?>
+<?php endif; ?> عرض تفاصيل المتابعة
+                        </a>
+                    </div>
+                <?php endif; ?>
+            </div>
+
             <!-- Basic Info -->
             <div class="card p-4 sm:p-5">
                 <h3 class="font-bold text-gray-900 border-b pb-2 mb-4 text-base">المعلومات الشخصية</h3>
@@ -132,28 +319,6 @@
                     </div>
                 <?php endif; ?>
             </div>
-
-            <!-- AI Insights Card -->
-            <?php if (isset($component)) { $__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ai-insights-card','data' => ['patient' => $patient]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ai-insights-card'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['patient' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($patient)]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81)): ?>
-<?php $attributes = $__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81; ?>
-<?php unset($__attributesOriginal337d2ffc8790a0da5c49ffa6a5be9e81); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81)): ?>
-<?php $component = $__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81; ?>
-<?php unset($__componentOriginal337d2ffc8790a0da5c49ffa6a5be9e81); ?>
-<?php endif; ?>
 
             <!-- Patient Portal Card -->
             <div class="card border-sky-100 bg-gradient-to-br from-white to-sky-50/20">
@@ -645,32 +810,6 @@
                                         <span class="text-slate-400">• <?php echo e($rad->files->count()); ?> ملف</span>
                                     <?php endif; ?>
                                 </div>
-                                
-                                <?php if($rad->files->count() > 0): ?>
-                                    <?php $firstFile = $rad->files->first(); ?>
-                                    <div class="mt-1.5">
-                                        <?php if (isset($component)) { $__componentOriginal3ca3af5511266d40da9fe641aaf98581 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal3ca3af5511266d40da9fe641aaf98581 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ai-file-analyzer','data' => ['fileId' => $firstFile->id,'existingAnalysis' => $firstFile->extra_data['ai_analysis'] ?? null]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ai-file-analyzer'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['fileId' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($firstFile->id),'existingAnalysis' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($firstFile->extra_data['ai_analysis'] ?? null)]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
-<?php $attributes = $__attributesOriginal3ca3af5511266d40da9fe641aaf98581; ?>
-<?php unset($__attributesOriginal3ca3af5511266d40da9fe641aaf98581); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal3ca3af5511266d40da9fe641aaf98581)): ?>
-<?php $component = $__componentOriginal3ca3af5511266d40da9fe641aaf98581; ?>
-<?php unset($__componentOriginal3ca3af5511266d40da9fe641aaf98581); ?>
-<?php endif; ?>
-                                    </div>
-                                <?php endif; ?>
                             </div>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                             <p class="text-xs text-slate-400 italic text-center py-2">لا توجد أشعة أو تحاليل مسجلة.</p>
@@ -1111,7 +1250,9 @@
                                                         <?php if(!empty($item['clinical_significance'])): ?>
                                                             <p class="mt-1 text-[11px] text-indigo-300 italic"><span
                                                                     class="font-bold">الأهمية السريرية:</span>
-                                                                <?php echo e($item['clinical_significance']); ?></p>
+                                                                <?php echo e($item['clinical_significance']); ?>
+
+                                                            </p>
                                                         <?php endif; ?>
                                                     </div>
                                                 <?php endif; ?>

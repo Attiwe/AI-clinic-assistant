@@ -4,6 +4,9 @@ namespace App\Enums;
 
 enum StaffPermission: string
 {
+    // لوحة التحكم
+    case DashboardView = 'dashboard.view';
+
     // المرضى
     case PatientsView = 'patients.view';
     case PatientsCreate = 'patients.create';
@@ -58,6 +61,7 @@ enum StaffPermission: string
     public function label(): string
     {
         return match ($this) {
+            self::DashboardView => 'عرض لوحة التحكم',
             self::PatientsView => 'عرض المرضى',
             self::PatientsCreate => 'إضافة مرضى',
             self::PatientsEdit => 'تعديل المرضى',
@@ -95,6 +99,7 @@ enum StaffPermission: string
     public function group(): string
     {
         return match (true) {
+            str_starts_with($this->value, 'dashboard.') => 'لوحة التحكم',
             str_starts_with($this->value, 'patients.') => 'المرضى',
             str_starts_with($this->value, 'appointments.') => 'المواعيد',
             str_starts_with($this->value, 'follow_ups.') => 'المتابعات',
@@ -118,6 +123,7 @@ enum StaffPermission: string
     public function groupIcon(): string
     {
         return match (true) {
+            str_starts_with($this->value, 'dashboard.') => '🏠',
             str_starts_with($this->value, 'patients.') => '👥',
             str_starts_with($this->value, 'appointments.') => '📅',
             str_starts_with($this->value, 'follow_ups.') => '📋',

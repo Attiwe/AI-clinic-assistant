@@ -33,7 +33,7 @@ class StoreAppointmentRequest extends FormRequest
             $allowOverride = (bool) $this->input('allow_override');
 
             if ($date && $time && ! $allowOverride) {
-                if (Appointment::hasConflict(auth()->id(), $date, $time, $this->route('appointment')?->id, current_branch_id())) {
+                if (Appointment::hasConflict(current_actor_doctor_id(), $date, $time, $this->route('appointment')?->id, current_branch_id())) {
                     $validator->errors()->add('appointment_time', 'هذا الميعاد محجوز بالفعل في هذا الفرع، اختر وقتاً آخر.');
                 }
             }
