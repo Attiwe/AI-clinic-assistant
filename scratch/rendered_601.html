@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214">
+    <meta name="description" content="مساعد العيادة الذكي — نظام إدارة العيادات بالذكاء الاصطناعي">
+    <title>ملف المريض - ابراهيم سامي عطيوي — AI Clinic Assistant</title>
+    <script type="module" src="http://[::1]:5173/@vite/client"></script><link rel="stylesheet" href="http://[::1]:5173/resources/css/app.css" /><script type="module" src="http://[::1]:5173/resources/js/app.js"></script>    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-900 antialiased min-h-screen">
+    <div class="flex min-h-screen" id="app-layout" x-data>
+        
+        <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-30 w-64 bg-white border-l border-gray-200 transform transition-transform duration-300 lg:translate-x-0 lg:static lg:inset-auto translate-x-full">
+            <div class="flex flex-col h-full">
+                
+                <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-bold text-gray-900">مساعد العيادة</h1>
+                        <p class="text-xs text-gray-400">AI Clinic Assistant</p>
+                    </div>
+                </div>
+
+                
+                <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                                            <a href="http://localhost:8000/dashboard"
+                            class="sidebar-link " id="nav-dashboard">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>لوحة التحكم</span>
+                        </a>
+                                                                <a href="http://localhost:8000/patients"
+                            class="sidebar-link "
+                            id="nav-patients">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>المرضى</span>
+                        </a>
+                                                                <a href="http://localhost:8000/patients/import"
+                            class="sidebar-link "
+                            id="nav-import">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>استيراد المرضى</span>
+                        </a>
+                                                                <a href="http://localhost:8000/appointments"
+                            class="sidebar-link "
+                            id="nav-appointments">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>المواعيد</span>
+                        </a>
+                                                                <a href="http://localhost:8000/follow-ups"
+                            class="sidebar-link "
+                            id="nav-followups">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            <span>المتابعات</span>
+                                                                                        <span class="mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold"
+                                    id="sidebar-followups-count">
+                                    78
+                                </span>
+                                                    </a>
+                                                                <a href="http://localhost:8000/radiologies"
+                            class="sidebar-link "
+                            id="nav-radiologies">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>الأشعة والتحاليل</span>
+                        </a>
+                    
+                                            <a href="http://localhost:8000/branches"
+                            class="sidebar-link " id="nav-branches">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                            <span>الفروع والعيادات</span>
+                        </a>
+                    
+                    
+                                            <div x-data="{ open: false ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }"
+                            class="space-y-1">
+                            
+                            <button @click="open = !open; localStorage.setItem('sidebar_pharmacy_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>صيدلية العيادة</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                                                    <a href="http://localhost:8000/settings/pharmacies"
+                                        class="sidebar-link "
+                                        id="nav-pharmacies">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                        </svg>
+                                        <span>الصيدليات المرتبطة</span>
+                                    </a>
+                                
+                                                                    <a href="http://localhost:8000/clinic-medicines"
+                                        class="sidebar-link "
+                                        id="nav-clinic-medicines">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                        </svg>
+                                        <span>أدوية العيادة</span>
+                                    </a>
+                                
+                                                                    <a href="http://localhost:8000/clinic-sales"
+                                        class="sidebar-link "
+                                        id="nav-clinic-sales">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        <span>مبيعات العيادة</span>
+                                    </a>
+                                                            </div>
+                        </div>
+                    
+                                            <div x-data="{ open: false ? true : (localStorage.getItem('sidebar_sp_open') === 'true') }"
+                            class="space-y-1">
+                            
+                            <button @click="open = !open; localStorage.setItem('sidebar_sp_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>مراكز الفحوصات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="http://localhost:8000/medical-requests/create"
+                                    class="sidebar-link "
+                                    id="nav-medical-requests-create">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>طلب فحص خارجي</span>
+                                </a>
+
+                                <a href="http://localhost:8000/medical-requests"
+                                    class="sidebar-link "
+                                    id="nav-medical-requests">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                    </svg>
+                                    <span>الطلبات المرسلة</span>
+                                </a>
+
+                                <a href="http://localhost:8000/settings/service-providers"
+                                    class="sidebar-link "
+                                    id="nav-settings-service-providers">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إدارة المراكز</span>
+                                </a>
+                            </div>
+                        </div>
+                    
+                    
+                                            <div x-data="{ open: false ? true : (localStorage.getItem('sidebar_accounting_open') === 'true') }"
+                            class="space-y-1">
+                            
+                            <button @click="open = !open; localStorage.setItem('sidebar_accounting_open', open)"
+                                type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>الحسابات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                                                    <a href="http://localhost:8000/accounting"
+                                        class="sidebar-link "
+                                        id="nav-accounting">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span>لوحة الحسابات</span>
+                                    </a>
+                                                                                                    <a href="http://localhost:8000/expenses"
+                                        class="sidebar-link "
+                                        id="nav-expenses">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                        </svg>
+                                        <span>المصروفات</span>
+                                    </a>
+                                                                                                    <a href="http://localhost:8000/cash-register/today"
+                                        class="sidebar-link "
+                                        id="nav-cash-register">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                        </svg>
+                                        <span>الخزينة</span>
+                                    </a>
+                                                            </div>
+                        </div>
+                    
+                    
+                                            <div x-data="{ open: false ? true : (localStorage.getItem('sidebar_settings_open') === 'true') }"
+                            class="space-y-1">
+                            
+                            <button @click="open = !open; localStorage.setItem('sidebar_settings_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none group focus:outline-none">
+                                <span class="flex items-center gap-1">
+                                    <span>الإعدادات</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="http://localhost:8000/settings"
+                                    class="sidebar-link "
+                                    id="nav-settings">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إعدادات العيادة</span>
+                                </a>
+
+                                <a href="http://localhost:8000/staff"
+                                    class="sidebar-link " id="nav-staff">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>إدارة الموظفين</span>
+                                </a>
+
+                                <a href="http://localhost:8000/settings/password"
+                                    class="sidebar-link "
+                                    id="nav-change-password">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <span>تغيير كلمة المرور</span>
+                                </a>
+
+                                                                    <a href="http://localhost:8000/subscription"
+                                        class="sidebar-link "
+                                        id="nav-subscription">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                        </svg>
+                                        <span>الاشتراكات</span>
+                                    </a>
+                                                            </div>
+                        </div>
+                                    </nav>
+
+                
+                            </div>
+        </aside>
+
+        
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden" onclick="toggleSidebar()">
+        </div>
+
+        
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <header class="sticky top-0 z-10 bg-white/70 backdrop-blur-md border-b border-gray-100/80">
+                
+                <div id="global-loader" class="hidden loading-bar">
+                    <div class="loading-bar-inner"></div>
+                </div>
+                <div class="flex items-center justify-between px-4 lg:px-8 py-3">
+                    <div class="flex items-center gap-1.5 sm:gap-3">
+                        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+                            id="menu-toggle">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                        <h2 class="text-sm sm:text-lg font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-none"
+                            title="ملف المريض الشامل (Patient 360) - ابراهيم سامي عطيوي">ملف المريض الشامل (Patient 360) - ابراهيم سامي عطيوي</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5 sm:gap-3">
+                        
+                                                    <div class="relative" id="notification-bell">
+                                <a href="http://localhost:8000/notifications"
+                                    class="p-2 rounded-lg hover:bg-gray-100 relative inline-flex items-center"
+                                    id="notifications-btn">
+                                    <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                    </svg>
+                                                                    </a>
+                            </div>
+                        
+                        
+                                                                                                                <div class="relative" x-data="{ open: false }" id="branch-switcher">
+                                    <button @click="open = !open" @click.outside="open = false"
+                                        class="flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
+                                        id="branch-switcher-btn">
+                                        
+                                                                                    <div
+                                                class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                                                <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
+                                                    stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                            </div>
+                                                                                <span
+                                            class="text-sm font-semibold text-gray-700 max-w-[120px] truncate hidden sm:block">
+                                            اختر الفرع
+                                        </span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform"
+                                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+
+                                    
+                                    <div x-show="open" x-transition:enter="transition ease-out duration-150"
+                                        x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                        x-transition:leave="transition ease-in duration-100"
+                                        x-transition:leave-start="opacity-100 scale-100"
+                                        x-transition:leave-end="opacity-0 scale-95"
+                                        class="absolute left-0 mt-2 w-64 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 overflow-hidden"
+                                        style="display:none;">
+
+                                        <div class="px-4 pt-3 pb-2">
+                                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">الفروع
+                                                والعيادات</p>
+                                        </div>
+
+                                        <div class="max-h-64 overflow-y-auto">
+                                                                                            <form method="POST" action="http://localhost:8000/branches/1/switch">
+                                                    <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                                    <button type="submit"
+                                                        class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right "
+                                                        id="switch-to-branch-1">
+                                                                                                                    <div
+                                                                class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
+                                                                <span
+                                                                    class="text-white text-xs font-bold">ع</span>
+                                                            </div>
+                                                                                                                <div class="flex-1 min-w-0 text-right">
+                                                            <p class="text-sm font-semibold text-gray-800 truncate">
+                                                                عيادة الشفاء الطبية المتكاملة
+                                                            </p>
+                                                                                                                    </div>
+                                                                                                                                                                            <span
+                                                                class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold shrink-0">افتراضي</span>
+                                                                                                            </button>
+                                                </form>
+                                                                                            <form method="POST" action="http://localhost:8000/branches/3/switch">
+                                                    <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                                    <button type="submit"
+                                                        class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right "
+                                                        id="switch-to-branch-3">
+                                                                                                                    <div
+                                                                class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
+                                                                <span
+                                                                    class="text-white text-xs font-bold">ف</span>
+                                                            </div>
+                                                                                                                <div class="flex-1 min-w-0 text-right">
+                                                            <p class="text-sm font-semibold text-gray-800 truncate">
+                                                                فرع الإسكندرية
+                                                            </p>
+                                                                                                                    </div>
+                                                                                                                                                                    </button>
+                                                </form>
+                                                                                            <form method="POST" action="http://localhost:8000/branches/2/switch">
+                                                    <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                                    <button type="submit"
+                                                        class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right "
+                                                        id="switch-to-branch-2">
+                                                                                                                    <div
+                                                                class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shrink-0">
+                                                                <span
+                                                                    class="text-white text-xs font-bold">ف</span>
+                                                            </div>
+                                                                                                                <div class="flex-1 min-w-0 text-right">
+                                                            <p class="text-sm font-semibold text-gray-800 truncate">
+                                                                فرع المهندسين
+                                                            </p>
+                                                                                                                    </div>
+                                                                                                                                                                    </button>
+                                                </form>
+                                                                                    </div>
+
+                                        <div class="border-t border-gray-50 px-4 py-3">
+                                            <a href="http://localhost:8000/branches"
+                                                class="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold"
+                                                id="manage-branches-link">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31c(2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                إدارة الفروع
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                                    
+                        
+                        <div class="flex items-center gap-1.5 sm:gap-2.5">
+                            <div
+                                class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100/85 flex items-center justify-center shrink-0 shadow-2xs">
+                                <span
+                                    class="text-xs sm:text-sm font-black text-blue-600">د</span>
+                            </div>
+                            <div class="hidden sm:flex flex-col text-right">
+                                <span
+                                    class="text-xs font-bold text-gray-800 leading-tight">د. إبراهيم سامي</span>
+                                                                    <span
+                                        class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        <span>باطنة عامة وخبرة إكلينيكية</span>
+                                    </span>
+                                                            </div>
+                        </div>
+                        
+                        <form method="POST" action="http://localhost:8000/logout">
+                            <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                            <button type="submit"
+                                class="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                                id="logout-btn">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            
+            <div class="px-4 lg:px-8">
+                                                            </div>
+
+            
+            <main class="flex-1 p-4 lg:p-8">
+                
+                                    <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none"
+                        aria-label="Breadcrumb">
+                        <ol
+                            class="inline-flex items-center space-x-1 space-x-reverse md:space-x-2 md:space-x-reverse w-full">
+                                                            <li class="inline-flex items-center">
+                                    
+                                                                            <span
+                                            class="inline-flex items-center text-gray-850 font-bold truncate max-w-[150px] sm:max-w-none">
+                                                                                            <span class="ml-1 text-xs sm:text-sm">🏠</span>
+                                                                                        <span>لوحة التحكم</span>
+                                        </span>
+                                                                    </li>
+                                                    </ol>
+                    </nav>
+                
+                <script>
+        window.__predictiveRisks = [{"risk_id":"PR-STABLE-01","category":"other","icd10_hint":null,"risk_level":"low","data_sources":[],"trend_analysis":[],"evidence_strength":"moderate","timeframe_horizon":"متابعة روتينية","clinical_rationale":"بناءً على مراجعة السجلات المعملية والعلامات الحيوية الحالية، لم يتم رصد أي انحرافات حادة أو تدهور متسارع في المؤشرات الرئيسية.","potential_condition":"المؤشرات الحيوية والأيضية تقع ضمن النطاق المستقر حالياً","supporting_evidence":[],"requires_physician_review":true,"recommended_clinical_actions":["الاستمرار في المتابعة السريرية الروتينية وفق المواعيد المجدولة."],"potential_contributing_factors":["الالتزام بالخطة العلاجية الحالية","استقرار القراءات الدورية"]}];
+        window.openPredictiveRiskModal = function(idx) {
+            window.dispatchEvent(new CustomEvent('open-predictive-risk', { detail: { index: idx } }));
+        };
+    </script>
+
+    
+    <div x-data="{
+        activeTab: 'overview',
+        activeModal: null,
+        selectedVisit: null,
+        selectedRisk: null,
+        predictiveRisks: window.__predictiveRisks || [],
+        openRiskModal(param) {
+            if (typeof param === 'number') {
+                this.selectedRisk = (this.predictiveRisks && this.predictiveRisks[param]) ? this.predictiveRisks[param] : null;
+            } else {
+                this.selectedRisk = param;
+            }
+            this.activeModal = 'predictive_risk';
+        },
+        vitals: {
+            bp: '120/80',
+            pulse: '74',
+            temp: '37.0',
+            sugar: '110',
+            spo2: '98'
+        },
+        newBp: '120/80',
+        newPulse: '74',
+        newTemp: '37.0',
+        newSugar: '110',
+        newSpo2: '98',
+        vitalsSaved: false,
+        saveVitals() {
+            this.vitals.bp = this.newBp;
+            this.vitals.pulse = this.newPulse;
+            this.vitals.temp = this.newTemp;
+            this.vitals.sugar = this.newSugar;
+            this.vitals.spo2 = this.newSpo2;
+            this.vitalsSaved = true;
+            setTimeout(() => this.vitalsSaved = false, 3000);
+            this.activeModal = null;
+        }
+    }" @open-predictive-risk.window="openRiskModal($event.detail.index)" class="space-y-6">
+
+        
+        <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl p-3.5 sm:p-5 transition-all">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                
+                
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl shadow-md shadow-blue-500/20 shrink-0">
+                        ا
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-black text-slate-900 truncate">ابراهيم سامي عطيوي</h2>
+                                                    </div>
+                        <div class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-medium">
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md font-mono text-slate-700 font-bold">#601</span>
+                            <span>•</span>
+                            <span>23 سنة</span>
+                            <span>•</span>
+                            <span>ذكر 👨</span>
+                            <span>•</span>
+                            <span class="font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded text-xs" dir="ltr">🩸 غير مسجل</span>
+                            <span>•</span>
+                            <span class="font-mono text-slate-700" dir="ltr">📞 01150629726</span>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 xl:max-w-xl">
+                    <span class="text-[11px] font-black text-slate-400 shrink-0">علامات الخطر:</span>
+                    
+                    
+                    
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                            🟢 الحالة   مستقرة (لا توجد علامات خطر حرجة)
+                        </span>
+                                    </div>
+
+                
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" @click="$dispatch('open-booking-modal', { patientId: '601' })"
+                        class="btn btn-primary text-xs font-bold py-2.5 px-3.5 rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <span>📅</span> حجز موعد
+                    </button>
+                    <a href="http://localhost:8000/patients/601/edit"
+                        class="btn btn-secondary text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1 shadow-2xs">
+                        <span>✏️</span> تعديل
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        
+        <div class="flex items-center gap-1.5 p-1.5 bg-slate-200/70 rounded-2xl border border-slate-300/60 overflow-x-auto shadow-2xs">
+            <button type="button" @click="activeTab = 'overview'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'overview' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>📊</span> لوحة القيادة   (Clinical 360)
+            </button>
+
+            <button type="button" @click="activeTab = 'appointments'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'appointments' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>📅</span> الزيارات والمواعيد
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    :class="activeTab === 'appointments' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'">
+                    2
+                </span>
+            </button>
+
+            <button type="button" @click="activeTab = 'medications'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'medications' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>💊</span> الأدوية والروشتات
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    :class="activeTab === 'medications' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'">
+                    4
+                </span>
+            </button>
+
+            <button type="button" @click="activeTab = 'labs'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'labs' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>🔬</span> التحاليل والأشعة
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    :class="activeTab === 'labs' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'">
+                    2
+                </span>
+            </button>
+
+            <button type="button" @click="activeTab = 'specialized'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'specialized' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>📋</span> السجل الطبي والتخصصات
+            </button>
+
+            <button type="button" @click="activeTab = 'portal'"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                :class="activeTab === 'portal' ? 'bg-white text-blue-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'">
+                <span>💬</span> البوابة والمحادثات
+            </button>
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'overview'" class="space-y-6">
+
+            
+            <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/90 rounded-2xl shadow-xl shadow-slate-950/30 text-white overflow-hidden relative border border-slate-700/70 hover:border-indigo-500/40 transition-all duration-300">
+                <div class="relative z-10 p-4 sm:p-6">
+
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4 mb-5">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2.5 bg-gradient-to-tr from-indigo-600 via-blue-600 to-purple-600 rounded-xl shrink-0 shadow-lg shadow-indigo-600/30">
+                                <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                </svg>
+                            </span>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-black text-base sm:text-lg text-white flex items-center gap-2">
+                                        <span>استشراف المخاطر   التنبؤية</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Predictive Clinical Insights</span>
+                                    </h3>
+                                                                    </div>
+                                <p class="text-xs text-slate-400 font-normal mt-0.5">تحليل تنبؤي استباقي للمخاطر الصحية المستقبلية مبني على البيانات الطارئة والزمنية للمريض (Longitudinal Data)</p>
+                            </div>
+                        </div>
+
+                        
+                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto text-xs">
+                                                            <span class="text-[10px] text-slate-400 font-medium tracking-wider bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/80 shrink-0">
+                                    تحديث: منذ 47 دقيقة
+                                </span>
+                            
+                            <form action="http://localhost:8000/patients/601/predictive-risk/refresh" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                <button type="submit"
+                                    class="p-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all text-white flex items-center gap-1.5 shadow-sm cursor-pointer"
+                                    title="إعادة تشغيل محرك التنبؤ والاستشراف السريري">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    <span class="text-xs font-bold">تحديث التنبؤ السريري</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    
+                                            <div class="space-y-4">
+                            <div class="grid grid-cols-1 gap-4">
+                                                                    
+                                    <div class="rounded-xl border p-4 sm:p-5 transition-all border-emerald-500/30 bg-gradient-to-r from-emerald-950/20 via-slate-900/95 to-slate-900 shadow-md hover:shadow-lg">
+                                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3 mb-3.5">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                                                    🟢 منخفض / مستقر - LOW RISK
+                                                </span>
+                                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+                                                    أدلة متوسطة (Moderate)
+                                                </span>
+                                                                                                    <span class="text-[10px] text-slate-400 font-mono bg-slate-800/50 px-2 py-0.5 rounded">
+                                                        الأفق: متابعة روتينية
+                                                    </span>
+                                                                                            </div>
+
+                                            <button type="button"
+                                                @click.stop="openRiskModal(0)"
+                                                onclick="window.openPredictiveRiskModal && window.openPredictiveRiskModal(0)"
+                                                class="btn bg-indigo-600/90 hover:bg-indigo-600 text-white text-xs font-bold py-2 px-3.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer self-start lg:self-auto shrink-0">
+                                                <span>عرض التحليل والمنحنيات المفصلة</span>
+                                                <span>⤢</span>
+                                            </button>
+                                        </div>
+
+                                        
+                                        <h4 class="text-white font-black text-sm sm:text-base mb-2 flex items-center gap-2">
+                                            <span>المؤشرات الحيوية والأيضية تقع ضمن النطاق المستقر حالياً</span>
+                                                                                    </h4>
+
+                                        
+                                        
+                                        
+                                                                                    <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed mt-2">
+                                                <span class="text-slate-400 font-bold">الاستدلال السريري:</span>
+                                                بناءً على مراجعة السجلات المعملية والعلامات الحيوية الحالية، لم يتم رصد أي انحرافات حادة أو تدهور متسارع في المؤشرات الرئيسية.
+                                            </p>
+                                                                            </div>
+                                                            </div>
+                        </div>
+                                        </div>
+                </div>
+                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            </div>
+
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+                
+                <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:shadow-md hover:border-blue-200 transition-all group">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base font-bold shadow-2xs group-hover:scale-105 transition-transform">🫀</span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">المؤشرات الحيوية</h3>
+                                    <p class="text-[10px] text-slate-400">آخر قياسات مسجلة</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                مستقر ✅
+                            </span>
+                        </div>
+
+                        
+                        <div class="grid grid-cols-2 gap-2.5 text-center my-3">
+                            <div class="bg-slate-50 border border-slate-100/90 rounded-xl p-2.5">
+                                <span class="text-[10px] font-bold text-slate-500 block">ضغط الدم (BP)</span>
+                                <span class="text-sm sm:text-base font-black text-slate-800" x-text="vitals.bp + ' mmHg'">120/80 mmHg</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100/90 rounded-xl p-2.5">
+                                <span class="text-[10px] font-bold text-slate-500 block">النبض (Pulse)</span>
+                                <span class="text-sm sm:text-base font-black text-rose-600" x-text="vitals.pulse + ' bpm'">74 bpm</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100/90 rounded-xl p-2.5">
+                                <span class="text-[10px] font-bold text-slate-500 block">السكر (Glucose)</span>
+                                <span class="text-sm sm:text-base font-black text-amber-600" x-text="vitals.sugar + ' mg/dL'">110 mg/dL</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100/90 rounded-xl p-2.5">
+                                <span class="text-[10px] font-bold text-slate-500 block">الحرارة والأكسجين</span>
+                                <span class="text-xs font-black text-slate-700" x-text="vitals.temp + '°C | ' + vitals.spo2 + '%'">37°C | 98%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <button type="button" @click="activeModal = 'vitals'"
+                        class="w-full mt-2 py-2 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                        <span>تسجيل وعرض المؤشرات الحيوية ⤢</span>
+                    </button>
+                </div>
+
+                
+                <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:shadow-md hover:border-purple-200 transition-all group">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base font-bold shadow-2xs group-hover:scale-105 transition-transform">💊</span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">الأدوية الحالية والروشتات</h3>
+                                    <p class="text-[10px] text-slate-400">أحدث الأدوية الموصوفة</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                4 صنف
+                            </span>
+                        </div>
+
+                        
+                        <div class="space-y-2 my-2">
+                                                            <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate">vepesid 50 mg</div>
+                                        <div class="text-[11px] text-slate-500 truncate">كبسولة واحدة بعد الأكل بساعتين — مرتين يومياً في ميعاد ثابت (مكتوب: الساعة 12 و 12، أي كل 12 ساعة متواصلة).</div>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0" dir="ltr">08/08</span>
+                                </div>
+                                                            <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate">Pantoprazole 40 mg</div>
+                                        <div class="text-[11px] text-slate-500 truncate">قرص واحد — مرة يوميًا</div>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0" dir="ltr">08/08</span>
+                                </div>
+                                                            <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate">Milga</div>
+                                        <div class="text-[11px] text-slate-500 truncate">3 مرات يوميًا — بعد الاكل</div>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0" dir="ltr">08/08</span>
+                                </div>
+                                                    </div>
+
+                        <div class="mt-2 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            <span>✅</span> لا يوجد تعارض مرصود مع الحساسيات
+                        </div>
+                    </div>
+
+                    
+                    <button type="button" @click="activeModal = 'medications'"
+                        class="w-full mt-3 py-2 px-3 rounded-xl bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-700 border border-slate-200/80 hover:border-purple-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                        <span>عرض كل الأدوية (4) ⤢</span>
+                    </button>
+                </div>
+
+                
+                <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:shadow-md hover:border-indigo-200 transition-all group">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base font-bold shadow-2xs group-hover:scale-105 transition-transform">🔬</span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">التحاليل والأشعة</h3>
+                                    <p class="text-[10px] text-slate-400">الفحوصات والتقارير الطبية</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                2 فحص
+                            </span>
+                        </div>
+
+                        
+                        <div class="space-y-2 my-2">
+                                                            <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate">تحليل</div>
+                                        <div class="text-[11px] text-slate-500 truncate">أخرى — <span dir="ltr">2026-08-08</span></div>
+                                    </div>
+                                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        بانتظار النتيجة
+                                    </span>
+                                </div>
+                                                            <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate">رنين مغناطيسي (MRI)</div>
+                                        <div class="text-[11px] text-slate-500 truncate">رنين مغناطيسي (MRI) — <span dir="ltr">2026-08-08</span></div>
+                                    </div>
+                                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        بانتظار النتيجة
+                                    </span>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    
+                    <button type="button" @click="activeModal = 'labs'"
+                        class="w-full mt-3 py-2 px-3 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                        <span>عرض كل الفحوصات (2) ⤢</span>
+                    </button>
+                </div>
+
+            </div>
+
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                
+                
+                <div class="lg:col-span-2 card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base font-bold shadow-2xs">⏱️</span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">الخط الزمني للزيارات السابقة (Timeline)</h3>
+                                    <p class="text-[10px] text-slate-400">تتبع تسلسل كشوفات واستشارات المريض</p>
+                                </div>
+                            </div>
+                            <button type="button" @click="activeTab = 'appointments'"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1 cursor-pointer">
+                                <span>السجل الكامل ←</span>
+                            </button>
+                        </div>
+
+                        
+                        <div class="space-y-3 relative before:absolute before:inset-0 before:right-4 before:w-0.5 before:bg-slate-200 pr-1">
+                                                            <div class="relative flex items-start gap-4 pr-6 cursor-pointer group"
+                                    @click="selectedVisit = { id: '1022', date: '2026-08-09', type: 'زيارة أولى', status: 'مكتمل', complaint: 'لم تسجل شكوى', diagnosis: 'ورم في منطقه الصدر', url: 'http://localhost:8000/appointments/1022' }; activeModal = 'visit'">
+                                    <span class="absolute right-2.5 top-1.5 w-3.5 h-3.5 rounded-full bg-blue-600 border-2 border-white ring-2 ring-blue-100 group-hover:scale-125 transition-transform"></span>
+                                    <div class="flex-1 bg-slate-50 group-hover:bg-blue-50/50 border border-slate-200/80 rounded-xl p-3 transition-colors">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-xs text-blue-700 font-mono" dir="ltr">📅 2026-08-09</span>
+                                                <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-slate-200/80 text-slate-700">زيارة أولى</span>
+                                            </div>
+                                            <span class="badge bg-gray-100 text-gray-800">
+    مكتمل
+</span>
+                                        </div>
+                                                                                                                            <div class="text-xs text-emerald-800 font-semibold bg-emerald-50/80 border border-emerald-100 rounded-lg p-2 mt-1.5">
+                                                <span>التشخيص:</span> ورم في منطقه الصدر
+                                            </div>
+                                                                            </div>
+                                </div>
+                                                            <div class="relative flex items-start gap-4 pr-6 cursor-pointer group"
+                                    @click="selectedVisit = { id: '1023', date: '2026-08-28', type: 'زيارة أولى', status: 'مكتمل', complaint: 'لم تسجل شكوى', diagnosis: 'test', url: 'http://localhost:8000/appointments/1023' }; activeModal = 'visit'">
+                                    <span class="absolute right-2.5 top-1.5 w-3.5 h-3.5 rounded-full bg-blue-600 border-2 border-white ring-2 ring-blue-100 group-hover:scale-125 transition-transform"></span>
+                                    <div class="flex-1 bg-slate-50 group-hover:bg-blue-50/50 border border-slate-200/80 rounded-xl p-3 transition-colors">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-xs text-blue-700 font-mono" dir="ltr">📅 2026-08-28</span>
+                                                <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-slate-200/80 text-slate-700">زيارة أولى</span>
+                                            </div>
+                                            <span class="badge bg-gray-100 text-gray-800">
+    مكتمل
+</span>
+                                        </div>
+                                                                                                                            <div class="text-xs text-emerald-800 font-semibold bg-emerald-50/80 border border-emerald-100 rounded-lg p-2 mt-1.5">
+                                                <span>التشخيص:</span> test
+                                            </div>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <button type="button" @click="activeTab = 'appointments'"
+                        class="w-full mt-4 py-2 text-center text-xs font-bold text-blue-700 bg-blue-50/60 hover:bg-blue-100 border border-blue-200/60 rounded-xl transition-all cursor-pointer">
+                        الانتقال إلى شاشة المواعيد والزيارات التفصيلية ←
+                    </button>
+                </div>
+
+                
+                <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <span>📋</span> التاريخ السريري والمتابعة
+                            </h3>
+                            <span class="text-[10px] font-bold text-slate-400">الملخص</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs text-slate-700">
+                            
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
+                                <span class="font-bold text-slate-500 block mb-1 text-[11px]">حالة المتابعة الذكية:</span>
+                                                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-emerald-700">تم الرد</span>
+                                        <span class="text-slate-400 font-mono">2026-09-22</span>
+                                    </div>
+                                                            </div>
+
+                            
+                            
+                            
+                                                            <div>
+                                    <span class="font-bold text-slate-500 block mb-1 text-[11px]">نمط الحياة:</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                                                                    <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 rounded">🚬 never</span>
+                                                                                                                            <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 rounded">🏃 moderate</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <button type="button" @click="activeTab = 'specialized'"
+                        class="w-full mt-4 py-2 text-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all cursor-pointer">
+                        فتح السجل الطبي التخصصي الكامل ←
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'appointments'" class="space-y-4">
+            <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-4 gap-3">
+                    <div>
+                        <h3 class="font-black text-lg text-slate-900 flex items-center gap-2">
+                            <span>📅</span> سجل المواعيد والزيارات   الكامل
+                        </h3>
+                        <p class="text-xs text-slate-500">استعراض التشخيصات، الشكاوى، وتفاصيل الكشوفات السابقة</p>
+                    </div>
+                    <button type="button" @click="$dispatch('open-booking-modal', { patientId: '601' })"
+                        class="btn btn-primary text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-1 shadow-sm">
+                        <span>+ حجز موعد جديد للمريض</span>
+                    </button>
+                </div>
+
+                <div class="divide-y divide-slate-100">
+                                            <div class="py-4 first:pt-0 last:pb-0 hover:bg-slate-50/70 p-3 rounded-xl transition-colors">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-blue-700 font-mono text-sm" dir="ltr">📅 2026-08-09</span>
+                                    <span class="badge bg-gray-100 text-gray-800">
+    مكتمل
+</span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">زيارة أولى</span>
+                                </div>
+                                <a href="http://localhost:8000/appointments/1022"
+                                    class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                    <span>🔍 تفاصيل الموعد والروشتة الكاملة</span>
+                                </a>
+                            </div>
+
+                                                                                        <div class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-1.5 font-medium">
+                                    <span class="font-bold text-emerald-800">التشخيص:</span> ورم في منطقه الصدر
+                                </div>
+                            
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="http://localhost:8000/appointments/1022"
+                                    class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50 flex items-center gap-1 font-bold">
+                                    👁️ فتح ملف الزيارة والروشتة
+                                </a>
+                                                            </div>
+                        </div>
+                                            <div class="py-4 first:pt-0 last:pb-0 hover:bg-slate-50/70 p-3 rounded-xl transition-colors">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-blue-700 font-mono text-sm" dir="ltr">📅 2026-08-28</span>
+                                    <span class="badge bg-gray-100 text-gray-800">
+    مكتمل
+</span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">زيارة أولى</span>
+                                </div>
+                                <a href="http://localhost:8000/appointments/1023"
+                                    class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                    <span>🔍 تفاصيل الموعد والروشتة الكاملة</span>
+                                </a>
+                            </div>
+
+                                                                                        <div class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-1.5 font-medium">
+                                    <span class="font-bold text-emerald-800">التشخيص:</span> test
+                                </div>
+                            
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="http://localhost:8000/appointments/1023"
+                                    class="btn btn-secondary btn-sm text-blue-600 border-blue-200 hover:bg-blue-50 flex items-center gap-1 font-bold">
+                                    👁️ فتح ملف الزيارة والروشتة
+                                </a>
+                                                            </div>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'medications'" class="space-y-6">
+            
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl shadow-inner">
+                💊
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-gray-900">معدل الالتزام الدوائي وتذكيرات الجرعات</h3>
+                <p class="text-xs text-gray-500 mt-0.5">متابعة دقة تناول المريض للأدوية المقررة ومواعيد الجرعات</p>
+            </div>
+        </div>
+
+                    <a href="http://localhost:8000/patients/601/medication-schedules/create" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 text-xs font-bold hover:bg-indigo-100 transition-all flex items-center gap-1">
+                <span>+ إضافة جدول دواء جديد</span>
+            </a>
+            </div>
+
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-5">
+        
+        <div class="p-4 rounded-xl border bg-amber-50/60 border-amber-200 flex items-center gap-4">
+            <div class="relative w-14 h-14 flex items-center justify-center">
+                <svg class="w-14 h-14 transform -rotate-90" viewBox="0 0 36 36">
+                    <path class="text-gray-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                            <path class="text-amber-500" stroke-dasharray="66.7, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                <span class="absolute text-xs font-bold text-gray-900">
+                    67%
+                </span>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-gray-800">معدل الالتزام العام</p>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 mt-0.5">
+                        ⚠️ أقل من الحد المستهدف (80%)
+                    </span>
+                            </div>
+        </div>
+
+        
+        <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/40 flex flex-col justify-center">
+            <span class="text-[11px] text-gray-500 font-medium">إجمالي الجرعات المستحقة</span>
+            <span class="text-lg font-bold text-gray-900 mt-1">6</span>
+        </div>
+
+        
+        <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/40 flex flex-col justify-center">
+            <span class="text-[11px] text-emerald-700 font-medium">جرعات تم تناولها</span>
+            <span class="text-lg font-bold text-emerald-700 mt-1">4</span>
+        </div>
+
+        
+        <div class="p-4 rounded-xl border border-rose-100 bg-rose-50/40 flex flex-col justify-center">
+            <span class="text-[11px] text-rose-700 font-medium">جرعات تم تخطيها</span>
+            <span class="text-lg font-bold text-rose-700 mt-1">2</span>
+        </div>
+    </div>
+
+    
+            <div x-data="{ open: false }" class="mt-4 border border-gray-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs hover:border-gray-300 transition-all">
+            <button type="button" @click="open = !open"
+                class="w-full p-3.5 sm:p-4 bg-gray-50/80 hover:bg-indigo-50/40 flex items-center justify-between gap-3 text-right cursor-pointer transition-colors border-b border-gray-100 group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        📋
+                    </span>
+                    <div class="min-w-0">
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-800 group-hover:text-indigo-800 transition-colors">
+                            جداول الأدوية النشطة
+                        </h4>
+                        <p class="text-[10px] text-gray-500 font-normal">عرض ومتابعة جداول التذكير والجرعات المحددة</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                        3 جداول
+                    </span>
+                    <div class="w-7 h-7 rounded-lg bg-white border border-gray-200/80 flex items-center justify-center text-gray-400 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-2xs transition-all">
+                        <svg class="w-4 h-4 transform transition-transform duration-300"
+                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+            </button>
+
+            <div x-show="open" style="display: none;" class="p-3.5 sm:p-4 bg-slate-50/30">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                                    <div class="p-4 rounded-xl border border-gray-200 bg-white space-y-2 shadow-2xs">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h5 class="text-sm font-bold text-gray-900">vepesid 50 mg</h5>
+                                                                            <span class="text-xs text-indigo-600 font-semibold">كبسولة واحدة بعد الأكل بساعتين</span>
+                                                                    </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    نشط
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-500 space-y-0.5">
+                                <p><strong>التكرار:</strong> يومياً</p>
+                                                                    <p><strong>المواعيد:</strong> 08:00، 20:00، 08:00</p>
+                                                                                            </div>
+
+                            
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-gray-500 font-medium">الالتزام:</span>
+                                    <span class="text-xs font-bold text-amber-600">
+                                        0%
+                                    </span>
+                                </div>
+
+                                                                    <div class="flex items-center gap-1.5">
+                                        <a href="http://localhost:8000/patients/601/medication-schedules/3/edit" class="text-xs text-gray-500 hover:text-indigo-600 font-bold px-2 py-1 rounded-lg hover:bg-indigo-50">
+                                            تعديل
+                                        </a>
+                                        <form method="POST" action="http://localhost:8000/patients/601/medication-schedules/3" onsubmit="return confirm('هل تريد بالتأكيد إيقاف جدول هذا الدواء؟');" class="inline">
+                                            <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                            <input type="hidden" name="_method" value="DELETE">                                            <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">
+                                                إيقاف
+                                            </button>
+                                        </form>
+                                    </div>
+                                                            </div>
+                        </div>
+                                                                    <div class="p-4 rounded-xl border border-gray-200 bg-white space-y-2 shadow-2xs">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h5 class="text-sm font-bold text-gray-900">Milga</h5>
+                                                                            <span class="text-xs text-indigo-600 font-semibold">3 مرات يوميًا</span>
+                                                                    </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    نشط
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-500 space-y-0.5">
+                                <p><strong>التكرار:</strong> يومياً</p>
+                                                                    <p><strong>المواعيد:</strong> 08:00، 20:00، 08:00</p>
+                                                                                            </div>
+
+                            
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-gray-500 font-medium">الالتزام:</span>
+                                    <span class="text-xs font-bold text-amber-600">
+                                        0%
+                                    </span>
+                                </div>
+
+                                                                    <div class="flex items-center gap-1.5">
+                                        <a href="http://localhost:8000/patients/601/medication-schedules/2/edit" class="text-xs text-gray-500 hover:text-indigo-600 font-bold px-2 py-1 rounded-lg hover:bg-indigo-50">
+                                            تعديل
+                                        </a>
+                                        <form method="POST" action="http://localhost:8000/patients/601/medication-schedules/2" onsubmit="return confirm('هل تريد بالتأكيد إيقاف جدول هذا الدواء؟');" class="inline">
+                                            <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                            <input type="hidden" name="_method" value="DELETE">                                            <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">
+                                                إيقاف
+                                            </button>
+                                        </form>
+                                    </div>
+                                                            </div>
+                        </div>
+                                                                    <div class="p-4 rounded-xl border border-gray-200 bg-white space-y-2 shadow-2xs">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h5 class="text-sm font-bold text-gray-900">Gast-Reg 200 mg</h5>
+                                                                            <span class="text-xs text-indigo-600 font-semibold">3 مرات يوميًا</span>
+                                                                    </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    نشط
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-500 space-y-0.5">
+                                <p><strong>التكرار:</strong> أيام محددة في الأسبوع</p>
+                                                                    <p><strong>المواعيد:</strong> 08:00، 20:00، 08:00</p>
+                                                                                            </div>
+
+                            
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-gray-500 font-medium">الالتزام:</span>
+                                    <span class="text-xs font-bold text-emerald-600">
+                                        100%
+                                    </span>
+                                </div>
+
+                                                                    <div class="flex items-center gap-1.5">
+                                        <a href="http://localhost:8000/patients/601/medication-schedules/1/edit" class="text-xs text-gray-500 hover:text-indigo-600 font-bold px-2 py-1 rounded-lg hover:bg-indigo-50">
+                                            تعديل
+                                        </a>
+                                        <form method="POST" action="http://localhost:8000/patients/601/medication-schedules/1" onsubmit="return confirm('هل تريد بالتأكيد إيقاف جدول هذا الدواء؟');" class="inline">
+                                            <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                                            <input type="hidden" name="_method" value="DELETE">                                            <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">
+                                                إيقاف
+                                            </button>
+                                        </form>
+                                    </div>
+                                                            </div>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+    </div>
+
+            
+            <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <h3 class="font-black text-lg text-slate-900 flex items-center gap-2">
+                            <span>💊</span> سجل الأدوية والروشتات المكتوبة
+                        </h3>
+                        <p class="text-xs text-slate-500">كافة الأصناف المصروفة للمريض وجرعاتها وتواريخها</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                        4 صنف دوائي
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
+                            <tr>
+                                <th class="p-3">اسم الدواء</th>
+                                <th class="p-3">الجرعة</th>
+                                <th class="p-3">التكرار والمدة</th>
+                                <th class="p-3">التاريخ</th>
+                                <th class="p-3">التعليمات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                                                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="p-3 font-bold text-slate-900">vepesid 50 mg</td>
+                                    <td class="p-3 text-slate-700">كبسولة واحدة بعد الأكل بساعتين</td>
+                                    <td class="p-3 text-slate-600">مرتين يومياً في ميعاد ثابت (مكتوب: الساعة 12 و 12، أي كل 12 ساعة متواصلة). </td>
+                                    <td class="p-3 font-mono text-slate-500" dir="ltr">2026-08-08</td>
+                                    <td class="p-3 text-slate-500">-</td>
+                                </tr>
+                                                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="p-3 font-bold text-slate-900">Pantoprazole 40 mg</td>
+                                    <td class="p-3 text-slate-700">قرص واحد</td>
+                                    <td class="p-3 text-slate-600">مرة يوميًا </td>
+                                    <td class="p-3 font-mono text-slate-500" dir="ltr">2026-08-08</td>
+                                    <td class="p-3 text-slate-500">-</td>
+                                </tr>
+                                                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="p-3 font-bold text-slate-900">Milga</td>
+                                    <td class="p-3 text-slate-700">3 مرات يوميًا</td>
+                                    <td class="p-3 text-slate-600">بعد الاكل </td>
+                                    <td class="p-3 font-mono text-slate-500" dir="ltr">2026-08-08</td>
+                                    <td class="p-3 text-slate-500">-</td>
+                                </tr>
+                                                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="p-3 font-bold text-slate-900">Gast-Reg 200 mg</td>
+                                    <td class="p-3 text-slate-700">3 مرات يوميًا</td>
+                                    <td class="p-3 text-slate-600">قبل الاكل بنص ساعه </td>
+                                    <td class="p-3 font-mono text-slate-500" dir="ltr">2026-08-08</td>
+                                    <td class="p-3 text-slate-500">-</td>
+                                </tr>
+                                                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'labs'" class="space-y-6">
+            <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-4 gap-3">
+                    <div>
+                        <h3 class="font-black text-lg text-slate-900 flex items-center gap-2">
+                            <span>🔬</span> أرشيف الأشعة والتحاليل الطبية
+                        </h3>
+                        <p class="text-xs text-slate-500">تقارير ونتائج الفحوصات المعملية والأشعة التشخيصية</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="http://localhost:8000/patients/601/radiologies/create"
+                            class="btn btn-primary text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-1 shadow-sm">
+                            <span>+ إضافة فحص جديد</span>
+                        </a>
+                                                    <a href="http://localhost:8000/patients/601/medical-requests/create"
+                                class="btn bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-1 shadow-sm">
+                                <span>+ طلب فحص خارجي</span>
+                            </a>
+                                            </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 hover:bg-slate-50 hover:border-blue-200 transition-all space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <a href="http://localhost:8000/radiologies/82" class="font-black text-sm text-slate-900 hover:text-blue-700 transition-colors">
+                                    📋 تحليل
+                                </a>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    بانتظار النتيجة
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500 flex items-center gap-2 font-mono" dir="ltr">
+                                <span>📅 2026-08-08</span>
+                                <span>•</span>
+                                <span>أخرى</span>
+                            </div>
+                                                            <div class="text-xs bg-white border border-slate-200 rounded-xl p-2.5 text-slate-800">
+                                    <span class="font-bold text-slate-600 block mb-1">النتيجة المسجلة:</span>
+                                    <p>ملخص نتيجة التقرير الطبي (اختياري):</p>
+                                </div>
+                                                        <div class="pt-2 flex items-center justify-between text-xs">
+                                <span class="text-slate-400">2 ملف مرفق</span>
+                                <a href="http://localhost:8000/radiologies/82" class="text-blue-600 hover:underline font-bold">عرض التقرير بالكامل ←</a>
+                            </div>
+                        </div>
+                                            <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 hover:bg-slate-50 hover:border-blue-200 transition-all space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <a href="http://localhost:8000/radiologies/81" class="font-black text-sm text-slate-900 hover:text-blue-700 transition-colors">
+                                    🧲 رنين مغناطيسي (MRI)
+                                </a>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    بانتظار النتيجة
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500 flex items-center gap-2 font-mono" dir="ltr">
+                                <span>📅 2026-08-08</span>
+                                <span>•</span>
+                                <span>رنين مغناطيسي (MRI)</span>
+                            </div>
+                                                        <div class="pt-2 flex items-center justify-between text-xs">
+                                <span class="text-slate-400">3 ملف مرفق</span>
+                                <a href="http://localhost:8000/radiologies/81" class="text-blue-600 hover:underline font-bold">عرض التقرير بالكامل ←</a>
+                            </div>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'specialized'" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-black text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                                <span>📋</span> السجل الطبي والتاريخ المرضي المفصل
+                            </h3>
+                            <a href="http://localhost:8000/patients/601/edit" class="btn btn-secondary btn-sm text-blue-700 font-bold">
+                                ✏️ تعديل التاريخ
+                            </a>
+                        </div>
+
+                        
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">الأمراض المزمنة</span>
+                            <div class="flex flex-wrap gap-2">
+                                                                    <span class="text-xs text-slate-400 italic">لا توجد أمراض مزمنة مسجلة.</span>
+                                                            </div>
+                        </div>
+
+                        
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider block mb-2">الحساسيات المفرطة</span>
+                            <div class="flex flex-wrap gap-2">
+                                                                    <span class="text-xs text-slate-400 italic">لا توجد حساسيات مسجلة.</span>
+                                                            </div>
+                        </div>
+
+                        
+                        
+                        
+                                            </div>
+
+                    
+                    
+                    
+                                    </div>
+
+                
+                <div class="space-y-6">
+                    <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-5">
+                        <h3 class="font-bold text-slate-900 border-b pb-2 mb-4 text-sm">المعلومات الشخصية والاتصال</h3>
+                        <ul class="space-y-3 text-xs">
+                            <li class="flex items-center justify-between"><span class="text-slate-500">العمر:</span> <span class="font-bold text-slate-800">23 سنة</span></li>
+                            <li class="flex items-center justify-between"><span class="text-slate-500">الجنس:</span> <span class="font-bold text-slate-800">ذكر</span></li>
+                            <li class="flex items-center justify-between"><span class="text-slate-500">فصيلة الدم:</span> <span class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">-</span></li>
+                            <li class="flex items-center justify-between"><span class="text-slate-500">رقم الهاتف:</span> <span class="font-mono text-slate-800" dir="ltr">01150629726</span></li>
+                                                    </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        
+        
+        
+        <div x-show="activeTab === 'portal'" class="space-y-6">
+            
+            <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between border-b pb-3 mb-4">
+                    <h3 class="font-black text-lg text-slate-900 flex items-center gap-2">
+                        <span>🌐</span> بوابة المريض الرقمية (Patient Portal)
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        البوابة مفعلة ✅
+                    </span>
+                </div>
+
+                                                        <div class="space-y-3 max-w-xl">
+                        <label class="text-xs font-bold text-slate-600 block">رابط البوابة الآمن للمريض:</label>
+                        <div class="flex gap-2">
+                            <input type="text" readonly value="http://localhost:8000/patient-portal/6e045b6bd104368ac5aba89963f2ba16dad0f540bf8c14667a00dc1e09b0ec66" id="portalLinkInput"
+                                class="w-full text-xs p-2.5 bg-slate-50 border rounded-xl font-mono text-left" dir="ltr">
+                            <button onclick="navigator.clipboard.writeText('http://localhost:8000/patient-portal/6e045b6bd104368ac5aba89963f2ba16dad0f540bf8c14667a00dc1e09b0ec66'); alert('تم نسخ رابط بوابة المريض!');"
+                                class="btn btn-secondary text-xs font-bold px-3 shrink-0">
+                                📋 نسخ
+                            </button>
+                            <a href="http://localhost:8000/patient-portal/6e045b6bd104368ac5aba89963f2ba16dad0f540bf8c14667a00dc1e09b0ec66" target="_blank"
+                                class="btn btn-primary text-xs font-bold px-3 shrink-0">
+                                🔗 فتح
+                            </a>
+                        </div>
+                    </div>
+                            </div>
+
+            
+                        <div class="card bg-white border border-slate-200/90 shadow-sm rounded-2xl p-4 sm:p-6">
+                <h3 class="font-black text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span>💬</span> محادثات المساعد الذكي واستفسارات المريض (30)
+                </h3>
+
+                                    <div class="space-y-3 max-h-96 overflow-y-auto p-4 mb-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col gap-3">
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ممكن اعرف موعيد الحجز</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">تقدر تحجز موعدك أونلاين من هنا: http://127.0.0.1:8000/book/dr-ibrahim-sami 📅  
+
+⚕️ المعلومات المقدمة لأغراض تعليمية فقط ولا تُغني عن التشخيص أو العلاج الطبي المتخصص.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ازك دكتور</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">انا عندي برد اخد ايه</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ازك دكتور</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ممكن اعرف موعيد الحجز</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">شيس\</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">سيبسشيبسشبيسش</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">سشب</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عذراً يا ابراهيم سامي عطيوي، حصل مشكلة تقنية. حاول تاني بعد شوية، أو تواصل مع العيادة مباشرة. 🙏</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ممكن اعرف موعيد الحجز</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">أهلاً يا ابراهيم سامي عطيوي 😊
+
+تقدر تحجز موعدك أونلاين من هنا:
+http://127.0.0.1:8000/book/dr-ibrahim-sami 📅
+
+النظام هيعرضلك المواعيد المتاحة تلقائي لما تدخل على الرابط. لو واجه أي مشكلة، تواصل مع العيادة مباشرة.
+
+⚕️ المعلومات المقدمة لأغراض تعليمية فقط ولا تُغني عن التشخيص أو العلاج الطبي المتخصص.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ازك دكتور</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">عقبال الصحة والعافية يا ابراهيم سامي عطيوي 😊
+
+تفضل الحجز whenever you&#039;re ready. وأنا دائماً هنا لأي استفسارات تانية.
+
+⚕️ المعلومات المقدمة لأغراض تعليمية فقط ولا تُغني عن التشخيص أو العلاج الطبي المتخصص.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">انا عندي برد اخد ايه</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">يا ابراهيم سامي عطيوي، الموضوع ده محتاج الدكتور يراجعه. هنوصّل استفسارك للدكتور د. إبراهيم سامي فوراً وهيتواصل معاك قريب. 😊
+
+متقلقش، الدكتور هيشوف رسالتك كاملة.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ببببببببببببببببببببببببببببببب</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">في اكل معين مكلوش</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">أهلاً يا ابراهيم 😊
+
+معلش، عايز أساعدك بس محتاج أعرف أكتر:
+
+- **إيه الأكل اللي مش بتقدر تاكله؟**
+- **هل عندك أعراض معينة زي غثيان، حرقة، انتفاخ، أو ألم؟**
+- **هل الدكتور د. إبراهيم سامي نصحك بنظام غذائي معين؟**
+
+أكتبلي التفاصيل وهحاول أساعدك بإرشادات عامة تناسب حالتك. 🍽️
+
+⚕️ المعلومات المقدمة لأغراض تعليمية فقط ولا تُغني عن التشخيص أو العلاج الطبي المتخصص.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">لا هو انا بقي وجعني</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">يا ابراهيم سامي عطيوي، الموضوع ده محتاج الدكتور يراجعه. هنوصّل استفسارك للدكتور د. إبراهيم سامي فوراً وهيتواصل معاك قريب. 😊
+
+متقلقش، الدكتور هيشوف رسالتك كاملة.</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببب</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-start">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-white text-slate-900 border border-slate-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        👤 ابراهيم سامي عطيوي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">ازك دكتور</p>
+                                </div>
+                            </div>
+                                                    <div class="flex flex-col items-end">
+                                <div class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] shadow-2xs bg-indigo-50 text-indigo-950 border border-indigo-200">
+                                    <div class="text-[10px] font-bold opacity-70 mb-1">
+                                        🤖 المساعد الذكي
+                                    </div>
+                                    <p class="m-0 leading-relaxed whitespace-pre-wrap break-words">أهلاً دكتور ابراهيم 👋
+
+أنا من فريق المتابعة الطبية بعيادة د. إبراهيم سامي، بتابع معاك حالتك بناءً على البيانات الطبية المتاحة.
+
+لو عندك أي استفسار عن الأدوية، الأعراض، أو المواعيد، أنا موجود أساعدك.
+
+⚕️ المعلومات المقدمة لأغراض تعليمية فقط ولا تُغني عن التشخيص أو العلاج الطبي المتخصص.</p>
+                                </div>
+                            </div>
+                                            </div>
+
+                                            <form action="http://localhost:8000/ai-conversations/6/doctor-reply" method="POST"
+                            class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col sm:flex-row gap-2">
+                            <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">                            <input type="text" name="reply" required placeholder="اكتب رد الطبيب المباشر هنا..."
+                                class="flex-1 rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm bg-white">
+                            <button type="submit" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                                إرسال رد الطبيب ✉️
+                            </button>
+                        </form>
+                                                </div>
+        </div>
+
+        
+        
+        
+
+        
+        <div x-show="activeModal !== null"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+            @click.self="activeModal = null"
+            @keydown.escape.window="activeModal = null"
+            style="display: none;">
+
+            
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/90 w-full max-h-[92vh] overflow-hidden flex flex-col transition-all duration-300"
+                :class="activeModal === 'predictive_risk' ? 'max-w-4xl' : 'max-w-2xl'">
+                
+                
+                <div class="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-slate-50/80">
+                    <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                        <template x-if="activeModal === 'vitals'"><span>🫀 سجل وقياس المؤشرات الحيوية السريعة</span></template>
+                        <template x-if="activeModal === 'medications'"><span>💊 قائمة أدوية المريض الشاملة</span></template>
+                        <template x-if="activeModal === 'labs'"><span>🔬 نتائج التحاليل والأشعة الطبية</span></template>
+                        <template x-if="activeModal === 'visit'"><span>⏱️ تفاصيل وملاحظات الزيارة  </span></template>
+                        <template x-if="activeModal === 'predictive_risk'"><span>🩺 تفاصيل الاستشراف السريري التفسيري وتحليل المسار الزمني</span></template>
+                    </h3>
+                    <button type="button" @click="activeModal = null"
+                        class="w-8 h-8 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-sm font-black transition-colors cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+
+                
+                <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
+
+                    
+                    <div x-show="activeModal === 'predictive_risk' && selectedRisk" class="space-y-5">
+                        
+                        
+                        <div class="p-4 rounded-2xl border"
+                            :class="{
+                                'bg-red-50/60 border-red-200': selectedRisk?.risk_level === 'high',
+                                'bg-amber-50/60 border-amber-200': selectedRisk?.risk_level === 'moderate',
+                                'bg-emerald-50/60 border-emerald-200': selectedRisk?.risk_level === 'low'
+                            }">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full shrink-0"
+                                        :class="{
+                                            'bg-red-500 ring-4 ring-red-100': selectedRisk?.risk_level === 'high',
+                                            'bg-amber-500 ring-4 ring-amber-100': selectedRisk?.risk_level === 'moderate',
+                                            'bg-emerald-500 ring-4 ring-emerald-100': selectedRisk?.risk_level === 'low'
+                                        }"></span>
+                                    <h4 class="text-base sm:text-lg font-black text-slate-900" x-text="selectedRisk?.potential_condition || selectedRisk?.hedged_title"></h4>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold"
+                                        :class="{
+                                            'bg-red-100 text-red-800': selectedRisk?.risk_level === 'high',
+                                            'bg-amber-100 text-amber-800': selectedRisk?.risk_level === 'moderate',
+                                            'bg-emerald-100 text-emerald-800': selectedRisk?.risk_level === 'low'
+                                        }" x-text="selectedRisk?.risk_level === 'high' ? '🔴 خطر مرتفع' : (selectedRisk?.risk_level === 'moderate' ? '🟠 خطر متوسط' : '🟢 منخفض')"></span>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700" x-text="'قوة الأدلة: ' + (selectedRisk?.evidence_strength === 'strong' ? 'قوية' : (selectedRisk?.evidence_strength === 'moderate' ? 'متوسطة' : 'محدودة'))"></span>
+                                    <template x-if="selectedRisk?.timeframe_horizon || selectedRisk?.timeframe_prediction">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800" x-text="'المدى: ' + (selectedRisk?.timeframe_horizon || selectedRisk?.timeframe_prediction)"></span>
+                                    </template>
+                                    <template x-if="selectedRisk?.icd10_hint || selectedRisk?.icd10_code">
+                                        <span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-slate-200 text-slate-800" x-text="'ICD-10: ' + (selectedRisk?.icd10_hint || selectedRisk?.icd10_code)"></span>
+                                    </template>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                <span class="font-bold text-slate-800">التصنيف السريري:</span>
+                                <span class="capitalize" x-text="selectedRisk?.category || selectedRisk?.category_label"></span>
+                            </p>
+                        </div>
+
+                        
+                        <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80">
+                            <h5 class="text-xs font-black text-slate-800 mb-2.5 flex items-center gap-2">
+                                <span>🧠</span>
+                                <span>الاستدلال والتعليل السريري للمحرك التنبؤي (لماذا تم رصد هذا المؤشر؟)</span>
+                            </h5>
+                            <div class="text-xs text-slate-700 leading-relaxed">
+                                <template x-if="typeof selectedRisk?.clinical_rationale === 'string'">
+                                    <p class="p-3 bg-white rounded-xl border border-slate-200 leading-relaxed font-normal" x-text="selectedRisk.clinical_rationale"></p>
+                                </template>
+                                <template x-if="Array.isArray(selectedRisk?.clinical_rationale)">
+                                    <div class="space-y-2">
+                                        <template x-for="(rationale, idx) in selectedRisk.clinical_rationale" :key="idx">
+                                            <div class="flex items-start gap-2.5">
+                                                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5" x-text="idx + 1"></span>
+                                                <p class="leading-relaxed" x-text="rationale"></p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        
+                        <template x-if="selectedRisk?.trend_analysis && selectedRisk.trend_analysis.length > 0">
+                            <div class="space-y-3">
+                                <h5 class="text-xs font-black text-slate-800 flex items-center gap-2">
+                                    <span>📈</span>
+                                    <span>تحليل المسار الزمني وتطور المؤشرات (Longitudinal Biomarker Trends)</span>
+                                </h5>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <template x-for="(trend, tIdx) in selectedRisk.trend_analysis" :key="tIdx">
+                                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-900" x-text="trend.marker_name || trend.biomarker_name"></span>
+                                                <div class="flex items-center gap-1 text-[11px] font-bold"
+                                                    :class="{
+                                                        'text-red-600': trend.direction === 'increasing' || trend.direction === 'up' || (trend.delta_percentage && trend.delta_percentage > 0),
+                                                        'text-emerald-600': trend.direction === 'decreasing' || trend.direction === 'down',
+                                                        'text-slate-500': trend.direction === 'stable'
+                                                    }">
+                                                    <span x-show="trend.direction === 'increasing' || trend.direction === 'up'">▲</span>
+                                                    <span x-show="trend.direction === 'decreasing' || trend.direction === 'down'">▼</span>
+                                                    <span x-show="trend.direction === 'stable'">▬</span>
+                                                    <span x-text="(trend.delta_percentage !== null && trend.delta_percentage !== undefined ? (trend.delta_percentage > 0 ? '+' : '') + trend.delta_percentage + '%' : (trend.percentage_change ? trend.percentage_change + '%' : 'مستقر'))"></span>
+                                                </div>
+                                            </div>
+                                            
+                                            
+                                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                                <div class="flex items-center justify-between gap-2 overflow-x-auto text-[11px]">
+                                                    <template x-for="(pt, pIdx) in (trend.data_points || [])" :key="pIdx">
+                                                        <div class="flex flex-col items-center min-w-[70px] text-center">
+                                                            <span class="font-mono text-slate-400 text-[10px]" x-text="pt.date"></span>
+                                                            <span class="font-bold font-mono text-slate-900 mt-0.5" x-text="pt.display || pt.display_value || pt.value"></span>
+                                                            <span class="text-[9px] px-1.5 rounded-full font-bold mt-1"
+                                                                :class="pIdx === (trend.data_points || []).length - 1 ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600'"
+                                                                x-text="pIdx === 0 ? 'خط الأساس' : (pIdx === (trend.data_points || []).length - 1 ? 'الحالي' : 'متابعة')">
+                                                            </span>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </div>
+
+                                            <template x-if="trend.clinical_significance">
+                                                <p class="text-[11px] text-slate-500 leading-normal" x-text="trend.clinical_significance"></p>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h5 class="text-xs font-black text-slate-800 flex items-center gap-2">
+                                    <span>🔍</span>
+                                    <span>مصفوفة الأدلة   المسجلة ومصادرها (Evidence Provenance)</span>
+                                </h5>
+                                <span class="text-[11px] text-slate-400 font-medium">كل دليل موثق بسجل فعلي بالنظام</span>
+                            </div>
+
+                            <div class="overflow-hidden rounded-2xl border border-slate-200 shadow-xs">
+                                <table class="w-full text-right text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-3">العامل السريري</th>
+                                            <th class="p-3">القيمة الحالية</th>
+                                            <th class="p-3">القيمة السابقة</th>
+                                            <th class="p-3">الاتجاه</th>
+                                            <th class="p-3">مصدر السجل والتاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 bg-white">
+                                        <template x-for="(evidence, eIdx) in (selectedRisk?.supporting_evidence || [])" :key="eIdx">
+                                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                                <td class="p-3 font-semibold text-slate-900 flex items-center gap-1.5">
+                                                    <span x-show="evidence.is_abnormal" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+                                                    <span x-text="evidence.factor_name"></span>
+                                                </td>
+                                                <td class="p-3 font-mono font-bold"
+                                                    :class="evidence.is_abnormal ? 'text-red-700' : 'text-slate-800'"
+                                                    x-text="evidence.current_value"></td>
+                                                <td class="p-3 font-mono text-slate-500" x-text="evidence.previous_value || '—'"></td>
+                                                <td class="p-3">
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                                        :class="{
+                                                            'bg-red-50 text-red-700': (evidence.trend_direction === 'increasing' || evidence.trend_direction === 'up') && evidence.is_abnormal,
+                                                            'bg-emerald-50 text-emerald-700': evidence.trend_direction === 'decreasing' || evidence.trend_direction === 'down',
+                                                            'bg-slate-100 text-slate-600': !evidence.trend_direction || evidence.trend_direction === 'stable'
+                                                        }"
+                                                        x-text="evidence.trend_direction === 'increasing' || evidence.trend_direction === 'up' ? 'تصاعدي ▲' : (evidence.trend_direction === 'decreasing' || evidence.trend_direction === 'down' ? 'تنازلي ▼' : 'مستقر')">
+                                                    </span>
+                                                </td>
+                                                <td class="p-3">
+                                                    <div class="flex items-center gap-2">
+                                                        <div class="text-[11px]">
+                                                            <div class="font-semibold text-slate-700" x-text="evidence.source_type + ' (#' + evidence.source_id + ')'"></div>
+                                                            <div class="text-slate-400 font-mono text-[10px]" x-text="evidence.source_date || 'غير محدد'"></div>
+                                                        </div>
+                                                        <template x-if="evidence.source_url">
+                                                            <a :href="evidence.source_url" target="_blank"
+                                                                class="p-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold border border-blue-200 transition-colors">
+                                                                عرض ⤢
+                                                            </a>
+                                                        </template>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        
+                        <template x-if="(selectedRisk?.recommended_clinical_actions && selectedRisk.recommended_clinical_actions.length > 0) || (selectedRisk?.actionable_recommendations && selectedRisk.actionable_recommendations.length > 0)">
+                            <div class="bg-gradient-to-br from-indigo-50/70 to-blue-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-3">
+                                <h5 class="text-xs font-black text-indigo-950 flex items-center gap-2">
+                                    <span>🎯</span>
+                                    <span>التوصيات الاسترشادية المقترحة للمتابعة:</span>
+                                </h5>
+                                <ul class="space-y-2 text-xs text-indigo-950">
+                                    <template x-for="(rec, rIdx) in (selectedRisk?.recommended_clinical_actions || selectedRisk?.actionable_recommendations || [])" :key="rIdx">
+                                        <li class="flex items-start gap-2 bg-white/80 p-2.5 rounded-xl border border-indigo-100">
+                                            <span class="text-blue-600 font-black mt-0.5">▪</span>
+                                            <span class="font-medium leading-relaxed" x-text="rec"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+
+                        
+                        <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3 text-[11px] text-amber-900 leading-relaxed flex items-start gap-2.5">
+                            <span class="text-amber-600 text-base shrink-0">⚠️</span>
+                            <div>
+                                <span class="font-black">تنويه الأمان السريري وإخلاء المسؤولية:</span>
+                                هذا المحرك التنبؤي يعمل كنظام دعم قرار سريري استرشادي (Clinical Decision Support) مبني على الخوارزميات وتحليل المسارات الزمنية لسجلات المريض. لا يشكل تشخيصاً طبياً نهائياً، ولا يغني بأي حال عن الفحص السريري المباشر وحكم الطبيب المعالج المستقل.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    
+                    <div x-show="activeModal === 'vitals'">
+                        <div class="bg-blue-50/60 border border-blue-100 p-3.5 rounded-2xl mb-4 text-xs text-blue-900">
+                            💡 يمكنك تسجيل القراءة اللحظية لمؤشرات المريض الحيوية بالأسفل وتحديث البطاقة   فوراً.
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">ضغط الدم (BP):</label>
+                                <input type="text" x-model="newBp" placeholder="120/80" class="w-full p-2 bg-slate-50 border rounded-xl font-mono text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">النبض (Pulse):</label>
+                                <input type="text" x-model="newPulse" placeholder="74" class="w-full p-2 bg-slate-50 border rounded-xl font-mono text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">السكر (Glucose):</label>
+                                <input type="text" x-model="newSugar" placeholder="110" class="w-full p-2 bg-slate-50 border rounded-xl font-mono text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">الحرارة (°C):</label>
+                                <input type="text" x-model="newTemp" placeholder="37.0" class="w-full p-2 bg-slate-50 border rounded-xl font-mono text-center font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">الأكسجين (SpO2 %):</label>
+                                <input type="text" x-model="newSpo2" placeholder="98" class="w-full p-2 bg-slate-50 border rounded-xl font-mono text-center font-bold">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" @click="saveVitals()"
+                                    class="btn btn-primary w-full py-2.5 text-xs font-bold rounded-xl shadow-sm">
+                                    حفظ القراءة ✅
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div x-show="activeModal === 'medications'">
+                        <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                                                            <div class="py-2.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">vepesid 50 mg</div>
+                                        <div class="text-slate-500 text-[11px]">كبسولة واحدة بعد الأكل بساعتين — مرتين يومياً في ميعاد ثابت (مكتوب: الساعة 12 و 12، أي كل 12 ساعة متواصلة).</div>
+                                    </div>
+                                    <span class="font-mono text-slate-400 text-[11px]">2026-08-08</span>
+                                </div>
+                                                            <div class="py-2.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">Pantoprazole 40 mg</div>
+                                        <div class="text-slate-500 text-[11px]">قرص واحد — مرة يوميًا</div>
+                                    </div>
+                                    <span class="font-mono text-slate-400 text-[11px]">2026-08-08</span>
+                                </div>
+                                                            <div class="py-2.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">Milga</div>
+                                        <div class="text-slate-500 text-[11px]">3 مرات يوميًا — بعد الاكل</div>
+                                    </div>
+                                    <span class="font-mono text-slate-400 text-[11px]">2026-08-08</span>
+                                </div>
+                                                            <div class="py-2.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">Gast-Reg 200 mg</div>
+                                        <div class="text-slate-500 text-[11px]">3 مرات يوميًا — قبل الاكل بنص ساعه</div>
+                                    </div>
+                                    <span class="font-mono text-slate-400 text-[11px]">2026-08-08</span>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    
+                    <div x-show="activeModal === 'labs'">
+                        <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                                                            <div class="py-3 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">تحليل</div>
+                                        <div class="text-slate-500 text-[11px]">أخرى • <span dir="ltr">2026-08-08</span></div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                                        بانتظار النتيجة
+                                    </span>
+                                </div>
+                                                            <div class="py-3 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-bold text-slate-900">رنين مغناطيسي (MRI)</div>
+                                        <div class="text-slate-500 text-[11px]">رنين مغناطيسي (MRI) • <span dir="ltr">2026-08-08</span></div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                                        بانتظار النتيجة
+                                    </span>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    
+                    <div x-show="activeModal === 'visit' && selectedVisit" class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl">
+                            <span class="font-bold text-blue-700 font-mono" x-text="'التاريخ: ' + selectedVisit?.date"></span>
+                            <span class="font-semibold text-slate-700" x-text="selectedVisit?.type"></span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl">
+                            <span class="font-bold text-slate-500 block mb-1">الشكوى الرئيسية:</span>
+                            <p class="text-slate-900" x-text="selectedVisit?.complaint"></p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+                            <span class="font-bold text-emerald-800 block mb-1">التشخيص الطبي:</span>
+                            <p class="text-emerald-950 font-medium" x-text="selectedVisit?.diagnosis"></p>
+                        </div>
+                    </div>
+
+                </div>
+
+                
+                <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3">
+                    <button type="button" @click="activeModal = null" class="btn btn-secondary text-xs font-bold py-2 px-3">
+                        إغلاق
+                    </button>
+
+                    <template x-if="activeModal === 'predictive_risk'">
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="activeTab = 'labs'; activeModal = null"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1 cursor-pointer">
+                                طلب/متابعة الفحوصات في تبويب التحاليل ←
+                            </button>
+                        </div>
+                    </template>
+
+                    <template x-if="activeModal === 'medications'">
+                        <button type="button" @click="activeTab = 'medications'; activeModal = null"
+                            class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1 cursor-pointer">
+                            الانتقال إلى سجل الأدوية والروشتات الكامل (Level 3) ←
+                        </button>
+                    </template>
+
+                    <template x-if="activeModal === 'labs'">
+                        <button type="button" @click="activeTab = 'labs'; activeModal = null"
+                            class="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1 cursor-pointer">
+                            الانتقال لأرشيف التحاليل والأشعة الكامل (Level 3) ←
+                        </button>
+                    </template>
+
+                    <template x-if="activeModal === 'visit' && selectedVisit">
+                        <a :href="selectedVisit.url"
+                            class="btn btn-primary text-xs font-bold py-2 px-4 shadow-sm flex items-center gap-1">
+                            فتح ملف الزيارة الكامل والروشتة ⤢
+                        </a>
+                    </template>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+        // Auto-dismiss flash messages
+        setTimeout(() => {
+            document.querySelectorAll('[id^="flash-"]').forEach(el => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
+            });
+        }, 5000);
+
+        // ── SaaS Filter Manager with AJAX, Debounce, Skeleton Loaders ──
+        class SaaSFilterManager {
+            constructor(config) {
+                this.containerId = config.containerId;
+                this.searchFormId = config.searchFormId;
+                this.searchInputId = config.searchInputId;
+                this.filterTabClass = config.filterTabClass;
+                this.filterInputId = config.filterInputId;
+                this.endpoint = config.endpoint;
+
+                this.debounceTimer = null;
+                this.init();
+            }
+
+            init() {
+                const container = document.getElementById(this.containerId);
+                if (!container) return; // This page doesn't have this table
+
+                const searchInput = document.getElementById(this.searchInputId);
+                if (searchInput) {
+                    searchInput.addEventListener('input', () => {
+                        clearTimeout(this.debounceTimer);
+                        this.debounceTimer = setTimeout(() => this.fetchData(), 300);
+                    });
+                    // Disable default submit
+                    const form = document.getElementById(this.searchFormId);
+                    if (form) {
+                        form.addEventListener('submit', (e) => e.preventDefault());
+                    }
+                }
+
+                // Tab click handlers
+                document.querySelectorAll(`.${this.filterTabClass}`).forEach(tab => {
+                    // Only bind to elements that belong to this section/container
+                    if (tab.getAttribute('href').includes(this.endpoint)) {
+                        tab.addEventListener('click', (e) => {
+                            e.preventDefault();
+
+                            // Highlight active tab
+                            document.querySelectorAll(`.${this.filterTabClass}`).forEach(t => {
+                                if (t.getAttribute('href').includes(this.endpoint)) {
+                                    t.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                                    t.classList.add('text-gray-500', 'hover:text-gray-900');
+                                }
+                            });
+                            tab.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                            tab.classList.remove('text-gray-500', 'hover:text-gray-900');
+
+                            // Update filter hidden input if any
+                            const filterInput = document.getElementById(this.filterInputId);
+                            if (filterInput) {
+                                filterInput.value = tab.getAttribute('data-filter');
+                            }
+
+                            this.fetchData(tab.getAttribute('href'));
+                        });
+                    }
+                });
+
+                // Event delegation for pagination links
+                document.addEventListener('click', (e) => {
+                    const link = e.target.closest(`#${this.containerId} .pagination a`);
+                    if (link) {
+                        e.preventDefault();
+                        this.fetchData(link.getAttribute('href'));
+                    }
+                });
+
+                // Handle AJAX form actions inside the table (restore, force delete, archive) without reload
+                document.addEventListener('submit', (e) => {
+                    const form = e.target.closest(`#${this.containerId} .ajax-action-form`);
+                    if (form) {
+                        e.preventDefault();
+                        this.submitActionForm(form);
+                    }
+                });
+            }
+
+            showLoadingState() {
+                const globalLoader = document.getElementById('global-loader');
+                if (globalLoader) globalLoader.classList.remove('hidden');
+
+                const container = document.getElementById(this.containerId);
+                if (container) {
+                    container.classList.add('table-fade-out');
+
+                    // Pulsing skeleton row loaders
+                    const tbody = container.querySelector('tbody');
+                    if (tbody) {
+                        const colCount = container.querySelectorAll('thead th').length || 6;
+                        let skeletonHtml = '';
+                        for (let i = 0; i < 3; i++) {
+                            skeletonHtml += `<tr class="border-b border-gray-50">`;
+                            for (let j = 0; j < colCount; j++) {
+                                skeletonHtml += `<td class="py-4 px-4"><div class="h-4 skeleton-pulse ${j === 0 ? 'w-32' : 'w-20'}"></div></td>`;
+                            }
+                            skeletonHtml += `</tr>`;
+                        }
+                        tbody.innerHTML = skeletonHtml;
+                    }
+                }
+            }
+
+            hideLoadingState() {
+                const globalLoader = document.getElementById('global-loader');
+                if (globalLoader) globalLoader.classList.add('hidden');
+
+                const container = document.getElementById(this.containerId);
+                if (container) {
+                    container.classList.remove('table-fade-out');
+                }
+            }
+
+            fetchData(customUrl = null) {
+                this.showLoadingState();
+
+                let url = customUrl;
+                if (!url) {
+                    const filterInput = document.getElementById(this.filterInputId);
+                    const filter = filterInput ? filterInput.value : 'active';
+                    const searchInput = document.getElementById(this.searchInputId);
+                    const search = searchInput ? encodeURIComponent(searchInput.value) : '';
+                    url = `${this.endpoint}?filter=${filter}&search=${search}`;
+                }
+
+                // Sync browser URL history
+                window.history.pushState(null, '', url);
+
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.text();
+                    })
+                    .then(html => {
+                        document.getElementById(this.containerId).innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error('Fetch error:', err);
+                    })
+                    .finally(() => {
+                        this.hideLoadingState();
+                    });
+            }
+
+            submitActionForm(form) {
+                this.showLoadingState();
+                const action = form.getAttribute('action');
+                const formData = new FormData(form);
+
+                fetch(action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => {
+                        this.fetchData();
+                    })
+                    .catch(err => {
+                        console.error('Action submit error:', err);
+                        this.hideLoadingState();
+                    });
+            }
+        }
+
+        // Bind managers on load
+        document.addEventListener('DOMContentLoaded', () => {
+            window.patientsFilterManagerInstance = new SaaSFilterManager({
+                containerId: 'patients-table-container',
+                searchFormId: 'patients-search-form',
+                searchInputId: 'patients-search-input',
+                filterTabClass: 'filter-tab',
+                filterInputId: 'patients-filter-input',
+                endpoint: '/patients'
+            });
+
+            window.appointmentsFilterManagerInstance = new SaaSFilterManager({
+                containerId: 'appointments-table-container',
+                searchFormId: 'appointments-search-form', // none
+                searchInputId: 'appointments-search-input', // none
+                filterTabClass: 'filter-tab',
+                filterInputId: 'appointments-filter-input',
+                endpoint: '/appointments'
+            });
+        });
+    </script>
+    
+    <!-- Unified Deletion Confirmation Modal (High-End UX/UI Custom Dialog) -->
+<div x-data="{
+        isOpen: false,
+        title: '',
+        message: '',
+        formToSubmit: null,
+        
+        init() {
+            window.addEventListener('open-global-delete-modal', (e) => {
+                this.formToSubmit = e.detail.form;
+                this.title = e.detail.title;
+                this.message = e.detail.message;
+                this.isOpen = true;
+            });
+        },
+        
+        submitDelete() {
+            if (this.formToSubmit) {
+                this.formToSubmit.submit();
+            }
+            this.isOpen = false;
+        }
+     }"
+     x-show="isOpen"
+     @keydown.escape.window="isOpen = false"
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
+     x-cloak
+     style="display: none;">
+     
+     <!-- Backdrop Overlay -->
+     <div x-show="isOpen"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="opacity-0"
+          x-transition:enter-end="opacity-100"
+          x-transition:leave="transition ease-in duration-200"
+          x-transition:leave-start="opacity-100"
+          x-transition:leave-end="opacity-0"
+          @click="isOpen = false"
+          class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+
+     <!-- Modal Dialog Content -->
+     <div x-show="isOpen"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave="transition ease-in duration-200"
+          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          class="relative bg-white rounded-3xl max-w-md w-full mx-4 overflow-hidden border border-gray-100 shadow-2xl p-6 md:p-8 z-10 text-center"
+          dir="rtl">
+          
+          <!-- Icon Container -->
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100/50 mb-5">
+              <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+          </div>
+
+          <!-- Text Content -->
+          <h3 class="text-lg font-bold text-gray-900 text-center mb-2" x-text="title"></h3>
+          <p class="text-sm text-gray-500 text-center leading-relaxed mb-6" x-text="message"></p>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-3">
+              <button type="button" 
+                      @click="submitDelete()" 
+                      class="flex-1 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition-all shadow-md shadow-rose-600/10 hover:shadow-lg cursor-pointer">
+                  حذف نهائي
+              </button>
+              <button type="button" 
+                      @click="isOpen = false" 
+                      class="flex-1 px-5 py-3 rounded-2xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200/80 font-extrabold text-sm transition-all cursor-pointer">
+                  إلغاء
+              </button>
+          </div>
+     </div>
+</div>
+
+<script>
+    window.openDeleteModal = (form, titleText = 'تأكيد الحذف', messageText = '') => {
+        window.dispatchEvent(new CustomEvent('open-global-delete-modal', {
+            detail: { form, title: titleText, message: messageText }
+        }));
+    };
+</script>
+    <!-- Unified Extend Follow-Up Duration Modal (High-End UX/UI Custom Dialog) -->
+<div x-data="{
+        isOpen: false,
+        actionUrl: '',
+        patientName: '',
+        currentExpiresText: '',
+        days: 7,
+        customDays: '',
+        
+        init() {
+            window.addEventListener('open-global-extend-followup-modal', (e) => {
+                this.actionUrl = e.detail.actionUrl;
+                this.patientName = e.detail.patientName || 'المريض';
+                this.currentExpiresText = e.detail.currentExpiresText || '';
+                this.days = e.detail.defaultDays || 7;
+                this.customDays = '';
+                this.isOpen = true;
+            });
+        },
+
+        selectDays(d) {
+            this.days = d;
+            this.customDays = '';
+        },
+
+        onCustomInput() {
+            if (this.customDays && parseInt(this.customDays) > 0) {
+                this.days = parseInt(this.customDays);
+            }
+        }
+     }"
+     x-show="isOpen"
+     @keydown.escape.window="isOpen = false"
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
+     x-cloak
+     style="display: none;">
+     
+     <!-- Backdrop Overlay -->
+     <div x-show="isOpen"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="opacity-0"
+          x-transition:enter-end="opacity-100"
+          x-transition:leave="transition ease-in duration-200"
+          x-transition:leave-start="opacity-100"
+          x-transition:leave-end="opacity-0"
+          @click="isOpen = false"
+          class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+
+     <!-- Modal Dialog Content -->
+     <div x-show="isOpen"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave="transition ease-in duration-200"
+          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          class="relative bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full mx-3 sm:mx-4 overflow-hidden border border-gray-100 shadow-2xl p-5 sm:p-7 md:p-8 z-10 text-right"
+          dir="rtl">
+          
+          <form :action="actionUrl" method="POST" class="space-y-4 sm:space-y-5">
+              <input type="hidden" name="_token" value="8HAiXM1AYIC7zYzon2BjCEHAEF61ZN4lNTdQJ214" autocomplete="off">
+              <!-- Header with Icon -->
+              <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                  <div class="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0 text-lg sm:text-xl shadow-inner">
+                      <svg class="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+                          </div>
+                  <div class="min-w-0 flex-1">
+                      <h3 class="text-sm sm:text-base font-extrabold text-gray-900 truncate">زيادة مدة المتابعة للمريض</h3>
+                      <p class="text-xs text-gray-500 font-medium truncate" x-text="patientName"></p>
+                  </div>
+                  <button type="button" @click="isOpen = false" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-xl hover:bg-gray-100 transition-colors shrink-0">
+                      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+                          </button>
+              </div>
+
+              <!-- Current Expiration Banner -->
+              <template x-if="currentExpiresText">
+                  <div class="bg-blue-50/60 border border-blue-100/80 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-xs">
+                      <span class="text-blue-700 font-semibold">حالة المتابعة الحالية:</span>
+                      <span class="font-bold text-blue-900" x-text="currentExpiresText"></span>
+                  </div>
+              </template>
+
+              <!-- Quick Days Selection -->
+              <div class="space-y-2">
+                  <label class="block text-xs font-bold text-gray-700">اختر عدد الأيام الإضافية:</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <button type="button" 
+                              @click="selectDays(3)" 
+                              :class="days === 3 && !customDays ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-emerald-50 hover:text-emerald-700'"
+                              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer">
+                          +3 أيام
+                      </button>
+                      <button type="button" 
+                              @click="selectDays(7)" 
+                              :class="days === 7 && !customDays ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-emerald-50 hover:text-emerald-700'"
+                              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer">
+                          +7 أيام
+                      </button>
+                      <button type="button" 
+                              @click="selectDays(14)" 
+                              :class="days === 14 && !customDays ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-emerald-50 hover:text-emerald-700'"
+                              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer">
+                          +14 يوم
+                      </button>
+                      <button type="button" 
+                              @click="selectDays(30)" 
+                              :class="days === 30 && !customDays ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-emerald-50 hover:text-emerald-700'"
+                              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer">
+                          +30 يوم
+                      </button>
+                  </div>
+              </div>
+
+              <!-- Custom Days Input -->
+              <div class="space-y-1.5">
+                  <label for="modal-custom-days" class="block text-xs font-semibold text-gray-600">أو أدخل عدد أيام مخصص:</label>
+                  <div class="relative">
+                      <input type="number" 
+                             id="modal-custom-days"
+                             min="1" 
+                             max="180" 
+                             placeholder="مثال: 10" 
+                             x-model="customDays"
+                             @input="onCustomInput"
+                             class="w-full rounded-xl border border-gray-200 py-2.5 px-3 text-xs focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none">
+                      <span class="absolute left-3 top-2.5 text-xs text-gray-400 pointer-events-none">يوم</span>
+                  </div>
+              </div>
+
+              <input type="hidden" name="days" :value="days">
+
+              <!-- Summary text -->
+              <div class="text-xs text-gray-500 bg-gray-50 rounded-xl p-3 border border-gray-100 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+                          <span>
+                      سيتم تمديد فترة المتابعة وتفعيل شات المريض بمقدار 
+                      <strong class="text-emerald-700 font-bold" x-text="days + ' يوم'"></strong>.
+                  </span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 pt-2">
+                  <button type="button" 
+                          @click="isOpen = false" 
+                          class="px-5 py-2.5 sm:py-3 rounded-2xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200/80 font-extrabold text-xs transition-all cursor-pointer text-center">
+                      إلغاء
+                  </button>
+                  <button type="submit" 
+                          class="flex-1 px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/10 hover:shadow-lg transition-all cursor-pointer text-center inline-flex items-center justify-center gap-2">
+                      <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+                              تأكيد زيادة المدة
+                  </button>
+              </div>
+          </form>
+     </div>
+</div>
+
+<script>
+    window.openExtendModal = (actionUrl, patientName = '', currentExpiresText = '', defaultDays = 7) => {
+        window.dispatchEvent(new CustomEvent('open-global-extend-followup-modal', {
+            detail: { actionUrl, patientName, currentExpiresText, defaultDays }
+        }));
+    };
+</script>
+
+
+
+    <!-- Realtime Float Alert Container for Doctor -->
+    <div id="doctor-toast-container" class="fixed top-5 left-5 z-50 space-y-3 max-w-sm w-full pointer-events-none">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let knownNotificationIds = new Set();
+            let isFirstLoad = true;
+
+            async function syncDoctorNotifications() {
+                try {
+                    const response = await fetch("http://localhost:8000/notifications/sync");
+                    if (!response.ok) return;
+                    const data = await response.json();
+
+                    // Update bell count badge
+                    const badge = document.querySelector('#notification-bell span');
+                    const bellBtn = document.getElementById('notifications-btn');
+                    if (data.unread_count > 0) {
+                        if (badge) {
+                            badge.innerText = data.unread_count;
+                            badge.style.display = 'flex';
+                        } else if (bellBtn) {
+                            const span = document.createElement('span');
+                            span.className = 'absolute -top-0.5 -left-0.5 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold';
+                            span.innerText = data.unread_count;
+                            bellBtn.appendChild(span);
+                        }
+                    } else if (badge) {
+                        badge.remove();
+                    }
+
+                    // Update sidebar followups count badge
+                    const followupsBadge = document.getElementById('sidebar-followups-count');
+                    const followupsLink = document.getElementById('nav-followups');
+                    if (data.unread_followups_count !== undefined) {
+                        if (data.unread_followups_count > 0) {
+                            if (followupsBadge) {
+                                followupsBadge.innerText = data.unread_followups_count;
+                                followupsBadge.style.display = 'inline-flex';
+                            } else if (followupsLink) {
+                                const span = document.createElement('span');
+                                span.id = 'sidebar-followups-count';
+                                span.className = 'mr-auto bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full font-bold';
+                                span.innerText = data.unread_followups_count;
+                                followupsLink.appendChild(span);
+                            }
+                        } else if (followupsBadge) {
+                            followupsBadge.remove();
+                        }
+                    }
+
+                    // Process notifications
+                    if (data.notifications && data.notifications.length > 0) {
+                        data.notifications.forEach(n => {
+                            if (!knownNotificationIds.has(n.id)) {
+                                knownNotificationIds.add(n.id);
+
+                                // Show toast alert if not first load and notification is unread
+                                if (!isFirstLoad && !n.is_read) {
+                                    // Play sound
+                                    try {
+                                        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-120.wav');
+                                        audio.play();
+                                    } catch (e) { }
+
+                                    // Create toast element
+                                    const toast = document.createElement('div');
+                                    toast.className = 'bg-white border border-gray-150 shadow-xl rounded-2xl p-4 flex gap-3 text-right pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 hover:shadow-2xl';
+                                    toast.style.direction = 'rtl';
+
+                                    toast.innerHTML = `
+                                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-lg">🔔</div>
+                                        <div class="flex-1">
+                                            <h4 class="text-xs font-bold text-gray-900">${n.title}</h4>
+                                            <p class="text-[11px] text-gray-600 mt-1">${n.body}</p>
+                                        </div>
+                                        <button type="button" onclick="this.closest('.transition-all').remove()" class="text-gray-400 hover:text-gray-600 self-start shrink-0 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                        </button>
+                                    `;
+
+                                    document.getElementById('doctor-toast-container').appendChild(toast);
+
+                                    // Animate in
+                                    setTimeout(() => {
+                                        toast.classList.remove('translate-y-2', 'opacity-0');
+                                    }, 50);
+
+                                    // Auto-dismiss after 6 seconds
+                                    setTimeout(() => {
+                                        toast.classList.add('opacity-0', 'translate-y-2');
+                                        setTimeout(() => toast.remove(), 300);
+                                    }, 6000);
+                                }
+                            }
+                        });
+                    }
+                    isFirstLoad = false;
+                } catch (e) {
+                    console.error("Doctor notifications sync error:", e);
+                }
+            }
+
+            // Start polling every 5 seconds
+            setInterval(syncDoctorNotifications, 5000);
+            // Run initial check
+            syncDoctorNotifications();
+        });
+    </script>
+</body>
+
+</html>

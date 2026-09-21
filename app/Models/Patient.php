@@ -140,6 +140,11 @@ class Patient extends Model
         return $this->hasMany(PatientRiskReport::class)->latest();
     }
 
+    public function predictiveRiskAssessments(): HasMany
+    {
+        return $this->hasMany(PredictiveRiskAssessment::class)->latest();
+    }
+
     public function portalMessages(): HasMany
     {
         return $this->hasMany(PatientPortalMessage::class)->latest();

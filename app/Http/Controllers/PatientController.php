@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GeneratePatientRiskAnalysis;
 use App\Contracts\Repositories\PatientRepositoryInterface;
 use App\DTOs\AppointmentDTO;
 use App\DTOs\PatientDTO;
@@ -153,9 +154,24 @@ class PatientController extends Controller
             ->latest()
             ->first();
 
+        // Predictive Clinical Risk Assessment
+        $predictiveRiskAssessment = $patient->predictiveRiskAssessments()
+            ->where('status', 'active')
+            ->latest()
+            ->first();
+
+        if (! $predictiveRiskAssessment) {
+            try {
+                $predictiveRiskAssessment = app(GeneratePatientRiskAnalysis::class)->execute($patient);
+            } catch (\Throwable $e) {
+                Log::warning('Auto predictive risk generation skipped: '.$e->getMessage());
+            }
+        }
+
         $viewData = compact(
             'patient',
             'aiSummary',
+            'predictiveRiskAssessment',
             'recentPrescriptions',
             'recentRadiologies',
             'currentBranchSpecialty',
