@@ -10,7 +10,7 @@
 | Pillar | Description |
 |--------|-------------|
 | 🏢 **Clinic Operations** | Full day-to-day clinic management — patients, appointments, finance, pharmacy |
-| 📱 **WhatsApp Automation** | 24/7 AI-powered booking and follow-ups over Meta WhatsApp Cloud API |
+ 
 | 🤖 **Medical AI** | Dual AI engines (OpenAI GPT-4o + Anthropic Claude) for summaries, safety checks, risk analysis |
 
 ---

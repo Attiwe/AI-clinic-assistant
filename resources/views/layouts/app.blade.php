@@ -9,6 +9,7 @@
     <title>{{ $title ?? 'مساعد العيادة الذكي' }} — AI Clinic Assistant</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -626,177 +627,10 @@
 
             {{-- Page Content --}}
             <main class="flex-1 p-4 lg:p-8">
-                @php
-                    $routeName = request()->route()?->getName();
-                    $breadcrumbsArray = [];
-
-                    // Check if $breadcrumbs is a custom component slot
-                    $hasCustomSlot = isset($breadcrumbs) && $breadcrumbs instanceof \Illuminate\View\ComponentSlot && $breadcrumbs->isNotEmpty();
-
-                    if (!$hasCustomSlot) {
-                        if (isset($breadcrumbs) && is_array($breadcrumbs) && !empty($breadcrumbs)) {
-                            $breadcrumbsArray = $breadcrumbs;
-                        } elseif ($routeName !== 'dashboard') {
-                            // Base Home Item
-                            $breadcrumbsArray[] = ['label' => 'لوحة التحكم', 'url' => route('dashboard')];
-
-                            // Match pages
-                            if (str_starts_with($routeName, 'patients.')) {
-                                $breadcrumbsArray[] = ['label' => 'المرضى', 'url' => route('patients.index')];
-                                if ($routeName === 'patients.create') {
-                                    $breadcrumbsArray[] = ['label' => 'إضافة مريض جديد', 'url' => null];
-                                } elseif ($routeName === 'patients.edit') {
-                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات مريض', 'url' => null];
-                                } elseif ($routeName === 'patients.show') {
-                                    $patient = request()->route('patient');
-                                    $breadcrumbsArray[] = ['label' => $patient ? $patient->name : 'ملف المريض', 'url' => null];
-                                } elseif ($routeName === 'patients.import') {
-                                    $breadcrumbsArray[] = ['label' => 'استيراد المرضى', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'appointments.')) {
-                                $breadcrumbsArray[] = ['label' => 'المواعيد', 'url' => route('appointments.index')];
-                                if ($routeName === 'appointments.show') {
-                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الموعد والروشتة', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'follow-ups.')) {
-                                $breadcrumbsArray[] = ['label' => 'المتابعات', 'url' => route('follow-ups.index')];
-                            } elseif (str_starts_with($routeName, 'radiologies.')) {
-                                $breadcrumbsArray[] = ['label' => 'الأشعة والتحاليل', 'url' => route('radiologies.global-index')];
-                                if ($routeName === 'radiologies.show') {
-                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الفحص', 'url' => null];
-                                } elseif ($routeName === 'radiologies.create') {
-                                    $breadcrumbsArray[] = ['label' => 'إضافة فحص', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'physio.sessions.')) {
-                                $breadcrumbsArray[] = ['label' => 'جلسات العلاج الطبيعي', 'url' => route('physio.sessions.global-index')];
-                                if ($routeName === 'physio.sessions.create') {
-                                    $breadcrumbsArray[] = ['label' => 'بدء جلسة جديدة', 'url' => null];
-                                } elseif ($routeName === 'physio.sessions.show') {
-                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الجلسة', 'url' => null];
-                                } elseif ($routeName === 'physio.sessions.index') {
-                                    $patient = request()->route('patient');
-                                    if ($patient) {
-                                        $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
-                                    }
-                                    $breadcrumbsArray[] = ['label' => 'تاريخ الجلسات', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'nutrition.sessions.')) {
-                                $breadcrumbsArray[] = ['label' => 'جلسات التغذية', 'url' => route('patients.index')];
-                                if ($routeName === 'nutrition.sessions.create') {
-                                    $breadcrumbsArray[] = ['label' => 'بدء جلسة جديدة', 'url' => null];
-                                } elseif ($routeName === 'nutrition.sessions.show') {
-                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الجلسة', 'url' => null];
-                                } elseif ($routeName === 'nutrition.sessions.index') {
-                                    $patient = request()->route('patient');
-                                    if ($patient) {
-                                        $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
-                                    }
-                                    $breadcrumbsArray[] = ['label' => 'تاريخ الزيارات', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'clinic-medicines.')) {
-                                $breadcrumbsArray[] = ['label' => 'أدوية العيادة', 'url' => route('clinic-medicines.index')];
-                                if ($routeName === 'clinic-medicines.create') {
-                                    $breadcrumbsArray[] = ['label' => 'إضافة دواء جديد', 'url' => null];
-                                } elseif ($routeName === 'clinic-medicines.edit') {
-                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات دواء', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'clinic-sales.')) {
-                                $breadcrumbsArray[] = ['label' => 'مبيعات العيادة', 'url' => route('clinic-sales.index')];
-                                if ($routeName === 'clinic-sales.create') {
-                                    $breadcrumbsArray[] = ['label' => 'تسجيل عملية بيع جديدة', 'url' => null];
-                                } elseif ($routeName === 'clinic-sales.show') {
-                                    $breadcrumbsArray[] = ['label' => 'تفاصيل الفاتورة', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'settings.pharmacies.')) {
-                                $breadcrumbsArray[] = ['label' => 'الإعدادات', 'url' => route('settings.edit')];
-                                $breadcrumbsArray[] = ['label' => 'الصيدليات المرتبطة', 'url' => route('settings.pharmacies.index')];
-                            } elseif (str_starts_with($routeName, 'settings.')) {
-                                $breadcrumbsArray[] = ['label' => 'الإعدادات', 'url' => route('settings.edit')];
-                            } elseif (str_starts_with($routeName, 'branches.')) {
-                                $breadcrumbsArray[] = ['label' => 'الفروع والعيادات', 'url' => route('branches.index')];
-                                if ($routeName === 'branches.create') {
-                                    $breadcrumbsArray[] = ['label' => 'إضافة فرع جديد', 'url' => null];
-                                } elseif ($routeName === 'branches.edit') {
-                                    $breadcrumbsArray[] = ['label' => 'تعديل بيانات فرع', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'subscription.')) {
-                                $breadcrumbsArray[] = ['label' => 'الاشتراك', 'url' => route('subscription.index')];
-                            } elseif ($routeName === 'dental.chart') {
-                                $breadcrumbsArray[] = ['label' => 'المرضى', 'url' => route('patients.index')];
-                                $patient = request()->route('patient');
-                                if ($patient) {
-                                    $breadcrumbsArray[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
-                                }
-                                $breadcrumbsArray[] = ['label' => 'خريطة الأسنان', 'url' => null];
-                            } elseif (str_starts_with($routeName, 'ortho.')) {
-                                $breadcrumbsArray[] = ['label' => 'تقويم الأسنان', 'url' => route('ortho.dashboard')];
-                                if ($routeName === 'ortho.cases.show') {
-                                    $breadcrumbsArray[] = ['label' => 'متابعة الحالة', 'url' => null];
-                                } elseif ($routeName === 'ortho.cases.create') {
-                                    $breadcrumbsArray[] = ['label' => 'بدء حالة تقويم جديدة', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'accounting.')) {
-                                $breadcrumbsArray[] = ['label' => 'الحسابات', 'url' => route('accounting.dashboard')];
-                                if ($routeName === 'accounting.transactions') {
-                                    $breadcrumbsArray[] = ['label' => 'سجل المعاملات', 'url' => null];
-                                } elseif ($routeName === 'accounting.report-pdf') {
-                                    $breadcrumbsArray[] = ['label' => 'تقرير مالي', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'expenses.')) {
-                                $breadcrumbsArray[] = ['label' => 'المصروفات', 'url' => route('expenses.index')];
-                                if ($routeName === 'expenses.create') {
-                                    $breadcrumbsArray[] = ['label' => 'إضافة مصروف', 'url' => null];
-                                } elseif ($routeName === 'expenses.edit') {
-                                    $breadcrumbsArray[] = ['label' => 'تعديل مصروف', 'url' => null];
-                                }
-                            } elseif (str_starts_with($routeName, 'cash-register.')) {
-                                $breadcrumbsArray[] = ['label' => 'الخزينة', 'url' => route('cash-register.index')];
-                                if ($routeName === 'cash-register.today') {
-                                    $breadcrumbsArray[] = ['label' => 'خزينة اليوم', 'url' => null];
-                                }
-                            }
-                        }
-                    }
-                @endphp
-
-                @if($hasCustomSlot)
+                @if(isset($breadcrumbs) && $breadcrumbs instanceof \Illuminate\View\ComponentSlot && $breadcrumbs->isNotEmpty())
                     {{ $breadcrumbs }}
-                @elseif(!empty($breadcrumbsArray))
-                    <nav class="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500 mb-4 bg-white/60 backdrop-blur-xs py-2 px-3 sm:px-4 rounded-xl border border-gray-100/50 shadow-2xs max-w-full overflow-x-auto whitespace-nowrap scrollbar-none"
-                        aria-label="Breadcrumb">
-                        <ol
-                            class="inline-flex items-center space-x-1 space-x-reverse md:space-x-2 md:space-x-reverse w-full">
-                            @foreach($breadcrumbsArray as $index => $item)
-                                <li class="inline-flex items-center">
-                                    @if($index > 0)
-                                        <svg class="w-3 h-3 text-gray-400 ml-1.5 mr-0.5 sm:ml-2 sm:mr-1 shrink-0 transform scale-x-[-1]"
-                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                                d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    @endif
-
-                                    @if($item['url'] && $index < count($breadcrumbsArray) - 1)
-                                        <a href="{{ $item['url'] }}"
-                                            class="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors duration-200">
-                                            @if($index === 0)
-                                                <span class="ml-1 text-xs sm:text-sm">🏠</span>
-                                            @endif
-                                            <span>{{ $item['label'] }}</span>
-                                        </a>
-                                    @else
-                                        <span
-                                            class="inline-flex items-center text-gray-850 font-bold truncate max-w-[150px] sm:max-w-none">
-                                            @if($index === 0)
-                                                <span class="ml-1 text-xs sm:text-sm">🏠</span>
-                                            @endif
-                                            <span>{{ $item['label'] }}</span>
-                                        </span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ol>
-                    </nav>
+                @else
+                    <x-breadcrumb :items="isset($breadcrumbs) && is_array($breadcrumbs) ? $breadcrumbs : null" />
                 @endif
 
                 {{ $slot }}

@@ -9,6 +9,7 @@ use App\Http\Controllers\ClinicMedicineController;
 use App\Http\Controllers\ClinicSaleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DentalToothController;
+use App\Http\Controllers\Doctor\PredictiveRiskController;
 use App\Http\Controllers\DoctorMedicalRequestController;
 use App\Http\Controllers\DoctorPharmacyController;
 use App\Http\Controllers\DoctorServiceProviderController;
@@ -46,7 +47,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
         Route::get('/dashboard', function () {
             if (is_staff()) {
                 // Check if staff has dashboard permission
-                if (! staff_can('dashboard.view')) {
+                if (!staff_can('dashboard.view')) {
                     return app(StaffDashboardController::class)->redirectToFirstAllowedPage();
                 }
 
@@ -135,6 +136,12 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/{patient}/ai-summary/send', 'sendSummaryToWhatsapp')->name('patients.ai-summary.send')->middleware('staff.can:patients.edit');
             Route::post('/{patient}/portal-link', 'generatePortalLink')->name('patients.portal-link.generate')->middleware('staff.can:patients.edit');
             Route::delete('/{patient}/portal-link', 'revokePortalLink')->name('patients.portal-link.revoke')->middleware('staff.can:patients.edit');
+
+            // ── Predictive Clinical Risk Engine ──
+            Route::controller(PredictiveRiskController::class)->prefix('{patient}/predictive-risk')->group(function () {
+                Route::post('/refresh', 'refresh')->name('patients.predictive-risk.refresh')->middleware('staff.can:patients.edit');
+                Route::get('/{riskId}', 'showRiskDetail')->name('patients.predictive-risk.detail')->middleware('staff.can:patients.view');
+            });
 
             // ── Patient Intelligence (AI Features) ──
             Route::controller(PatientIntelligenceController::class)->prefix('{patient}/intelligence')->group(function () {
