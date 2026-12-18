@@ -4,6 +4,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\Api\ReceptionistIntegrationController;
+use App\Http\Controllers\Api\ReceptionistIntegrationAuthController;
 use App\Http\Middleware\AuthenticateReceptionistIntegration;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Route;
