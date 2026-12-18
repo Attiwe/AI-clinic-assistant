@@ -8,6 +8,10 @@ use App\Http\Middleware\AuthenticateReceptionistIntegration;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Route;
 
+Route::post('v1/integrations/receptionist/auth/login', [ReceptionistIntegrationAuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('api.receptionist.auth.login');
+
 Route::prefix('v1/integrations/receptionist')
     ->middleware([AuthenticateReceptionistIntegration::class, 'throttle:120,1'])
     ->name('api.receptionist.')
