@@ -1,19 +1,19 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\AiConversation;
-use App\\Models\\Appointment;
-use App\\Models\\DoctorNotification;
-use App\\Models\\Patient;
-use App\\Services\\AvailableSlotService;
-use App\\Services\\AppointmentService;
-use App\\DTOs\\AppointmentDTO;
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
+use App\Http\Controllers\Controller;
+use App\Models\AiConversation;
+use App\Models\Appointment;
+use App\Models\DoctorNotification;
+use App\Models\Patient;
+use App\Services\AvailableSlotService;
+use App\Services\AppointmentService;
+use App\DTOs\AppointmentDTO;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ReceptionistIntegrationController extends Controller
 {
@@ -76,7 +76,7 @@ class ReceptionistIntegrationController extends Controller
         $this->requireAbility($request, 'patients:lookup');
         $validated = $request->validate(['phone' => ['required', 'string', 'max:30']]);
         $doctor = $this->doctor($request);
-        $digits = preg_replace('/\\D+/', '', $validated['phone']);
+        $digits = preg_replace('/\D+/', '', $validated['phone']);
         $local = str_starts_with($digits, '20') ? '0'.substr($digits, 2) : $digits;
 
         $patient = Patient::query()->where('doctor_id', $doctor->id)
@@ -99,7 +99,7 @@ class ReceptionistIntegrationController extends Controller
         ]);
 
         $doctor = $this->doctor($request);
-        $digits = preg_replace('/\\D+/', '', $validated['phone']);
+        $digits = preg_replace('/\D+/', '', $validated['phone']);
         $local = str_starts_with($digits, '20') ? '0'.substr($digits, 2) : $digits;
 
         $existing = Patient::query()->where('doctor_id', $doctor->id)
