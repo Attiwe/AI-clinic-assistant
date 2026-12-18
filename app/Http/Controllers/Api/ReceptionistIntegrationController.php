@@ -9,6 +9,8 @@ use App\Models\DoctorNotification;
 use App\Models\Patient;
 use App\Services\AvailableSlotService;
 use App\Services\AppointmentService;
+use App\Services\WhatsApp\WhatsAppDriverFactory;
+use App\Models\WhatsappMessage;
 use App\DTOs\AppointmentDTO;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -208,6 +210,41 @@ class ReceptionistIntegrationController extends Controller
         }
 
         return response()->json(['data' => $result['cached'] ?? $result['created']], isset($result['created']) ? 201 : 200);
+    }
+
+    public function sendMessage(Request $request)
+    {
+        $this->requireAbility($request, 'messages:send');
+        $validated = $request->validate([
+            'patient_id' => ['required', 'integer'],
+            'message' => ['required', 'string', 'max:4000'],
+        ]);
+
+        $doctor = $this->doctor($request);
+        $patient = Patient::query()->where('doctor_id', $doctor->id)->findOrFail($validated['patient_id']);
+
+        if (! filled($doctor->whatsapp_phone_number_id) || ! filled($doctor->whatsapp_access_token)) {
+            return response()->json(['error' => ['code' => 'WHATSAPP_NOT_CONFIGURED', 'message' => 'WhatsApp is not configured for this clinic.']], 422);
+        }
+
+        try {
+            WhatsAppDriverFactory::forDoctor($doctor)->sendText($patient->phone, $validated['message']);
+        } catch (\Throwable $exception) {
+            report($exception);
+            return response()->json(['error' => ['code' => 'MESSAGE_SEND_FAILED', 'message' => 'WhatsApp message could not be sent.']], 502);
+        }
+
+        $message = WhatsappMessage::create([
+            'doctor_id' => $doctor->id,
+            'patient_id' => $patient->id,
+            'direction' => 'outbound',
+            'message_type' => 'text',
+            'content' => $validated['message'],
+            'status' => 'sent',
+            'is_ai_reply' => true,
+        ]);
+
+        return response()->json(['data' => ['message_id' => $message->id, 'status' => 'sent']], 201);
     }
 
     public function handoff(Request $request)
