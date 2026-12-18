@@ -23,6 +23,10 @@ enum StaffPermission: string
     case FollowUpsView = 'follow_ups.view';
     case FollowUpsManage = 'follow_ups.manage';
 
+    // Patient receptionist inbox
+    case ReceptionistInboxView = 'receptionist_inbox.view';
+    case ReceptionistInboxManage = 'receptionist_inbox.manage';
+
     // الروشتات
     case PrescriptionsView = 'prescriptions.view';
     case PrescriptionsManage = 'prescriptions.manage';
@@ -72,6 +76,8 @@ enum StaffPermission: string
             self::AppointmentsCancel => 'إلغاء المواعيد',
             self::FollowUpsView => 'عرض المتابعات',
             self::FollowUpsManage => 'إدارة المتابعات',
+            self::ReceptionistInboxView => 'عرض محادثات المرضى',
+            self::ReceptionistInboxManage => 'الرد على محادثات المرضى',
             self::PrescriptionsView => 'عرض الروشتات',
             self::PrescriptionsManage => 'إدارة الروشتات',
             self::RadiologiesView => 'عرض الأشعة والتحاليل',
@@ -103,6 +109,7 @@ enum StaffPermission: string
             str_starts_with($this->value, 'patients.') => 'المرضى',
             str_starts_with($this->value, 'appointments.') => 'المواعيد',
             str_starts_with($this->value, 'follow_ups.') => 'المتابعات',
+            str_starts_with($this->value, 'receptionist_inbox.') => 'محادثات المرضى',
             str_starts_with($this->value, 'prescriptions.') => 'الروشتات',
             str_starts_with($this->value, 'radiologies.') => 'الأشعة والتحاليل',
             str_starts_with($this->value, 'medical_requests.') => 'الطلبات الطبية',
@@ -127,6 +134,7 @@ enum StaffPermission: string
             str_starts_with($this->value, 'patients.') => '👥',
             str_starts_with($this->value, 'appointments.') => '📅',
             str_starts_with($this->value, 'follow_ups.') => '📋',
+            str_starts_with($this->value, 'receptionist_inbox.') => '💬',
             str_starts_with($this->value, 'prescriptions.') => '💊',
             str_starts_with($this->value, 'radiologies.') => '🔬',
             str_starts_with($this->value, 'medical_requests.') => '📝',
