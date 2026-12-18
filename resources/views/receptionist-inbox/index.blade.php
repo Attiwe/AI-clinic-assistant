@@ -40,7 +40,6 @@
                     <textarea name="reply" rows="2" required maxlength="2000" class="w-full rounded-xl border border-gray-300 p-3" placeholder="اكتب ردك للمريض..."></textarea>
                     <div class="flex flex-wrap gap-2">
                         <button class="rounded-xl bg-blue-600 px-5 py-2 text-white">إرسال عبر واتساب</button>
-                        <form></form>
                     </div>
                 </form>
                 <form method="POST" action="{{ route('receptionist-inbox.close', $conversation) }}" class="mt-2">
