@@ -6,6 +6,20 @@ use App\Http\Controllers\PatientController;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('v1/integrations/receptionist')
+    ->middleware([AuthenticateReceptionistIntegration::class, 'throttle:120,1'])
+    ->name('api.receptionist.')
+    ->group(function () {
+        Route::get('/clinic/profile', [ReceptionistIntegrationController::class, 'profile'])->name('clinic.profile');
+        Route::get('/availability', [ReceptionistIntegrationController::class, 'availability'])->name('availability');
+        Route::post('/patients/lookup', [ReceptionistIntegrationController::class, 'lookupPatient'])->name('patients.lookup');
+        Route::post('/patients', [ReceptionistIntegrationController::class, 'createPatient'])->name('patients.create');
+        Route::post('/appointments', [ReceptionistIntegrationController::class, 'createAppointment'])->name('appointments.create');
+        Route::post('/conversations/handoff', [ReceptionistIntegrationController::class, 'handoff'])->name('conversations.handoff');
+        Route::get('/conversations', [ReceptionistIntegrationController::class, 'conversations'])->name('conversations.index');
+        Route::post('/conversations/{conversation}/resume', [ReceptionistIntegrationController::class, 'resume'])->name('conversations.resume');
+    });
+
 Route::middleware(['auth:sanctum', 'tenant', 'subscription', 'throttle:60,1'])->group(function () {
     Route::get('/dashboard/stats', function () {
         $doctor = auth()->user();
