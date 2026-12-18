@@ -39,7 +39,7 @@ class ReceptionistInboxController extends Controller
 
         try {
             WhatsAppDriverFactory::forDoctor($conversation->doctor)->sendText($patient->phone, $validated['reply']);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return back()->with('error', 'تعذر إرسال الرد عبر واتساب. لم يتم حفظه كمُرسل.');
         }
@@ -66,13 +66,6 @@ class ReceptionistInboxController extends Controller
                 'conversation_id' => (string) $conversation->session_id,
             ]);
         });
-
-        try {
-            WhatsAppDriverFactory::forDoctor($conversation->doctor)->sendText($patient->phone, $validated['reply']);
-        } catch (\Throwable $exception) {
-            report($exception);
-            return back()->with('error', 'تم حفظ الرد لكن تعذر إرساله عبر واتساب. راجع إعدادات الربط.');
-        }
 
         return back()->with('success', 'تم إرسال الرد للمريض بنجاح.');
     }
