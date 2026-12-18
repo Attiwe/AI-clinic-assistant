@@ -121,6 +121,7 @@ Store all secrets in deployment secret storage; never commit them.
 ## 13. Laravel implementation added on init-automation
 
 The following endpoints are now registered under `/api/v1/integrations/receptionist` and require a tenant integration Bearer token:
+- `POST /auth/login` — exchange existing doctor email/password for a 30-day scoped integration Bearer token (rate-limited; requires approved, active doctor and active subscription).
 - `GET /clinic/profile` — clinic identity, default branch and working hours.
 - `GET /availability?date=YYYY-MM-DD&branch_id=...` — real slots from AvailableSlotService.
 - `POST /patients/lookup` and `POST /patients` — phone-based lookup and minimal patient creation.
@@ -128,12 +129,19 @@ The following endpoints are now registered under `/api/v1/integrations/reception
 - `POST /messages/send` — sends WhatsApp through the existing doctor-specific driver.
 - `POST /conversations/handoff`, `GET /conversations`, `POST /conversations/{id}/resume`.
 
-Token generation:
+Credential login for Postman/n8n:
+- `POST /api/v1/integrations/receptionist/auth/login` accepts the existing doctor's `email` and `password`, plus an optional token `name`.
+- The endpoint verifies the doctor account and requires approval, active status, and an active subscription.
+- It returns a scoped Bearer token valid for 30 days. The database stores only its SHA-256 hash.
+- Send the returned `data.access_token` as `Authorization: Bearer ...` on receptionist API requests. Postman collection tests save it automatically as `integration_token`.
+- Login is rate-limited to 5 attempts per minute. Never place real credentials in a shared collection or commit them.
+
+Manual CLI token generation remains available as an administrative fallback:
 ```bash
 php artisan migrate
 php artisan receptionist:token {doctor_id} --name="n8n receptionist" --days=365
 ```
-The command displays the plain token once. Store it in n8n Credentials as an HTTP Bearer token. The database stores only its SHA-256 hash.
+The command displays the plain token once. The database stores only its SHA-256 hash.
 
 Optional Laravel-to-n8n inbound forwarding:
 - `RECEPTIONIST_N8N_WEBHOOK_URL`
