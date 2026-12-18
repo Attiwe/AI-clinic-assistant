@@ -108,11 +108,51 @@ Store all secrets in deployment secret storage; never commit them.
 8. Run the full test suite and security review before production.
 
 ---
-**Scope of this branch:** this commit adds the integration contract and gap assessment only. It does not claim the proposed endpoints or credentials are implemented. Do not configure production booking in n8n until the missing Laravel APIs and tests are completed.
+**Implementation status on this branch:** a first Laravel integration slice has been added (tenant-scoped bearer tokens, clinic profile/availability, patient lookup/create, idempotent appointment booking, WhatsApp send, handoff/list/resume APIs, and a clinic-staff inbox). This is not yet production-ready: automated tests and runtime validation have not been run from this GitHub-only editing session; the n8n workflow itself still needs to be created/imported and connected to credentials; deployment secrets and Meta settings remain environment-specific. Do not enable forwarding in production until the checklist below is completed.
 
 ## 12. Owner decisions confirmed on 2026-12-18
 
-- WhatsApp Business is optional per doctor/clinic. A doctor without WhatsApp enabled must still be able to use the receptionist through a separately supported web-chat channel; do not block onboarding on WhatsApp credentials.
-- Human support conversations must be visible and manageable inside the Laravel dashboard. The exact dashboard audience/role (platform super-admin support team vs clinic doctor/staff) still needs confirmation before permissions and routing are implemented.
+- WhatsApp Business is optional per doctor/clinic. The current implementation only activates the WhatsApp channel when that doctor has WhatsApp credentials; clinics without WhatsApp are not forced to connect it. A web-chat channel is not part of this implementation slice.
+- Patient conversations requiring a human are routed to the clinic's own staff inbox in Laravel. Platform owner / super-admin support is not a recipient of patient conversations.
 - OpenAI is the intended LLM provider. Reuse the existing OpenAIService/provider abstraction where appropriate; configure an OpenAI API key securely. A ChatGPT web subscription is not an API key.
 - Keep channel adapters separate from the receptionist conversation/intent/booking logic so WhatsApp and web chat share the same backend behavior.
+
+
+## 13. Laravel implementation added on init-automation
+
+The following endpoints are now registered under `/api/v1/integrations/receptionist` and require a tenant integration Bearer token:
+- `GET /clinic/profile` — clinic identity, default branch and working hours.
+- `GET /availability?date=YYYY-MM-DD&branch_id=...` — real slots from AvailableSlotService.
+- `POST /patients/lookup` and `POST /patients` — phone-based lookup and minimal patient creation.
+- `POST /appointments` — patient-scoped appointment creation; requires `Idempotency-Key`.
+- `POST /messages/send` — sends WhatsApp through the existing doctor-specific driver.
+- `POST /conversations/handoff`, `GET /conversations`, `POST /conversations/{id}/resume`.
+
+Token generation:
+```bash
+php artisan migrate
+php artisan receptionist:token {doctor_id} --name="n8n receptionist" --days=365
+```
+The command displays the plain token once. Store it in n8n Credentials as an HTTP Bearer token. The database stores only its SHA-256 hash.
+
+Optional Laravel-to-n8n inbound forwarding:
+- `RECEPTIONIST_N8N_WEBHOOK_URL`
+- `RECEPTIONIST_N8N_WEBHOOK_SECRET`
+- `RECEPTIONIST_FORWARD_INBOUND=false` (keep false until the n8n webhook is configured and tested)
+Laravel pauses its own automated replies for a conversation currently owned by clinic staff. If forwarding is enabled and n8n accepts the event, Laravel's existing AI/booking handler is skipped for that message.
+
+Clinic staff inbox:
+- Web routes: `/receptionist-inbox`, reply and close actions.
+- Staff permissions: `receptionist_inbox.view` and `receptionist_inbox.manage`.
+- Access is restricted to the doctor's tenant and, for staff, their assigned branch.
+- No patient-conversation inbox is added to the platform super-admin area.
+
+## 14. Remaining pre-production checklist
+
+- Create/import the n8n workflow and configure its webhook, LLM credentials and Laravel Bearer credential.
+- Confirm the n8n webhook validates `X-Receptionist-Secret`; use HTTPS and avoid saving patient message bodies in workflow execution logs.
+- Add Pest coverage for M2M authentication, cross-tenant/branch isolation, patient creation, idempotency, booking conflicts, handoff and staff inbox permissions.
+- Run `php artisan migrate --pretend`, `php artisan route:list`, Pint and the relevant Pest suite in the project runtime.
+- Configure `WHATSAPP_CLOUD_APP_SECRET` in production; webhook POSTs now fail closed in production if it is missing.
+- Review WhatsApp 24-hour customer service window/template rules, privacy retention, emergency wording and clinic-specific public prices/services before enabling the AI workflow.
+- Configure and verify Meta webhook subscriptions and test with a non-production clinic number.
