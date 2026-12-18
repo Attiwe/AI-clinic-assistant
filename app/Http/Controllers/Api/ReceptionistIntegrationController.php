@@ -173,7 +173,7 @@ class ReceptionistIntegrationController extends Controller
                     appointment_time: $validated['appointment_time'],
                     type: $validated['type'] ?? 'first_visit',
                     chief_complaint: $validated['chief_complaint'] ?? null,
-                    branch_id: $lockedDoctor->defaultBranch()?->id,
+                    branch_id: $patient->branch_id ?: $lockedDoctor->defaultBranch()?->id,
                 ));
 
                 $payload = [
