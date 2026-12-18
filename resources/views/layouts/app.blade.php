@@ -75,9 +75,30 @@
                         </a>
                     @endif
                     @if(staff_can('receptionist_inbox.view'))
-                        <a href="{{ route('receptionist-inbox.index') }}" class="sidebar-link {{ request()->routeIs('receptionist-inbox.*') ? 'active' : '' }}">
-                            <span class="text-lg">💬</span>
-                            <span>محادثات المرضى</span>
+                        @php
+                            $pendingReceptionistConversationsCount = \\App\\Models\\AiConversation::query()
+                                ->where('doctor_id', current_actor_doctor_id())
+                                ->where('escalated_to_human', true)
+                                ->where('resolved', false)
+                                ->when(is_staff(), fn ($query) => $query->whereHas('patient', fn ($patientQuery) => $patientQuery->where('branch_id', auth('staff')->user()->branch_id)))
+                                ->count();
+                        @endphp
+                        <a href="{{ route('receptionist-inbox.index') }}"
+                            class="sidebar-link {{ request()->routeIs('receptionist-inbox.*') ? 'active' : '' }}"
+                            id="nav-receptionist-inbox">
+                            <span class="relative inline-flex items-center justify-center w-5 h-5">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-9 8 3.5-3H18a3 3 0 003-3V7a3 3 0 00-3-3H6a3 3 0 00-3 3v10a3 3 0 001 3z" />
+                                </svg>
+                            </span>
+                            <span>رسائل المرضى</span>
+                            @if($pendingReceptionistConversationsCount > 0)
+                                <span class="mr-auto inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white"
+                                    id="sidebar-receptionist-inbox-count"
+                                    aria-label="{{ $pendingReceptionistConversationsCount }} محادثة تحتاج إلى رد">
+                                    {{ $pendingReceptionistConversationsCount > 99 ? '99+' : $pendingReceptionistConversationsCount }}
+                                </span>
+                            @endif
                         </a>
                     @endif
                     @if(staff_can('follow_ups.view'))
