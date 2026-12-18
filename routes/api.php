@@ -17,6 +17,7 @@ Route::prefix('v1/integrations/receptionist')
         Route::post('/patients/lookup', [ReceptionistIntegrationController::class, 'lookupPatient'])->name('patients.lookup');
         Route::post('/patients', [ReceptionistIntegrationController::class, 'createPatient'])->name('patients.create');
         Route::post('/appointments', [ReceptionistIntegrationController::class, 'createAppointment'])->name('appointments.create');
+        Route::post('/messages/send', [ReceptionistIntegrationController::class, 'sendMessage'])->name('messages.send');
         Route::post('/conversations/handoff', [ReceptionistIntegrationController::class, 'handoff'])->name('conversations.handoff');
         Route::get('/conversations', [ReceptionistIntegrationController::class, 'conversations'])->name('conversations.index');
         Route::post('/conversations/{conversation}/resume', [ReceptionistIntegrationController::class, 'resume'])->name('conversations.resume');
