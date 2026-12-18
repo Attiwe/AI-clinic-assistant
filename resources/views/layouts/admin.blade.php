@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Super Admin - {{ $title ?? 'لوحة التحكم' }}</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tailwind CSS Config for Custom Colors -->
     <script>
@@ -70,16 +72,11 @@
     {{-- Sidebar --}}
     <aside id="admin-sidebar" class="fixed inset-y-0 right-0 z-30 w-64 bg-slate-900 text-slate-100 flex-shrink-0 flex flex-col transform transition-transform duration-300 md:translate-x-0 md:static md:inset-auto translate-x-full border-l border-slate-800">
         <!-- Sidebar Brand Logo -->
-        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-            <div class="w-10 h-10 bg-medical-600 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.952 11.952 0 01-6.842 1.98.5.5 0 00-.47.382A11.952 11.952 0 0012 22.056a11.953 11.953 0 007.312-16.75.5.5 0 00-.47-.382z" />
-                </svg>
-            </div>
-            <div>
-                <span class="font-bold text-sm tracking-wide text-white">مساعد العيادة</span>
-                <span class="block text-[9px] text-teal-400 font-bold uppercase mt-0.5 tracking-widest">Super Admin</span>
-            </div>
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center">
+                <img src="{{ asset('images/logo-white.png') }}" alt="Clinova" class="h-8 w-auto max-w-[140px] object-contain">
+            </a>
+            <span class="text-[9px] text-teal-300 font-bold uppercase tracking-wider bg-slate-800 px-2 py-0.5 rounded border border-teal-500/30 shrink-0">Admin</span>
         </div>
 
         <!-- Sidebar Navigation Menu -->

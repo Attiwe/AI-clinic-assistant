@@ -18,10 +18,24 @@ readonly class MedicalRequestDTO
         public ?string $clinical_info = null,
         public string $priority = 'normal', // 'normal', 'urgent', 'emergency'
         public ?string $doctor_notes = null,
+        public ?array $details = null,
     ) {}
 
     public static function fromArray(array $data): self
     {
+        $details = $data['details'] ?? null;
+
+        if ($details === null) {
+            $typeSpecific = array_filter([
+                'radiology_modality' => $data['radiology_modality'] ?? null,
+                'contrast_required' => $data['contrast_required'] ?? null,
+                'sample_type' => $data['sample_type'] ?? null,
+                'fasting_required' => $data['fasting_required'] ?? null,
+            ], static fn ($value) => $value !== null && $value !== '');
+
+            $details = $typeSpecific !== [] ? $typeSpecific : null;
+        }
+
         return new self(
             patient_id: $data['patient_id'],
             doctor_id: $data['doctor_id'] ?? current_actor_doctor_id(),
@@ -36,6 +50,7 @@ readonly class MedicalRequestDTO
             clinical_info: $data['clinical_info'] ?? null,
             priority: $data['priority'] ?? 'normal',
             doctor_notes: $data['doctor_notes'] ?? null,
+            details: $details,
         );
     }
 
@@ -55,6 +70,7 @@ readonly class MedicalRequestDTO
             'clinical_info' => $this->clinical_info,
             'priority' => $this->priority,
             'doctor_notes' => $this->doctor_notes,
+            'details' => $this->details,
             'status' => 'pending',
         ];
     }

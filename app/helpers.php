@@ -1,5 +1,6 @@
 <?php
 
+use App\Mcp\McpContext;
 use App\Models\Branch;
 use App\Models\Doctor;
 use App\Models\StaffMember;
@@ -71,6 +72,10 @@ if (! function_exists('current_actor_doctor_id')) {
      */
     function current_actor_doctor_id(): ?int
     {
+        if (app()->has(McpContext::class)) {
+            return app(McpContext::class)->doctor()->id;
+        }
+
         if (auth('web')->check()) {
             return auth('web')->id();
         }
@@ -87,6 +92,10 @@ if (! function_exists('current_doctor')) {
      */
     function current_doctor(): ?Doctor
     {
+        if (app()->has(McpContext::class)) {
+            return app(McpContext::class)->doctor();
+        }
+
         if (auth('web')->check()) {
             return auth('web')->user();
         }
@@ -109,6 +118,10 @@ if (! function_exists('current_user')) {
      */
     function current_user(): mixed
     {
+        if (app()->has(McpContext::class)) {
+            return app(McpContext::class)->actor();
+        }
+
         if (auth('web')->check()) {
             return auth('web')->user();
         }

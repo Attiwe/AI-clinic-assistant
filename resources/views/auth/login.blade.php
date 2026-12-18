@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول — مساعد العيادة الذكي</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css'])
     <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,18 +32,15 @@
             
             <!-- Left Side: Premium Ambient Pastel Panel (40% width on desktop) -->
             <div class="hidden lg:flex lg:w-[40%] bg-gradient-to-tr from-[#E0F2FE] via-[#F0FDF4] to-[#FAF5FF] p-8 md:p-10 flex flex-col justify-between relative overflow-hidden select-none">
-                <!-- Top Badge/Icon Button (Healthcare-themed) -->
+                <!-- Top Brand Logo -->
                 <div>
-                    <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm cursor-pointer hover:scale-105 transition-transform">
-                        <!-- Sky blue clinical heart icon -->
-                        <svg class="w-6 h-6 text-[#0EA5E9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                        </svg>
+                    <div class="h-12 flex items-center">
+                        <img src="{{ asset('images/logo.png') }}" alt="Clinova" class="h-10 w-auto object-contain">
                     </div>
 
                     <!-- Intro slogan text (Slate blue for premium reading comfort) -->
-                    <p class="text-[#334155] text-sm md:text-base font-semibold leading-relaxed mt-8 text-right">
-                        نحن في مساعد العيادة الذكي نركز دائماً وبشكل كامل على دعمك ورعاية مرضاك بذكاء.
+                    <p class="text-[#334155] text-sm md:text-base font-semibold leading-relaxed mt-6 text-right">
+                        نحن في Clinova نركز دائماً وبشكل كامل على دعمك ورعاية مرضاك بذكاء وسهولة.
                     </p>
                 </div>
 
@@ -66,6 +65,9 @@
 
                 <!-- Form Container -->
                 <div class="w-full max-w-md mx-auto my-auto py-6">
+                    <div class="lg:hidden flex justify-center mb-6">
+                        <img src="{{ asset('images/logo.png') }}" alt="Clinova" class="h-10 w-auto object-contain">
+                    </div>
                     <h2 class="text-2xl font-extrabold text-[#0F172A] mb-8 text-right">تسجيل الدخول</h2>
 
                     <!-- Main Login Form -->

@@ -5,28 +5,33 @@
     <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fadeIn">
 
         {{-- Premium Welcome Banner --}}
-        <div
-            class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-7 md:p-8 shadow-md relative overflow-hidden">
-            <div
-                class="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.08),transparent)] pointer-events-none">
-            </div>
-            <div
-                class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
-                <div class="space-y-1.5 sm:space-y-2">
-                    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">سجل المتابعات 💬</h2>
-                    <p class="text-blue-100 text-xs sm:text-sm max-w-xl leading-relaxed">متابعة التوصيات الطبية لمرضاك
-                        بشكل تلقائي وتفاعلي عبر الذكاء الاصطناعي لضمان تحسنهم المستمر دون عناء.</p>
-                </div>
-                <div class="flex gap-3 shrink-0 w-full sm:w-auto">
-                    <span
-                        class="w-full sm:w-auto justify-center sm:justify-start inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md text-white border border-white/20 text-xs font-bold gap-2 shadow-inner">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                        <span>مستشار الذكاء الاصطناعي نشط</span>
-                    </span>
-                </div>
-            </div>
+     <div
+    class="bg-white text-gray-900 rounded-2xl sm:rounded-[2rem] p-5 sm:p-7 md:p-8 shadow-md border border-gray-100 relative overflow-hidden">
+    <div
+        class="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(59,130,246,0.04),transparent)] pointer-events-none">
+    </div>
+
+    <div
+        class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
+        <div class="space-y-1.5 sm:space-y-2">
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
+                سجل المتابعات 💬
+            </h2>
+
+            <p class="text-gray-500 text-xs sm:text-sm max-w-xl leading-relaxed">
+                متابعة التوصيات الطبية لمرضاك بشكل تلقائي وتفاعلي عبر الذكاء الاصطناعي لضمان تحسنهم المستمر دون عناء.
+            </p>
         </div>
 
+        <div class="flex gap-3 shrink-0 w-full sm:w-auto">
+            <span
+                class="w-full sm:w-auto justify-center sm:justify-start inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-bold gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <span>مستشار الذكاء الاصطناعي نشط</span>
+            </span>
+        </div>
+    </div>
+</div>  
         {{-- Notification sound (hidden, played by JS) --}}
         <audio id="reviewAlertAudio" preload="auto"
             src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAgICAgICAgICAgICAf3+AgYGBgYGBgYGBgYGAfn19fX5/gIGCg4SEhISEg4KBf359fHt7fH1+gIGDhIWGh4eHhoWEgoB+fHt6ent8foGDhYeIiYmJiIeFg4F+fHp5eXp7fX+Ch4uOkJKSkpKQjoqGgn56d3Z3eHt/g4iNk5eam5uamJWRjIaAe3d1dHV4fIGIjpWboaSlpaShnpiRiYJ7dnFvcHR6gYmSm6SrsLKysa6ooZiOhXtza2lqbnZ/iZSfqrO6vr6+u7WtpJmNgndtZWNlanuFkZ6qtr/Gy8vKxb2zqJyPgnZrYV5fZG96hp2wvsjR19jX0sq+sqSVhndtYVtZXmp4hpaltb/K1tzc2dPLwLKkk4F0Z1xTUVVfb4GTqLrI09zi4t7Wy7ytoZCAdWlcUk5SXG5/k6e7yNTe5eXh2tHDs6OTgndqX1NPUV1vgJWrvMrV3+bm4tvUxrWlk4N3al1TT1FdcICVq7zK1d/m5+Lb08W0pJKBd2peU09SXXCAlavAzNjg5ubi29PDtaSRgHVqXlNPUl1wgpesv8zX4OXl4drSxLOkkYF1al5UT1JdcIGVq7/M2ODl5eHa0sS0pJKCd2pfVE9SXXCAlavAzNjg5eXh2tLEtKSSgndrX1RPUl1wgJWrwMzY4OXl4drSxLSkkYF1al5UT1JdcIGVq7/M2ODl5eHa0sS0pJKCd2peVE9SXXCAlau/zNjg5eXh2tLEtKSSgndqXlRPUl1w"

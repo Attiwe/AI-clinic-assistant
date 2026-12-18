@@ -7,6 +7,8 @@
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <meta name="description" content="مساعد العيادة الذكي — نظام إدارة العيادات بالذكاء الاصطناعي">
     <title><?php echo e($title ?? 'مساعد العيادة الذكي'); ?> — AI Clinic Assistant</title>
+    <link rel="icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
+    <link rel="shortcut icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js" defer></script>
@@ -21,18 +23,10 @@
             class="fixed inset-y-0 right-0 z-30 w-64 bg-white border-l border-gray-200 transform transition-transform duration-300 lg:translate-x-0 lg:static lg:inset-auto translate-x-full">
             <div class="flex flex-col h-full">
                 
-                <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-sm font-bold text-gray-900">مساعد العيادة</h1>
-                        <p class="text-xs text-gray-400">AI Clinic Assistant</p>
-                    </div>
+                <div class="flex items-center px-6 py-5 border-b border-gray-100">
+                    <a href="<?php echo e(route('dashboard')); ?>" class="flex items-center">
+                        <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Clinova" class="h-9 w-auto max-w-[170px] object-contain">
+                    </a>
                 </div>
 
                 
@@ -925,10 +919,22 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            if (window.__doctorNotificationsSyncInitialized) {
+                return;
+            }
+            window.__doctorNotificationsSyncInitialized = true;
+
+            const SYNC_INTERVAL_MS = 20000;
             let knownNotificationIds = new Set();
             let isFirstLoad = true;
+            let isSyncing = false;
 
             async function syncDoctorNotifications() {
+                if (isSyncing || document.hidden) {
+                    return;
+                }
+                isSyncing = true;
+
                 try {
                     const response = await fetch("<?php echo e(route('notifications.sync')); ?>");
                     if (!response.ok) return;
@@ -1020,13 +1026,41 @@
                     isFirstLoad = false;
                 } catch (e) {
                     console.error("Doctor notifications sync error:", e);
+                } finally {
+                    isSyncing = false;
                 }
             }
 
-            // Start polling every 5 seconds
-            setInterval(syncDoctorNotifications, 5000);
-            // Run initial check
-            syncDoctorNotifications();
+            function stopDoctorNotificationsPolling() {
+                if (window.__doctorNotificationsSyncTimer) {
+                    clearInterval(window.__doctorNotificationsSyncTimer);
+                    window.__doctorNotificationsSyncTimer = null;
+                }
+            }
+
+            function startDoctorNotificationsPolling() {
+                stopDoctorNotificationsPolling();
+                if (document.hidden) {
+                    return;
+                }
+                window.__doctorNotificationsSyncTimer = setInterval(syncDoctorNotifications, SYNC_INTERVAL_MS);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopDoctorNotificationsPolling();
+                } else {
+                    syncDoctorNotifications();
+                    startDoctorNotificationsPolling();
+                }
+            });
+
+            window.addEventListener('beforeunload', stopDoctorNotificationsPolling);
+
+            if (!document.hidden) {
+                syncDoctorNotifications();
+                startDoctorNotificationsPolling();
+            }
         });
     </script>
 </body>

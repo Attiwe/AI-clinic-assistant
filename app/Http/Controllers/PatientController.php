@@ -117,15 +117,13 @@ class PatientController extends Controller
 
         $doctorId = current_actor_doctor_id();
 
-        // Eager-load only the relations we truly need in full
+        // Eager-load only what the view actually uses
         $patient->load([
             'conditions',
             'medicalInfo',
             'appointments',
-            'aiSummaries',
-            'aiConversations',
-            'riskReports.reviewedBy',
-            'portalMessages',
+            'aiSummaries' => fn ($q) => $q->latest('created_at')->limit(1),
+            'aiConversations' => fn ($q) => $q->latest('created_at')->limit(10),
         ]);
 
         // Use loadCount for badge/counter display — no data fetched, just counts
@@ -138,12 +136,12 @@ class PatientController extends Controller
             ->get();
 
         $recentRadiologies = $patient->radiologies()
-            ->with('files')
+            ->with(['files', 'doctor'])
             ->latest('radiology_date')
-            ->limit(5)
+            ->limit(15)
             ->get();
 
-        $aiSummary = $patient->aiSummaries->sortByDesc('created_at')->first();
+        $aiSummary = $patient->aiSummaries->first();
 
         // Resolve branch specialty once — remove all duplicate calls from Blade
         $currentBranchSpecialty = app(CurrentBranch::class)->branch()?->specialty;
@@ -151,20 +149,56 @@ class PatientController extends Controller
         // Get the latest follow-up for this patient under this doctor
         $latestFollowUp = $patient->followUps()
             ->where('doctor_id', $doctorId)
-            ->latest()
+            ->latest('id')
             ->first();
+
+        // Active checkup (for the "كشف" button: pending examination scheduled or confirmed)
+        $pendingCheckup = $patient->appointments
+            ->first(fn ($apt) => $apt->appointment_date?->isToday() && in_array($apt->status, ['scheduled', 'confirmed']))
+            ?? $patient->appointments
+                ->first(fn ($apt) => in_array($apt->status, ['scheduled', 'confirmed']));
 
         // Predictive Clinical Risk Assessment
         $predictiveRiskAssessment = $patient->predictiveRiskAssessments()
             ->where('status', 'active')
-            ->latest()
+            ->latest('id')
             ->first();
 
-        if (! $predictiveRiskAssessment) {
+        // Only generate auto-assessment if missing and the patient has sufficient clinical data
+        if (! $predictiveRiskAssessment && ($patient->appointments->isNotEmpty() || $patient->prescriptions_count > 0 || $patient->radiologies_count > 0)) {
             try {
                 $predictiveRiskAssessment = app(GeneratePatientRiskAnalysis::class)->execute($patient);
             } catch (\Throwable $e) {
                 Log::warning('Auto predictive risk generation skipped: '.$e->getMessage());
+            }
+        }
+
+        // Precompute risk findings and counts to avoid heavy collect() calls in Blade
+        $assessmentRisks = array_values($predictiveRiskAssessment?->risk_findings ?? []);
+        $assessmentTrends = array_values($predictiveRiskAssessment?->biomarker_trends ?? []);
+        $highRisksCount = 0;
+        $modRisksCount = 0;
+        foreach ($assessmentRisks as $r) {
+            if (($r['risk_level'] ?? '') === 'high') {
+                $highRisksCount++;
+            } elseif (($r['risk_level'] ?? '') === 'moderate') {
+                $modRisksCount++;
+            }
+        }
+
+        // Precompute allergies and chronic diseases
+        $allergiesList = $patient->all_allergies;
+        $chronicList = $patient->all_chronic_diseases;
+
+        // Flatten AI conversation messages once in PHP instead of nested loops in Blade
+        $conversations = $patient->aiConversations->sortBy('created_at');
+        $latestConversation = $conversations->last();
+        $allAiMessages = [];
+        foreach ($conversations as $conv) {
+            if (is_array($conv->messages)) {
+                foreach ($conv->messages as $msg) {
+                    $allAiMessages[] = $msg;
+                }
             }
         }
 
@@ -176,9 +210,18 @@ class PatientController extends Controller
             'recentRadiologies',
             'currentBranchSpecialty',
             'latestFollowUp',
+            'pendingCheckup',
+            'assessmentRisks',
+            'assessmentTrends',
+            'highRisksCount',
+            'modRisksCount',
+            'allergiesList',
+            'chronicList',
+            'allAiMessages',
+            'latestConversation'
         );
 
-        // Pre-compute specialty-specific data to avoid queries in the view
+        // Pre-compute specialty-specific data to avoid duplicate queries
         if ($currentBranchSpecialty?->isDental()) {
             $doctorTeeth = $patient->dentalTeeth()
                 ->where('doctor_id', $doctorId)
@@ -196,22 +239,20 @@ class PatientController extends Controller
 
         if ($currentBranchSpecialty?->isPhysio()) {
             $doctorPhysioSessions = $patient->physioSessions()
-                ->where('doctor_id', $doctorId);
+                ->where('doctor_id', $doctorId)
+                ->get();
 
             $viewData['sessionCount'] = $doctorPhysioSessions->count();
-            $viewData['lastSession'] = (clone $doctorPhysioSessions)
-                ->latest('session_number')
-                ->first();
+            $viewData['lastSession'] = $doctorPhysioSessions->sortByDesc('session_number')->first();
         }
 
         if ($currentBranchSpecialty?->isNutrition()) {
             $doctorNutritionSessions = $patient->nutritionSessions()
-                ->where('doctor_id', $doctorId);
+                ->where('doctor_id', $doctorId)
+                ->get();
 
             $viewData['nutritionSessionCount'] = $doctorNutritionSessions->count();
-            $viewData['lastNutritionSession'] = (clone $doctorNutritionSessions)
-                ->latest('session_number')
-                ->first();
+            $viewData['lastNutritionSession'] = $doctorNutritionSessions->sortByDesc('session_number')->first();
         }
 
         return view('patients.show', $viewData);

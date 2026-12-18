@@ -169,10 +169,18 @@
                                 <span class="font-bold text-slate-500 text-sm">مريض محذوف</span>
                             @endif
                         </div>
-                        <div>
-                            <span class="text-slate-400 block mb-1">العضو / المنطقة:</span>
-                            <span class="font-bold text-slate-800 text-sm">{{ $request->body_part ?? '-' }}</span>
-                        </div>
+                        @if($request->request_type === 'radiology' || $request->body_part)
+                            <div>
+                                <span class="text-slate-400 block mb-1">العضو / المنطقة:</span>
+                                <span class="font-bold text-slate-800 text-sm">{{ $request->body_part ?? '-' }}</span>
+                            </div>
+                        @endif
+                        @foreach($request->formattedDetails() as $detailLabel => $detailValue)
+                            <div>
+                                <span class="text-slate-400 block mb-1">{{ $detailLabel }}:</span>
+                                <span class="font-bold text-slate-800 text-sm">{{ $detailValue }}</span>
+                            </div>
+                        @endforeach
                         <div>
                             <span class="text-slate-400 block mb-1">الأولوية:</span>
                             <span class="font-bold text-sm inline-flex px-2 py-0.5 rounded-md {{ $request->priority->badgeClass() }}">{{ $request->priority->label() }}</span>

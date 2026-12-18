@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'لوحة الصيدلية' }} — مساعد العيادة الذكي</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
@@ -14,16 +16,11 @@
         <aside id="sidebar" class="fixed inset-y-0 right-0 z-30 w-64 bg-white border-l border-gray-200 transform transition-transform duration-300 lg:translate-x-0 lg:static lg:inset-auto translate-x-full">
             <div class="flex flex-col h-full">
                 {{-- Logo --}}
-                <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-sm font-bold text-gray-900">بوابة الصيدليات</h1>
-                        <p class="text-xs text-gray-400">AI Clinic Assistant</p>
-                    </div>
+                <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                    <a href="{{ route('pharmacy.dashboard') }}" class="flex items-center">
+                        <img src="{{ asset('images/logo.png') }}" alt="Clinova" class="h-9 w-auto max-w-[140px] object-contain">
+                    </a>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">صيدلية</span>
                 </div>
 
                 {{-- Navigation --}}

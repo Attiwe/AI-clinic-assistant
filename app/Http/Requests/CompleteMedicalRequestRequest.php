@@ -14,7 +14,7 @@ class CompleteMedicalRequestRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'result_summary' => 'required|string|max:5000',
+            'result_summary' => 'nullable|string|max:5000',
             'center_notes' => 'nullable|string|max:2000',
             'is_abnormal' => 'nullable|boolean',
             'files' => 'required|array|min:1',
