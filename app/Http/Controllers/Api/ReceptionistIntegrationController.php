@@ -124,7 +124,7 @@ class ReceptionistIntegrationController extends Controller
         return response()->json(['data' => ['created' => true, 'patient' => ['id' => $patient->id, 'name' => $patient->name, 'phone' => $patient->phone]]], 201);
     }
 
-    public function createAppointment(Request $request, AppointmentService $appointments)
+    public function createAppointment(Request $request, CreateAppointmentAction $createAppointment)
     {
         $this->requireAbility($request, 'appointments:create');
         $validated = $request->validate([
@@ -145,7 +145,7 @@ class ReceptionistIntegrationController extends Controller
         $requestHash = hash('sha256', json_encode($validated, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         try {
-            $result = DB::transaction(function () use ($doctor, $validated, $idempotencyKey, $requestHash, $appointments) {
+            $result = DB::transaction(function () use ($doctor, $validated, $idempotencyKey, $requestHash, $createAppointment) {
                 $lockedDoctor = $doctor->newQuery()->lockForUpdate()->findOrFail($doctor->id);
                 $existing = DB::table('receptionist_idempotency_keys')
                     ->where('doctor_id', $lockedDoctor->id)
@@ -166,13 +166,14 @@ class ReceptionistIntegrationController extends Controller
                     return ['slot_unavailable' => true];
                 }
 
-                $appointment = $appointments->createAppointment(new AppointmentDTO(
+                $appointment = $createAppointment->execute(new AppointmentDTO(
                     doctor_id: $lockedDoctor->id,
                     patient_id: $patient->id,
                     appointment_date: $validated['appointment_date'],
                     appointment_time: $validated['appointment_time'],
                     type: $validated['type'] ?? 'first_visit',
                     chief_complaint: $validated['chief_complaint'] ?? null,
+                    branch_id: $lockedDoctor->defaultBranch()?->id,
                 ));
 
                 $payload = [
