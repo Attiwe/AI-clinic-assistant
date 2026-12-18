@@ -76,7 +76,7 @@
                     @endif
                     @if(staff_can('receptionist_inbox.view'))
                         @php
-                            $pendingReceptionistConversationsCount = \\App\\Models\\AiConversation::query()
+                            $pendingReceptionistConversationsCount = \App\Models\AiConversation::query()
                                 ->where('doctor_id', current_actor_doctor_id())
                                 ->where('escalated_to_human', true)
                                 ->where('resolved', false)
@@ -247,7 +247,6 @@
                                     </svg>
                                     <span>الطلبات المرسلة</span>
                                 </a>
-
                                 <a href="{{ route('settings.service-providers.index') }}"
                                     class="sidebar-link {{ request()->routeIs('settings.service-providers.*') ? 'active' : '' }}"
                                     id="nav-settings-service-providers">
@@ -497,8 +496,7 @@
                                         </div>
 
                                         <div class="max-h-64 overflow-y-auto">
-                                            @foreach($allBranches as $branchItem)
-                                                <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
+                                            @foreach($allBranches as $branchItem)                                                <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
                                                     @csrf
                                                     <button type="submit"
                                                         class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right {{ $activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : '' }}"
@@ -747,8 +745,7 @@
                 document.addEventListener('submit', (e) => {
                     const form = e.target.closest(`#${this.containerId} .ajax-action-form`);
                     if (form) {
-                        e.preventDefault();
-                        this.submitActionForm(form);
+                        e.preventDefault();                        this.submitActionForm(form);
                     }
                 });
             }
