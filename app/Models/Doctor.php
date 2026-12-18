@@ -164,6 +164,11 @@ class Doctor extends Authenticatable
         return $this->hasMany(AiConversation::class, 'doctor_id');
     }
 
+    public function integrationTokens(): HasMany
+    {
+        return $this->hasMany(ReceptionistIntegrationToken::class, 'doctor_id');
+    }
+
     public function prescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class, 'doctor_id');
