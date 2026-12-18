@@ -103,6 +103,7 @@ class StaffDashboardController extends Controller
             'patients.view' => 'patients.index',
             'appointments.view' => 'appointments.index',
             'follow_ups.view' => 'follow-ups.index',
+            'receptionist_inbox.view' => 'receptionist-inbox.index',
             'radiologies.view' => 'radiologies.global-index',
             'medical_requests.view' => 'medical-requests.global-index',
             'accounting.view' => 'accounting.dashboard',
