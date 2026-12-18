@@ -389,3 +389,117 @@ it('allows doctor to upload PDF lab report attachment directly to medical reques
     expect($request->attachments)->toHaveCount(1);
     expect($request->attachments->first()->original_name)->toBe('lab_report.pdf');
 });
+
+it('renders radiology and lab specific input sections on the create form', function () {
+    $response = $this->get(route('medical-requests.create', $this->patient));
+
+    $response->assertSuccessful();
+    $response->assertSee('id="radiology-specific-fields"', false);
+    $response->assertSee('id="lab-specific-fields"', false);
+    $response->assertSee('name="radiology_modality"', false);
+    $response->assertSee('name="contrast_required"', false);
+    $response->assertSee('name="sample_type"', false);
+    $response->assertSee('name="fasting_required"', false);
+});
+
+it('stores radiology-specific details and maps modality to linked radiology record', function () {
+    $data = [
+        'service_provider_id' => $this->provider->id,
+        'request_type' => 'radiology',
+        'title' => 'أشعة مقطعية على البطن',
+        'priority' => 'normal',
+        'body_part' => 'البطن',
+        'radiology_modality' => 'ct_scan',
+        'contrast_required' => 'with_contrast',
+    ];
+
+    $response = $this->post(route('medical-requests.store', $this->patient), $data);
+    $response->assertRedirect(route('medical-requests.index', $this->patient));
+
+    $medicalRequest = MedicalRequest::where('title', 'أشعة مقطعية على البطن')->firstOrFail();
+
+    expect($medicalRequest->details)->toBe([
+        'radiology_modality' => 'ct_scan',
+        'contrast_required' => 'with_contrast',
+    ]);
+    expect($medicalRequest->formattedDetails())->toBe([
+        'نوع الأشعة' => 'أشعة مقطعية (CT Scan)',
+        'استخدام الصبغة' => 'بصبغة',
+    ]);
+    expect($medicalRequest->radiology->type->value)->toBe('ct_scan');
+});
+
+it('stores lab-specific details and links lab_test radiology record', function () {
+    $labProviderType = ProviderType::create([
+        'name' => 'معمل تحاليل',
+        'name_en' => 'Laboratory',
+        'slug' => 'laboratory',
+        'icon' => 'fa-vial',
+    ]);
+
+    $labProvider = ServiceProvider::create([
+        'name' => 'معمل البرج',
+        'doctor_id' => $this->doctor->id,
+        'provider_type_id' => $labProviderType->id,
+        'email' => 'borg-lab@example.com',
+        'password' => bcrypt('password123'),
+        'is_active' => true,
+        'details' => ['auto_accept' => false],
+    ]);
+
+    $data = [
+        'service_provider_id' => $labProvider->id,
+        'request_type' => 'lab_test',
+        'title' => 'دهون وثلاثي (Lipid Profile)',
+        'priority' => 'normal',
+        'sample_type' => 'blood',
+        'fasting_required' => '8_12_hours',
+    ];
+
+    $response = $this->post(route('medical-requests.store', $this->patient), $data);
+    $response->assertRedirect(route('medical-requests.index', $this->patient));
+
+    $medicalRequest = MedicalRequest::where('title', 'دهون وثلاثي (Lipid Profile)')->firstOrFail();
+
+    expect($medicalRequest->body_part)->toBeNull();
+    expect($medicalRequest->details)->toBe([
+        'sample_type' => 'blood',
+        'fasting_required' => '8_12_hours',
+    ]);
+    expect($medicalRequest->formattedDetails())->toBe([
+        'نوع العينة' => 'دم (Blood)',
+        'التحضير / الصيام' => 'صيام 8 - 12 ساعة',
+    ]);
+    expect($medicalRequest->radiology->type->value)->toBe('lab_test');
+});
+
+it('allows service provider to complete request without result_summary', function () {
+    Storage::fake('local');
+
+    $request = MedicalRequest::create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'service_provider_id' => $this->provider->id,
+        'provider_type_id' => $this->providerType->id,
+        'request_type' => 'radiology',
+        'title' => 'فحص بدون ملخص',
+        'priority' => 'normal',
+        'status' => 'in_progress',
+    ]);
+
+    $this->actingAs($this->provider, 'service_provider');
+
+    $file = UploadedFile::fake()->create('report.pdf', 300, 'application/pdf');
+
+    $response = $this->post(route('service-provider.requests.complete', $request), [
+        'result_summary' => '',
+        'files' => [$file],
+    ]);
+
+    $response->assertRedirect(route('service-provider.requests.show', $request));
+    $request->refresh();
+
+    expect($request->status->value)->toBe('completed');
+    expect($request->result_summary)->toBeNull();
+    expect($request->attachments)->toHaveCount(1);
+});

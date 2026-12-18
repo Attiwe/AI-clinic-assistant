@@ -27,6 +27,8 @@ Route::prefix('service-provider')->name('service-provider.')->group(function () 
         Route::get('/requests/{request}', [MedicalRequestController::class, 'show'])->name('requests.show');
         Route::post('/requests/{request}/status', [MedicalRequestController::class, 'updateStatus'])->name('requests.update-status');
         Route::post('/requests/{request}/complete', [MedicalRequestController::class, 'complete'])->name('requests.complete');
+        Route::put('/requests/{request}/results', [MedicalRequestController::class, 'updateResults'])->name('requests.update-results');
+        Route::delete('/requests/{request}/attachments/{attachment}', [MedicalRequestController::class, 'destroyAttachment'])->name('requests.destroy-attachment');
         Route::get('/requests/{request}/download/{attachment}', [MedicalRequestController::class, 'download'])->name('requests.download');
 
         // Notifications

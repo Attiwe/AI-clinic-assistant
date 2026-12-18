@@ -61,6 +61,10 @@ class StoreMedicalRequestRequest extends FormRequest
             'clinical_info' => 'nullable|string',
             'description' => 'nullable|string',
             'appointment_id' => 'nullable|exists:appointments,id',
+            'radiology_modality' => 'nullable|string|in:xray,ct_scan,mri,ultrasound,other',
+            'contrast_required' => 'nullable|string|in:without_contrast,with_contrast',
+            'sample_type' => 'nullable|string|in:blood,urine,stool,swab,sputum,other',
+            'fasting_required' => 'nullable|string|in:none,6_hours,8_12_hours',
         ];
     }
 }

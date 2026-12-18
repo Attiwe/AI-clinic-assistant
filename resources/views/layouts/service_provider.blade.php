@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'لوحة المركز' }} — مساعد العيادة الذكي</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
@@ -20,13 +22,18 @@
         <aside id="sidebar" :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full'" class="fixed inset-y-0 right-0 z-30 w-64 bg-white border-l border-slate-200 transform transition-transform duration-300 lg:translate-x-0 lg:static lg:inset-auto">
             <div class="flex flex-col h-full">
                 {{-- Logo --}}
-                <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-700 flex items-center justify-center shadow-md shadow-indigo-100">
-                        <x-icon :name="$provider?->providerType?->icon ?? 'hospital'" class="text-white w-5 h-5" />
-                    </div>
-                    <div>
-                        <h1 class="text-sm font-bold text-slate-900 truncate max-w-[150px]">{{ $provider?->name ?? 'بوابة الخدمات' }}</h1>
-                        <p class="text-xs text-slate-400 font-medium">{{ $provider?->providerType?->name ?? 'مركز طبي' }}</p>
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-col gap-3">
+                    <a href="{{ route('service-provider.dashboard') }}" class="flex items-center">
+                        <img src="{{ asset('images/logo.png') }}" alt="Clinova" class="h-8 w-auto max-w-[140px] object-contain">
+                    </a>
+                    <div class="flex items-center gap-2.5 pt-2 border-t border-slate-100/80">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <x-icon :name="$provider?->providerType?->icon ?? 'hospital'" class="w-4 h-4" />
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-xs font-bold text-slate-900 truncate">{{ $provider?->name ?? 'بوابة الخدمات' }}</h1>
+                            <p class="text-[10px] text-slate-400 font-medium truncate">{{ $provider?->providerType?->name ?? 'مركز طبي' }}</p>
+                        </div>
                     </div>
                 </div>
 
@@ -143,10 +150,22 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            if (window.__spNotificationsSyncInitialized) {
+                return;
+            }
+            window.__spNotificationsSyncInitialized = true;
+
+            const SYNC_INTERVAL_MS = 20000;
             let knownNotificationIds = new Set();
             let isFirstLoad = true;
+            let isSyncing = false;
 
             async function syncProviderNotifications() {
+                if (isSyncing || document.hidden) {
+                    return;
+                }
+                isSyncing = true;
+
                 try {
                     const response = await fetch("{{ route('service-provider.notifications.sync') }}");
                     if (!response.ok) return;
@@ -246,13 +265,41 @@
                     isFirstLoad = false;
                 } catch (e) {
                     console.error("SP notifications sync error:", e);
+                } finally {
+                    isSyncing = false;
                 }
             }
 
-            // Start polling every 5 seconds
-            setInterval(syncProviderNotifications, 5000);
-            // Run initial check
-            syncProviderNotifications();
+            function stopProviderNotificationsPolling() {
+                if (window.__spNotificationsSyncTimer) {
+                    clearInterval(window.__spNotificationsSyncTimer);
+                    window.__spNotificationsSyncTimer = null;
+                }
+            }
+
+            function startProviderNotificationsPolling() {
+                stopProviderNotificationsPolling();
+                if (document.hidden) {
+                    return;
+                }
+                window.__spNotificationsSyncTimer = setInterval(syncProviderNotifications, SYNC_INTERVAL_MS);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopProviderNotificationsPolling();
+                } else {
+                    syncProviderNotifications();
+                    startProviderNotificationsPolling();
+                }
+            });
+
+            window.addEventListener('beforeunload', stopProviderNotificationsPolling);
+
+            if (!document.hidden) {
+                syncProviderNotifications();
+                startProviderNotificationsPolling();
+            }
         });
     </script>
 </body>

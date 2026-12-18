@@ -227,7 +227,15 @@
         }
 
         // Dashboard background sync/polling function (stats only — bell badge is handled by layout)
+        const DASHBOARD_SYNC_INTERVAL_MS = 15000;
+        let isDashboardSyncing = false;
+
         async function syncDashboard() {
+            if (isDashboardSyncing || document.hidden) {
+                return;
+            }
+            isDashboardSyncing = true;
+
             try {
                 const response = await fetch("{{ route('service-provider.requests.sync') }}");
                 if (!response.ok) return;
@@ -238,11 +246,44 @@
                 if (statPending) statPending.innerText = data.pending_requests;
             } catch (e) {
                 console.error("Dashboard sync error:", e);
+            } finally {
+                isDashboardSyncing = false;
             }
         }
 
-        // Start polling every 4 seconds
-        setInterval(syncDashboard, 4000);
+        function stopDashboardPolling() {
+            if (window.__spDashboardSyncTimer) {
+                clearInterval(window.__spDashboardSyncTimer);
+                window.__spDashboardSyncTimer = null;
+            }
+        }
+
+        function startDashboardPolling() {
+            stopDashboardPolling();
+            if (document.hidden) {
+                return;
+            }
+            window.__spDashboardSyncTimer = setInterval(syncDashboard, DASHBOARD_SYNC_INTERVAL_MS);
+        }
+
+        if (!window.__spDashboardSyncListenersBound) {
+            window.__spDashboardSyncListenersBound = true;
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopDashboardPolling();
+                } else {
+                    syncDashboard();
+                    startDashboardPolling();
+                }
+            });
+
+            window.addEventListener('beforeunload', stopDashboardPolling);
+        }
+
+        if (!document.hidden) {
+            startDashboardPolling();
+        }
 
         // Bind Pusher websocket as a faster realtime fallback
         try {

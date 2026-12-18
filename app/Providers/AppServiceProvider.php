@@ -7,6 +7,16 @@ use App\Events\MedicalRequestCreated;
 use App\Events\MedicalRequestStatusChanged;
 use App\Listeners\NotifyDoctorOfStatusChange;
 use App\Listeners\NotifyProviderOfNewRequest;
+use App\Mcp\McpAuditLogger;
+use App\Mcp\ToolRegistry;
+use App\Mcp\Tools\GetAvailableSlotsTool;
+use App\Mcp\Tools\GetDailyScheduleTool;
+use App\Mcp\Tools\GetFinancialSummaryTool;
+use App\Mcp\Tools\GetPatientAiSummaryTool;
+use App\Mcp\Tools\GetPatientDetailsTool;
+use App\Mcp\Tools\ListMyBranchesTool;
+use App\Mcp\Tools\SearchPatientsTool;
+use App\Mcp\Tools\SwitchBranchTool;
 use App\Models\Doctor;
 use App\Models\Prescription;
 use App\Models\StaffMember;
@@ -30,6 +40,20 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CurrentBranch::class);
         $this->app->bind(HealthRiskEngineInterface::class, HealthRiskEngineService::class);
+
+        $this->app->singleton(ToolRegistry::class, function ($app) {
+            $registry = new ToolRegistry($app->make(McpAuditLogger::class));
+            $registry->register($app->make(ListMyBranchesTool::class));
+            $registry->register($app->make(SwitchBranchTool::class));
+            $registry->register($app->make(SearchPatientsTool::class));
+            $registry->register($app->make(GetPatientDetailsTool::class));
+            $registry->register($app->make(GetPatientAiSummaryTool::class));
+            $registry->register($app->make(GetDailyScheduleTool::class));
+            $registry->register($app->make(GetAvailableSlotsTool::class));
+            $registry->register($app->make(GetFinancialSummaryTool::class));
+
+            return $registry;
+        });
     }
 
     /**

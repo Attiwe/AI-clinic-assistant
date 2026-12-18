@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل عيادة جديدة — مساعد العيادة الذكي</title>
+    <link rel="icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
+    <link rel="shortcut icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css']); ?>
     <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,28 +29,28 @@
         <div class="w-full bg-white rounded-[28px] shadow-lg overflow-hidden flex flex-col lg:flex-row min-h-[600px] transition-all duration-300">
             
             <!-- Left Side: Pastel Green Panel with Doctor Illustration (45% width on desktop) -->
-            <div class="hidden lg:flex lg:w-[45%] bg-[#EAF2EE] p-8 flex flex-col justify-center items-center relative overflow-hidden select-none border-l border-gray-100">
+            <div class="hidden lg:flex lg:w-[45%] bg-[#EAF2EE] p-8 flex flex-col justify-between items-center relative overflow-hidden select-none border-l border-gray-100">
                 <!-- Circular background glow -->
                 <div class="absolute -top-10 -right-10 w-40 h-40 bg-[#D3E7DE] rounded-full blur-2xl opacity-50"></div>
                 
-                <!-- Doctor Illustration (Premium Generated Medical Artwork) -->
-                <div class="w-full flex justify-center py-6">
-                    <img src="<?php echo e(asset('images/medical_doctor.png')); ?>" alt="طبيب مساعد العيادة الذكي" class="w-full max-w-[340px] rounded-2xl shadow-sm object-contain animate-fadeIn">
+                <div class="w-full flex justify-start z-10">
+                    <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Clinova" class="h-9 w-auto object-contain">
                 </div>
+
+                <!-- Doctor Illustration (Premium Generated Medical Artwork) -->
+                <div class="w-full flex justify-center py-4 z-10">
+                    <img src="<?php echo e(asset('images/medical_doctor.png')); ?>" alt="طبيب مساعد العيادة الذكي" class="w-full max-w-[320px] rounded-2xl shadow-sm object-contain animate-fadeIn">
+                </div>
+                <div></div>
             </div>
 
             <!-- Right Side: White Form Panel (55% width on desktop) -->
             <div class="w-full lg:w-[55%] p-8 md:p-10 flex flex-col justify-between bg-white relative">
                 
-                <!-- Main Header with Sage Green cross on top-right border -->
+                <!-- Main Header with Clinova badge on top-left border -->
                 <div class="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
                     <h2 class="text-2xl font-extrabold text-[#1B5E20]">تسجيل عيادة جديدة</h2>
-                    <!-- Sage Green medical cross badge (Matches image mockup top-left badge) -->
-                    <div class="w-10 h-10 rounded-xl bg-[#EAF2EE] border border-[#8FBC94] flex items-center justify-center shadow-sm select-none">
-                        <svg class="w-6 h-6 text-[#8FBC94]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m-8-8h16" />
-                        </svg>
-                    </div>
+                    <img src="<?php echo e(asset('images/logo-icon.png')); ?>" alt="Clinova" class="w-9 h-9 object-contain">
                 </div>
 
                 <!-- Registration Form -->

@@ -190,10 +190,18 @@
                                 <span class="text-slate-400 block mb-0.5">الفحص المطلوب:</span>
                                 <span class="font-bold text-slate-800 text-sm">{{ $request->title }}</span>
                             </div>
-                            <div>
-                                <span class="text-slate-400 block mb-0.5">العضو / المنطقة:</span>
-                                <span class="font-bold text-slate-800 text-sm">{{ $request->body_part ?? '-' }}</span>
-                            </div>
+                            @if($request->request_type === 'radiology' || $request->body_part)
+                                <div>
+                                    <span class="text-slate-400 block mb-0.5">العضو / المنطقة:</span>
+                                    <span class="font-bold text-slate-800 text-sm">{{ $request->body_part ?? '-' }}</span>
+                                </div>
+                            @endif
+                            @foreach($request->formattedDetails() as $detailLabel => $detailValue)
+                                <div>
+                                    <span class="text-slate-400 block mb-0.5">{{ $detailLabel }}:</span>
+                                    <span class="font-bold text-slate-800 text-sm">{{ $detailValue }}</span>
+                                </div>
+                            @endforeach
                         </div>
 
                         @if($request->clinical_info)
@@ -231,8 +239,8 @@
                             {{-- Result Summary --}}
                             <div>
                                 <label for="result_summary" class="block text-xs font-bold text-slate-700 mb-1.5">تقرير /
-                                    نتيجة الفحص (التفاصيل والتشخيص النهائي للمركز) *</label>
-                                <textarea id="result_summary" name="result_summary" required rows="5"
+                                    نتيجة الفحص (التفاصيل والتشخيص النهائي للمركز) (اختياري)</label>
+                                <textarea id="result_summary" name="result_summary"   rows="5"
                                     placeholder="اكتب التقرير الطبي الكامل والتشخيص هنا..."
                                     class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all bg-white text-right resize-y">{{ old('result_summary') }}</textarea>
                                 @error('result_summary') <p class="text-red-500 text-xs mt-1 font-bold">{{ $message }}</p>
@@ -265,7 +273,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">رفع مستندات أو صور النتائج
                                     الطبية (PDF, صور) *</label>
-                                <div id="dropzone"
+                                <div id="dropzone" required
                                     class="border-2 border-dashed border-slate-200 bg-white rounded-2xl p-6 text-center hover:border-indigo-400 hover:bg-indigo-50/10 transition-all cursor-pointer relative">
                                     <input type="file" name="files[]" id="files" multiple accept="image/*,.pdf" required
                                         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -303,15 +311,22 @@
                 {{-- Completed View --}}
                 @if($request->status->value === 'completed')
                     <div class="card bg-gradient-to-br from-white to-emerald-50/10 border-emerald-100 shadow-md">
-                        <h3 class="font-bold text-emerald-950 border-b pb-3 mb-4 flex items-center justify-between">
+                        <h3 class="font-bold text-emerald-950 border-b pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
                             <span class="flex items-center gap-2">
                                 <x-icon name="clipboard-list" class="w-4 h-4 text-emerald-600" />
                                 تقرير الفحص والنتائج المسلمة
                             </span>
-                            @if($request->completed_at)
-                                <span class="text-[10px] text-emerald-600 font-mono" dir="ltr">تاريخ التسليم:
-                                    {{ $request->completed_at->format('Y-m-d H:i') }}</span>
-                            @endif
+                            <div class="flex items-center gap-3">
+                                @if($request->completed_at)
+                                    <span class="text-[10px] text-emerald-600 font-mono" dir="ltr">تاريخ التسليم:
+                                        {{ $request->completed_at->format('Y-m-d H:i') }}</span>
+                                @endif
+                                <button type="button" onclick="toggleEditResultsForm()"
+                                    class="btn bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold py-1.5 px-3 cursor-pointer flex items-center gap-1.5">
+                                    <x-icon name="edit" class="w-3.5 h-3.5" />
+                                    تعديل النتائج والمرفقات
+                                </button>
+                            </div>
                         </h3>
 
                         @if($request->result_summary)
@@ -356,16 +371,96 @@
                                                         class="text-[10px] text-slate-400 font-mono">{{ $file->formatted_size }}</span>
                                                 </div>
                                             </div>
-                                            <a href="{{ route('service-provider.requests.download', [$request, $file]) }}"
-                                                class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-600 flex items-center justify-center shrink-0 transition-colors shadow-2xs"
-                                                title="تحميل">
-                                                <x-icon name="download" class="w-4 h-4" />
-                                            </a>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <a href="{{ route('service-provider.requests.download', [$request, $file]) }}"
+                                                    class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-600 flex items-center justify-center shrink-0 transition-colors shadow-2xs"
+                                                    title="تحميل">
+                                                    <x-icon name="download" class="w-4 h-4" />
+                                                </a>
+                                                <form method="POST"
+                                                    action="{{ route('service-provider.requests.destroy-attachment', [$request, $file]) }}"
+                                                    onsubmit="return confirm('هل أنت متأكد من حذف هذا الملف؟')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        class="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-600 hover:text-white text-red-600 flex items-center justify-center shrink-0 transition-colors shadow-2xs cursor-pointer"
+                                                        title="حذف الملف">
+                                                        <x-icon name="trash" class="w-4 h-4" />
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
                         @endif
+
+                        {{-- Edit Completed Results Form --}}
+                        <div id="edit-results-form-container"
+                            style="display: {{ $errors->any() ? 'block' : 'none' }};"
+                            class="mt-6 pt-6 border-t border-emerald-100">
+                            <h4 class="font-bold text-indigo-950 text-sm mb-4 flex items-center gap-2">
+                                <x-icon name="edit" class="w-4 h-4 text-indigo-600" />
+                                تعديل النتائج وإضافة مرفقات جديدة
+                            </h4>
+                            <form method="POST" action="{{ route('service-provider.requests.update-results', $request) }}"
+                                enctype="multipart/form-data" class="space-y-4">
+                                @csrf
+                                @method('PUT')
+
+                                <div>
+                                    <label for="edit_result_summary" class="block text-xs font-bold text-slate-700 mb-1.5">تقرير /
+                                        نتيجة الفحص (التفاصيل والتشخيص النهائي للمركز) (اختياري)</label>
+                                    <textarea id="edit_result_summary" name="result_summary" rows="5"
+                                        placeholder="اكتب التقرير الطبي الكامل والتشخيص هنا..."
+                                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all bg-white text-right resize-y">{{ old('result_summary', $request->result_summary) }}</textarea>
+                                    @error('result_summary') <p class="text-red-500 text-xs mt-1 font-bold">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="edit_center_notes" class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات
+                                        الفاحص الإضافية (اختياري)</label>
+                                    <textarea id="edit_center_notes" name="center_notes" rows="2"
+                                        placeholder="أي ملاحظات فنية بخصوص جهاز الفحص، أو ظروف التحضير..."
+                                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all bg-white text-right resize-y">{{ old('center_notes', $request->center_notes) }}</textarea>
+                                    @error('center_notes') <p class="text-red-500 text-xs mt-1 font-bold">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="is_abnormal" value="1"
+                                            @checked(old('is_abnormal', $request->radiology?->status?->value === 'abnormal'))
+                                            class="w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                        <span class="text-xs font-bold text-red-700 flex items-center gap-1">
+                                            <x-icon name="warning" class="w-4 h-4 text-amber-500" />
+                                            النتيجة غير طبيعية (Abnormal Result)
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label for="edit_files" class="block text-xs font-bold text-slate-700 mb-1.5">إضافة مستندات أو
+                                        صور نتائج إضافية (اختياري - PDF, صور)</label>
+                                    <input type="file" name="files[]" id="edit_files" multiple accept="image/*,.pdf"
+                                        class="w-full text-xs text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer bg-white p-2 border border-slate-200 rounded-xl">
+                                    @error('files') <p class="text-red-500 text-xs mt-1 font-bold">{{ $message }}</p> @enderror
+                                    @error('files.*') <p class="text-red-500 text-xs mt-1 font-bold">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div class="flex items-center justify-end gap-3 pt-2">
+                                    <button type="button" onclick="toggleEditResultsForm()"
+                                        class="btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold py-2.5 px-4 cursor-pointer">
+                                        إلغاء
+                                    </button>
+                                    <button type="submit"
+                                        class="btn btn-primary text-xs font-bold py-2.5 px-6 shadow-sm cursor-pointer">
+                                        حفظ التعديلات
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 @endif
 
@@ -374,6 +469,16 @@
     </div>
 
     <script>
+        function toggleEditResultsForm() {
+            const form = document.getElementById('edit-results-form-container');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                form.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
         function toggleRejectionForm() {
             const form = document.getElementById('rejection-form-container');
             if (form.style.display === 'none') {

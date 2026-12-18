@@ -36,6 +36,7 @@ class MedicalRequest extends Model
         'result_summary',
         'center_notes',
         'doctor_notes',
+        'details',
         'completed_at',
     ];
 
@@ -54,6 +55,7 @@ class MedicalRequest extends Model
         return [
             'priority' => MedicalRequestPriority::class,
             'status' => MedicalRequestStatus::class,
+            'details' => 'array',
             'completed_at' => 'datetime',
         ];
     }
@@ -158,5 +160,66 @@ class MedicalRequest extends Model
     public function getPriorityColorAttribute(): string
     {
         return $this->priority->color();
+    }
+
+    /**
+     * Return human-readable type-specific request details.
+     *
+     * @return array<string, string>
+     */
+    public function formattedDetails(): array
+    {
+        $details = $this->details ?? [];
+        if ($details === []) {
+            return [];
+        }
+
+        $labels = [
+            'radiology_modality' => [
+                'label' => 'نوع الأشعة',
+                'values' => [
+                    'xray' => 'أشعة عادية (X-Ray)',
+                    'ct_scan' => 'أشعة مقطعية (CT Scan)',
+                    'mri' => 'رنين مغناطيسي (MRI)',
+                    'ultrasound' => 'موجات صوتية / سونار (Ultrasound)',
+                    'other' => 'أشعة أخرى',
+                ],
+            ],
+            'contrast_required' => [
+                'label' => 'استخدام الصبغة',
+                'values' => [
+                    'without_contrast' => 'بدون صبغة',
+                    'with_contrast' => 'بصبغة',
+                ],
+            ],
+            'sample_type' => [
+                'label' => 'نوع العينة',
+                'values' => [
+                    'blood' => 'دم (Blood)',
+                    'urine' => 'بول (Urine)',
+                    'stool' => 'براز (Stool)',
+                    'swab' => 'مسحة (Swab)',
+                    'sputum' => 'بصاق (Sputum)',
+                    'other' => 'عينة أخرى',
+                ],
+            ],
+            'fasting_required' => [
+                'label' => 'التحضير / الصيام',
+                'values' => [
+                    'none' => 'لا يشترط الصيام',
+                    '6_hours' => 'صيام 6 ساعات',
+                    '8_12_hours' => 'صيام 8 - 12 ساعة',
+                ],
+            ],
+        ];
+
+        $formatted = [];
+        foreach ($labels as $key => $config) {
+            if (! empty($details[$key])) {
+                $formatted[$config['label']] = $config['values'][$details[$key]] ?? (string) $details[$key];
+            }
+        }
+
+        return $formatted;
     }
 }

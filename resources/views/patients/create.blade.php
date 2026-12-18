@@ -25,14 +25,23 @@
             @csrf
 
             {{-- Section 1: Personal & Basic Info --}}
-            <div class="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
-                <div class="flex items-center gap-2 mb-6 border-r-4 border-indigo-600 pr-3">
-                    <span class="text-indigo-600 text-base shrink-0 pointer-events-none">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                    </span>
-                    <h3 class="text-sm font-extrabold text-indigo-900">المعلومات الشخصية والأساسية</h3>
-                </div>
-
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+                {{-- Accordion Header --}}
+                <button type="button"
+                    onclick="toggleAccordion('section-personal')"
+                    class="w-full flex items-center justify-between p-6 md:px-8 md:py-6 text-right group">
+                    <div class="flex items-center gap-2 border-r-4 border-indigo-600 pr-3">
+                        <span class="text-indigo-600 text-base shrink-0 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        </span>
+                        <h3 class="text-sm font-extrabold text-indigo-900">المعلومات الشخصية والأساسية</h3>
+                    </div>
+                    <svg id="section-personal-icon" class="w-5 h-5 text-indigo-400 transition-transform duration-300 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                {{-- Accordion Body --}}
+                <div id="section-personal" class="accordion-body px-6 md:px-8 pb-6 md:pb-8">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
@@ -153,57 +162,77 @@
                         </div>
                         @error('referred_by_doctor')<p class="text-xs text-rose-500 mt-1 font-bold">{{ $message }}</p>@enderror
                     </div>
-                  </div>
-            </div>
-
-            {{-- Section 2: Emergency Contact --}}
-            <div class="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm mt-6">
-                <div class="flex items-center gap-2 mb-6 border-r-4 border-indigo-600 pr-3">
-                    <span class="text-indigo-600 text-base shrink-0 pointer-events-none">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                        </svg>
-                    </span>
-                    <h3 class="text-sm font-extrabold text-indigo-900">جهة الاتصال بالطوارئ</h3>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-xs font-bold text-gray-700">اسم شخص للطوارئ</label>
-                            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md">اختياري</span>
-                        </div>
-                        <div class="relative flex items-center">
-                            <input type="text" name="emergency_contact_name" value="{{ old('emergency_contact_name') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right" placeholder="مثال: الزوج، الوالد...">
-                        </div>
                     </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-xs font-bold text-gray-700">هاتف الطوارئ</label>
-                            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md">اختياري</span>
-                        </div>
-                        <div class="relative flex items-center">
-                            <input type="text" name="emergency_contact_phone" value="{{ old('emergency_contact_phone') }}" class="w-full rounded-xl border border-gray-200/80 pl-10 pr-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-medium" dir="ltr" placeholder="01XXXXXXXXX">
-                            <span class="absolute left-3.5 text-gray-400 shrink-0 pointer-events-none">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                            </span>
-                        </div>
-                    </div>
-
-                 
                 </div>
             </div>
 
-            {{-- Section 3: Medical Info --}}
-            <div class="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm mt-6">
-                <div class="flex items-center gap-2 mb-6 border-r-4 border-indigo-600 pr-3">
-                    <span class="text-indigo-600 text-base shrink-0 pointer-events-none">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
-                    </span>
-                    <h3 class="text-sm font-extrabold text-indigo-900">الملف الطبي للمريض</h3>
-                </div>
+            {{-- Section 2: Emergency Contact (Accordion - closed by default) --}}
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden mt-6">
+                {{-- Accordion Header --}}
+                <button type="button"
+                    onclick="toggleAccordion('section-emergency')"
+                    class="w-full flex items-center justify-between p-6 md:px-8 md:py-5 text-right">
+                    <div class="flex items-center gap-3 border-r-4 border-amber-500 pr-3">
+                        <span class="text-amber-500 shrink-0 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                            </svg>
+                        </span>
+                        <h3 class="text-sm font-extrabold text-indigo-900">جهة الاتصال بالطوارئ</h3>
+                        <span class="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">اختياري</span>
+                    </div>
+                    <svg id="section-emergency-icon" class="w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                {{-- Accordion Body --}}
+                <div id="section-emergency" class="accordion-body hidden px-6 md:px-8 pb-6 md:pb-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-xs font-bold text-gray-700">اسم شخص للطوارئ</label>
+                                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md">اختياري</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input type="text" name="emergency_contact_name" value="{{ old('emergency_contact_name') }}" class="w-full rounded-xl border border-gray-200/80 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right" placeholder="مثال: الزوج، الوالد...">
+                            </div>
+                        </div>
 
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-xs font-bold text-gray-700">هاتف الطوارئ</label>
+                                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md">اختياري</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input type="text" name="emergency_contact_phone" value="{{ old('emergency_contact_phone') }}" class="w-full rounded-xl border border-gray-200/80 pl-10 pr-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 bg-white placeholder-gray-400/80 text-right font-medium" dir="ltr" placeholder="01XXXXXXXXX">
+                                <span class="absolute left-3.5 text-gray-400 shrink-0 pointer-events-none">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>{{-- end accordion body --}}
+            </div>
+
+            {{-- Section 3: Medical Info (Accordion - closed by default) --}}
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden mt-6">
+                {{-- Accordion Header --}}
+                <button type="button"
+                    onclick="toggleAccordion('section-medical')"
+                    class="w-full flex items-center justify-between p-6 md:px-8 md:py-5 text-right">
+                    <div class="flex items-center gap-3 border-r-4 border-emerald-500 pr-3">
+                        <span class="text-emerald-500 shrink-0 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        </span>
+                        <h3 class="text-sm font-extrabold text-indigo-900">الملف الطبي للمريض</h3>
+                        <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">اختياري</span>
+                    </div>
+                    <svg id="section-medical-icon" class="w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                {{-- Accordion Body --}}
+                <div id="section-medical" class="accordion-body hidden px-6 md:px-8 pb-6 md:pb-8">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
                     {{-- Chronic Diseases --}}
                     <div>
@@ -427,10 +456,10 @@
 
                 </div>
                 @endif
+                </div>{{-- end accordion body --}}
             </div>
 
-
-            {{-- Form Controls --}}
+                        {{-- Form Controls --}}
             <div class="pt-6 flex justify-end gap-3 border-t border-gray-100">
                 <a href="{{ route('patients.index') }}" class="px-6 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200/50 flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -443,4 +472,17 @@
             </div>
         </form>
     </div>
+
+    <script>
+        function toggleAccordion(id) {
+            const body = document.getElementById(id);
+            const icon = document.getElementById(id + '-icon');
+            if (!body || !icon) {
+                return;
+            }
+            const isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !isHidden);
+            icon.classList.toggle('rotate-180', isHidden);
+        }
+    </script>
 </x-app-layout>

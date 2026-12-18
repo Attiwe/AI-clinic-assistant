@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\DTOs\MedicalRequestDTO;
 use App\Models\MedicalRequest;
+use App\Models\MedicalRequestAttachment;
 use App\Models\Radiology;
 use App\Models\RadiologyFile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class MedicalRequestService
 {
@@ -19,7 +21,9 @@ class MedicalRequestService
         return DB::transaction(function () use ($dto) {
             // 1. Create linked Radiology record
             // Map request_type ('radiology', 'lab_test') to RadiologyType enum values
-            $radiologyType = $dto->request_type === 'radiology' ? 'xray' : 'lab_test';
+            $radiologyType = $dto->request_type === 'radiology'
+                ? ($dto->details['radiology_modality'] ?? 'xray')
+                : 'lab_test';
 
             $radiology = Radiology::create([
                 'patient_id' => $dto->patient_id,
@@ -120,29 +124,87 @@ class MedicalRequestService
             $this->storeAttachments($request, $files);
 
             // 4. Sync results with linked Radiology record
-            if ($request->radiology) {
-                $radiology = $request->radiology;
-                $radiology->update([
-                    'result' => $data['result_summary'] ?? null,
-                    'notes' => ($radiology->notes ? $radiology->notes."\n" : '').'ملاحظات المركز: '.($data['center_notes'] ?? ''),
-                    'status' => ($data['is_abnormal'] ?? false) ? 'abnormal' : 'normal',
-                ]);
-
-                // Sync files to RadiologyFile
-                foreach ($request->attachments as $attachment) {
-                    $radiology->files()->firstOrCreate(
-                        ['file_path' => $attachment->file_path],
-                        [
-                            'original_name' => $attachment->original_name,
-                            'mime_type' => $attachment->mime_type,
-                            'file_size' => $attachment->file_size,
-                        ]
-                    );
-                }
-            }
+            $this->syncRadiologyResults($request, $data);
 
             return $request->fresh(['attachments', 'radiology']);
         });
+    }
+
+    /**
+     * Update completed request results and optionally add new files from service provider dashboard.
+     *
+     * @param  array<string, array<int, UploadedFile>>  $files
+     */
+    public function updateCompletedResults(MedicalRequest $request, array $data, array $files = []): MedicalRequest
+    {
+        return DB::transaction(function () use ($request, $data, $files) {
+            $request->update([
+                'result_summary' => $data['result_summary'] ?? null,
+                'center_notes' => $data['center_notes'] ?? null,
+            ]);
+
+            $request->statusHistory()->create([
+                'from_status' => $request->status,
+                'to_status' => $request->status,
+                'changed_by_type' => 'service_provider',
+                'changed_by_id' => $request->service_provider_id,
+                'notes' => 'تم تعديل نتائج وتقارير الفحص بواسطة المركز.',
+            ]);
+
+            if (! empty($files)) {
+                $this->storeAttachments($request, $files);
+            }
+
+            $this->syncRadiologyResults($request, $data);
+
+            return $request->fresh(['attachments', 'radiology']);
+        });
+    }
+
+    /**
+     * Delete a request attachment and its synced RadiologyFile record.
+     */
+    public function deleteAttachment(MedicalRequest $request, MedicalRequestAttachment $attachment): void
+    {
+        DB::transaction(function () use ($request, $attachment) {
+            if ($request->radiology) {
+                $request->radiology->files()->where('file_path', $attachment->file_path)->delete();
+            }
+
+            if (Storage::disk('local')->exists($attachment->file_path)) {
+                Storage::disk('local')->delete($attachment->file_path);
+            }
+
+            $attachment->delete();
+        });
+    }
+
+    /**
+     * Sync medical request results and attachments to the linked Radiology record.
+     */
+    private function syncRadiologyResults(MedicalRequest $request, array $data): void
+    {
+        if (! $request->radiology) {
+            return;
+        }
+
+        $radiology = $request->radiology;
+        $radiology->update([
+            'result' => $data['result_summary'] ?? null,
+            'notes' => ($radiology->notes ? $radiology->notes."\n" : '').'ملاحظات المركز: '.($data['center_notes'] ?? ''),
+            'status' => ($data['is_abnormal'] ?? false) ? 'abnormal' : 'normal',
+        ]);
+
+        foreach ($request->fresh(['attachments'])->attachments as $attachment) {
+            $radiology->files()->firstOrCreate(
+                ['file_path' => $attachment->file_path],
+                [
+                    'original_name' => $attachment->original_name,
+                    'mime_type' => $attachment->mime_type,
+                    'file_size' => $attachment->file_size,
+                ]
+            );
+        }
     }
 
     /**
