@@ -8,7 +8,7 @@ use App\Models\Appointment;
 use App\Models\DoctorNotification;
 use App\Models\Patient;
 use App\Services\AvailableSlotService;
-use App\Services\AppointmentService;
+use App\Actions\Appointments\CreateAppointmentAction;
 use App\Services\WhatsApp\WhatsAppDriverFactory;
 use App\Models\WhatsappMessage;
 use App\DTOs\AppointmentDTO;
