@@ -109,3 +109,10 @@ Store all secrets in deployment secret storage; never commit them.
 
 ---
 **Scope of this branch:** this commit adds the integration contract and gap assessment only. It does not claim the proposed endpoints or credentials are implemented. Do not configure production booking in n8n until the missing Laravel APIs and tests are completed.
+
+## 12. Owner decisions confirmed on 2026-12-18
+
+- WhatsApp Business is optional per doctor/clinic. A doctor without WhatsApp enabled must still be able to use the receptionist through a separately supported web-chat channel; do not block onboarding on WhatsApp credentials.
+- Human support conversations must be visible and manageable inside the Laravel dashboard. The exact dashboard audience/role (platform super-admin support team vs clinic doctor/staff) still needs confirmation before permissions and routing are implemented.
+- OpenAI is the intended LLM provider. Reuse the existing OpenAIService/provider abstraction where appropriate; configure an OpenAI API key securely. A ChatGPT web subscription is not an API key.
+- Keep channel adapters separate from the receptionist conversation/intent/booking logic so WhatsApp and web chat share the same backend behavior.
