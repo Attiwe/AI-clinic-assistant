@@ -29,6 +29,7 @@ use App\Http\Controllers\PatientIntelligenceController;
 use App\Http\Controllers\PhysioSessionController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RadiologyController;
+use App\Http\Controllers\ReceptionistInboxController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffDashboardController;
@@ -205,6 +206,13 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
                 Route::delete('/{schedule}', 'destroy')->name('medication-schedules.destroy');
                 Route::get('/adherence', 'adherenceSummary')->name('medication-schedules.adherence');
             });
+        });
+
+        // ── Patient AI Receptionist Inbox ──
+        Route::prefix('receptionist-inbox')->name('receptionist-inbox.')->controller(ReceptionistInboxController::class)->group(function () {
+            Route::get('/', 'index')->name('index')->middleware('staff.can:receptionist_inbox.view');
+            Route::post('/{conversation}/reply', 'reply')->name('reply')->middleware('staff.can:receptionist_inbox.manage');
+            Route::post('/{conversation}/close', 'close')->name('close')->middleware('staff.can:receptionist_inbox.manage');
         });
 
         // ── Follow-ups (Permission-gated) ──
