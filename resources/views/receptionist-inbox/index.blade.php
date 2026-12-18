@@ -1,6 +1,6 @@
-@extends('layouts.app')
-
-@section('content')
+<x-app-layout>
+    <x-slot name="title">رسائل المرضى</x-slot>
+    <x-slot name="header">صندوق محادثات المرضى المحوّلة للموظفين</x-slot>
 <div class="container mx-auto px-4 py-6" dir="rtl">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-900">صندوق محادثات المرضى</h1>
@@ -53,4 +53,4 @@
     </div>
     <div class="mt-6">{{ $conversations->links() }}</div>
 </div>
-@endsection
+</x-app-layout>
