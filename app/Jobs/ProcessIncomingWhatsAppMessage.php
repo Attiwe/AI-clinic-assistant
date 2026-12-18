@@ -36,6 +36,57 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
             return;
         }
 
+        // A human-owned conversation pauses all automated replies until clinic staff closes it.
+        $humanOwnedConversation = \\App\\Models\\AiConversation::query()
+            ->where('doctor_id', $this->doctor->id)
+            ->where('patient_id', $this->patient->id)
+            ->where('resolved', false)
+            ->where('escalated_to_human', true)
+            ->exists();
+
+        if ($humanOwnedConversation) {
+            return;
+        }
+
+        // Forward to n8n when explicitly enabled. On transport failure, keep the existing Laravel flow.
+        $webhookUrl = config('services.receptionist.webhook_url');
+        if (config('services.receptionist.forward_inbound') && filled($webhookUrl)) {
+            try {
+                $response = \\Illuminate\\Support\\Facades\\Http::timeout(8)
+                    ->withHeaders([
+                        'X-Receptionist-Secret' => config('services.receptionist.webhook_secret', ''),
+                    ])
+                    ->post($webhookUrl, [
+                        'event' => 'whatsapp.message.received',
+                        'doctor_id' => $this->doctor->id,
+                        'patient' => [
+                            'id' => $this->patient->id,
+                            'name' => $this->patient->name,
+                            'phone' => $this->patient->phone,
+                        ],
+                        'message' => [
+                            'id' => $this->message->message_id,
+                            'content' => $this->message->content,
+                            'received_at' => $this->message->created_at?->toIso8601String(),
+                        ],
+                    ]);
+
+                if ($response->successful()) {
+                    return;
+                }
+
+                Log::channel('whatsapp')->warning('Receptionist workflow returned a non-success response.', [
+                    'doctor_id' => $this->doctor->id,
+                    'status' => $response->status(),
+                ]);
+            } catch (\\Throwable $exception) {
+                Log::channel('whatsapp')->warning('Receptionist workflow forwarding failed; using Laravel fallback.', [
+                    'doctor_id' => $this->doctor->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+        }
+
         // Check if this is a reply to an active follow-up
         $activeFollowUp = FollowUp::where('patient_id', $this->patient->id)
             ->where('doctor_id', $this->doctor->id)
