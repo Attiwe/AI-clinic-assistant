@@ -237,6 +237,7 @@ class ReceptionistIntegrationController extends Controller
 
         $message = WhatsappMessage::create([
             'doctor_id' => $doctor->id,
+            'branch_id' => $patient->branch_id,
             'patient_id' => $patient->id,
             'direction' => 'outbound',
             'message_type' => 'text',
@@ -244,6 +245,19 @@ class ReceptionistIntegrationController extends Controller
             'status' => 'sent',
             'is_ai_reply' => true,
         ]);
+
+        $conversation = AiConversation::query()
+            ->where('doctor_id', $doctor->id)
+            ->where('patient_id', $patient->id)
+            ->where('resolved', false)
+            ->latest()
+            ->first();
+
+        if ($conversation) {
+            $messages = $conversation->messages ?? [];
+            $messages[] = ['role' => 'assistant', 'content' => $validated['message'], 'timestamp' => now()->toIso8601String()];
+            $conversation->update(['messages' => $messages]);
+        }
 
         return response()->json(['data' => ['message_id' => $message->id, 'status' => 'sent']], 201);
     }
