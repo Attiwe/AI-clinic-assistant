@@ -37,6 +37,13 @@ class ReceptionistInboxController extends Controller
 
         abort_unless($patient && $patient->phone, 422, 'رقم هاتف المريض غير متاح.');
 
+        try {
+            WhatsAppDriverFactory::forDoctor($conversation->doctor)->sendText($patient->phone, $validated['reply']);
+        } catch (\\Throwable $exception) {
+            report($exception);
+            return back()->with('error', 'تعذر إرسال الرد عبر واتساب. لم يتم حفظه كمُرسل.');
+        }
+
         DB::transaction(function () use ($conversation, $patient, $validated) {
             $messages = $conversation->messages ?? [];
             $messages[] = [
@@ -49,6 +56,7 @@ class ReceptionistInboxController extends Controller
 
             WhatsappMessage::create([
                 'doctor_id' => $conversation->doctor_id,
+                'branch_id' => $patient->branch_id,
                 'patient_id' => $patient->id,
                 'direction' => 'outbound',
                 'message_type' => 'text',
