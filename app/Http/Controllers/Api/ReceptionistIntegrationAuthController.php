@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Doctor;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Str;
+use App\Http\Controllers\Controller;
+use App\Models\Doctor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ReceptionistIntegrationAuthController extends Controller
 {
@@ -47,7 +47,7 @@ class ReceptionistIntegrationAuthController extends Controller
         $plainToken = Str::random(80);
         $expiresAt = now()->addDays(30);
 
-        $token = $doctor->integrationTokens()->create([
+        $doctor->integrationTokens()->create([
             'name' => $validated['name'] ?? 'Postman Receptionist',
             'token_hash' => hash('sha256', $plainToken),
             'abilities' => [
