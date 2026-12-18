@@ -284,6 +284,7 @@ class ReceptionistIntegrationController extends Controller
         if (! $conversation) {
             $conversation = AiConversation::create([
                 'doctor_id' => $doctor->id,
+                'branch_id' => $patient->branch_id,
                 'patient_id' => $patient->id,
                 'session_id' => (string) Str::uuid(),
                 'context' => 'general',
@@ -307,6 +308,7 @@ class ReceptionistIntegrationController extends Controller
 
         DoctorNotification::withoutGlobalScopes()->create([
             'doctor_id' => $doctor->id,
+            'branch_id' => $patient->branch_id,
             'type' => 'ai_escalation',
             'title' => 'محادثة جديدة تحتاج تدخل موظف العيادة',
             'body' => 'المريض '.$patient->name.' يحتاج إلى متابعة بشرية: '.$validated['reason'],
@@ -351,8 +353,8 @@ class ReceptionistIntegrationController extends Controller
 
         $conversation->update([
             'escalated_to_human' => false,
-            'resolved' => true,
-            'ended_at' => now(),
+            'resolved' => false,
+            'ended_at' => null,
         ]);
 
         return response()->json(['data' => ['conversation_id' => $conversation->id, 'status' => 'resolved']]);
