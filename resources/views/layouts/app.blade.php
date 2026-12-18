@@ -74,6 +74,12 @@
                             <span>المواعيد</span>
                         </a>
                     @endif
+                    @if(staff_can('receptionist_inbox.view'))
+                        <a href="{{ route('receptionist-inbox.index') }}" class="sidebar-link {{ request()->routeIs('receptionist-inbox.*') ? 'active' : '' }}">
+                            <span class="text-lg">💬</span>
+                            <span>محادثات المرضى</span>
+                        </a>
+                    @endif
                     @if(staff_can('follow_ups.view'))
                         <a href="{{ route('follow-ups.index') }}"
                             class="sidebar-link {{ request()->routeIs('follow-ups.*') ? 'active' : '' }}"
