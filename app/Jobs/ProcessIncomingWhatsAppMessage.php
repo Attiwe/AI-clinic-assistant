@@ -37,7 +37,7 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
         }
 
         // A human-owned conversation pauses all automated replies until clinic staff closes it.
-        $humanOwnedConversation = \\App\\Models\\AiConversation::query()
+        $humanOwnedConversation = \App\Models\AiConversation::query()
             ->where('doctor_id', $this->doctor->id)
             ->where('patient_id', $this->patient->id)
             ->where('resolved', false)
@@ -52,7 +52,7 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
         $webhookUrl = config('services.receptionist.webhook_url');
         if (config('services.receptionist.forward_inbound') && filled($webhookUrl)) {
             try {
-                $response = \\Illuminate\\Support\\Facades\\Http::timeout(8)
+                $response = \Illuminate\Support\Facades\Http::timeout(8)
                     ->withHeaders([
                         'X-Receptionist-Secret' => config('services.receptionist.webhook_secret', ''),
                     ])
@@ -79,7 +79,7 @@ class ProcessIncomingWhatsAppMessage implements ShouldQueue
                     'doctor_id' => $this->doctor->id,
                     'status' => $response->status(),
                 ]);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 Log::channel('whatsapp')->warning('Receptionist workflow forwarding failed; using Laravel fallback.', [
                     'doctor_id' => $this->doctor->id,
                     'error' => $exception->getMessage(),
