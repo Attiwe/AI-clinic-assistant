@@ -516,9 +516,9 @@
                                                                 {{ $branchItem->name }}
                                                             </p>
                                                             @if($branchItem->specialty)
-                                                                <p class="text-xs text-gray-400 truncate">
-                                                                    {{ $branchItem->specialty->icon() }}
-                                                                    {{ $branchItem->specialty->label() }}
+                                                                <p class="text-xs text-gray-400 truncate flex items-center gap-1">
+                                                                    {!! $branchItem->specialty->icon('w-3.5 h-3.5 shrink-0') !!}
+                                                                    <span>{{ $branchItem->specialty->label() }}</span>
                                                                 </p>
                                                             @endif
                                                         </div>
@@ -583,12 +583,13 @@
                                 @elseif(current_user() && method_exists(current_user(), 'specialtyType') && current_user()->specialtyType())
                                     <span
                                         class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ current_user()->specialtyType()->icon() }}</span>
+                                        {!! current_user()->specialtyType()->icon('w-3 h-3 shrink-0') !!}
                                         <span>{{ current_user()->specialtyType()->label() }}</span>
                                     </span>
                                 @elseif(current_user() && isset(current_user()->specialty))
                                     <span
                                         class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        {!! \App\Enums\SpecialtyType::General->icon('w-3 h-3 shrink-0') !!}
                                         <span>{{ current_user()->specialty }}</span>
                                     </span>
                                 @endif

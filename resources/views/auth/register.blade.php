@@ -92,17 +92,40 @@
                         </div>
 
                         <!-- Medical Specialty -->
-                        <div class="md:col-span-2 text-right">
-                            <label for="specialty" class="block text-sm font-semibold text-gray-700 mb-1.5">التخصص الطبي <span class="text-red-500">*</span></label>
-                            <select id="specialty" name="specialty" required 
-                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all">
-                                <option value="" disabled {{ old('specialty') ? '' : 'selected' }}>اختر التخصص الطبي</option>
+                        @php
+                            $selectedSpecialty = old('specialty') ? \App\Enums\SpecialtyType::tryFrom(old('specialty')) : null;
+                        @endphp
+                        <div class="md:col-span-2 text-right relative" id="specialty-dropdown">
+                            <label for="specialty-trigger" class="block text-sm font-semibold text-gray-700 mb-1.5">التخصص الطبي <span class="text-red-500">*</span></label>
+                            <input type="hidden" id="specialty" name="specialty" value="{{ old('specialty') }}">
+                            <button type="button" id="specialty-trigger"
+                                class="w-full border border-gray-300 rounded-xl py-2.5 px-4 text-sm text-gray-800 focus:outline-none focus:border-[#8FBC94] focus:ring-4 focus:ring-[#8FBC94]/10 bg-gray-50/50 transition-all flex items-center justify-between gap-2 cursor-pointer"
+                                aria-haspopup="listbox" aria-expanded="false">
+                                <span id="specialty-selected" class="flex items-center gap-2 min-w-0">
+                                    @if($selectedSpecialty)
+                                        <span class="text-[#1B5E20] shrink-0">{!! $selectedSpecialty->icon('w-4 h-4') !!}</span>
+                                        <span class="truncate">{{ $selectedSpecialty->label() }}</span>
+                                    @else
+                                        <span class="text-gray-400">اختر التخصص الطبي</span>
+                                    @endif
+                                </span>
+                                <svg id="specialty-chevron" class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+
+                            <ul id="specialty-menu" role="listbox"
+                                class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-50 py-1">
                                 @foreach(\App\Enums\SpecialtyType::cases() as $type)
-                                    <option value="{{ $type->value }}" {{ old('specialty') === $type->value ? 'selected' : '' }}>
-                                        {{ $type->icon() }} {{ $type->label() }}
-                                    </option>
+                                    <li role="option" data-value="{{ $type->value }}"
+                                        aria-selected="{{ old('specialty') === $type->value ? 'true' : 'false' }}"
+                                        class="specialty-option flex items-center gap-2.5 px-4 py-2.5 text-sm cursor-pointer transition-colors {{ old('specialty') === $type->value ? 'bg-gray-100 text-[#1B5E20] font-bold' : 'text-gray-700 hover:bg-gray-50' }}">
+                                        <span class="text-[#1B5E20] shrink-0">{!! $type->icon('w-4 h-4') !!}</span>
+                                        <span>{{ $type->label() }}</span>
+                                    </li>
                                 @endforeach
-                            </select>
+                            </ul>
+                            <p id="specialty-client-error" class="hidden text-red-500 text-xs mt-1">يرجى اختيار التخصص الطبي.</p>
                             @error('specialty')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
@@ -148,5 +171,80 @@
 
         </div>
     </div>
+
+    <script>
+        (function () {
+            const container = document.getElementById('specialty-dropdown');
+            const trigger = document.getElementById('specialty-trigger');
+            const menu = document.getElementById('specialty-menu');
+            const chevron = document.getElementById('specialty-chevron');
+            const hiddenInput = document.getElementById('specialty');
+            const selected = document.getElementById('specialty-selected');
+            const clientError = document.getElementById('specialty-client-error');
+            const form = container?.closest('form');
+
+            if (!container || !trigger || !menu || !hiddenInput || !selected) {
+                return;
+            }
+
+            const closeMenu = () => {
+                menu.classList.add('hidden');
+                chevron?.classList.remove('rotate-180');
+                trigger.setAttribute('aria-expanded', 'false');
+            };
+
+            const toggleMenu = () => {
+                const isHidden = menu.classList.contains('hidden');
+                if (isHidden) {
+                    menu.classList.remove('hidden');
+                    chevron?.classList.add('rotate-180');
+                    trigger.setAttribute('aria-expanded', 'true');
+                } else {
+                    closeMenu();
+                }
+            };
+
+            trigger.addEventListener('click', toggleMenu);
+
+            menu.querySelectorAll('.specialty-option').forEach((option) => {
+                option.addEventListener('click', () => {
+                    hiddenInput.value = option.dataset.value || '';
+                    selected.innerHTML = option.innerHTML;
+                    clientError?.classList.add('hidden');
+
+                    menu.querySelectorAll('.specialty-option').forEach((el) => {
+                        el.classList.remove('bg-gray-100', 'text-[#1B5E20]', 'font-bold');
+                        el.classList.add('text-gray-700');
+                        el.setAttribute('aria-selected', 'false');
+                    });
+
+                    option.classList.add('bg-gray-100', 'text-[#1B5E20]', 'font-bold');
+                    option.classList.remove('text-gray-700');
+                    option.setAttribute('aria-selected', 'true');
+                    closeMenu();
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!container.contains(event.target)) {
+                    closeMenu();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    closeMenu();
+                }
+            });
+
+            form?.addEventListener('submit', (event) => {
+                if (!hiddenInput.value) {
+                    event.preventDefault();
+                    clientError?.classList.remove('hidden');
+                    trigger.focus();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

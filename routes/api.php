@@ -1,5 +1,4 @@
 <?php
-
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\PatientController;

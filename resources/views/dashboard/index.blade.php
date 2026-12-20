@@ -22,11 +22,12 @@
                     <span>أهلاً بك مجدداً، {{ is_staff() ? '' : 'د. ' }}{{ current_user()?->name }}</span>
                     @if(!is_staff() && current_doctor() && current_doctor()->specialtyType())
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
-                            <span>{{ current_doctor()->specialtyType()->icon() }}</span>
+                            {!! current_doctor()->specialtyType()->icon('w-3.5 h-3.5 shrink-0') !!}
                             <span>{{ current_doctor()->specialtyType()->label() }}</span>
                         </span>
                     @elseif(!is_staff() && current_doctor() && current_doctor()->specialty)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
+                            {!! \App\Enums\SpecialtyType::General->icon('w-3.5 h-3.5 shrink-0') !!}
                             <span>{{ current_doctor()->specialty }}</span>
                         </span>
                     @endif
@@ -133,8 +134,8 @@
                     <div class="absolute -left-6 -top-6 w-24 h-24 bg-blue-100/40 rounded-full blur-xl pointer-events-none"></div>
                     
                     <div class="relative flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-white border border-blue-100 shadow-sm flex items-center justify-center text-3xl shrink-0">
-                            {{ $doctorSpecialty->icon() }}
+                        <div class="w-14 h-14 rounded-2xl bg-white border border-blue-100 shadow-sm flex items-center justify-center text-blue-600 shrink-0">
+                            {!! $doctorSpecialty->icon('w-7 h-7') !!}
                         </div>
                         <div class="min-w-0">
                             <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-wider mb-0.5">تخصصك الطبي</p>
