@@ -1622,6 +1622,40 @@
                 </div>
             </div>
         <?php endif; ?>
+
+        <?php if($currentBranchSpecialty?->isOncology() || isset($oncologyProfile)): ?>
+            <div class="card bg-rose-50/50 border border-rose-200/80 rounded-2xl p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+                    <h3 class="font-bold text-rose-950 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                        <span>ملف طب الأورام والمتابعة المتخصصة</span>
+                    </h3>
+                    <?php if(staff_can('oncology.view')): ?>
+                        <a href="<?php echo e(route('oncology.patients.show', $patient)); ?>"
+                            class="btn btn-primary text-xs font-bold py-2 px-3">
+                            فتح ملف الأورام الكامل ⤢
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-white rounded-xl p-3 border border-rose-100 text-center">
+                        <div class="text-sm font-black text-rose-700 truncate"><?php echo e($oncologyProfile?->cancer_type ?? 'غير مسجل'); ?></div>
+                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">التشخيص / نوع الورم</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-rose-100 text-center">
+                        <div class="text-2xl font-black text-blue-700"><?php echo e($oncologyActivePlansCount ?? 0); ?></div>
+                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">خطط علاجية نشطة</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-rose-100 text-center">
+                        <div class="text-2xl font-black <?php echo e(($oncologyPendingLabsCount ?? 0) > 0 ? 'text-amber-600' : 'text-emerald-600'); ?>">
+                            <?php echo e($oncologyPendingLabsCount ?? 0); ?>
+
+                        </div>
+                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">تنبيهات مخبرية تنتظر المراجعة</div>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
     

@@ -255,6 +255,12 @@ class PatientController extends Controller
             $viewData['lastNutritionSession'] = $doctorNutritionSessions->sortByDesc('session_number')->first();
         }
 
+        if ($currentBranchSpecialty?->isOncology() || $patient->oncologyProfile()->exists()) {
+            $viewData['oncologyProfile'] = $patient->oncologyProfile;
+            $viewData['oncologyActivePlansCount'] = $patient->oncologyTreatmentPlans()->where('status', 'active')->count();
+            $viewData['oncologyPendingLabsCount'] = $patient->oncologyLabResults()->where('requires_doctor_review', true)->whereNull('reviewed_at')->count();
+        }
+
         return view('patients.show', $viewData);
     }
 

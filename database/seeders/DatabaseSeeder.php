@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminSeeder::class,
             ProviderTypeSeeder::class,
+            OncologyClinicalThresholdSeeder::class,
+            OncologyProtocolSeeder::class,
         ]);
 
         $doctor = Doctor::updateOrCreate(

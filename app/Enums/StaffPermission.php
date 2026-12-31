@@ -39,6 +39,10 @@ enum StaffPermission: string
     case MedicalRequestsView = 'medical_requests.view';
     case MedicalRequestsManage = 'medical_requests.manage';
 
+    // طب الأورام
+    case OncologyView = 'oncology.view';
+    case OncologyManage = 'oncology.manage';
+
     // المحاسبة والمالية
     case AccountingView = 'accounting.view';
     case AccountingManage = 'accounting.manage';
@@ -84,6 +88,8 @@ enum StaffPermission: string
             self::RadiologiesManage => 'إدارة الأشعة والتحاليل',
             self::MedicalRequestsView => 'عرض الطلبات الطبية',
             self::MedicalRequestsManage => 'إدارة الطلبات الطبية',
+            self::OncologyView => 'عرض ملفات الأورام',
+            self::OncologyManage => 'إدارة ملفات وعلاجات الأورام',
             self::AccountingView => 'عرض الحسابات',
             self::AccountingManage => 'إدارة الحسابات',
             self::ExpensesView => 'عرض المصروفات',
@@ -113,6 +119,7 @@ enum StaffPermission: string
             str_starts_with($this->value, 'prescriptions.') => 'الروشتات',
             str_starts_with($this->value, 'radiologies.') => 'الأشعة والتحاليل',
             str_starts_with($this->value, 'medical_requests.') => 'الطلبات الطبية',
+            str_starts_with($this->value, 'oncology.') => 'طب الأورام',
             str_starts_with($this->value, 'accounting.') => 'المحاسبة',
             str_starts_with($this->value, 'expenses.') => 'المصروفات',
             str_starts_with($this->value, 'cash_register.') => 'الخزينة',
@@ -138,6 +145,7 @@ enum StaffPermission: string
             str_starts_with($this->value, 'prescriptions.') => '💊',
             str_starts_with($this->value, 'radiologies.') => '🔬',
             str_starts_with($this->value, 'medical_requests.') => '📝',
+            str_starts_with($this->value, 'oncology.') => '🎗️',
             str_starts_with($this->value, 'accounting.') => '💰',
             str_starts_with($this->value, 'expenses.') => '💸',
             str_starts_with($this->value, 'cash_register.') => '🏦',

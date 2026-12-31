@@ -153,6 +153,47 @@
                         </a>
                     @endif
 
+                    @if(staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology()))
+                        <div x-data="{ open: @json(request()->routeIs('oncology.*')) ? true : (localStorage.getItem('sidebar_oncology_open') !== 'false') }"
+                            class="space-y-1">
+                            <button @click="open = !open; localStorage.setItem('sidebar_oncology_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-rose-700 hover:text-rose-900 uppercase tracking-wider cursor-pointer select-none focus:outline-none">
+                                <span>طب الأورام</span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="{{ route('oncology.dashboard') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.dashboard') ? 'active' : '' }}"
+                                    id="nav-oncology-dashboard">
+                                    {!! \App\Enums\SpecialtyType::Oncology->icon('w-5 h-5 shrink-0') !!}
+                                    <span>لوحة الأورام</span>
+                                </a>
+                                <a href="{{ route('oncology.protocols.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.protocols.*') ? 'active' : '' }}"
+                                    id="nav-oncology-protocols">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                    <span>بروتوكولات العلاج</span>
+                                </a>
+                                <a href="{{ route('oncology.thresholds.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.thresholds.*') ? 'active' : '' }}"
+                                    id="nav-oncology-thresholds">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                    </svg>
+                                    <span>عتبات التنبيه المخبرية</span>
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+
                     @if(current_doctor()?->hasFeature('external_pharmacy_connection') || current_doctor()?->hasFeature('clinic_pharmacy') || current_doctor()?->hasFeature('sales'))
                         <div x-data="{ open: @json(request()->routeIs('settings.pharmacies.*') || request()->routeIs('clinic-medicines.*') || request()->routeIs('clinic-sales.*')) ? true : (localStorage.getItem('sidebar_pharmacy_open') === 'true') }"
                             class="space-y-1">

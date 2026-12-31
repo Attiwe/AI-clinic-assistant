@@ -205,6 +205,55 @@ class Patient extends Model
         return $this->hasOne(PatientNotificationPreference::class);
     }
 
+    // ──────────────────────────────────────────
+    // Oncology Module Relationships
+    // ──────────────────────────────────────────
+
+    public function oncologyProfile(): HasOne
+    {
+        return $this->hasOne(OncologyProfile::class)->latestOfMany();
+    }
+
+    public function oncologyProfiles(): HasMany
+    {
+        return $this->hasMany(OncologyProfile::class)->latest();
+    }
+
+    public function oncologyPathologyReports(): HasMany
+    {
+        return $this->hasMany(OncologyPathologyReport::class)->latest('report_date');
+    }
+
+    public function oncologyTreatmentPlans(): HasMany
+    {
+        return $this->hasMany(OncologyTreatmentPlan::class)->latest('start_date');
+    }
+
+    public function oncologyTreatmentCycles(): HasMany
+    {
+        return $this->hasMany(OncologyTreatmentCycle::class)->orderBy('scheduled_date');
+    }
+
+    public function oncologyLabResults(): HasMany
+    {
+        return $this->hasMany(OncologyLabResult::class)->latest('test_date');
+    }
+
+    public function oncologyImagingAssessments(): HasMany
+    {
+        return $this->hasMany(OncologyImagingAssessment::class)->latest('assessed_at');
+    }
+
+    public function oncologyAdverseEvents(): HasMany
+    {
+        return $this->hasMany(OncologyAdverseEvent::class)->latest('onset_date');
+    }
+
+    public function oncologyAiInsights(): HasMany
+    {
+        return $this->hasMany(OncologyAiInsight::class)->latest();
+    }
+
     /**
      * Get adherence summary data for this patient.
      *

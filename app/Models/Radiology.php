@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Radiology extends Model
 {
@@ -77,6 +78,11 @@ class Radiology extends Model
     public function medicalRequest(): BelongsTo
     {
         return $this->belongsTo(MedicalRequest::class);
+    }
+
+    public function oncologyAssessment(): HasOne
+    {
+        return $this->hasOne(OncologyImagingAssessment::class, 'radiology_id');
     }
 
     // ──────────────────────────────────────────

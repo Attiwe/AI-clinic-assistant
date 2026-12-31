@@ -77,6 +77,11 @@ enum SpecialtyType: string
         return $this === self::Nutrition;
     }
 
+    public function isOncology(): bool
+    {
+        return $this === self::Oncology;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -92,7 +97,7 @@ enum SpecialtyType: string
      */
     public function hasSpecialtyTools(): bool
     {
-        return in_array($this, [self::Dental, self::Physiotherapy, self::Nutrition]);
+        return in_array($this, [self::Dental, self::Physiotherapy, self::Nutrition, self::Oncology]);
     }
 
     /**
@@ -104,6 +109,8 @@ enum SpecialtyType: string
     public function sidebarTools(): array
     {
         $orthoIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3" /><path d="M3 12h18M8 8v8M12 8v8M16 8v8" /></svg>';
+        $protocolIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" /></svg>';
+        $alertIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /></svg>';
 
         return match ($this) {
             self::Dental => [
@@ -139,6 +146,26 @@ enum SpecialtyType: string
                     'active_route_pattern' => 'nutrition.*',
                 ],
             ],
+            self::Oncology => [
+                [
+                    'label' => 'لوحة طب الأورام',
+                    'route_name' => 'oncology.dashboard',
+                    'icon' => $this->icon(),
+                    'active_route_pattern' => 'oncology.dashboard',
+                ],
+                [
+                    'label' => 'بروتوكولات العلاج',
+                    'route_name' => 'oncology.protocols.index',
+                    'icon' => $protocolIcon,
+                    'active_route_pattern' => 'oncology.protocols.*',
+                ],
+                [
+                    'label' => 'عتبات التنبيه المخبرية',
+                    'route_name' => 'oncology.thresholds.index',
+                    'icon' => $alertIcon,
+                    'active_route_pattern' => 'oncology.thresholds.*',
+                ],
+            ],
             default => [],
         };
     }
@@ -152,6 +179,7 @@ enum SpecialtyType: string
     {
         $orthoIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3" /><path d="M3 12h18M8 8v8M12 8v8M16 8v8" /></svg>';
         $usersIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>';
+        $protocolIcon = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" /></svg>';
 
         return match ($this) {
             self::Dental => [
@@ -166,6 +194,11 @@ enum SpecialtyType: string
             self::Nutrition => [
                 ['label' => 'بدء جلسة تغذية', 'route' => 'patients.index', 'icon' => $this->icon()],
                 ['label' => 'عرض كل المرضى', 'route' => 'patients.index', 'icon' => $usersIcon],
+            ],
+            self::Oncology => [
+                ['label' => 'لوحة طب الأورام', 'route' => 'oncology.dashboard', 'icon' => $this->icon()],
+                ['label' => 'بروتوكولات العلاج', 'route' => 'oncology.protocols.index', 'icon' => $protocolIcon],
+                ['label' => 'عرض مرضى العيادة', 'route' => 'patients.index', 'icon' => $usersIcon],
             ],
             default => [],
         };
