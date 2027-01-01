@@ -387,6 +387,12 @@
                             <span class="text-[11px] font-bold text-slate-700 group-hover:text-blue-600">إضافة مريض</span>
                         </a>
                     @endif
+                    @if(current_branch()?->specialty?->isDental() && staff_can('patients.view'))
+                        <a href="{{ route('dental.index') }}" class="flex flex-col items-center justify-center p-3.5 bg-sky-50 border border-sky-100 hover:border-sky-300 hover:bg-sky-100/60 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group">
+                            <span class="text-xl mb-1 group-hover:scale-110 transition-transform" aria-hidden="true">🦷</span>
+                            <span class="text-[11px] font-bold text-sky-800 group-hover:text-sky-900">إدارة الأسنان</span>
+                        </a>
+                    @endif
                     @if(staff_can('appointments.create'))
                         <button type="button" @click="$dispatch('open-booking-modal')" class="flex flex-col items-center justify-center p-3.5 bg-slate-50 border border-slate-200/50 hover:border-blue-200 hover:bg-blue-50/20 rounded-2xl text-center transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer w-full">
                             <span class="text-xl mb-1 group-hover:scale-110 transition-transform">📅</span>
