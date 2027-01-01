@@ -341,9 +341,7 @@
                     </div>
                 </div>
 
-        {{-- 4. Specialized Tools (Dental / Physio / Nutrition) --}}
-        @if($currentBranchSpecialty?->isDental())
-            <div class="card bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 sm:p-6 space-y-4">
+                <div class="card bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-sky-100 pb-3">
                     <h3 class="font-bold text-sky-950 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-sky-600"></span>
@@ -367,8 +365,7 @@
                         <div class="text-[10px] text-gray-500 font-bold mt-0.5">تحتاج تدخل علاجي</div>
                     </div>
                 </div>
-            </div>
-        @endif
+                </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <a href="{{ route('dental.chart', $patient) }}" class="card border border-sky-200 hover:border-sky-400 transition-colors flex flex-col gap-2">
