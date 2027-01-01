@@ -6,7 +6,6 @@ use App\Enums\ToothCondition;
 use App\Enums\TreatmentStatus;
 use App\Models\DentalTooth;
 use App\Models\OrthodonticCase;
-use App\Models\DentalTooth;
 use App\Models\DentalToothHistory;
 use App\Models\Patient;
 use App\Support\CurrentBranch;
