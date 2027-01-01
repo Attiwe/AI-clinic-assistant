@@ -40,6 +40,11 @@ class CloudApiWebhookController extends Controller
     {
         $appSecret = config('services.whatsapp_cloud.app_secret');
 
+        if (! $appSecret && app()->environment('production')) {
+            Log::channel('whatsapp')->error('WhatsApp webhook rejected because WHATSAPP_CLOUD_APP_SECRET is not configured.');
+            return response('Webhook signature verification is not configured.', 503);
+        }
+
         if ($appSecret) {
             $signature = $request->header('X-Hub-Signature-256');
 
@@ -54,8 +59,6 @@ class CloudApiWebhookController extends Controller
 
             if (! hash_equals($expectedSignature, $signature)) {
                 Log::channel('whatsapp')->warning('Cloud API Webhook: Signature verification failed', [
-                    'received' => $signature,
-                    'expected' => $expectedSignature,
                 ]);
 
                 return response('Forbidden', 403);
@@ -64,7 +67,7 @@ class CloudApiWebhookController extends Controller
 
         $payload = $request->all();
 
-        Log::channel('whatsapp')->info('Cloud API Webhook received', ['payload' => $payload]);
+        Log::channel('whatsapp')->info('Cloud API webhook received.', ['entry_count' => count($payload['entry'] ?? [])]);
 
         $entries = $payload['entry'] ?? [];
 
@@ -119,11 +122,10 @@ class CloudApiWebhookController extends Controller
         $from = $message['from'] ?? '';
         $messageId = $message['id'] ?? '';
 
-        // Deduplicate — Cloud API can sometimes send the same message multiple times
-        if (! empty($messageId) && Cache::has('wa_msg_dedup:'.$messageId)) {
+        // Provider message IDs are required for reliable deduplication.
+        if (empty($messageId) || ! Cache::add('wa_msg_dedup:'.$messageId, true, now()->addDay())) {
             return;
         }
-        Cache::put('wa_msg_dedup:'.$messageId, true, now()->addMinutes(5));
 
         // Only handle text messages for now
         $content = '';
@@ -165,6 +167,7 @@ class CloudApiWebhookController extends Controller
 
             $patient = Patient::create([
                 'doctor_id' => $doctor->id,
+                'branch_id' => $doctor->defaultBranch()?->id,
                 'name' => ! empty($pushName) ? $pushName : 'مريض جديد',
                 'phone' => $from,
                 'address' => '',
@@ -179,6 +182,7 @@ class CloudApiWebhookController extends Controller
         // Store message in DB
         $dbMessage = WhatsappMessage::create([
             'doctor_id' => $doctor->id,
+            'branch_id' => $patient->branch_id,
             'patient_id' => $patient->id,
             'direction' => 'inbound',
             'message_type' => 'text',

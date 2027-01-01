@@ -100,8 +100,9 @@
                             </h3>
                             
                             @if($branch->specialty)
-                                <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold mt-2">
-                                    {{ $branch->specialty->icon() }} {{ $branch->specialty->label() }}
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold mt-2">
+                                    {!! $branch->specialty->icon('w-3.5 h-3.5 shrink-0') !!}
+                                    <span>{{ $branch->specialty->label() }}</span>
                                 </span>
                             @endif
 

@@ -1,260 +1,216 @@
 <x-app-layout>
     <x-slot name="title">خريطة الأسنان — {{ $patient->name }}</x-slot>
-
     <x-slot name="header">
-        <div class="flex items-center justify-between flex-wrap gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white text-lg shadow-sm animate-pulse">
-                    🦷
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                        خريطة الأسنان التفاعلية
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">فحص نشط</span>
-                    </h2>
-                    <p class="text-xs text-gray-500">{{ $patient->name }} · انقر على أي سن لتسجيل الإجراء الطبي أو الحالة الحالية</p>
-                </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-extrabold text-gray-900">{{ $patient->name }}</h2>
+                <p class="text-sm text-gray-600">خريطة الأسنان (ترقيم FDI) · <span dir="ltr">{{ $patient->phone }}</span></p>
             </div>
-            <a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary text-xs font-bold border border-gray-200 shadow-xs hover:bg-gray-50">← ملف المريض</a>
+            <nav class="flex flex-wrap gap-2 text-sm font-bold">
+                <a class="btn btn-secondary" href="{{ route('patients.show', $patient) }}">ملف المريض</a>
+                <a class="btn btn-secondary" href="{{ route('appointments.create', ['patient_id' => $patient->id]) }}">حجز موعد</a>
+                <a class="btn btn-secondary" href="{{ route('ortho.cases.create', ['patient_id' => $patient->id]) }}">حالة تقويم جديدة</a>
+                <a class="btn btn-secondary" href="{{ route('ortho.dashboard') }}">لوحة التقويم</a>
+                <a class="btn btn-secondary" href="{{ route('dental.index') }}">مريض آخر</a>
+            </nav>
         </div>
     </x-slot>
 
-    {{-- Legend --}}
-    <div class="bg-gray-55/40 backdrop-blur-xs rounded-2xl border border-gray-100 p-4 mb-5">
-        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2.5">دليل الحالات السريرية (Legend)</div>
-        <div class="flex flex-wrap gap-2">
-            @foreach($conditions as $cond)
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border shadow-xs transition-transform hover:scale-102 {{ $cond->bgClass() }}">
-                    <span class="w-2.5 h-2.5 rounded-full inline-block shadow-inner" style="background-color: {{ $cond->color() }}"></span>
-                    {{ $cond->label() }}
-                </span>
-            @endforeach
-        </div>
-    </div>
-
-    {{-- Alpine.js component must be defined BEFORE x-data is evaluated --}}
-    <script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('dentalChart', (teethData) => ({
-            selectedTooth: null,
-            teethData: teethData,
-
-            selectTooth(number) {
-                this.selectedTooth = number;
-            },
-
-            getToothData(number) {
-                return this.teethData[number] ?? {
-                    condition: 'healthy',
-                    notes: '',
-                    treatment_plan: '',
-                    treatment_status: null,
-                };
-            },
-
-            getToothColor(number) {
-                const colors = {
-                    healthy:    '#22c55e',
-                    caries:     '#ef4444',
-                    filled:     '#3b82f6',
-                    crown:      '#f59e0b',
-                    missing:    '#6b7280',
-                    implant:    '#8b5cf6',
-                    root_canal: '#f97316',
-                    fractured:  '#dc2626',
-                    extraction: '#9ca3af',
-                };
-                const condition = this.getToothData(number).condition;
-                return colors[condition] ?? colors.healthy;
-            },
-
-            toothPosition(number) {
-                if (number >= 1 && number <= 8)  return 'علوي أيمن';
-                if (number >= 9 && number <= 16) return 'علوي أيسر';
-                if (number >= 17 && number <= 24) return 'سفلي أيسر';
-                return 'سفلي أيمن';
-            }
-        }));
-    });
-    </script>
-
-    <div class="relative overflow-hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:border-gray-200 transition-all"
-         x-data="dentalChart({{ json_encode($teeth->map(fn($t) => ['condition' => $t->condition->value, 'notes' => $t->notes, 'treatment_plan' => $t->treatment_plan, 'treatment_status' => $t->treatment_status?->value])->toArray()) }})">
-        
-        {{-- Technical grid overlay background to look like a medical dashboard screen --}}
-        <div class="absolute inset-0 opacity-2 pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 15px 15px;"></div>
-
-        {{-- Upper Jaw --}}
-        <div class="mb-4 text-center">
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-100 px-4 py-1.5 rounded-full shadow-inner">
-                ↑ الفك العلوي (Maxillary Arch)
-            </span>
-        </div>
-        
-        {{-- Sector Labels (Upper) --}}
-        <div class="flex justify-between max-w-2xl mx-auto text-[9px] font-bold text-gray-400 px-6 mb-2">
-            <span>أضراس (1-3) · ضواحك (4-5) · ناب (6) · قواطع (7-8)</span>
-            <span>قواطع (9-10) · ناب (11) · ضواحك (12-13) · أضراس (14-16)</span>
-        </div>
-
-        <div class="flex justify-center gap-2 mb-2 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
-            @php
-                $upperRight = range(1, 8);
-                $upperLeft  = range(9, 16);
-            @endphp
-            @foreach($upperRight as $num)
-                <x-dental-tooth :number="$num" />
-            @endforeach
-            <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
-            @foreach($upperLeft as $num)
-                <x-dental-tooth :number="$num" />
-            @endforeach
-        </div>
-
-        {{-- Jaw Separator with pulse design --}}
-        <div class="my-6 border-t-2 border-dashed border-sky-100 relative">
-            <span class="absolute left-1/2 -translate-x-1/2 -top-2.5 bg-white px-4 text-[10px] text-sky-400 font-black tracking-widest flex items-center gap-1 border border-sky-100 rounded-full">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
-                خط التقسيم الإطباقي
-            </span>
-        </div>
-
-        {{-- Sector Labels (Lower) --}}
-        <div class="flex justify-between max-w-2xl mx-auto text-[9px] font-bold text-gray-400 px-6 mb-2">
-            <span>أضراس (17-19) · ضواحك (20-21) · ناب (22) · قواطع (23-24)</span>
-            <span>قواطع (25-26) · ناب (27) · ضواحك (28-29) · أضراس (30-32)</span>
-        </div>
-
-        {{-- Lower Jaw --}}
-        @php
-            $lowerLeft  = range(17, 24);
-            $lowerRight = range(25, 32);
-        @endphp
-        <div class="flex justify-center gap-2 mt-1 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
-            @foreach($lowerLeft as $num)
-                <x-dental-tooth :number="$num" />
-            @endforeach
-            <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
-            @foreach($lowerRight as $num)
-                <x-dental-tooth :number="$num" />
-            @endforeach
-        </div>
-        <div class="mt-4 text-center">
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 bg-slate-100 border border-slate-200 px-4 py-1.5 rounded-full shadow-inner">
-                ↓ الفك السفلي (Mandibular Arch)
-            </span>
-        </div>
-
-        {{-- Tooth Detail Modal (Redesigned like clinical monitor) --}}
-        <div x-show="selectedTooth" x-transition
-             class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-             x-on:click.self="selectedTooth = null"
-             style="display: none;">
-            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100" x-on:click.stop>
-                {{-- Modal Header with pulse line SVG --}}
-                <div class="bg-gradient-to-r from-sky-600 to-blue-700 px-6 py-5 flex items-center justify-between relative overflow-hidden">
-                    {{-- ECG pulse line drawing --}}
-                    <svg class="w-24 h-10 text-sky-200/25 absolute left-6 top-3 pointer-events-none" viewBox="0 0 100 30" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M0 15 h30 l5 -10 l5 20 l5 -15 l5 5 h50" />
-                    </svg>
-                    <div class="relative z-10">
-                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                            <span>🦷 فحص السن رقم:</span>
-                            <span class="bg-white/20 px-2 py-0.5 rounded-lg font-black text-white" x-text="selectedTooth"></span>
-                        </h3>
-                        <p class="text-sky-100 text-xs mt-1" x-text="'الموقع: ' + toothPosition(selectedTooth)"></p>
-                    </div>
-                    <button x-on:click="selectedTooth = null"
-                            class="relative z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/25 text-white font-bold text-lg transition-colors cursor-pointer border border-white/10">
-                        ×
-                    </button>
-                </div>
-
-                <form :action="`/patients/{{ $patient->id }}/dental-teeth/upsert`" method="POST" class="p-6 space-y-4">
-                    @csrf
-                    <input type="hidden" name="tooth_number" :value="selectedTooth">
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">تشخيص حالة السن الحالية</label>
-                        <select name="condition" class="form-input bg-gray-50 border-gray-200 rounded-xl font-semibold text-gray-800" x-model="getToothData(selectedTooth).condition">
-                            @foreach($conditions as $cond)
-                                <option value="{{ $cond->value }}">{{ $cond->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">خطة الإجراء العلاجي</label>
-                        <input type="text" name="treatment_plan" class="form-input bg-gray-50 border-gray-200 rounded-xl"
-                               placeholder="مثال: سحب عصب، خلع، حشو تجميلي..."
-                               :value="getToothData(selectedTooth).treatment_plan">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">حالة التقدم العلاجي</label>
-                        <select name="treatment_status" class="form-input bg-gray-50 border-gray-200 rounded-xl font-semibold text-gray-800" x-model="getToothData(selectedTooth).treatment_status">
-                            <option value="">— لا يوجد إجراء حالياً —</option>
-                            @foreach($statuses as $status)
-                                <option value="{{ $status->value }}">{{ $status->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">ملاحظات الفحص والعيادة</label>
-                        <textarea name="notes" class="form-input bg-gray-50 border-gray-200 rounded-xl resize-none" rows="2"
-                                  placeholder="أي ملاحظات سريرية تخص السن..."
-                                  x-text="getToothData(selectedTooth).notes"></textarea>
-                    </div>
-
-                    <div class="flex gap-3 pt-2">
-                        <button type="submit"
-                                class="btn btn-primary flex-1 font-bold cursor-pointer rounded-xl py-3 shadow-md hover:-translate-y-0.5 transition-all">
-                            حفظ تقرير الفحص
-                        </button>
-                        <button type="submit"
-                                :form="`reset-form-${selectedTooth}`"
-                                class="btn btn-secondary text-rose-600 border-rose-250 bg-rose-50/50 hover:bg-rose-50 font-bold cursor-pointer rounded-xl px-5"
-                                onclick="return confirm('هل تريد بالتأكيد إعادة السن لحالته الطبيعية السليمة؟')">
-                            إعادة ضبط
-                        </button>
-                    </div>
-                </form>
-                
-                {{-- Separate forms for resetting to bypass select fields easily --}}
-                <template x-for="num in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]">
-                    <form :id="`reset-form-${num}`" :action="`/patients/{{ $patient->id }}/dental-teeth/reset`" method="POST" class="hidden">
-                        @csrf
-                        <input type="hidden" name="tooth_number" :value="num">
-                    </form>
-                </template>
-            </div>
-        </div>
-    </div>
-
-    {{-- Summary Cards --}}
     @php
-        $byCondition = $teeth->groupBy(fn($t) => $t->condition->value);
-        $needsTreatmentCount = $teeth->filter(fn($t) => !in_array($t->condition->value, ['healthy', 'filled', 'crown', 'implant']))->count();
+        $data = $teeth->map(fn ($t) => ['condition' => $t->condition->value, 'notes' => $t->notes ?? '', 'plan' => $t->treatment_plan ?? '', 'status' => $t->treatment_status?->value ?? '']);
+        $colors = collect($conditions)->mapWithKeys(fn ($c) => [$c->value => $c->color()]);
+        $labels = collect($conditions)->mapWithKeys(fn ($c) => [$c->value => $c->label()]);
+        $codes = collect(range(1, 52))->mapWithKeys(fn ($n) => [$n => \App\Models\DentalTooth::toothCode($n)]);
+        $positions = collect(range(1, 52))->mapWithKeys(fn ($n) => [$n => \App\Models\DentalTooth::toothPosition($n)]);
+        $needs = $teeth->reject(fn ($t) => in_array($t->condition->value, ['healthy', 'filled', 'crown', 'implant']));
+
+        // Occlusal outlines, centred on 0,0. The top of each shape faces the cheek.
+        $shapes = [
+            'molar' => ['w' => 52, 'd' => 'M-23,-20 Q-12,-29 0,-24 Q12,-29 23,-20 Q29,0 23,20 Q10,28 0,24 Q-10,28 -23,20 Q-29,0 -23,-20Z', 'g' => 'M-13,-9 Q0,2 13,-9 M0,-3 L0,13 M-12,11 Q0,3 12,11'],
+            'premolar' => ['w' => 40, 'd' => 'M-17,-16 Q0,-29 17,-16 Q22,2 13,20 Q0,27 -13,20 Q-22,2 -17,-16Z', 'g' => 'M-9,0 Q0,6 9,0'],
+            'canine' => ['w' => 38, 'd' => 'M0,-27 Q18,-14 17,4 Q14,23 0,24 Q-14,23 -17,4 Q-18,-14 0,-27Z', 'g' => 'M0,-14 L0,8'],
+            'incisor' => ['w' => 36, 'd' => 'M-16,-17 Q0,-23 16,-17 Q16,8 9,20 Q0,25 -9,20 Q-16,8 -16,-17Z', 'g' => 'M-10,-11 Q0,-15 10,-11'],
+        ];
+        $kind = fn ($n) => match (true) {
+            in_array($n, [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32, 33, 34, 41, 42, 43, 44, 51, 52]) => 'molar',
+            in_array($n, [4, 5, 12, 13, 20, 21, 28, 29]) => 'premolar',
+            in_array($n, [6, 11, 22, 27, 35, 40, 45, 50]) => 'canine',
+            default => 'incisor',
+        };
+        // Spread teeth along half an ellipse by their widths.
+        $arch = function (array $numbers, float $a, float $b, int $cy, int $dir) use ($shapes, $kind) {
+            $points = [];
+            $length = 0;
+            $prev = null;
+            for ($i = 0; $i <= 300; $i++) {
+                $t = M_PI * $i / 300;
+                $p = [350 - $a * cos($t), $cy + $dir * $b * sin($t), $t];
+                $length += $prev ? hypot($p[0] - $prev[0], $p[1] - $prev[1]) : 0;
+                $points[] = [...$p, $length];
+                $prev = $p;
+            }
+            $total = array_sum(array_map(fn ($n) => $shapes[$kind($n)]['w'], $numbers));
+            $done = 0;
+            $out = [];
+            foreach ($numbers as $n) {
+                $w = $shapes[$kind($n)]['w'];
+                $target = ($done + $w / 2) / $total * $length;
+                $done += $w;
+                foreach ($points as [$x, $y, $t, $l]) {
+                    if ($l >= $target) {
+                        break;
+                    }
+                }
+                $nx = -cos($t) / $a;
+                $ny = $dir * sin($t) / $b;
+                $m = hypot($nx, $ny);
+                $nx /= $m;
+                $ny /= $m;
+                $out[$n] = ['x' => round($x, 1), 'y' => round($y, 1), 'r' => round(rad2deg(atan2($nx, -$ny)), 1), 'lx' => round($x + $nx * 46, 1), 'ly' => round($y + $ny * 46, 1)];
+            }
+
+            return $out;
+        };
+        $sets = [
+            'permanent' => $arch(range(1, 16), 270, 300, 340, -1) + $arch(range(32, 17), 270, 300, 470, 1),
+            'primary' => $arch(range(33, 42), 190, 220, 340, -1) + $arch(range(52, 43), 190, 220, 470, 1),
+        ];
     @endphp
-    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="text-3xl font-black text-gray-800">{{ $teeth->count() }}</div>
-            <div class="text-[10px] text-gray-400 mt-1 font-bold">إجمالي المشاكل المسجلة</div>
-        </div>
-        <div class="bg-rose-50/60 rounded-2xl border border-rose-100/80 shadow-xs p-4 text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="text-3xl font-black text-rose-600 animate-pulse">{{ $needsTreatmentCount }}</div>
-            <div class="text-[10px] text-rose-500 mt-1 font-bold">تحتاج رعاية / علاج</div>
-        </div>
-        <div class="bg-emerald-50/60 rounded-2xl border border-emerald-100/80 shadow-xs p-4 text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="text-3xl font-black text-emerald-600">{{ $byCondition->get('healthy', collect())->count() }}</div>
-            <div class="text-[10px] text-emerald-500 mt-1 font-bold">أسنان سليمة بالكامل</div>
-        </div>
-        <div class="bg-slate-50/60 rounded-2xl border border-slate-100/85 shadow-xs p-4 text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div class="text-3xl font-black text-slate-500">{{ $byCondition->get('missing', collect())->count() }}</div>
-            <div class="text-[10px] text-slate-400 mt-1 font-bold">أسنان مفقودة</div>
-        </div>
+
+    <div x-data="{
+            data: @js((object) $data->all()), colors: @js($colors), labels: @js($labels), codes: @js($codes), positions: @js($positions),
+            set: @js($teeth->isNotEmpty() && $teeth->keys()->min() >= 33 ? 'primary' : 'permanent'),
+            selected: null, filter: null,
+            form: { condition: 'healthy', plan: '', status: '', notes: '' },
+            condition(n) { return this.data[n]?.condition ?? 'healthy'; },
+            pick(n) {
+                this.selected = n;
+                this.set = n >= 33 ? 'primary' : 'permanent';
+                this.form = Object.assign({ condition: 'healthy', plan: '', status: '', notes: '' }, this.data[n] ?? {});
+            }
+        }" class="grid gap-5 lg:grid-cols-3">
+
+        <section class="lg:col-span-2 rounded-3xl border border-gray-200 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex gap-2">
+                    <button type="button" class="btn text-sm" :class="set === 'permanent' ? 'btn-primary' : 'btn-secondary'" @click="set = 'permanent'; selected = null">أسنان دائمة</button>
+                    <button type="button" class="btn text-sm" :class="set === 'primary' ? 'btn-primary' : 'btn-secondary'" @click="set = 'primary'; selected = null">أسنان لبنية</button>
+                </div>
+                <p class="text-sm text-gray-500">يمين المريض على يسارك</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-2">
+                @foreach($conditions as $c)
+                    <button type="button" @click="filter = filter === '{{ $c->value }}' ? null : '{{ $c->value }}'"
+                            :class="filter === '{{ $c->value }}' ? 'ring-2 ring-sky-500' : ''"
+                            class="flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1 text-sm font-semibold text-gray-700">
+                        <span class="inline-block w-3 h-3 rounded-full" style="background: {{ $c->color() }}"></span>{{ $c->label() }}
+                    </button>
+                @endforeach
+            </div>
+
+            @foreach($sets as $name => $items)
+                <svg x-show="set === '{{ $name }}'" viewBox="0 -25 700 860" class="w-full max-w-2xl mx-auto" direction="ltr">
+                    <defs>
+                        <radialGradient id="enamel-{{ $name }}" cx="40%" cy="35%" r="75%">
+                            <stop offset="0" stop-color="#fffef9"/><stop offset="0.65" stop-color="#f3e8cf"/><stop offset="1" stop-color="#cdb894"/>
+                        </radialGradient>
+                    </defs>
+                    {{-- Gums follow the same curve as the teeth --}}
+                    @foreach(array_chunk($items, count($items) / 2) as $half)
+                        <polyline points="{{ collect($half)->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ') }}" fill="none" stroke="#d9737b" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+                    @endforeach
+                    <text x="350" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="#9f1239">الفك العلوي</text>
+                    <text x="350" y="520" text-anchor="middle" font-size="20" font-weight="700" fill="#9f1239">الفك السفلي</text>
+
+                    @foreach($items as $n => $p)
+                        @php $s = $shapes[$kind($n)]; @endphp
+                        <g role="button" tabindex="0" aria-label="السن {{ $codes[$n] }}" class="cursor-pointer"
+                           @click="pick({{ $n }})" @keydown.enter="pick({{ $n }})" @keydown.space.prevent="pick({{ $n }})"
+                           :opacity="filter && condition({{ $n }}) !== filter ? 0.25 : 1">
+                            <g transform="translate({{ $p['x'] }} {{ $p['y'] }}) rotate({{ $p['r'] }})">
+                                <path d="{{ $s['d'] }}" fill="url(#enamel-{{ $name }})" stroke="#a8916c" stroke-width="1.5"
+                                      :stroke-dasharray="condition({{ $n }}) === 'missing' ? '4 4' : null"
+                                      :opacity="condition({{ $n }}) === 'missing' ? 0.3 : 1"/>
+                                <path d="{{ $s['d'] }}" fill="transparent" :fill="colors[condition({{ $n }})]" :fill-opacity="condition({{ $n }}) === 'healthy' ? 0 : 0.5"/>
+                                <path d="{{ $s['g'] }}" fill="none" stroke="#b49a70" stroke-width="2" stroke-linecap="round"/>
+                                <path d="{{ $s['d'] }}" fill="none" stroke="#0284c7" stroke-width="5" x-show="selected === {{ $n }}"/>
+                            </g>
+                            <text x="{{ $p['lx'] }}" y="{{ $p['ly'] + 6 }}" text-anchor="middle" font-size="19" font-weight="700" :fill="selected === {{ $n }} ? '#0284c7' : '#1f2937'">{{ $codes[$n] }}</text>
+                        </g>
+                    @endforeach
+                </svg>
+            @endforeach
+        </section>
+
+        <aside class="space-y-4 lg:sticky lg:top-4 self-start">
+            <div class="rounded-3xl border border-gray-200 bg-white p-5">
+                <p x-show="!selected" class="text-base text-gray-600">اضغط على أي سن لعرض حالته وتعديلها.</p>
+                <div x-show="selected" x-cloak>
+                    <h3 class="text-xl font-extrabold text-gray-900">السن <span x-text="codes[selected]"></span></h3>
+                    <p class="text-sm text-gray-500 mb-3" x-text="positions[selected]"></p>
+                    <form method="POST" action="{{ route('dental.teeth.upsert', $patient) }}" class="space-y-3">
+                        @csrf
+                        <input type="hidden" name="tooth_number" :value="selected">
+                        <div class="grid grid-cols-2 gap-2">
+                            @foreach($conditions as $c)
+                                <label class="flex items-center gap-2 rounded-xl border px-2 py-2 text-sm font-semibold cursor-pointer"
+                                       :class="form.condition === '{{ $c->value }}' ? 'border-sky-500 bg-sky-50' : 'border-gray-200'">
+                                    <input type="radio" name="condition" value="{{ $c->value }}" x-model="form.condition">{{ $c->label() }}
+                                </label>
+                            @endforeach
+                        </div>
+                        <label class="block text-sm font-bold text-gray-700">خطة العلاج
+                            <input type="text" name="treatment_plan" x-model="form.plan" maxlength="500" class="form-input w-full mt-1">
+                        </label>
+                        <label class="block text-sm font-bold text-gray-700">حالة التنفيذ
+                            <select name="treatment_status" x-model="form.status" class="form-input w-full mt-1">
+                                <option value="">لا يوجد إجراء</option>
+                                @foreach($statuses as $st)
+                                    <option value="{{ $st->value }}">{{ $st->label() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="block text-sm font-bold text-gray-700">ملاحظات
+                            <textarea name="notes" x-model="form.notes" rows="3" maxlength="1000" class="form-input w-full mt-1"></textarea>
+                        </label>
+                        <button type="submit" class="btn btn-primary w-full justify-center text-base">حفظ</button>
+                    </form>
+                    <form method="POST" action="{{ route('dental.teeth.reset', $patient) }}" class="mt-2" x-show="data[selected]"
+                          onsubmit="return confirm('إعادة السن للحالة السليمة؟ سيبقى في السجل.')">
+                        @csrf
+                        <input type="hidden" name="tooth_number" :value="selected">
+                        <button type="submit" class="w-full text-sm font-bold text-rose-600 py-2">إعادة ضبط السن</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-gray-200 bg-white p-5">
+                <h3 class="text-base font-extrabold text-gray-900 mb-2">تحتاج علاج ({{ $needs->count() }})</h3>
+                @forelse($needs as $n => $t)
+                    <button type="button" @click="pick({{ $n }})" class="flex w-full justify-between border-t border-gray-100 py-2 text-sm text-gray-700">
+                        <span class="font-bold">السن {{ $codes[$n] }}</span><span>{{ $t->condition->label() }}</span>
+                    </button>
+                @empty
+                    <p class="text-sm text-gray-500">لا توجد أسنان مسجلة تحتاج علاج.</p>
+                @endforelse
+            </div>
+        </aside>
     </div>
 
-
+    <details class="mt-5 rounded-3xl border border-gray-200 bg-white p-5">
+        <summary class="cursor-pointer text-base font-extrabold text-gray-900">سجل التعديلات (آخر 50)</summary>
+        @forelse($history as $entry)
+            <div class="border-t border-gray-100 py-2 text-sm text-gray-700">
+                <span dir="ltr">{{ $entry->created_at->format('Y-m-d H:i') }}</span>
+                · السن {{ \App\Models\DentalTooth::toothCode($entry->tooth_number) }}
+                · {{ $entry->action === 'reset' ? 'إعادة ضبط، وكانت: ' : '' }}{{ $entry->condition->label() }}
+                @if($entry->treatment_status) · {{ $entry->treatment_status->label() }} @endif
+                @if($entry->treatment_plan) · {{ $entry->treatment_plan }} @endif
+                @if($entry->notes) · {{ $entry->notes }} @endif
+            </div>
+        @empty
+            <p class="text-sm text-gray-500 mt-2">لا يوجد سجل بعد.</p>
+        @endforelse
+    </details>
 </x-app-layout>

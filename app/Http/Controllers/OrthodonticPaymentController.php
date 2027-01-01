@@ -32,28 +32,9 @@ class OrthodonticPaymentController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $amount = (float) $validated['amount'];
-
-        if ($amount > $case->remaining_amount) {
-            return back()->withErrors(['amount' => 'المبلغ المدخل يتجاوز المتبقي من قيمة العلاج ('.number_format($case->remaining_amount, 2).' ج.م).'])->withInput();
-        }
-
-        DB::transaction(function () use ($case, $validated) {
-            OrthodonticPayment::create(array_merge($validated, [
-                'orthodontic_case_id' => $case->id,
-                'doctor_id' => current_actor_doctor_id(),
-                'branch_id' => $case->branch_id,
-                'status' => 'paid',
-            ]));
-
-            $this->orthodonticService->recalculatePaidAmount($case);
-        });
-
-        // Record in accounting
-        $payment = $case->payments()->latest()->first();
-        if ($payment) {
-            $this->accountingService->recordOrthodonticPayment($payment);
-        }
+        $this->orthodonticService->recordPayment($case, array_merge($validated, [
+            'doctor_id' => current_actor_doctor_id(),
+        ]));
 
         return redirect()
             ->route('ortho.cases.show', $case)
@@ -73,18 +54,7 @@ class OrthodonticPaymentController extends Controller
             'payment_method' => 'required|string|max:50',
         ]);
 
-        DB::transaction(function () use ($case, $payment, $validated) {
-            $payment->update([
-                'status' => 'paid',
-                'payment_date' => $validated['payment_date'],
-                'payment_method' => $validated['payment_method'],
-            ]);
-
-            $this->orthodonticService->recalculatePaidAmount($case);
-        });
-
-        // Record in accounting
-        $this->accountingService->recordOrthodonticPayment($payment->fresh());
+        $this->orthodonticService->payInstallment($case, $payment, $validated);
 
         return redirect()
             ->route('ortho.cases.show', $case)

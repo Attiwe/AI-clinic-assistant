@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\ToothCondition;
 use App\Enums\TreatmentStatus;
 use App\Models\DentalTooth;
+use App\Models\DentalToothHistory;
 use App\Models\Patient;
 use App\Support\CurrentBranch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DentalToothController extends Controller
@@ -54,6 +56,7 @@ class DentalToothController extends Controller
         return view('dental.chart', [
             'patient' => $patient,
             'teeth' => $teeth,
+            'history' => DentalToothHistory::where('patient_id', $patient->id)->latest('id')->limit(50)->get(),
             'conditions' => ToothCondition::cases(),
             'statuses' => TreatmentStatus::cases(),
         ]);
@@ -67,7 +70,7 @@ class DentalToothController extends Controller
         $this->authorizePatient($patient);
 
         $validated = $request->validate([
-            'tooth_number' => 'required|integer|min:1|max:32',
+            'tooth_number' => 'required|integer|min:1|max:52',
             'surface' => 'nullable|string|max:100',
             'condition' => ['required', 'string', 'in:'.implode(',', array_column(ToothCondition::cases(), 'value'))],
             'treatment_plan' => 'nullable|string|max:500',
@@ -75,18 +78,20 @@ class DentalToothController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        DentalTooth::updateOrCreate(
-            [
-                'patient_id' => $patient->id,
-                'doctor_id' => current_actor_doctor_id(),
-                'tooth_number' => $validated['tooth_number'],
-            ],
-            array_merge($validated, [
-                'branch_id' => $this->currentBranch->id(),
-            ])
-        );
+        DB::transaction(function () use ($patient, $validated) {
+            $tooth = DentalTooth::updateOrCreate(
+                [
+                    'patient_id' => $patient->id,
+                    'doctor_id' => current_actor_doctor_id(),
+                    'tooth_number' => $validated['tooth_number'],
+                ],
+                array_merge($validated, ['branch_id' => $this->currentBranch->id()])
+            );
 
-        return back()->with('success', "تم تحديث بيانات السن {$validated['tooth_number']} بنجاح.");
+            DentalToothHistory::record($tooth, 'saved');
+        });
+
+        return back()->with('success', 'تم تحديث بيانات السن '.DentalTooth::toothCode((int) $validated['tooth_number']).' بنجاح.');
     }
 
     /**
@@ -97,15 +102,22 @@ class DentalToothController extends Controller
         $this->authorizePatient($patient);
 
         $toothNumber = $request->validate([
-            'tooth_number' => 'required|integer|min:1|max:32',
+            'tooth_number' => 'required|integer|min:1|max:52',
         ])['tooth_number'];
 
-        DentalTooth::where('patient_id', $patient->id)
-            ->where('doctor_id', current_actor_doctor_id())
-            ->where('tooth_number', $toothNumber)
-            ->delete();
+        DB::transaction(function () use ($patient, $toothNumber) {
+            $tooth = DentalTooth::where('patient_id', $patient->id)
+                ->where('doctor_id', current_actor_doctor_id())
+                ->where('tooth_number', $toothNumber)
+                ->first();
 
-        return back()->with('success', "تم إعادة السن {$toothNumber} إلى الحالة الطبيعية.");
+            if ($tooth) {
+                DentalToothHistory::record($tooth, 'reset');
+                $tooth->delete();
+            }
+        });
+
+        return back()->with('success', 'تم إعادة السن '.DentalTooth::toothCode((int) $toothNumber).' إلى الحالة الطبيعية.');
     }
 
     /**

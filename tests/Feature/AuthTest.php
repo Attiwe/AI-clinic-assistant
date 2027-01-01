@@ -44,7 +44,7 @@ it('registers a new doctor with trial subscription and pending status', function
         'phone' => '01012345678',
         'clinic_name' => 'عيادة الاختبار',
         'clinic_address' => 'عنوان العيادة بالتفصيل',
-        'specialty' => 'cardiology',
+        'specialty' => 'oncology',
     ])->assertRedirect(route('approval.pending'));
 
     $doctor = Doctor::where('email', 'doctor@test.com')->first();

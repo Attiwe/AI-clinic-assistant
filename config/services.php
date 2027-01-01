@@ -45,6 +45,12 @@ return [
         'anthropic_model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514'),
     ],
 
+    'receptionist' => [
+        'webhook_url' => env('RECEPTIONIST_N8N_WEBHOOK_URL'),
+        'webhook_secret' => env('RECEPTIONIST_N8N_WEBHOOK_SECRET'),
+        'forward_inbound' => (bool) env('RECEPTIONIST_FORWARD_INBOUND', false),
+    ],
+
     'whatsapp_cloud' => [
         'base_url' => env('WHATSAPP_CLOUD_API_URL', 'https://graph.facebook.com/v21.0'),
         'verify_token' => env('WHATSAPP_CLOUD_VERIFY_TOKEN', ''),

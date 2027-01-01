@@ -23,6 +23,10 @@ enum StaffPermission: string
     case FollowUpsView = 'follow_ups.view';
     case FollowUpsManage = 'follow_ups.manage';
 
+    // Patient receptionist inbox
+    case ReceptionistInboxView = 'receptionist_inbox.view';
+    case ReceptionistInboxManage = 'receptionist_inbox.manage';
+
     // الروشتات
     case PrescriptionsView = 'prescriptions.view';
     case PrescriptionsManage = 'prescriptions.manage';
@@ -34,6 +38,10 @@ enum StaffPermission: string
     // الطلبات الطبية
     case MedicalRequestsView = 'medical_requests.view';
     case MedicalRequestsManage = 'medical_requests.manage';
+
+    // طب الأورام
+    case OncologyView = 'oncology.view';
+    case OncologyManage = 'oncology.manage';
 
     // المحاسبة والمالية
     case AccountingView = 'accounting.view';
@@ -72,12 +80,16 @@ enum StaffPermission: string
             self::AppointmentsCancel => 'إلغاء المواعيد',
             self::FollowUpsView => 'عرض المتابعات',
             self::FollowUpsManage => 'إدارة المتابعات',
+            self::ReceptionistInboxView => 'عرض محادثات المرضى',
+            self::ReceptionistInboxManage => 'الرد على محادثات المرضى',
             self::PrescriptionsView => 'عرض الروشتات',
             self::PrescriptionsManage => 'إدارة الروشتات',
             self::RadiologiesView => 'عرض الأشعة والتحاليل',
             self::RadiologiesManage => 'إدارة الأشعة والتحاليل',
             self::MedicalRequestsView => 'عرض الطلبات الطبية',
             self::MedicalRequestsManage => 'إدارة الطلبات الطبية',
+            self::OncologyView => 'عرض ملفات الأورام',
+            self::OncologyManage => 'إدارة ملفات وعلاجات الأورام',
             self::AccountingView => 'عرض الحسابات',
             self::AccountingManage => 'إدارة الحسابات',
             self::ExpensesView => 'عرض المصروفات',
@@ -103,9 +115,11 @@ enum StaffPermission: string
             str_starts_with($this->value, 'patients.') => 'المرضى',
             str_starts_with($this->value, 'appointments.') => 'المواعيد',
             str_starts_with($this->value, 'follow_ups.') => 'المتابعات',
+            str_starts_with($this->value, 'receptionist_inbox.') => 'محادثات المرضى',
             str_starts_with($this->value, 'prescriptions.') => 'الروشتات',
             str_starts_with($this->value, 'radiologies.') => 'الأشعة والتحاليل',
             str_starts_with($this->value, 'medical_requests.') => 'الطلبات الطبية',
+            str_starts_with($this->value, 'oncology.') => 'طب الأورام',
             str_starts_with($this->value, 'accounting.') => 'المحاسبة',
             str_starts_with($this->value, 'expenses.') => 'المصروفات',
             str_starts_with($this->value, 'cash_register.') => 'الخزينة',
@@ -127,9 +141,11 @@ enum StaffPermission: string
             str_starts_with($this->value, 'patients.') => '👥',
             str_starts_with($this->value, 'appointments.') => '📅',
             str_starts_with($this->value, 'follow_ups.') => '📋',
+            str_starts_with($this->value, 'receptionist_inbox.') => '💬',
             str_starts_with($this->value, 'prescriptions.') => '💊',
             str_starts_with($this->value, 'radiologies.') => '🔬',
             str_starts_with($this->value, 'medical_requests.') => '📝',
+            str_starts_with($this->value, 'oncology.') => '🎗️',
             str_starts_with($this->value, 'accounting.') => '💰',
             str_starts_with($this->value, 'expenses.') => '💸',
             str_starts_with($this->value, 'cash_register.') => '🏦',

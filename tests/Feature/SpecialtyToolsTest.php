@@ -191,3 +191,75 @@ it('allows a doctor to store a new physio session', function () {
         'patient_progress' => 'Initial progress',
     ]);
 });
+
+it('returns SVG markup for all specialty icons and plain labels for options', function () {
+    foreach (SpecialtyType::cases() as $specialty) {
+        $svg = $specialty->icon('w-4 h-4');
+
+        expect($svg)
+            ->toStartWith('<svg ')
+            ->toContain('class="w-4 h-4"')
+            ->toContain('viewBox="0 0 24 24"')
+            ->toEndWith('</svg>');
+
+        foreach ($specialty->sidebarTools() as $tool) {
+            expect($tool['icon'])->toStartWith('<svg ')->toEndWith('</svg>');
+        }
+
+        foreach ($specialty->dashboardQuickActions() as $action) {
+            expect($action['icon'])->toStartWith('<svg ')->toEndWith('</svg>');
+        }
+    }
+
+    foreach (SpecialtyType::options() as $label) {
+        expect($label)->not->toContain('<svg');
+    }
+});
+
+it('renders unescaped specialty SVG icons on dashboard, branches, settings, and clean options on register', function () {
+    setupDoctorWithSpecialty(SpecialtyType::Dental);
+
+    $dentalSvgPath = 'M7 4C5.5 4 4 5.5 4 8';
+
+    $this->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee($dentalSvgPath, false)
+        ->assertDontSee('&lt;svg', false);
+
+    $this->get(route('branches.index'))
+        ->assertOk()
+        ->assertSee($dentalSvgPath, false)
+        ->assertDontSee('&lt;svg', false);
+
+    $this->get(route('settings.edit'))
+        ->assertOk()
+        ->assertSee($dentalSvgPath, false)
+        ->assertDontSee('&lt;svg', false);
+
+    auth()->logout();
+
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertSee(SpecialtyType::Dental->label())
+        ->assertSee($dentalSvgPath, false)
+        ->assertDontSee('&lt;svg', false);
+});
+
+it('renders a fallback SVG icon when doctor specialty is custom text', function () {
+    $doctor = Doctor::factory()->create(['specialty' => 'باطنة عامة وخبرة إكلينيكية']);
+    $this->actingAs($doctor);
+
+    $fallbackPath = 'M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16';
+
+    $this->get(route('settings.edit'))
+        ->assertOk()
+        ->assertSee('باطنة عامة وخبرة إكلينيكية')
+        ->assertSee($fallbackPath, false)
+        ->assertDontSee('&lt;svg', false);
+
+    $this->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('باطنة عامة وخبرة إكلينيكية')
+        ->assertSee($fallbackPath, false)
+        ->assertDontSee('&lt;svg', false);
+});

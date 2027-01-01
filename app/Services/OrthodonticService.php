@@ -8,9 +8,96 @@ use App\Models\OrthodonticPayment;
 use App\Models\OrthodonticSession;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class OrthodonticService
 {
+    public function __construct(protected AccountingService $accountingService) {}
+
+    /**
+     * Register a new payment and its accounting entry atomically.
+     */
+    public function recordPayment(OrthodonticCase $case, array $data): OrthodonticPayment
+    {
+        return DB::transaction(function () use ($case, $data) {
+            $locked = OrthodonticCase::whereKey($case->id)->lockForUpdate()->firstOrFail();
+            $this->ensureWithinRemaining($locked, (float) $data['amount']);
+
+            $payment = OrthodonticPayment::create(array_merge($data, [
+                'orthodontic_case_id' => $locked->id,
+                'branch_id' => $locked->branch_id,
+                'status' => 'paid',
+            ]));
+
+            $this->accountingService->recordOrthodonticPayment($payment);
+            $this->recalculatePaidAmount($locked);
+            $this->rebalancePendingInstallments($locked);
+
+            return $payment;
+        });
+    }
+
+    /**
+     * Settle a pending installment exactly once.
+     */
+    public function payInstallment(OrthodonticCase $case, OrthodonticPayment $payment, array $data): void
+    {
+        DB::transaction(function () use ($case, $payment, $data) {
+            $locked = OrthodonticCase::whereKey($case->id)->lockForUpdate()->firstOrFail();
+            $installment = OrthodonticPayment::whereKey($payment->id)->lockForUpdate()->first();
+
+            if (! $installment || $installment->status !== 'pending') {
+                throw ValidationException::withMessages(['payment' => 'هذا القسط تم سداده أو إلغاؤه بالفعل.']);
+            }
+
+            $this->ensureWithinRemaining($locked, (float) $installment->amount);
+
+            $installment->update([
+                'status' => 'paid',
+                'payment_date' => $data['payment_date'],
+                'payment_method' => $data['payment_method'],
+            ]);
+
+            $this->accountingService->recordOrthodonticPayment($installment);
+            $this->recalculatePaidAmount($locked);
+        });
+    }
+
+    /**
+     * Trim the oldest pending installments so the schedule never exceeds the remaining balance.
+     */
+    public function rebalancePendingInstallments(OrthodonticCase $case): void
+    {
+        $pending = $case->payments()->pending()->orderBy('due_date')->orderBy('id')->get();
+        // Work in piasters to avoid floating point drift.
+        $excess = (int) round(($pending->sum('amount') - $case->remaining_amount) * 100);
+
+        foreach ($pending as $installment) {
+            if ($excess <= 0) {
+                break;
+            }
+
+            $amount = (int) round($installment->amount * 100);
+
+            if ($amount <= $excess) {
+                $installment->delete();
+            } else {
+                $installment->update(['amount' => ($amount - $excess) / 100]);
+            }
+
+            $excess -= $amount;
+        }
+    }
+
+    protected function ensureWithinRemaining(OrthodonticCase $case, float $amount): void
+    {
+        if (round($amount, 2) > round($case->remaining_amount, 2)) {
+            throw ValidationException::withMessages([
+                'amount' => 'المبلغ المدخل يتجاوز المتبقي من قيمة العلاج ('.number_format($case->remaining_amount, 2).' ج.م).',
+            ]);
+        }
+    }
+
     /**
      * Get Orthodontics Dashboard statistics and data.
      */
@@ -31,6 +118,7 @@ class OrthodonticService
         $totalOutstanding = (clone $caseBase)->sum('total_amount') - (clone $caseBase)->sum('paid_amount');
 
         $overdueInstallmentsCount = OrthodonticPayment::overdue()
+            ->whereHas('case')
             ->where('doctor_id', $doctorId)
             ->where('branch_id', $branchId)
             ->count();
@@ -51,6 +139,7 @@ class OrthodonticService
         // Overdue payments
         $overduePayments = OrthodonticPayment::with(['case.patient'])
             ->overdue()
+            ->whereHas('case')
             ->where('doctor_id', $doctorId)
             ->where('branch_id', $branchId)
             ->orderBy('due_date')
@@ -59,6 +148,7 @@ class OrthodonticService
 
         // Upcoming periodic sessions
         $upcomingSessions = OrthodonticSession::with(['case.patient'])
+            ->whereHas('case')
             ->where('doctor_id', $doctorId)
             ->where('branch_id', $branchId)
             ->where('next_appointment_date', '>=', now()->toDateString())

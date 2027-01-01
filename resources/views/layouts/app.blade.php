@@ -74,6 +74,33 @@
                             <span>المواعيد</span>
                         </a>
                     @endif
+                    @if(staff_can('receptionist_inbox.view'))
+                        @php
+                            $pendingReceptionistConversationsCount = \App\Models\AiConversation::query()
+                                ->where('doctor_id', current_actor_doctor_id())
+                                ->where('escalated_to_human', true)
+                                ->where('resolved', false)
+                                ->when(is_staff(), fn ($query) => $query->whereHas('patient', fn ($patientQuery) => $patientQuery->where('branch_id', auth('staff')->user()->branch_id)))
+                                ->count();
+                        @endphp
+                        <a href="{{ route('receptionist-inbox.index') }}"
+                            class="sidebar-link {{ request()->routeIs('receptionist-inbox.*') ? 'active' : '' }}"
+                            id="nav-receptionist-inbox">
+                            <span class="relative inline-flex items-center justify-center w-5 h-5">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-9 8 3.5-3H18a3 3 0 003-3V7a3 3 0 00-3-3H6a3 3 0 00-3 3v10a3 3 0 001 3z" />
+                                </svg>
+                            </span>
+                            <span>رسائل المرضى</span>
+                            @if($pendingReceptionistConversationsCount > 0)
+                                <span class="mr-auto inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white"
+                                    id="sidebar-receptionist-inbox-count"
+                                    aria-label="{{ $pendingReceptionistConversationsCount }} محادثة تحتاج إلى رد">
+                                    {{ $pendingReceptionistConversationsCount > 99 ? '99+' : $pendingReceptionistConversationsCount }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
                     @if(staff_can('follow_ups.view'))
                         <a href="{{ route('follow-ups.index') }}"
                             class="sidebar-link {{ request()->routeIs('follow-ups.*') ? 'active' : '' }}"
@@ -124,6 +151,47 @@
                             <span class="w-5 h-5 flex items-center justify-center text-lg">🏋️</span>
                             <span>جلسات العلاج الطبيعي</span>
                         </a>
+                    @endif
+
+                    @if(staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology()))
+                        <div x-data="{ open: @json(request()->routeIs('oncology.*')) ? true : (localStorage.getItem('sidebar_oncology_open') !== 'false') }"
+                            class="space-y-1">
+                            <button @click="open = !open; localStorage.setItem('sidebar_oncology_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-rose-700 hover:text-rose-900 uppercase tracking-wider cursor-pointer select-none focus:outline-none">
+                                <span>طب الأورام</span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="{{ route('oncology.dashboard') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.dashboard') ? 'active' : '' }}"
+                                    id="nav-oncology-dashboard">
+                                    {!! \App\Enums\SpecialtyType::Oncology->icon('w-5 h-5 shrink-0') !!}
+                                    <span>لوحة الأورام</span>
+                                </a>
+                                <a href="{{ route('oncology.protocols.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.protocols.*') ? 'active' : '' }}"
+                                    id="nav-oncology-protocols">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                    <span>بروتوكولات العلاج</span>
+                                </a>
+                                <a href="{{ route('oncology.thresholds.index') }}"
+                                    class="sidebar-link {{ request()->routeIs('oncology.thresholds.*') ? 'active' : '' }}"
+                                    id="nav-oncology-thresholds">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                    </svg>
+                                    <span>عتبات التنبيه المخبرية</span>
+                                </a>
+                            </div>
+                        </div>
                     @endif
 
                     @if(current_doctor()?->hasFeature('external_pharmacy_connection') || current_doctor()?->hasFeature('clinic_pharmacy') || current_doctor()?->hasFeature('sales'))
@@ -220,7 +288,6 @@
                                     </svg>
                                     <span>الطلبات المرسلة</span>
                                 </a>
-
                                 <a href="{{ route('settings.service-providers.index') }}"
                                     class="sidebar-link {{ request()->routeIs('settings.service-providers.*') ? 'active' : '' }}"
                                     id="nav-settings-service-providers">
@@ -470,8 +537,7 @@
                                         </div>
 
                                         <div class="max-h-64 overflow-y-auto">
-                                            @foreach($allBranches as $branchItem)
-                                                <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
+                                            @foreach($allBranches as $branchItem)                                                <form method="POST" action="{{ route('branches.switch', $branchItem) }}">
                                                     @csrf
                                                     <button type="submit"
                                                         class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-right {{ $activeBranch && $activeBranch->id === $branchItem->id ? 'bg-blue-50' : '' }}"
@@ -491,9 +557,9 @@
                                                                 {{ $branchItem->name }}
                                                             </p>
                                                             @if($branchItem->specialty)
-                                                                <p class="text-xs text-gray-400 truncate">
-                                                                    {{ $branchItem->specialty->icon() }}
-                                                                    {{ $branchItem->specialty->label() }}
+                                                                <p class="text-xs text-gray-400 truncate flex items-center gap-1">
+                                                                    {!! $branchItem->specialty->icon('w-3.5 h-3.5 shrink-0') !!}
+                                                                    <span>{{ $branchItem->specialty->label() }}</span>
                                                                 </p>
                                                             @endif
                                                         </div>
@@ -558,12 +624,13 @@
                                 @elseif(current_user() && method_exists(current_user(), 'specialtyType') && current_user()->specialtyType())
                                     <span
                                         class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
-                                        <span>{{ current_user()->specialtyType()->icon() }}</span>
+                                        {!! current_user()->specialtyType()->icon('w-3 h-3 shrink-0') !!}
                                         <span>{{ current_user()->specialtyType()->label() }}</span>
                                     </span>
                                 @elseif(current_user() && isset(current_user()->specialty))
                                     <span
                                         class="text-[9px] font-bold text-blue-600 mt-0.5 flex items-center gap-1 bg-blue-50/50 px-1.5 py-0.5 rounded-md border border-blue-100/30">
+                                        {!! \App\Enums\SpecialtyType::General->icon('w-3 h-3 shrink-0') !!}
                                         <span>{{ current_user()->specialty }}</span>
                                     </span>
                                 @endif
@@ -720,8 +787,7 @@
                 document.addEventListener('submit', (e) => {
                     const form = e.target.closest(`#${this.containerId} .ajax-action-form`);
                     if (form) {
-                        e.preventDefault();
-                        this.submitActionForm(form);
+                        e.preventDefault();                        this.submitActionForm(form);
                     }
                 });
             }

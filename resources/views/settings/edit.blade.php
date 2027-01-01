@@ -127,10 +127,13 @@
                         <label class="form-label">التخصص الطبي للحساب</label>
                         <div class="form-input bg-gray-50 border-gray-200 text-gray-500 flex items-center gap-2 select-none h-[42px] cursor-not-allowed">
                             @if($user->specialtyType())
-                                <span>{{ $user->specialtyType()->icon() }}</span>
+                                {!! $user->specialtyType()->icon('w-4 h-4 shrink-0 text-blue-600') !!}
                                 <span class="font-semibold">{{ $user->specialtyType()->label() }}</span>
+                            @elseif($user->specialty)
+                                {!! \App\Enums\SpecialtyType::General->icon('w-4 h-4 shrink-0 text-blue-600') !!}
+                                <span class="font-semibold">{{ $user->specialty }}</span>
                             @else
-                                <span class="font-semibold">{{ $user->specialty ?? '-' }}</span>
+                                <span class="font-semibold">-</span>
                             @endif
                         </div>
                     </div>

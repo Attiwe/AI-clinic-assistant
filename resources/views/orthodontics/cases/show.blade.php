@@ -134,7 +134,10 @@
                             <h3 class="font-bold text-gray-900 border-b pb-3 mb-4 flex items-center gap-1.5">
                                 <span>➕</span> تسجيل جلسة متابعة جديدة
                             </h3>
-                            <form action="{{ route('ortho.sessions.store', $case) }}" method="POST" class="space-y-4">
+                            @if($errors->any())
+        <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-700">{{ $errors->first() }}</div>
+    @endif
+    <form action="{{ route('ortho.sessions.store', $case) }}" method="POST" class="space-y-4">
                                 @csrf
                                 <div>
                                     <label for="session_date" class="block text-xs font-bold text-gray-700 mb-1.5">تاريخ الجلسة <span class="text-red-500">*</span></label>
@@ -155,6 +158,11 @@
                                     <label for="next_appointment_date" class="block text-xs font-bold text-gray-700 mb-1.5">موعد الزيارة القادمة (اختياري)</label>
                                     <input type="date" name="next_appointment_date" id="next_appointment_date" min="{{ date('Y-m-d') }}"
                                         class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" dir="ltr">
+                                </div>
+                                <div>
+                                    <label for="next_appointment_time" class="block text-xs font-bold text-gray-700 mb-1.5">الساعة (لحجز الموعد في جدول المواعيد)</label>
+                                    <input type="time" name="next_appointment_time" id="next_appointment_time"
+                                        class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs" dir="ltr">
                                 </div>
                                 <button type="submit" class="btn btn-primary w-full py-3 justify-center shadow-md cursor-pointer font-bold text-xs">
                                     💾 تسجيل الجلسة والمتابعة
