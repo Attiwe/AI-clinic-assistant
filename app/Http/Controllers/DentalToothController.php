@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\ToothCondition;
 use App\Enums\TreatmentStatus;
 use App\Models\DentalTooth;
+use App\Models\OrthodonticCase;
+use App\Models\DentalTooth;
 use App\Models\DentalToothHistory;
 use App\Models\Patient;
 use App\Support\CurrentBranch;
@@ -23,21 +25,35 @@ class DentalToothController extends Controller
     public function index(Request $request): View
     {
         $search = $request->string('search')->trim()->value();
+        $doctorId = current_actor_doctor_id();
 
-        $patients = Patient::where('doctor_id', current_actor_doctor_id())
+        $patients = Patient::where('doctor_id', $doctorId)
             ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
             }))
-            ->withCount(['dentalTeeth as treated_count' => fn ($q) => $q->where('doctor_id', current_actor_doctor_id())])
+            ->withCount(['dentalTeeth as treated_count' => fn ($q) => $q->where('doctor_id', $doctorId)])
             ->orderByDesc('treated_count')
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();
 
+        $teethQuery = DentalTooth::query()->where('doctor_id', $doctorId);
+
+        $stats = [
+            'patients' => Patient::where('doctor_id', $doctorId)->count(),
+            'teeth' => (clone $teethQuery)->count(),
+            'needs_treatment' => (clone $teethQuery)->needsTreatment()->count(),
+            'active_orthodontic_cases' => OrthodonticCase::query()
+                ->where('doctor_id', $doctorId)
+                ->where('status', 'active')
+                ->count(),
+        ];
+
         return view('dental.index', [
             'patients' => $patients,
             'search' => $search,
+            'stats' => $stats,
         ]);
     }
 
