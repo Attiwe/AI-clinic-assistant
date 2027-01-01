@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
     $this->case = OrthodonticCase::factory()->create([
         'doctor_id' => $this->doctor->id, 'patient_id' => $this->patient->id,
-        'branch_id' => $this->branch->id, 'total_amount' => 3000, 'paid_amount' => 0,
+        'branch_id' => $this->branch->id, 'status' => 'active', 'total_amount' => 3000, 'paid_amount' => 0,
     ]);
 });
 
