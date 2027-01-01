@@ -89,10 +89,19 @@ class DentalTooth extends Model
         return 'السن '.self::toothCode($this->tooth_number).' — '.self::toothPosition($this->tooth_number);
     }
 
-    /** Primary teeth are stored as 33-52 and shown as Universal letters A-T. */
+    /** Stored as 1-32 (permanent) and 33-52 (primary); displayed in FDI notation. */
     public static function toothCode(int $number): string
     {
-        return $number >= 33 && $number <= 52 ? chr(ord('A') + $number - 33) : (string) $number;
+        return (string) match (true) {
+            $number <= 8 => 19 - $number,
+            $number <= 16 => $number + 12,
+            $number <= 24 => 55 - $number,
+            $number <= 32 => $number + 16,
+            $number <= 37 => 88 - $number,
+            $number <= 42 => $number + 23,
+            $number <= 47 => 118 - $number,
+            default => $number + 33,
+        };
     }
 
     /**

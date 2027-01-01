@@ -101,7 +101,7 @@ it('keeps tooth history including resets and accepts primary teeth', function ()
 
     expect(DentalTooth::count())->toBe(0)
         ->and(DentalToothHistory::pluck('action')->all())->toBe(['saved', 'reset']);
-    $this->get(route('dental.chart', $this->patient))->assertOk()->assertSee('السن A');
+    $this->get(route('dental.chart', $this->patient))->assertOk()->assertSee('السن 55');
 });
 
 it('books the next orthodontic session', function () {

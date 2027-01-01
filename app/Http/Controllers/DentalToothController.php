@@ -91,7 +91,7 @@ class DentalToothController extends Controller
             DentalToothHistory::record($tooth, 'saved');
         });
 
-        return back()->with('success', "تم تحديث بيانات السن {$validated['tooth_number']} بنجاح.");
+        return back()->with('success', 'تم تحديث بيانات السن '.DentalTooth::toothCode((int) $validated['tooth_number']).' بنجاح.');
     }
 
     /**
@@ -117,7 +117,7 @@ class DentalToothController extends Controller
             }
         });
 
-        return back()->with('success', "تم إعادة السن {$toothNumber} إلى الحالة الطبيعية.");
+        return back()->with('success', 'تم إعادة السن '.DentalTooth::toothCode((int) $toothNumber).' إلى الحالة الطبيعية.');
     }
 
     /**
