@@ -10,6 +10,7 @@
         $assessmentTrends = $assessmentTrends ?? array_values($predictiveRiskAssessment?->biomarker_trends ?? []);
         $highRisksCount = $highRisksCount ?? 0;
         $modRisksCount = $modRisksCount ?? 0;
+        $initialTab = request()->query('tab') === 'dental' && $currentBranchSpecialty?->isDental() ? 'dental' : 'overview';
     @endphp
 
     <script>
@@ -22,7 +23,7 @@
 
     {{-- Main 360 Dashboard Container with Alpine State --}}
     <div x-data="{
-        activeTab: @js(request()->query('tab') === 'dental' && $currentBranchSpecialty?->isDental() ? 'dental' : 'overview'),
+        activeTab: @js($initialTab),
         activeModal: null,
         selectedVisit: null,
         selectedRisk: null,
