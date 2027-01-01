@@ -35,6 +35,24 @@ function schedule($test): void
     $test->post(route('ortho.cases.generate-installments', $test->case), ['installment_amount' => 1000, 'start_date' => now()->toDateString()]);
 }
 
+it('renders the dental workspace with patient directory and overview metrics', function () {
+    $response = $this->get(route('dental.index'));
+
+    $response->assertOk()
+        ->assertViewIs('dental.index')
+        ->assertSee($this->patient->name)
+        ->assertViewHas('stats', fn (array $stats) => $stats['patients'] === 1
+            && $stats['active_orthodontic_cases'] === 1
+            && $stats['teeth'] === 0);
+});
+
+it('opens the dedicated dental tab from a patient profile link', function () {
+    $this->get(route('patients.show', ['patient' => $this->patient, 'tab' => 'dental']))
+        ->assertOk()
+        ->assertSee('ملف الأسنان')
+        ->assertSee('خريطة الأسنان التفاعلية');
+});
+
 it('records the down payment in accounting', function () {
     $this->post(route('ortho.cases.store'), [
         'patient_id' => $this->patient->id, 'brace_type' => 'metal', 'status' => 'active',
