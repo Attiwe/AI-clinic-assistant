@@ -1,0 +1,1036 @@
+From 1b020614574bfa8d231c3b275f995fe2b00eaf7d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:16:22 +0000
+Subject: [PATCH 1/2] fix(dental): payment integrity, private ortho photos,
+ tooth history, primary teeth, session booking
+
+---
+ .../PrivatizeOrthodonticPhotosCommand.php     |  41 +++++++
+ .../Controllers/DentalToothController.php     |  44 ++++---
+ .../Controllers/OrthodonticCaseController.php |  25 ++--
+ .../OrthodonticPaymentController.php          |  38 +-----
+ .../OrthodonticPhotoController.php            |  19 ++-
+ .../OrthodonticSessionController.php          |  46 +++++--
+ .../Requests/UpdateOrthodonticCaseRequest.php |   3 +-
+ app/Models/DentalTooth.php                    |  12 +-
+ app/Models/DentalToothHistory.php             |  34 +++++
+ app/Models/OrthodonticPhoto.php               |   3 +-
+ app/Services/OrthodonticService.php           |  90 ++++++++++++++
+ ...00_create_dental_tooth_histories_table.php |  33 +++++
+ .../views/components/dental-tooth.blade.php   |   9 +-
+ resources/views/dental/chart.blade.php        |  50 ++++++--
+ .../views/orthodontics/cases/show.blade.php   |  10 +-
+ routes/doctor.php                             |   1 +
+ tests/Feature/DentalFixesTest.php             | 116 ++++++++++++++++++
+ tests/Feature/OrthodonticTest.php             |   4 +-
+ 18 files changed, 487 insertions(+), 91 deletions(-)
+ create mode 100644 app/Console/Commands/PrivatizeOrthodonticPhotosCommand.php
+ create mode 100644 app/Models/DentalToothHistory.php
+ create mode 100644 database/migrations/2027_01_01_000000_create_dental_tooth_histories_table.php
+ create mode 100644 tests/Feature/DentalFixesTest.php
+
+diff --git a/app/Console/Commands/PrivatizeOrthodonticPhotosCommand.php b/app/Console/Commands/PrivatizeOrthodonticPhotosCommand.php
+new file mode 100644
+index 0000000..7c675fd
+--- /dev/null
++++ b/app/Console/Commands/PrivatizeOrthodonticPhotosCommand.php
+@@ -0,0 +1,41 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Models\OrthodonticPhoto;
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\Storage;
++
++class PrivatizeOrthodonticPhotosCommand extends Command
++{
++    protected $signature = 'ortho:privatize-photos';
++
++    protected $description = 'Move orthodontic photos from the public disk to private storage';
++
++    public function handle(): int
++    {
++        $moved = 0;
++        $failed = 0;
++
++        OrthodonticPhoto::withoutGlobalScopes()->chunkById(100, function ($photos) use (&$moved, &$failed) {
++            foreach ($photos as $photo) {
++                $public = Storage::disk('public');
++
++                if (! $public->exists($photo->photo_path)) {
++                    continue;
++                }
++
++                if (Storage::disk('local')->writeStream($photo->photo_path, $public->readStream($photo->photo_path))) {
++                    $public->delete($photo->photo_path);
++                    $moved++;
++                } else {
++                    $failed++;
++                }
++            }
++        });
++
++        $this->info("Moved {$moved} photos, failed {$failed}.");
++
++        return $failed === 0 ? self::SUCCESS : self::FAILURE;
++    }
++}
+diff --git a/app/Http/Controllers/DentalToothController.php b/app/Http/Controllers/DentalToothController.php
+index adfa884..86fc9ec 100644
+--- a/app/Http/Controllers/DentalToothController.php
++++ b/app/Http/Controllers/DentalToothController.php
+@@ -5,10 +5,12 @@
+ use App\Enums\ToothCondition;
+ use App\Enums\TreatmentStatus;
+ use App\Models\DentalTooth;
++use App\Models\DentalToothHistory;
+ use App\Models\Patient;
+ use App\Support\CurrentBranch;
+ use Illuminate\Http\RedirectResponse;
+ use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\View\View;
+ 
+ class DentalToothController extends Controller
+@@ -54,6 +56,7 @@ public function chart(Patient $patient): View
+         return view('dental.chart', [
+             'patient' => $patient,
+             'teeth' => $teeth,
++            'history' => DentalToothHistory::where('patient_id', $patient->id)->latest('id')->limit(50)->get(),
+             'conditions' => ToothCondition::cases(),
+             'statuses' => TreatmentStatus::cases(),
+         ]);
+@@ -67,7 +70,7 @@ public function upsert(Request $request, Patient $patient): RedirectResponse
+         $this->authorizePatient($patient);
+ 
+         $validated = $request->validate([
+-            'tooth_number' => 'required|integer|min:1|max:32',
++            'tooth_number' => 'required|integer|min:1|max:52',
+             'surface' => 'nullable|string|max:100',
+             'condition' => ['required', 'string', 'in:'.implode(',', array_column(ToothCondition::cases(), 'value'))],
+             'treatment_plan' => 'nullable|string|max:500',
+@@ -75,16 +78,18 @@ public function upsert(Request $request, Patient $patient): RedirectResponse
+             'notes' => 'nullable|string|max:1000',
+         ]);
+ 
+-        DentalTooth::updateOrCreate(
+-            [
+-                'patient_id' => $patient->id,
+-                'doctor_id' => current_actor_doctor_id(),
+-                'tooth_number' => $validated['tooth_number'],
+-            ],
+-            array_merge($validated, [
+-                'branch_id' => $this->currentBranch->id(),
+-            ])
+-        );
++        DB::transaction(function () use ($patient, $validated) {
++            $tooth = DentalTooth::updateOrCreate(
++                [
++                    'patient_id' => $patient->id,
++                    'doctor_id' => current_actor_doctor_id(),
++                    'tooth_number' => $validated['tooth_number'],
++                ],
++                array_merge($validated, ['branch_id' => $this->currentBranch->id()])
++            );
++
++            DentalToothHistory::record($tooth, 'saved');
++        });
+ 
+         return back()->with('success', "تم تحديث بيانات السن {$validated['tooth_number']} بنجاح.");
+     }
+@@ -97,13 +102,20 @@ public function reset(Request $request, Patient $patient): RedirectResponse
+         $this->authorizePatient($patient);
+ 
+         $toothNumber = $request->validate([
+-            'tooth_number' => 'required|integer|min:1|max:32',
++            'tooth_number' => 'required|integer|min:1|max:52',
+         ])['tooth_number'];
+ 
+-        DentalTooth::where('patient_id', $patient->id)
+-            ->where('doctor_id', current_actor_doctor_id())
+-            ->where('tooth_number', $toothNumber)
+-            ->delete();
++        DB::transaction(function () use ($patient, $toothNumber) {
++            $tooth = DentalTooth::where('patient_id', $patient->id)
++                ->where('doctor_id', current_actor_doctor_id())
++                ->where('tooth_number', $toothNumber)
++                ->first();
++
++            if ($tooth) {
++                DentalToothHistory::record($tooth, 'reset');
++                $tooth->delete();
++            }
++        });
+ 
+         return back()->with('success', "تم إعادة السن {$toothNumber} إلى الحالة الطبيعية.");
+     }
+diff --git a/app/Http/Controllers/OrthodonticCaseController.php b/app/Http/Controllers/OrthodonticCaseController.php
+index 823069d..14ca224 100644
+--- a/app/Http/Controllers/OrthodonticCaseController.php
++++ b/app/Http/Controllers/OrthodonticCaseController.php
+@@ -8,7 +8,6 @@
+ use App\Http\Requests\StoreOrthodonticCaseRequest;
+ use App\Http\Requests\UpdateOrthodonticCaseRequest;
+ use App\Models\OrthodonticCase;
+-use App\Models\OrthodonticPayment;
+ use App\Models\Patient;
+ use App\Services\OrthodonticService;
+ use App\Support\CurrentBranch;
+@@ -109,20 +108,17 @@ public function store(StoreOrthodonticCaseRequest $request): RedirectResponse
+             $case = OrthodonticCase::create(array_merge($validated, [
+                 'doctor_id' => current_actor_doctor_id(),
+                 'branch_id' => $this->currentBranch->id(),
+-                'paid_amount' => $paidAmount,
++                'paid_amount' => 0,
+             ]));
+ 
+-            // Register down payment if paid_amount > 0
++            // Down payment goes through the same path so it reaches accounting.
+             if ($paidAmount > 0) {
+-                OrthodonticPayment::create([
+-                    'orthodontic_case_id' => $case->id,
++                $this->orthodonticService->recordPayment($case, [
+                     'doctor_id' => current_actor_doctor_id(),
+-                    'branch_id' => $this->currentBranch->id(),
+                     'amount' => $paidAmount,
+                     'payment_date' => $validated['start_date'],
+                     'due_date' => $validated['start_date'],
+                     'payment_method' => 'cash',
+-                    'status' => 'paid',
+                     'notes' => 'دفعة مقدمة عند فتح الحالة',
+                 ]);
+             }
+@@ -167,10 +163,11 @@ public function update(UpdateOrthodonticCaseRequest $request, OrthodonticCase $c
+     {
+         $validated = $request->validated();
+ 
+-        $case->update($validated);
+-
+-        // Recalculate paid amount based on actual payments
+-        $this->orthodonticService->recalculatePaidAmount($case);
++        DB::transaction(function () use ($case, $validated) {
++            $case->update($validated);
++            $this->orthodonticService->recalculatePaidAmount($case);
++            $this->orthodonticService->rebalancePendingInstallments($case);
++        });
+ 
+         return redirect()
+             ->route('ortho.cases.show', $case)
+@@ -182,7 +179,11 @@ public function update(UpdateOrthodonticCaseRequest $request, OrthodonticCase $c
+      */
+     public function destroy(OrthodonticCase $case): RedirectResponse
+     {
+-        $case->delete();
++        // Collected money stays in the books; only unpaid installments are cancelled.
++        DB::transaction(function () use ($case) {
++            $case->payments()->pending()->delete();
++            $case->delete();
++        });
+ 
+         return redirect()
+             ->route('ortho.cases.index')
+diff --git a/app/Http/Controllers/OrthodonticPaymentController.php b/app/Http/Controllers/OrthodonticPaymentController.php
+index 480f55c..33b9d07 100644
+--- a/app/Http/Controllers/OrthodonticPaymentController.php
++++ b/app/Http/Controllers/OrthodonticPaymentController.php
+@@ -32,28 +32,9 @@ public function store(Request $request, OrthodonticCase $case): RedirectResponse
+             'notes' => 'nullable|string|max:1000',
+         ]);
+ 
+-        $amount = (float) $validated['amount'];
+-
+-        if ($amount > $case->remaining_amount) {
+-            return back()->withErrors(['amount' => 'المبلغ المدخل يتجاوز المتبقي من قيمة العلاج ('.number_format($case->remaining_amount, 2).' ج.م).'])->withInput();
+-        }
+-
+-        DB::transaction(function () use ($case, $validated) {
+-            OrthodonticPayment::create(array_merge($validated, [
+-                'orthodontic_case_id' => $case->id,
+-                'doctor_id' => current_actor_doctor_id(),
+-                'branch_id' => $case->branch_id,
+-                'status' => 'paid',
+-            ]));
+-
+-            $this->orthodonticService->recalculatePaidAmount($case);
+-        });
+-
+-        // Record in accounting
+-        $payment = $case->payments()->latest()->first();
+-        if ($payment) {
+-            $this->accountingService->recordOrthodonticPayment($payment);
+-        }
++        $this->orthodonticService->recordPayment($case, array_merge($validated, [
++            'doctor_id' => current_actor_doctor_id(),
++        ]));
+ 
+         return redirect()
+             ->route('ortho.cases.show', $case)
+@@ -73,18 +54,7 @@ public function pay(Request $request, OrthodonticCase $case, OrthodonticPayment
+             'payment_method' => 'required|string|max:50',
+         ]);
+ 
+-        DB::transaction(function () use ($case, $payment, $validated) {
+-            $payment->update([
+-                'status' => 'paid',
+-                'payment_date' => $validated['payment_date'],
+-                'payment_method' => $validated['payment_method'],
+-            ]);
+-
+-            $this->orthodonticService->recalculatePaidAmount($case);
+-        });
+-
+-        // Record in accounting
+-        $this->accountingService->recordOrthodonticPayment($payment->fresh());
++        $this->orthodonticService->payInstallment($case, $payment, $validated);
+ 
+         return redirect()
+             ->route('ortho.cases.show', $case)
+diff --git a/app/Http/Controllers/OrthodonticPhotoController.php b/app/Http/Controllers/OrthodonticPhotoController.php
+index 346e0de..863be02 100644
+--- a/app/Http/Controllers/OrthodonticPhotoController.php
++++ b/app/Http/Controllers/OrthodonticPhotoController.php
+@@ -7,6 +7,7 @@
+ use Illuminate\Http\RedirectResponse;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Storage;
++use Symfony\Component\HttpFoundation\StreamedResponse;
+ 
+ class OrthodonticPhotoController extends Controller
+ {
+@@ -26,7 +27,7 @@ public function store(Request $request, OrthodonticCase $case): RedirectResponse
+ 
+         if ($request->hasFile('photo')) {
+             $directory = 'orthodontics/'.current_actor_doctor_id()."/{$case->patient_id}";
+-            $path = $request->file('photo')->store($directory, 'public');
++            $path = $request->file('photo')->store($directory, 'local');
+ 
+             OrthodonticPhoto::create([
+                 'orthodontic_case_id' => $case->id,
+@@ -43,6 +44,21 @@ public function store(Request $request, OrthodonticCase $case): RedirectResponse
+             ->with('success', 'تم رفع الصورة بنجاح.');
+     }
+ 
++    /**
++     * Stream a photo to authorised clinic users only.
++     */
++    public function show(OrthodonticCase $case, OrthodonticPhoto $photo): StreamedResponse
++    {
++        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
++        abort_unless($photo->orthodontic_case_id === $case->id, 404);
++
++        // The public fallback covers files not yet moved by ortho:privatize-photos.
++        $disk = Storage::disk('local')->exists($photo->photo_path) ? 'local' : 'public';
++        abort_unless(Storage::disk($disk)->exists($photo->photo_path), 404);
++
++        return Storage::disk($disk)->response($photo->photo_path);
++    }
++
+     /**
+      * Delete an uploaded orthodontic photo.
+      */
+@@ -52,6 +68,7 @@ public function destroy(OrthodonticCase $case, OrthodonticPhoto $photo): Redirec
+         abort_unless($photo->orthodontic_case_id === $case->id, 404);
+ 
+         if ($photo->photo_path) {
++            Storage::disk('local')->delete($photo->photo_path);
+             Storage::disk('public')->delete($photo->photo_path);
+         }
+ 
+diff --git a/app/Http/Controllers/OrthodonticSessionController.php b/app/Http/Controllers/OrthodonticSessionController.php
+index b45df4d..c9afa2a 100644
+--- a/app/Http/Controllers/OrthodonticSessionController.php
++++ b/app/Http/Controllers/OrthodonticSessionController.php
+@@ -2,17 +2,20 @@
+ 
+ namespace App\Http\Controllers;
+ 
++use App\Actions\Appointments\CreateAppointmentAction;
++use App\DTOs\AppointmentDTO;
+ use App\Models\OrthodonticCase;
+ use App\Models\OrthodonticSession;
+ use Illuminate\Http\RedirectResponse;
+ use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
+ 
+ class OrthodonticSessionController extends Controller
+ {
+     /**
+      * Store a newly created orthodontic session.
+      */
+-    public function store(Request $request, OrthodonticCase $case): RedirectResponse
++    public function store(Request $request, OrthodonticCase $case, CreateAppointmentAction $createAppointment): RedirectResponse
+     {
+         abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
+ 
+@@ -20,17 +23,42 @@ public function store(Request $request, OrthodonticCase $case): RedirectResponse
+             'session_date' => 'required|date',
+             'adjustments_made' => 'nullable|string|max:2000',
+             'doctor_notes' => 'nullable|string|max:2000',
+-            'next_appointment_date' => 'nullable|date|after_or_equal:session_date',
++            'next_appointment_date' => 'nullable|required_with:next_appointment_time|date|after_or_equal:session_date',
++            'next_appointment_time' => 'nullable|date_format:H:i',
+         ]);
+ 
+-        $nextSessionNumber = $case->sessions()->max('session_number') + 1;
++        $time = $validated['next_appointment_time'] ?? null;
++        unset($validated['next_appointment_time']);
+ 
+-        OrthodonticSession::create(array_merge($validated, [
+-            'orthodontic_case_id' => $case->id,
+-            'doctor_id' => current_actor_doctor_id(),
+-            'branch_id' => $case->branch_id,
+-            'session_number' => $nextSessionNumber,
+-        ]));
++        if ($time) {
++            $staff = auth('staff')->user();
++            abort_if($staff && ! $staff->hasPermission('appointments.create'), 403);
++        }
++
++        $nextSessionNumber = DB::transaction(function () use ($case, $validated, $time, $createAppointment) {
++            $number = $case->sessions()->max('session_number') + 1;
++
++            if ($time) {
++                $createAppointment->execute(new AppointmentDTO(
++                    doctor_id: $case->doctor_id,
++                    patient_id: $case->patient_id,
++                    appointment_date: $validated['next_appointment_date'],
++                    appointment_time: $time,
++                    type: 'follow_up',
++                    notes: 'جلسة متابعة تقويم',
++                    branch_id: $case->branch_id,
++                ));
++            }
++
++            OrthodonticSession::create(array_merge($validated, [
++                'orthodontic_case_id' => $case->id,
++                'doctor_id' => current_actor_doctor_id(),
++                'branch_id' => $case->branch_id,
++                'session_number' => $number,
++            ]));
++
++            return $number;
++        });
+ 
+         return redirect()
+             ->route('ortho.cases.show', $case)
+diff --git a/app/Http/Requests/UpdateOrthodonticCaseRequest.php b/app/Http/Requests/UpdateOrthodonticCaseRequest.php
+index 5cb806d..e836a37 100644
+--- a/app/Http/Requests/UpdateOrthodonticCaseRequest.php
++++ b/app/Http/Requests/UpdateOrthodonticCaseRequest.php
+@@ -29,7 +29,8 @@ public function rules(): array
+             'status' => 'required|string|in:'.implode(',', array_column(OrthodonticCaseStatus::cases(), 'value')),
+             'start_date' => 'required|date',
+             'estimated_duration_months' => 'required|integer|min:1|max:120',
+-            'total_amount' => 'required|numeric|min:0',
++            // Never below what has already been collected.
++            'total_amount' => 'required|numeric|min:'.(float) $this->route('case')->payments()->paid()->sum('amount'),
+             'notes' => 'nullable|string|max:2000',
+         ];
+     }
+diff --git a/app/Models/DentalTooth.php b/app/Models/DentalTooth.php
+index f5900db..162393b 100644
+--- a/app/Models/DentalTooth.php
++++ b/app/Models/DentalTooth.php
+@@ -86,7 +86,13 @@ public function scopeNeedsTreatment(Builder $query): Builder
+      */
+     public function getToothLabelAttribute(): string
+     {
+-        return "السن {$this->tooth_number} — ".self::toothPosition($this->tooth_number);
++        return 'السن '.self::toothCode($this->tooth_number).' — '.self::toothPosition($this->tooth_number);
++    }
++
++    /** Primary teeth are stored as 33-52 and shown as Universal letters A-T. */
++    public static function toothCode(int $number): string
++    {
++        return $number >= 33 && $number <= 52 ? chr(ord('A') + $number - 33) : (string) $number;
+     }
+ 
+     /**
+@@ -99,6 +105,10 @@ public static function toothPosition(int $number): string
+             $number >= 9 && $number <= 16 => 'علوي أيسر',
+             $number >= 17 && $number <= 24 => 'سفلي أيسر',
+             $number >= 25 && $number <= 32 => 'سفلي أيمن',
++            $number >= 33 && $number <= 37 => 'علوي أيمن (لبني)',
++            $number >= 38 && $number <= 42 => 'علوي أيسر (لبني)',
++            $number >= 43 && $number <= 47 => 'سفلي أيسر (لبني)',
++            $number >= 48 && $number <= 52 => 'سفلي أيمن (لبني)',
+             default => "سن {$number}",
+         };
+     }
+diff --git a/app/Models/DentalToothHistory.php b/app/Models/DentalToothHistory.php
+new file mode 100644
+index 0000000..4ade13d
+--- /dev/null
++++ b/app/Models/DentalToothHistory.php
+@@ -0,0 +1,34 @@
++<?php
++
++namespace App\Models;
++
++use App\Enums\ToothCondition;
++use App\Enums\TreatmentStatus;
++use App\Traits\BelongsToDoctor;
++use Illuminate\Database\Eloquent\Model;
++
++class DentalToothHistory extends Model
++{
++    use BelongsToDoctor;
++
++    protected $fillable = [
++        'patient_id', 'doctor_id', 'branch_id', 'staff_member_id', 'tooth_number',
++        'action', 'condition', 'surface', 'treatment_plan', 'treatment_status', 'notes',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'condition' => ToothCondition::class,
++            'treatment_status' => TreatmentStatus::class,
++        ];
++    }
++
++    public static function record(DentalTooth $tooth, string $action): self
++    {
++        return self::create(array_merge(
++            $tooth->only(['patient_id', 'doctor_id', 'branch_id', 'tooth_number', 'condition', 'surface', 'treatment_plan', 'treatment_status', 'notes']),
++            ['action' => $action, 'staff_member_id' => auth('staff')->id()],
++        ));
++    }
++}
+diff --git a/app/Models/OrthodonticPhoto.php b/app/Models/OrthodonticPhoto.php
+index 68d6e68..f49f981 100644
+--- a/app/Models/OrthodonticPhoto.php
++++ b/app/Models/OrthodonticPhoto.php
+@@ -6,7 +6,6 @@
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Database\Eloquent\Relations\BelongsTo;
+-use Illuminate\Support\Facades\Storage;
+ 
+ class OrthodonticPhoto extends Model
+ {
+@@ -45,7 +44,7 @@ public function doctor(): BelongsTo
+     // Accessors
+     public function getPhotoUrlAttribute(): string
+     {
+-        return Storage::url($this->photo_path);
++        return route('ortho.photos.show', [$this->orthodontic_case_id, $this->id]);
+     }
+ 
+     public function getTypeLabelAttribute(): string
+diff --git a/app/Services/OrthodonticService.php b/app/Services/OrthodonticService.php
+index 6e2665b..dece256 100644
+--- a/app/Services/OrthodonticService.php
++++ b/app/Services/OrthodonticService.php
+@@ -8,9 +8,96 @@
+ use App\Models\OrthodonticSession;
+ use Carbon\Carbon;
+ use Illuminate\Support\Facades\DB;
++use Illuminate\Validation\ValidationException;
+ 
+ class OrthodonticService
+ {
++    public function __construct(protected AccountingService $accountingService) {}
++
++    /**
++     * Register a new payment and its accounting entry atomically.
++     */
++    public function recordPayment(OrthodonticCase $case, array $data): OrthodonticPayment
++    {
++        return DB::transaction(function () use ($case, $data) {
++            $locked = OrthodonticCase::whereKey($case->id)->lockForUpdate()->firstOrFail();
++            $this->ensureWithinRemaining($locked, (float) $data['amount']);
++
++            $payment = OrthodonticPayment::create(array_merge($data, [
++                'orthodontic_case_id' => $locked->id,
++                'branch_id' => $locked->branch_id,
++                'status' => 'paid',
++            ]));
++
++            $this->accountingService->recordOrthodonticPayment($payment);
++            $this->recalculatePaidAmount($locked);
++            $this->rebalancePendingInstallments($locked);
++
++            return $payment;
++        });
++    }
++
++    /**
++     * Settle a pending installment exactly once.
++     */
++    public function payInstallment(OrthodonticCase $case, OrthodonticPayment $payment, array $data): void
++    {
++        DB::transaction(function () use ($case, $payment, $data) {
++            $locked = OrthodonticCase::whereKey($case->id)->lockForUpdate()->firstOrFail();
++            $installment = OrthodonticPayment::whereKey($payment->id)->lockForUpdate()->first();
++
++            if (! $installment || $installment->status !== 'pending') {
++                throw ValidationException::withMessages(['payment' => 'هذا القسط تم سداده أو إلغاؤه بالفعل.']);
++            }
++
++            $this->ensureWithinRemaining($locked, (float) $installment->amount);
++
++            $installment->update([
++                'status' => 'paid',
++                'payment_date' => $data['payment_date'],
++                'payment_method' => $data['payment_method'],
++            ]);
++
++            $this->accountingService->recordOrthodonticPayment($installment);
++            $this->recalculatePaidAmount($locked);
++        });
++    }
++
++    /**
++     * Trim the oldest pending installments so the schedule never exceeds the remaining balance.
++     */
++    public function rebalancePendingInstallments(OrthodonticCase $case): void
++    {
++        $pending = $case->payments()->pending()->orderBy('due_date')->orderBy('id')->get();
++        // Work in piasters to avoid floating point drift.
++        $excess = (int) round(($pending->sum('amount') - $case->remaining_amount) * 100);
++
++        foreach ($pending as $installment) {
++            if ($excess <= 0) {
++                break;
++            }
++
++            $amount = (int) round($installment->amount * 100);
++
++            if ($amount <= $excess) {
++                $installment->delete();
++            } else {
++                $installment->update(['amount' => ($amount - $excess) / 100]);
++            }
++
++            $excess -= $amount;
++        }
++    }
++
++    protected function ensureWithinRemaining(OrthodonticCase $case, float $amount): void
++    {
++        if (round($amount, 2) > round($case->remaining_amount, 2)) {
++            throw ValidationException::withMessages([
++                'amount' => 'المبلغ المدخل يتجاوز المتبقي من قيمة العلاج ('.number_format($case->remaining_amount, 2).' ج.م).',
++            ]);
++        }
++    }
++
+     /**
+      * Get Orthodontics Dashboard statistics and data.
+      */
+@@ -31,6 +118,7 @@ public function getDashboardStats(int $doctorId, int $branchId): array
+         $totalOutstanding = (clone $caseBase)->sum('total_amount') - (clone $caseBase)->sum('paid_amount');
+ 
+         $overdueInstallmentsCount = OrthodonticPayment::overdue()
++            ->whereHas('case')
+             ->where('doctor_id', $doctorId)
+             ->where('branch_id', $branchId)
+             ->count();
+@@ -51,6 +139,7 @@ public function getDashboardStats(int $doctorId, int $branchId): array
+         // Overdue payments
+         $overduePayments = OrthodonticPayment::with(['case.patient'])
+             ->overdue()
++            ->whereHas('case')
+             ->where('doctor_id', $doctorId)
+             ->where('branch_id', $branchId)
+             ->orderBy('due_date')
+@@ -59,6 +148,7 @@ public function getDashboardStats(int $doctorId, int $branchId): array
+ 
+         // Upcoming periodic sessions
+         $upcomingSessions = OrthodonticSession::with(['case.patient'])
++            ->whereHas('case')
+             ->where('doctor_id', $doctorId)
+             ->where('branch_id', $branchId)
+             ->where('next_appointment_date', '>=', now()->toDateString())
+diff --git a/database/migrations/2027_01_01_000000_create_dental_tooth_histories_table.php b/database/migrations/2027_01_01_000000_create_dental_tooth_histories_table.php
+new file mode 100644
+index 0000000..44cf0f8
+--- /dev/null
++++ b/database/migrations/2027_01_01_000000_create_dental_tooth_histories_table.php
+@@ -0,0 +1,33 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('dental_tooth_histories', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
++            $table->foreignId('doctor_id')->constrained('users')->cascadeOnDelete();
++            $table->foreignId('branch_id')->nullable()->constrained()->nullOnDelete();
++            $table->unsignedBigInteger('staff_member_id')->nullable();
++            $table->unsignedTinyInteger('tooth_number');
++            $table->string('action', 20);
++            $table->string('condition', 50);
++            $table->string('surface', 100)->nullable();
++            $table->string('treatment_plan', 500)->nullable();
++            $table->string('treatment_status', 50)->nullable();
++            $table->text('notes')->nullable();
++            $table->timestamps();
++            $table->index(['patient_id', 'tooth_number']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('dental_tooth_histories');
++    }
++};
+diff --git a/resources/views/components/dental-tooth.blade.php b/resources/views/components/dental-tooth.blade.php
+index 11f48c9..7c45220 100644
+--- a/resources/views/components/dental-tooth.blade.php
++++ b/resources/views/components/dental-tooth.blade.php
+@@ -1,13 +1,14 @@
+ @props(['number'])
+ 
+ @php
+-    $isMolar = in_array($number, [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32]);
+-    $isUpper = $number <= 16;
++    $isMolar = in_array($number, [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32, 33, 34, 41, 42, 43, 44, 51, 52]);
++    $isUpper = $number <= 16 || ($number >= 33 && $number <= 42);
++    $code = \App\Models\DentalTooth::toothCode($number);
+ @endphp
+ 
+ <div class="flex flex-col items-center gap-1 cursor-pointer select-none group"
+      x-on:click="selectTooth({{ $number }})"
+-     title="السن {{ $number }}"
++     title="السن {{ $code }}"
+ >
+     <div class="relative w-9 flex flex-col items-center transition-transform duration-200 group-hover:scale-105">
+         @if($isUpper)
+@@ -94,6 +95,6 @@
+     {{-- Number --}}
+     <span class="text-[10px] font-black leading-none transition-colors"
+           x-bind:class="selectedTooth === {{ $number }} ? 'text-sky-600 font-extrabold' : 'text-gray-400 group-hover:text-gray-700'">
+-        {{ $number }}
++        {{ $code }}
+     </span>
+ </div>
+diff --git a/resources/views/dental/chart.blade.php b/resources/views/dental/chart.blade.php
+index d52fa5a..249a8d4 100644
+--- a/resources/views/dental/chart.blade.php
++++ b/resources/views/dental/chart.blade.php
+@@ -72,7 +72,15 @@
+                 if (number >= 1 && number <= 8)  return 'علوي أيمن';
+                 if (number >= 9 && number <= 16) return 'علوي أيسر';
+                 if (number >= 17 && number <= 24) return 'سفلي أيسر';
+-                return 'سفلي أيمن';
++                if (number >= 25 && number <= 32) return 'سفلي أيمن';
++                if (number <= 37) return 'علوي أيمن (لبني)';
++                if (number <= 42) return 'علوي أيسر (لبني)';
++                if (number <= 47) return 'سفلي أيسر (لبني)';
++                return 'سفلي أيمن (لبني)';
++            },
++
++            toothCode(number) {
++                return number >= 33 ? String.fromCharCode(65 + number - 33) : number;
+             }
+         }));
+     });
+@@ -127,15 +135,15 @@
+ 
+         {{-- Lower Jaw --}}
+         @php
+-            $lowerLeft  = range(17, 24);
+-            $lowerRight = range(25, 32);
++            $lowerRight = range(17, 24);
++            $lowerLeft  = range(25, 32);
+         @endphp
+         <div class="flex justify-center gap-2 mt-1 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
+-            @foreach($lowerLeft as $num)
++            @foreach($lowerRight as $num)
+                 <x-dental-tooth :number="$num" />
+             @endforeach
+             <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
+-            @foreach($lowerRight as $num)
++            @foreach($lowerLeft as $num)
+                 <x-dental-tooth :number="$num" />
+             @endforeach
+         </div>
+@@ -145,6 +153,18 @@
+             </span>
+         </div>
+ 
++        {{-- Primary teeth, Universal letters A-T --}}
++        <details class="mt-6 relative z-10" @if($teeth->keys()->contains(fn ($n) => $n >= 33)) open @endif>
++            <summary class="cursor-pointer text-xs font-extrabold text-sky-700 text-center">الأسنان اللبنية (للأطفال)</summary>
++            @foreach([[range(33, 37), range(38, 42)], [range(52, 48), range(47, 43)]] as [$right, $left])
++                <div class="flex justify-center gap-2 mt-2 overflow-x-auto py-3 px-2">
++                    @foreach($right as $num) <x-dental-tooth :number="$num" /> @endforeach
++                    <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
++                    @foreach($left as $num) <x-dental-tooth :number="$num" /> @endforeach
++                </div>
++            @endforeach
++        </details>
++
+         {{-- Tooth Detail Modal (Redesigned like clinical monitor) --}}
+         <div x-show="selectedTooth" x-transition
+              class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+@@ -160,7 +180,7 @@ class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify
+                     <div class="relative z-10">
+                         <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                             <span>🦷 فحص السن رقم:</span>
+-                            <span class="bg-white/20 px-2 py-0.5 rounded-lg font-black text-white" x-text="selectedTooth"></span>
++                            <span class="bg-white/20 px-2 py-0.5 rounded-lg font-black text-white" x-text="toothCode(selectedTooth)"></span>
+                         </h3>
+                         <p class="text-sky-100 text-xs mt-1" x-text="'الموقع: ' + toothPosition(selectedTooth)"></p>
+                     </div>
+@@ -222,7 +242,7 @@ class="btn btn-secondary text-rose-600 border-rose-250 bg-rose-50/50 hover:bg-ro
+                 </form>
+                 
+                 {{-- Separate forms for resetting to bypass select fields easily --}}
+-                <template x-for="num in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]">
++                <template x-for="num in Array.from({ length: 52 }, (_, i) => i + 1)">
+                     <form :id="`reset-form-${num}`" :action="`/patients/{{ $patient->id }}/dental-teeth/reset`" method="POST" class="hidden">
+                         @csrf
+                         <input type="hidden" name="tooth_number" :value="num">
+@@ -256,5 +276,19 @@ class="btn btn-secondary text-rose-600 border-rose-250 bg-rose-50/50 hover:bg-ro
+         </div>
+     </div>
+ 
+-
++    <div class="mt-6 bg-white rounded-2xl border border-gray-100 p-4">
++        <h3 class="text-sm font-bold text-gray-800 mb-3">سجل التعديلات (آخر 50)</h3>
++        @forelse($history as $entry)
++            <div class="py-2 border-t border-gray-100 text-xs text-gray-600">
++                <span class="font-bold" dir="ltr">{{ $entry->created_at->format('Y-m-d H:i') }}</span>
++                · السن {{ \App\Models\DentalTooth::toothCode($entry->tooth_number) }}
++                · {{ $entry->action === 'reset' ? 'إعادة ضبط، وكانت الحالة: ' : '' }}{{ $entry->condition->label() }}
++                @if($entry->treatment_status) · {{ $entry->treatment_status->label() }} @endif
++                @if($entry->treatment_plan) · {{ $entry->treatment_plan }} @endif
++                @if($entry->notes) · {{ $entry->notes }} @endif
++            </div>
++        @empty
++            <p class="text-xs text-gray-400">لا يوجد سجل بعد.</p>
++        @endforelse
++    </div>
+ </x-app-layout>
+diff --git a/resources/views/orthodontics/cases/show.blade.php b/resources/views/orthodontics/cases/show.blade.php
+index 8065c4c..e52e2e6 100644
+--- a/resources/views/orthodontics/cases/show.blade.php
++++ b/resources/views/orthodontics/cases/show.blade.php
+@@ -134,7 +134,10 @@ class="flex-1 min-w-[150px] sm:min-w-0 shrink-0 py-3 px-4 rounded-lg border-b-2
+                             <h3 class="font-bold text-gray-900 border-b pb-3 mb-4 flex items-center gap-1.5">
+                                 <span>➕</span> تسجيل جلسة متابعة جديدة
+                             </h3>
+-                            <form action="{{ route('ortho.sessions.store', $case) }}" method="POST" class="space-y-4">
++                            @if($errors->any())
++        <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-700">{{ $errors->first() }}</div>
++    @endif
++    <form action="{{ route('ortho.sessions.store', $case) }}" method="POST" class="space-y-4">
+                                 @csrf
+                                 <div>
+                                     <label for="session_date" class="block text-xs font-bold text-gray-700 mb-1.5">تاريخ الجلسة <span class="text-red-500">*</span></label>
+@@ -156,6 +159,11 @@ class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs focus:bord
+                                     <input type="date" name="next_appointment_date" id="next_appointment_date" min="{{ date('Y-m-d') }}"
+                                         class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" dir="ltr">
+                                 </div>
++                                <div>
++                                    <label for="next_appointment_time" class="block text-xs font-bold text-gray-700 mb-1.5">الساعة (لحجز الموعد في جدول المواعيد)</label>
++                                    <input type="time" name="next_appointment_time" id="next_appointment_time"
++                                        class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs" dir="ltr">
++                                </div>
+                                 <button type="submit" class="btn btn-primary w-full py-3 justify-center shadow-md cursor-pointer font-bold text-xs">
+                                     💾 تسجيل الجلسة والمتابعة
+                                 </button>
+diff --git a/routes/doctor.php b/routes/doctor.php
+index 47e5364..0477f2b 100644
+--- a/routes/doctor.php
++++ b/routes/doctor.php
+@@ -304,6 +304,7 @@
+             Route::post('/cases/{case}/payments', [OrthodonticPaymentController::class, 'store'])->name('payments.store')->middleware('staff.can:patients.edit');
+             Route::post('/cases/{case}/payments/{payment}/pay', [OrthodonticPaymentController::class, 'pay'])->name('payments.pay')->middleware('staff.can:patients.edit');
+             Route::delete('/cases/{case}/payments/{payment}', [OrthodonticPaymentController::class, 'destroy'])->name('payments.destroy')->middleware('staff.can:patients.edit');
++            Route::get('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'show'])->name('photos.show')->middleware('staff.can:patients.view');
+             Route::post('/cases/{case}/photos', [OrthodonticPhotoController::class, 'store'])->name('photos.store')->middleware('staff.can:patients.edit');
+             Route::delete('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'destroy'])->name('photos.destroy')->middleware('staff.can:patients.edit');
+         });
+diff --git a/tests/Feature/DentalFixesTest.php b/tests/Feature/DentalFixesTest.php
+new file mode 100644
+index 0000000..bd0f7c5
+--- /dev/null
++++ b/tests/Feature/DentalFixesTest.php
+@@ -0,0 +1,116 @@
++<?php
++
++use App\Models\Appointment;
++use App\Models\Branch;
++use App\Models\DentalTooth;
++use App\Models\DentalToothHistory;
++use App\Models\Doctor;
++use App\Models\OrthodonticCase;
++use App\Models\OrthodonticPayment;
++use App\Models\OrthodonticPhoto;
++use App\Models\Patient;
++use App\Models\Transaction;
++use App\Support\CurrentBranch;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Http\UploadedFile;
++use Illuminate\Support\Facades\Event;
++use Illuminate\Support\Facades\Storage;
++
++uses(RefreshDatabase::class);
++
++beforeEach(function () {
++    $this->doctor = Doctor::factory()->create();
++    $this->actingAs($this->doctor);
++    $this->branch = Branch::factory()->create(['doctor_id' => $this->doctor->id, 'specialty' => 'dental']);
++    app(CurrentBranch::class)->set($this->branch->id);
++    $this->patient = Patient::factory()->create(['doctor_id' => $this->doctor->id]);
++    $this->case = OrthodonticCase::factory()->create([
++        'doctor_id' => $this->doctor->id, 'patient_id' => $this->patient->id,
++        'branch_id' => $this->branch->id, 'total_amount' => 3000, 'paid_amount' => 0,
++    ]);
++});
++
++function schedule($test): void
++{
++    $test->post(route('ortho.cases.generate-installments', $test->case), ['installment_amount' => 1000, 'start_date' => now()->toDateString()]);
++}
++
++it('records the down payment in accounting', function () {
++    $this->post(route('ortho.cases.store'), [
++        'patient_id' => $this->patient->id, 'brace_type' => 'metal', 'status' => 'active',
++        'start_date' => now()->toDateString(), 'estimated_duration_months' => 12,
++        'total_amount' => 5000, 'paid_amount' => 500,
++    ])->assertSessionHasNoErrors();
++
++    expect((float) Transaction::sum('amount'))->toBe(500.0);
++});
++
++it('pays an installment only once', function () {
++    schedule($this);
++    $installment = $this->case->payments()->pending()->first();
++    $data = ['payment_date' => now()->toDateString(), 'payment_method' => 'cash'];
++
++    $this->post(route('ortho.payments.pay', [$this->case, $installment]), $data);
++    $this->post(route('ortho.payments.pay', [$this->case, $installment]), $data)->assertSessionHasErrors('payment');
++
++    expect(Transaction::count())->toBe(1);
++});
++
++it('shrinks the schedule after a manual payment', function () {
++    schedule($this);
++
++    $this->post(route('ortho.payments.store', $this->case), ['amount' => 1500, 'payment_date' => now()->toDateString(), 'payment_method' => 'cash']);
++
++    expect($this->case->payments()->pending()->orderBy('due_date')->pluck('amount')->map(fn ($a) => (float) $a)->all())->toBe([500.0, 1000.0]);
++});
++
++it('refuses a total below the collected amount', function () {
++    $this->post(route('ortho.payments.store', $this->case), ['amount' => 2000, 'payment_date' => now()->toDateString(), 'payment_method' => 'cash']);
++
++    $this->put(route('ortho.cases.update', $this->case), [
++        'brace_type' => 'metal', 'status' => 'active', 'start_date' => now()->toDateString(),
++        'estimated_duration_months' => 12, 'total_amount' => 1000,
++    ])->assertSessionHasErrors('total_amount');
++});
++
++it('cancels unpaid installments when a case is deleted', function () {
++    schedule($this);
++    $this->delete(route('ortho.cases.destroy', $this->case));
++
++    expect(OrthodonticPayment::count())->toBe(0);
++});
++
++it('serves photos privately to the owner only', function () {
++    Storage::fake('local');
++    $this->post(route('ortho.photos.store', $this->case), [
++        'photo' => UploadedFile::fake()->image('a.jpg'), 'photo_type' => 'xray',
++        'description' => null, 'taken_at' => now()->toDateString(),
++    ]);
++    $url = OrthodonticPhoto::first()->photo_url;
++
++    $this->get($url)->assertOk();
++    $this->actingAs(Doctor::factory()->create());
++    expect($this->get($url)->status())->toBeIn([403, 404]);
++    auth()->logout();
++    $this->get($url)->assertRedirect();
++});
++
++it('keeps tooth history including resets and accepts primary teeth', function () {
++    $this->post(route('dental.teeth.upsert', $this->patient), ['tooth_number' => 33, 'condition' => 'caries'])->assertSessionHasNoErrors();
++    $this->post(route('dental.teeth.reset', $this->patient), ['tooth_number' => 33]);
++
++    expect(DentalTooth::count())->toBe(0)
++        ->and(DentalToothHistory::pluck('action')->all())->toBe(['saved', 'reset']);
++    $this->get(route('dental.chart', $this->patient))->assertOk()->assertSee('السن A');
++});
++
++it('books the next orthodontic session', function () {
++    Event::fake();
++    $this->post(route('ortho.sessions.store', $this->case), [
++        'session_date' => now()->toDateString(),
++        'next_appointment_date' => now()->addWeek()->toDateString(),
++        'next_appointment_time' => '15:00',
++    ])->assertSessionHasNoErrors();
++
++    expect(Appointment::where('patient_id', $this->patient->id)->count())->toBe(1);
++});
+diff --git a/tests/Feature/OrthodonticTest.php b/tests/Feature/OrthodonticTest.php
+index 1b74bc1..0331e76 100644
+--- a/tests/Feature/OrthodonticTest.php
++++ b/tests/Feature/OrthodonticTest.php
+@@ -191,7 +191,7 @@
+ });
+ 
+ it('uploads progress photo successfully', function () {
+-    Storage::fake('public');
++    Storage::fake('local');
+ 
+     $case = OrthodonticCase::factory()->create([
+         'doctor_id' => $this->doctor->id,
+@@ -211,7 +211,7 @@
+     $photo = OrthodonticPhoto::where('orthodontic_case_id', $case->id)->first();
+     expect($photo)->not->toBeNull();
+     expect($photo->photo_type)->toBe('progress');
+-    Storage::disk('public')->assertExists($photo->photo_path);
++    Storage::disk('local')->assertExists($photo->photo_path);
+ });
+ 
+ it('prevents another doctor from viewing a case', function () {
+-- 
+2.43.0
+
+
+From 3c4064ded0a9be06c89dcf01e845b5bd832ae747 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 15:16:22 +0000
+Subject: [PATCH 2/2] fix(dental): un-mirror lower arch in dental chart
+
+---
+ resources/views/dental/chart.blade.php | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/resources/views/dental/chart.blade.php b/resources/views/dental/chart.blade.php
+index 249a8d4..dd5a45d 100644
+--- a/resources/views/dental/chart.blade.php
++++ b/resources/views/dental/chart.blade.php
+@@ -129,14 +129,14 @@
+ 
+         {{-- Sector Labels (Lower) --}}
+         <div class="flex justify-between max-w-2xl mx-auto text-[9px] font-bold text-gray-400 px-6 mb-2">
+-            <span>أضراس (17-19) · ضواحك (20-21) · ناب (22) · قواطع (23-24)</span>
+-            <span>قواطع (25-26) · ناب (27) · ضواحك (28-29) · أضراس (30-32)</span>
++            <span>أضراس (30-32) · ضواحك (28-29) · ناب (27) · قواطع (25-26)</span>
++            <span>قواطع (23-24) · ناب (22) · ضواحك (20-21) · أضراس (17-19)</span>
+         </div>
+ 
+         {{-- Lower Jaw --}}
+         @php
+-            $lowerRight = range(17, 24);
+-            $lowerLeft  = range(25, 32);
++            $lowerRight = range(32, 25);
++            $lowerLeft  = range(24, 17);
+         @endphp
+         <div class="flex justify-center gap-2 mt-1 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
+             @foreach($lowerRight as $num)
+-- 
+2.43.0
