@@ -129,14 +129,14 @@
 
         {{-- Sector Labels (Lower) --}}
         <div class="flex justify-between max-w-2xl mx-auto text-[9px] font-bold text-gray-400 px-6 mb-2">
-            <span>أضراس (17-19) · ضواحك (20-21) · ناب (22) · قواطع (23-24)</span>
-            <span>قواطع (25-26) · ناب (27) · ضواحك (28-29) · أضراس (30-32)</span>
+            <span>أضراس (30-32) · ضواحك (28-29) · ناب (27) · قواطع (25-26)</span>
+            <span>قواطع (23-24) · ناب (22) · ضواحك (20-21) · أضراس (17-19)</span>
         </div>
 
         {{-- Lower Jaw --}}
         @php
-            $lowerRight = range(17, 24);
-            $lowerLeft  = range(25, 32);
+            $lowerRight = range(32, 25);
+            $lowerLeft  = range(24, 17);
         @endphp
         <div class="flex justify-center gap-2 mt-1 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
             @foreach($lowerRight as $num)
