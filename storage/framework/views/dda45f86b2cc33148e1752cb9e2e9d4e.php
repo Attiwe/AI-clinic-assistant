@@ -20,6 +20,7 @@
         $assessmentTrends = $assessmentTrends ?? array_values($predictiveRiskAssessment?->biomarker_trends ?? []);
         $highRisksCount = $highRisksCount ?? 0;
         $modRisksCount = $modRisksCount ?? 0;
+        $initialTab = request()->query('tab') === 'dental' && $currentBranchSpecialty?->isDental() ? 'dental' : 'overview';
     ?>
 
     <script>
@@ -32,7 +33,7 @@
 
     
     <div x-data="{
-        activeTab: 'overview',
+        activeTab: <?php echo \Illuminate\Support\Js::from($initialTab)->toHtml() ?>,
         activeModal: null,
         selectedVisit: null,
         selectedRisk: null,
@@ -255,6 +256,20 @@
                 <span>لوحة القيادة (Clinical 360)</span>
             </button>
 
+            <?php if($currentBranchSpecialty?->isDental()): ?>
+                <button type="button" @click="activeTab = 'dental'"
+                    class="group px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    :class="activeTab === 'dental' ? 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-sm shadow-sky-500/25' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50'">
+                    <span class="text-base" aria-hidden="true">🦷</span>
+                    <span>ملف الأسنان</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors"
+                        :class="activeTab === 'dental' ? 'bg-white/25 text-white' : 'bg-sky-100 text-sky-700'">
+                        <?php echo e($dentalCount ?? 0); ?>
+
+                    </span>
+                </button>
+            <?php endif; ?>
+
             <button type="button" @click="activeTab = 'specialized'"
                 class="group px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 :class="activeTab === 'specialized' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/25' : 'text-slate-600 hover:text-blue-700 hover:bg-slate-50'">
@@ -323,6 +338,52 @@
         </div>
 
         
+        <?php if($currentBranchSpecialty?->isDental()): ?>
+            <section x-show="activeTab === 'dental'" class="space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border border-sky-200 bg-gradient-to-l from-sky-50 to-white p-5">
+                    <div>
+                        <span class="text-xs font-black text-sky-700">DENTAL WORKSPACE</span>
+                        <h2 class="mt-1 text-xl sm:text-2xl font-black text-slate-900">ملف الأسنان</h2>
+                        <p class="mt-1 text-sm text-slate-600">خريطة الأسنان، خطط العلاج، وحالات التقويم الخاصة بالمريض في مساحة واحدة.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="<?php echo e(route('dental.chart', $patient)); ?>" class="btn btn-primary">فتح خريطة الأسنان التفاعلية</a>
+                        <?php if($orthoCase ?? null): ?>
+                            <a href="<?php echo e(route('ortho.cases.show', $orthoCase)); ?>" class="btn btn-secondary">فتح ملف التقويم</a>
+                        <?php else: ?>
+                            <a href="<?php echo e(route('ortho.cases.create', ['patient_id' => $patient->id])); ?>" class="btn btn-secondary">بدء حالة تقويم</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="rounded-2xl border border-sky-100 bg-white p-4">
+                        <p class="text-xs font-bold text-slate-500">أسنان تم فحصها</p>
+                        <p class="mt-1 text-2xl font-black text-sky-700"><?php echo e($dentalCount ?? 0); ?></p>
+                    </div>
+                    <div class="rounded-2xl border border-rose-100 bg-white p-4">
+                        <p class="text-xs font-bold text-slate-500">تحتاج تدخلًا علاجيًا</p>
+                        <p class="mt-1 text-2xl font-black <?php echo e(($needsTreatment ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'); ?>"><?php echo e($needsTreatment ?? 0); ?></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <a href="<?php echo e(route('dental.chart', $patient)); ?>" class="card border border-sky-200 hover:border-sky-400 transition-colors flex flex-col gap-2">
+                        <span class="text-2xl" aria-hidden="true">🦷</span>
+                        <span class="font-black text-slate-900">خريطة الأسنان</span>
+                        <span class="text-sm text-slate-500">تسجيل حالة كل سن ومراجعة سجل التغييرات وخطة العلاج.</span>
+                        <span class="mt-1 text-sm font-bold text-sky-700">فتح الخريطة ←</span>
+                    </a>
+                    <a href="<?php echo e(route('ortho.cases.index')); ?>" class="card border border-slate-200 hover:border-sky-300 transition-colors flex flex-col gap-2">
+                        <span class="text-2xl" aria-hidden="true">😁</span>
+                        <span class="font-black text-slate-900">متابعة تقويم الأسنان</span>
+                        <span class="text-sm text-slate-500">إدارة الحالات والجلسات والصور والمدفوعات.</span>
+                        <span class="mt-1 text-sm font-bold text-sky-700">عرض الحالات ←</span>
+                    </a>
+                </div>
+            </section>
+        <?php endif; ?>
+
         
         
         <div x-show="activeTab === 'overview'" class="space-y-6">
@@ -1537,36 +1598,6 @@
                 <?php endif; ?>
             </div>
         </div>
-
-        
-        <?php if($currentBranchSpecialty?->isDental()): ?>
-            <div class="card bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-sky-100 pb-3">
-                    <h3 class="font-bold text-sky-950 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-sky-600"></span>
-                        <span>خريطة الأسنان وملف التقويم</span>
-                    </h3>
-                    <a href="<?php echo e(route('dental.chart', $patient)); ?>"
-                        class="btn btn-primary text-xs font-bold py-2 px-3">
-                        فتح خريطة الأسنان التفاعلية ⤢
-                    </a>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white rounded-xl p-3 border border-sky-100 text-center">
-                        <div class="text-2xl font-black text-sky-700"><?php echo e($dentalCount ?? 0); ?></div>
-                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">أسنان تم فحصها</div>
-                    </div>
-                    <div class="bg-white rounded-xl p-3 border border-sky-100 text-center">
-                        <div
-                            class="text-2xl font-black <?php echo e(($needsTreatment ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600'); ?>">
-                            <?php echo e($needsTreatment ?? 0); ?>
-
-                        </div>
-                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">تحتاج تدخل علاجي</div>
-                    </div>
-                </div>
-            </div>
-        <?php endif; ?>
 
         <?php if($currentBranchSpecialty?->isPhysio()): ?>
             <div class="card bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 sm:p-6 space-y-4">

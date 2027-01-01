@@ -146,6 +146,43 @@
                         </a>
                     <?php endif; ?>
 
+                    <?php if(current_branch()?->specialty?->isDental() && staff_can('patients.view')): ?>
+                        <div x-data="{ open: <?php echo json_encode(request()->routeIs('dental.*') || request()->routeIs('ortho.*'), 15, 512) ?> ? true : (localStorage.getItem('sidebar_dental_open') !== 'false') }"
+                            class="space-y-1">
+                            <button @click="open = !open; localStorage.setItem('sidebar_dental_open', open)" type="button"
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-sky-700 hover:text-sky-900 uppercase tracking-wider cursor-pointer select-none focus:outline-none">
+                                <span class="flex items-center gap-2">
+                                    <span aria-hidden="true">🦷</span>
+                                    <span>إدارة الأسنان</span>
+                                </span>
+                                <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="open" x-transition.duration.200ms class="space-y-1">
+                                <a href="<?php echo e(route('dental.index')); ?>"
+                                    class="sidebar-link <?php echo e(request()->routeIs('dental.index') ? 'active' : ''); ?>"
+                                    id="nav-dental-dashboard">
+                                    <span class="w-5 h-5 flex items-center justify-center" aria-hidden="true">🦷</span>
+                                    <span>مركز إدارة الأسنان</span>
+                                </a>
+                                <a href="<?php echo e(route('ortho.dashboard')); ?>"
+                                    class="sidebar-link <?php echo e(request()->routeIs('ortho.dashboard') ? 'active' : ''); ?>"
+                                    id="nav-ortho-dashboard">
+                                    <span class="w-5 h-5 flex items-center justify-center" aria-hidden="true">📊</span>
+                                    <span>لوحة تقويم الأسنان</span>
+                                </a>
+                                <a href="<?php echo e(route('ortho.cases.index')); ?>"
+                                    class="sidebar-link <?php echo e(request()->routeIs('ortho.cases.*') ? 'active' : ''); ?>"
+                                    id="nav-ortho-cases">
+                                    <span class="w-5 h-5 flex items-center justify-center" aria-hidden="true">📋</span>
+                                    <span>حالات التقويم</span>
+                                </a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if(current_branch()?->specialty?->isPhysio()): ?>
                         <a href="<?php echo e(route('physio.sessions.global-index')); ?>"
                             class="sidebar-link <?php echo e(request()->routeIs('physio.sessions.global-index') || request()->routeIs('physio.sessions.show') || request()->routeIs('physio.sessions.edit') || request()->routeIs('physio.sessions.index') ? 'active' : ''); ?>"
