@@ -191,7 +191,7 @@ it('marks pending installment as paid and updates paid amount', function () {
 });
 
 it('uploads progress photo successfully', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $case = OrthodonticCase::factory()->create([
         'doctor_id' => $this->doctor->id,
@@ -211,7 +211,7 @@ it('uploads progress photo successfully', function () {
     $photo = OrthodonticPhoto::where('orthodontic_case_id', $case->id)->first();
     expect($photo)->not->toBeNull();
     expect($photo->photo_type)->toBe('progress');
-    Storage::disk('public')->assertExists($photo->photo_path);
+    Storage::disk('local')->assertExists($photo->photo_path);
 });
 
 it('prevents another doctor from viewing a case', function () {

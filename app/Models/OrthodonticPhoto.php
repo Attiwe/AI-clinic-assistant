@@ -6,7 +6,6 @@ use App\Traits\BelongsToDoctor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class OrthodonticPhoto extends Model
 {
@@ -45,7 +44,7 @@ class OrthodonticPhoto extends Model
     // Accessors
     public function getPhotoUrlAttribute(): string
     {
-        return Storage::url($this->photo_path);
+        return route('ortho.photos.show', [$this->orthodontic_case_id, $this->id]);
     }
 
     public function getTypeLabelAttribute(): string

@@ -8,7 +8,6 @@ use App\Http\Requests\GenerateInstallmentsRequest;
 use App\Http\Requests\StoreOrthodonticCaseRequest;
 use App\Http\Requests\UpdateOrthodonticCaseRequest;
 use App\Models\OrthodonticCase;
-use App\Models\OrthodonticPayment;
 use App\Models\Patient;
 use App\Services\OrthodonticService;
 use App\Support\CurrentBranch;
@@ -109,20 +108,17 @@ class OrthodonticCaseController extends Controller
             $case = OrthodonticCase::create(array_merge($validated, [
                 'doctor_id' => current_actor_doctor_id(),
                 'branch_id' => $this->currentBranch->id(),
-                'paid_amount' => $paidAmount,
+                'paid_amount' => 0,
             ]));
 
-            // Register down payment if paid_amount > 0
+            // Down payment goes through the same path so it reaches accounting.
             if ($paidAmount > 0) {
-                OrthodonticPayment::create([
-                    'orthodontic_case_id' => $case->id,
+                $this->orthodonticService->recordPayment($case, [
                     'doctor_id' => current_actor_doctor_id(),
-                    'branch_id' => $this->currentBranch->id(),
                     'amount' => $paidAmount,
                     'payment_date' => $validated['start_date'],
                     'due_date' => $validated['start_date'],
                     'payment_method' => 'cash',
-                    'status' => 'paid',
                     'notes' => 'دفعة مقدمة عند فتح الحالة',
                 ]);
             }
@@ -167,10 +163,11 @@ class OrthodonticCaseController extends Controller
     {
         $validated = $request->validated();
 
-        $case->update($validated);
-
-        // Recalculate paid amount based on actual payments
-        $this->orthodonticService->recalculatePaidAmount($case);
+        DB::transaction(function () use ($case, $validated) {
+            $case->update($validated);
+            $this->orthodonticService->recalculatePaidAmount($case);
+            $this->orthodonticService->rebalancePendingInstallments($case);
+        });
 
         return redirect()
             ->route('ortho.cases.show', $case)
@@ -182,7 +179,11 @@ class OrthodonticCaseController extends Controller
      */
     public function destroy(OrthodonticCase $case): RedirectResponse
     {
-        $case->delete();
+        // Collected money stays in the books; only unpaid installments are cancelled.
+        DB::transaction(function () use ($case) {
+            $case->payments()->pending()->delete();
+            $case->delete();
+        });
 
         return redirect()
             ->route('ortho.cases.index')

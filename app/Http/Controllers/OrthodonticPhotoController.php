@@ -7,6 +7,7 @@ use App\Models\OrthodonticPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrthodonticPhotoController extends Controller
 {
@@ -26,7 +27,7 @@ class OrthodonticPhotoController extends Controller
 
         if ($request->hasFile('photo')) {
             $directory = 'orthodontics/'.current_actor_doctor_id()."/{$case->patient_id}";
-            $path = $request->file('photo')->store($directory, 'public');
+            $path = $request->file('photo')->store($directory, 'local');
 
             OrthodonticPhoto::create([
                 'orthodontic_case_id' => $case->id,
@@ -44,6 +45,21 @@ class OrthodonticPhotoController extends Controller
     }
 
     /**
+     * Stream a photo to authorised clinic users only.
+     */
+    public function show(OrthodonticCase $case, OrthodonticPhoto $photo): StreamedResponse
+    {
+        abort_unless($case->doctor_id === current_actor_doctor_id(), 403);
+        abort_unless($photo->orthodontic_case_id === $case->id, 404);
+
+        // The public fallback covers files not yet moved by ortho:privatize-photos.
+        $disk = Storage::disk('local')->exists($photo->photo_path) ? 'local' : 'public';
+        abort_unless(Storage::disk($disk)->exists($photo->photo_path), 404);
+
+        return Storage::disk($disk)->response($photo->photo_path);
+    }
+
+    /**
      * Delete an uploaded orthodontic photo.
      */
     public function destroy(OrthodonticCase $case, OrthodonticPhoto $photo): RedirectResponse
@@ -52,6 +68,7 @@ class OrthodonticPhotoController extends Controller
         abort_unless($photo->orthodontic_case_id === $case->id, 404);
 
         if ($photo->photo_path) {
+            Storage::disk('local')->delete($photo->photo_path);
             Storage::disk('public')->delete($photo->photo_path);
         }
 

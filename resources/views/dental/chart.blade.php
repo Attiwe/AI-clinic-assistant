@@ -72,7 +72,15 @@
                 if (number >= 1 && number <= 8)  return 'علوي أيمن';
                 if (number >= 9 && number <= 16) return 'علوي أيسر';
                 if (number >= 17 && number <= 24) return 'سفلي أيسر';
-                return 'سفلي أيمن';
+                if (number >= 25 && number <= 32) return 'سفلي أيمن';
+                if (number <= 37) return 'علوي أيمن (لبني)';
+                if (number <= 42) return 'علوي أيسر (لبني)';
+                if (number <= 47) return 'سفلي أيسر (لبني)';
+                return 'سفلي أيمن (لبني)';
+            },
+
+            toothCode(number) {
+                return number >= 33 ? String.fromCharCode(65 + number - 33) : number;
             }
         }));
     });
@@ -127,15 +135,15 @@
 
         {{-- Lower Jaw --}}
         @php
-            $lowerLeft  = range(17, 24);
-            $lowerRight = range(25, 32);
+            $lowerRight = range(17, 24);
+            $lowerLeft  = range(25, 32);
         @endphp
         <div class="flex justify-center gap-2 mt-1 relative z-10 overflow-x-auto py-3 px-2 rounded-2xl bg-slate-50/30 border border-slate-100/50">
-            @foreach($lowerLeft as $num)
+            @foreach($lowerRight as $num)
                 <x-dental-tooth :number="$num" />
             @endforeach
             <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
-            @foreach($lowerRight as $num)
+            @foreach($lowerLeft as $num)
                 <x-dental-tooth :number="$num" />
             @endforeach
         </div>
@@ -144,6 +152,18 @@
                 ↓ الفك السفلي (Mandibular Arch)
             </span>
         </div>
+
+        {{-- Primary teeth, Universal letters A-T --}}
+        <details class="mt-6 relative z-10" @if($teeth->keys()->contains(fn ($n) => $n >= 33)) open @endif>
+            <summary class="cursor-pointer text-xs font-extrabold text-sky-700 text-center">الأسنان اللبنية (للأطفال)</summary>
+            @foreach([[range(33, 37), range(38, 42)], [range(52, 48), range(47, 43)]] as [$right, $left])
+                <div class="flex justify-center gap-2 mt-2 overflow-x-auto py-3 px-2">
+                    @foreach($right as $num) <x-dental-tooth :number="$num" /> @endforeach
+                    <div class="w-px bg-gray-200 mx-2 self-stretch"></div>
+                    @foreach($left as $num) <x-dental-tooth :number="$num" /> @endforeach
+                </div>
+            @endforeach
+        </details>
 
         {{-- Tooth Detail Modal (Redesigned like clinical monitor) --}}
         <div x-show="selectedTooth" x-transition
@@ -160,7 +180,7 @@
                     <div class="relative z-10">
                         <h3 class="text-lg font-bold text-white flex items-center gap-2">
                             <span>🦷 فحص السن رقم:</span>
-                            <span class="bg-white/20 px-2 py-0.5 rounded-lg font-black text-white" x-text="selectedTooth"></span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-lg font-black text-white" x-text="toothCode(selectedTooth)"></span>
                         </h3>
                         <p class="text-sky-100 text-xs mt-1" x-text="'الموقع: ' + toothPosition(selectedTooth)"></p>
                     </div>
@@ -222,7 +242,7 @@
                 </form>
                 
                 {{-- Separate forms for resetting to bypass select fields easily --}}
-                <template x-for="num in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]">
+                <template x-for="num in Array.from({ length: 52 }, (_, i) => i + 1)">
                     <form :id="`reset-form-${num}`" :action="`/patients/{{ $patient->id }}/dental-teeth/reset`" method="POST" class="hidden">
                         @csrf
                         <input type="hidden" name="tooth_number" :value="num">
@@ -256,5 +276,19 @@
         </div>
     </div>
 
-
+    <div class="mt-6 bg-white rounded-2xl border border-gray-100 p-4">
+        <h3 class="text-sm font-bold text-gray-800 mb-3">سجل التعديلات (آخر 50)</h3>
+        @forelse($history as $entry)
+            <div class="py-2 border-t border-gray-100 text-xs text-gray-600">
+                <span class="font-bold" dir="ltr">{{ $entry->created_at->format('Y-m-d H:i') }}</span>
+                · السن {{ \App\Models\DentalTooth::toothCode($entry->tooth_number) }}
+                · {{ $entry->action === 'reset' ? 'إعادة ضبط، وكانت الحالة: ' : '' }}{{ $entry->condition->label() }}
+                @if($entry->treatment_status) · {{ $entry->treatment_status->label() }} @endif
+                @if($entry->treatment_plan) · {{ $entry->treatment_plan }} @endif
+                @if($entry->notes) · {{ $entry->notes }} @endif
+            </div>
+        @empty
+            <p class="text-xs text-gray-400">لا يوجد سجل بعد.</p>
+        @endforelse
+    </div>
 </x-app-layout>

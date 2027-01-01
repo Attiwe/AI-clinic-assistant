@@ -1,13 +1,14 @@
 @props(['number'])
 
 @php
-    $isMolar = in_array($number, [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32]);
-    $isUpper = $number <= 16;
+    $isMolar = in_array($number, [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32, 33, 34, 41, 42, 43, 44, 51, 52]);
+    $isUpper = $number <= 16 || ($number >= 33 && $number <= 42);
+    $code = \App\Models\DentalTooth::toothCode($number);
 @endphp
 
 <div class="flex flex-col items-center gap-1 cursor-pointer select-none group"
      x-on:click="selectTooth({{ $number }})"
-     title="السن {{ $number }}"
+     title="السن {{ $code }}"
 >
     <div class="relative w-9 flex flex-col items-center transition-transform duration-200 group-hover:scale-105">
         @if($isUpper)
@@ -94,6 +95,6 @@
     {{-- Number --}}
     <span class="text-[10px] font-black leading-none transition-colors"
           x-bind:class="selectedTooth === {{ $number }} ? 'text-sky-600 font-extrabold' : 'text-gray-400 group-hover:text-gray-700'">
-        {{ $number }}
+        {{ $code }}
     </span>
 </div>

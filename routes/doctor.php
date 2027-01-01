@@ -304,6 +304,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/cases/{case}/payments', [OrthodonticPaymentController::class, 'store'])->name('payments.store')->middleware('staff.can:patients.edit');
             Route::post('/cases/{case}/payments/{payment}/pay', [OrthodonticPaymentController::class, 'pay'])->name('payments.pay')->middleware('staff.can:patients.edit');
             Route::delete('/cases/{case}/payments/{payment}', [OrthodonticPaymentController::class, 'destroy'])->name('payments.destroy')->middleware('staff.can:patients.edit');
+            Route::get('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'show'])->name('photos.show')->middleware('staff.can:patients.view');
             Route::post('/cases/{case}/photos', [OrthodonticPhotoController::class, 'store'])->name('photos.store')->middleware('staff.can:patients.edit');
             Route::delete('/cases/{case}/photos/{photo}', [OrthodonticPhotoController::class, 'destroy'])->name('photos.destroy')->middleware('staff.can:patients.edit');
         });

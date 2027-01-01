@@ -86,7 +86,13 @@ class DentalTooth extends Model
      */
     public function getToothLabelAttribute(): string
     {
-        return "السن {$this->tooth_number} — ".self::toothPosition($this->tooth_number);
+        return 'السن '.self::toothCode($this->tooth_number).' — '.self::toothPosition($this->tooth_number);
+    }
+
+    /** Primary teeth are stored as 33-52 and shown as Universal letters A-T. */
+    public static function toothCode(int $number): string
+    {
+        return $number >= 33 && $number <= 52 ? chr(ord('A') + $number - 33) : (string) $number;
     }
 
     /**
@@ -99,6 +105,10 @@ class DentalTooth extends Model
             $number >= 9 && $number <= 16 => 'علوي أيسر',
             $number >= 17 && $number <= 24 => 'سفلي أيسر',
             $number >= 25 && $number <= 32 => 'سفلي أيمن',
+            $number >= 33 && $number <= 37 => 'علوي أيمن (لبني)',
+            $number >= 38 && $number <= 42 => 'علوي أيسر (لبني)',
+            $number >= 43 && $number <= 47 => 'سفلي أيسر (لبني)',
+            $number >= 48 && $number <= 52 => 'سفلي أيمن (لبني)',
             default => "سن {$number}",
         };
     }
