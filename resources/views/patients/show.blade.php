@@ -341,30 +341,15 @@
                     </div>
                 </div>
 
-                <div class="card bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-sky-100 pb-3">
-                    <h3 class="font-bold text-sky-950 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-sky-600"></span>
-                        <span>خريطة الأسنان وملف التقويم</span>
-                    </h3>
-                    <a href="{{ route('dental.chart', $patient) }}"
-                        class="btn btn-primary text-xs font-bold py-2 px-3">
-                        فتح خريطة الأسنان التفاعلية ⤢
-                    </a>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white rounded-xl p-3 border border-sky-100 text-center">
-                        <div class="text-2xl font-black text-sky-700">{{ $dentalCount ?? 0 }}</div>
-                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">أسنان تم فحصها</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="rounded-2xl border border-sky-100 bg-white p-4">
+                        <p class="text-xs font-bold text-slate-500">أسنان تم فحصها</p>
+                        <p class="mt-1 text-2xl font-black text-sky-700">{{ $dentalCount ?? 0 }}</p>
                     </div>
-                    <div class="bg-white rounded-xl p-3 border border-sky-100 text-center">
-                        <div
-                            class="text-2xl font-black {{ ($needsTreatment ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                            {{ $needsTreatment ?? 0 }}
-                        </div>
-                        <div class="text-[10px] text-gray-500 font-bold mt-0.5">تحتاج تدخل علاجي</div>
+                    <div class="rounded-2xl border border-rose-100 bg-white p-4">
+                        <p class="text-xs font-bold text-slate-500">تحتاج تدخلًا علاجيًا</p>
+                        <p class="mt-1 text-2xl font-black {{ ($needsTreatment ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600' }}">{{ $needsTreatment ?? 0 }}</p>
                     </div>
-                </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
