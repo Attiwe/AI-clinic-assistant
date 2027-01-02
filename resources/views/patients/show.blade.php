@@ -177,7 +177,15 @@
                         </span>
                     @endif
 
-                    @if(count($allergiesList) === 0 && count($chronicList) === 0 && !$patient->is_flagged)
+                    @php $oncologyAlerts = (staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology())) ? $patient->openOncologyAlertsCount() : 0; @endphp
+                    @if($oncologyAlerts)
+                        <a href="{{ route('oncology.patients.show', $patient) }}"
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-300">
+                            تنبيهات أورام تحتاج مراجعة ({{ $oncologyAlerts }})
+                        </a>
+                    @endif
+
+                    @if(count($allergiesList) === 0 && count($chronicList) === 0 && !$patient->is_flagged && !$oncologyAlerts)
                         <span
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
                             <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

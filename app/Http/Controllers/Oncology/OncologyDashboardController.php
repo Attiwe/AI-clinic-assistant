@@ -27,7 +27,7 @@ class OncologyDashboardController extends Controller
         protected OncologyAuditService $auditService,
     ) {}
 
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request): View|RedirectResponse
     {
         $doctorId = current_actor_doctor_id();
         $branchId = current_branch_id();
@@ -45,6 +45,11 @@ class OncologyDashboardController extends Controller
             ->latest('updated_at')
             ->take(20)
             ->get();
+
+        // Quick search: a single match goes straight to the oncology file.
+        if ($request->boolean('open') && $search !== '' && $patients->count() === 1) {
+            return redirect()->route('oncology.patients.show', $patients->first());
+        }
 
         return view('oncology.dashboard', array_merge($data, [
             'patients' => $patients,

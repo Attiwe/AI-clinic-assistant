@@ -58,3 +58,16 @@ it('links the general patient file to the oncology file for oncology clinics onl
     $this->actingAs($this->doctor)->get(route('patients.show', $this->patient))
         ->assertOk()->assertSee(route('oncology.patients.show', $this->patient), false);
 });
+
+it('opens the oncology file directly from quick search and does not call an alerted patient stable', function () {
+    $branch = App\Models\Branch::factory()->create(['doctor_id' => $this->doctor->id, 'specialty' => 'oncology']);
+    app(App\Support\CurrentBranch::class)->set($branch->id);
+    $this->patient->update(['branch_id' => $branch->id, 'name' => 'Quick Search Person']);
+    OncologySymptomReport::create(['doctor_id' => $this->doctor->id, 'patient_id' => $this->patient->id, 'temperature' => 39, 'is_urgent' => true]);
+    $this->actingAs($this->doctor);
+
+    $this->get(route('oncology.dashboard', ['search' => 'Quick Search', 'open' => 1]))
+        ->assertRedirect(route('oncology.patients.show', $this->patient));
+    $this->get(route('patients.show', $this->patient))->assertSee('تنبيهات أورام تحتاج مراجعة')->assertDontSee('الحالة مستقرة');
+    $this->get(route('patients.index'))->assertSee(route('oncology.patients.show', $this->patient), false);
+});

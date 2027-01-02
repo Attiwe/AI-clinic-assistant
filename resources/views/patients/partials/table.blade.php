@@ -77,6 +77,11 @@
                                         </a>
                                     @endif
 
+                                    @if(!$patient->trashed() && staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology()))
+                                        <a href="{{ route('oncology.patients.show', $patient) }}"
+                                            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">ملف الأورام</a>
+                                    @endif
+
                                     @if($patient->is_flagged)
                                         <span
                                             class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-600 border border-rose-100"

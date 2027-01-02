@@ -209,6 +209,14 @@ class Patient extends Model
     // Oncology Module Relationships
     // ──────────────────────────────────────────
 
+    /** Unreviewed lab alerts plus unreviewed urgent symptom reports. */
+    public function openOncologyAlertsCount(): int
+    {
+        return $this->oncologyLabResults()->where('requires_doctor_review', true)->whereNull('reviewed_at')->count()
+            + OncologySymptomReport::where('doctor_id', $this->doctor_id)->where('patient_id', $this->id)
+                ->where('is_urgent', true)->whereNull('reviewed_at')->count();
+    }
+
     public function oncologyProfile(): HasOne
     {
         return $this->hasOne(OncologyProfile::class)->latestOfMany();
