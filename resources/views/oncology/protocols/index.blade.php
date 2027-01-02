@@ -90,6 +90,12 @@
                                     @if($protocol->reference_source) <span>المرجع: {{ $protocol->reference_source }}</span> @endif
                                 </div>
                             </div>
+                            @if(staff_can('oncology.manage'))
+                                <form method="POST" action="{{ route('oncology.protocols.copy', $protocol) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-secondary btn-sm">نسخ القالب</button>
+                                </form>
+                            @endif
                             @if(! $protocol->isGlobalTemplate() && staff_can('oncology.manage'))
                                 <form method="POST" action="{{ route('oncology.protocols.destroy', $protocol) }}" onsubmit="return confirm('حذف هذا البروتوكول المخصص؟')">
                                     @csrf
@@ -109,6 +115,49 @@
                                     </span>
                                 @endforeach
                             </div>
+                        @endif
+
+                        @if(! $protocol->isGlobalTemplate() && staff_can('oncology.manage'))
+                            @php
+                                $lines = collect($protocol->regimen_drugs)
+                                    ->map(fn ($d) => implode(' | ', [$d['name'] ?? '', $d['route'] ?? '', $d['schedule_days'] ?? '', $d['notes'] ?? '']))
+                                    ->implode("\n");
+                            @endphp
+                            <details class="mt-3">
+                                <summary class="cursor-pointer text-sm font-bold text-blue-700">تعديل</summary>
+                                <form method="POST" action="{{ route('oncology.protocols.update', $protocol) }}" class="grid gap-3 md:grid-cols-2 mt-3">
+                                    @csrf @method('PUT')
+                                    <label class="form-label">الاسم
+                                        <input name="name" value="{{ $protocol->name }}" required class="form-input">
+                                    </label>
+                                    <label class="form-label">نوع العلاج
+                                        <select name="modality" class="form-input">
+                                            @foreach($modalities as $mod)
+                                                <option value="{{ $mod->value }}" @selected($protocol->modality === $mod)>{{ $mod->label() }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <label class="form-label">نوع السرطان
+                                        <input name="cancer_type" value="{{ $protocol->cancer_type }}" class="form-input">
+                                    </label>
+                                    <label class="form-label">المرجع
+                                        <input name="reference_source" value="{{ $protocol->reference_source }}" class="form-input">
+                                    </label>
+                                    <label class="form-label">طول الدورة (أيام)
+                                        <input type="number" name="cycle_length_days" value="{{ $protocol->cycle_length_days }}" class="form-input">
+                                    </label>
+                                    <label class="form-label">عدد الدورات
+                                        <input type="number" name="default_total_cycles" value="{{ $protocol->default_total_cycles }}" class="form-input">
+                                    </label>
+                                    <label class="form-label md:col-span-2">الأدوية (الاسم | المسار | الأيام | ملاحظات)
+                                        <textarea name="regimen_drugs_text" rows="4" class="form-input" dir="ltr">{{ $lines }}</textarea>
+                                    </label>
+                                    <label class="form-label md:col-span-2">ملاحظات
+                                        <textarea name="notes" rows="2" class="form-input">{{ $protocol->notes }}</textarea>
+                                    </label>
+                                    <button type="submit" class="btn btn-primary md:col-span-2 justify-center">حفظ التعديل</button>
+                                </form>
+                            </details>
                         @endif
 
                         @if($protocol->notes)

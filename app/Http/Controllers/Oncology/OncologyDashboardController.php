@@ -108,6 +108,42 @@ class OncologyDashboardController extends Controller
         return back()->with('success', 'تم إضافة البروتوكول العلاجي للعيادة بنجاح.');
     }
 
+    public function updateProtocol(Request $request, OncologyProtocol $protocol): RedirectResponse
+    {
+        abort_unless($protocol->doctor_id === current_actor_doctor_id(), 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'cancer_type' => ['nullable', 'string', 'max:255'],
+            'modality' => ['required', Rule::enum(TreatmentModality::class)],
+            'cycle_length_days' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'default_total_cycles' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'reference_source' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'regimen_drugs_text' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $validated['regimen_drugs'] = $this->parseDrugLines($validated['regimen_drugs_text'] ?? '');
+        unset($validated['regimen_drugs_text']);
+
+        $old = $protocol->only(array_keys($validated));
+        $protocol->update($validated);
+        $this->auditService->log('updated', $protocol, null, $old, $validated);
+
+        return back()->with('success', 'تم تعديل البروتوكول. الخطط السابقة لم تتغير.');
+    }
+
+    public function copyProtocol(OncologyProtocol $protocol): RedirectResponse
+    {
+        $doctorId = current_actor_doctor_id();
+        abort_unless(OncologyProtocol::visibleToDoctor($doctorId)->whereKey($protocol->id)->exists(), 403);
+
+        $copy = $protocol->replicate();
+        $copy->fill(['doctor_id' => $doctorId, 'code' => null, 'name' => mb_substr($protocol->name, 0, 240).' (نسخة)'])->save();
+        $this->auditService->log('created', $copy, null, null, ['copied_from' => $protocol->id]);
+
+        return back()->with('success', 'تم نسخ القالب. عدّل النسخة من زر "تعديل".');
+    }
+
     public function destroyProtocol(OncologyProtocol $protocol): RedirectResponse
     {
         abort_unless($protocol->doctor_id === current_actor_doctor_id(), 403);

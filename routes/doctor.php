@@ -338,6 +338,8 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             // Configurable Protocol Templates
             Route::get('/protocols', [OncologyDashboardController::class, 'protocolsIndex'])->name('protocols.index')->middleware('staff.can:oncology.view');
             Route::post('/protocols', [OncologyDashboardController::class, 'storeProtocol'])->name('protocols.store')->middleware('staff.can:oncology.manage');
+        Route::put('/protocols/{protocol}', [OncologyDashboardController::class, 'updateProtocol'])->name('protocols.update')->middleware('staff.can:oncology.manage');
+        Route::post('/protocols/{protocol}/copy', [OncologyDashboardController::class, 'copyProtocol'])->name('protocols.copy')->middleware('staff.can:oncology.manage');
             Route::delete('/protocols/{protocol}', [OncologyDashboardController::class, 'destroyProtocol'])->name('protocols.destroy')->middleware('staff.can:oncology.manage');
 
             // Configurable Clinical Lab Thresholds

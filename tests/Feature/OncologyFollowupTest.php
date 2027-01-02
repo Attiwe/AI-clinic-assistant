@@ -78,3 +78,18 @@ it('offers protocol data for autofill with doses left empty', function () {
     $this->actingAs($this->doctor)->get(route('oncology.patients.show', $this->patient))
         ->assertOk()->assertSee('data-fill=', false)->assertSee('Doxorubicin |  |  | IV', false);
 });
+
+it('copies a global template, edits only the copy, and protects the original', function () {
+    $this->seed(Database\Seeders\OncologyProtocolSeeder::class);
+    $this->actingAs($this->doctor);
+    $original = App\Models\OncologyProtocol::where('code', 'REF-AC-T')->first();
+    $data = ['name' => 'Mine', 'modality' => 'chemotherapy', 'regimen_drugs_text' => 'Doxorubicin | IV | Day 1 |'];
+
+    $this->post(route('oncology.protocols.copy', $original))->assertSessionHasNoErrors();
+    $copy = App\Models\OncologyProtocol::where('doctor_id', $this->doctor->id)->firstOrFail();
+    $this->put(route('oncology.protocols.update', $copy), $data)->assertSessionHasNoErrors();
+    $this->put(route('oncology.protocols.update', $original), $data)->assertForbidden();
+
+    expect($copy->fresh()->name)->toBe('Mine')->and($original->fresh()->name)->not->toBe('Mine');
+    $this->get(route('oncology.protocols.index'))->assertOk()->assertSee('Mine');
+});
