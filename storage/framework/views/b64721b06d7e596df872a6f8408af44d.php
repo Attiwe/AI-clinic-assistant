@@ -505,6 +505,14 @@
                             title="<?php echo e(strip_tags($header ?? 'لوحة التحكم')); ?>"><?php echo e($header ?? 'لوحة التحكم'); ?></h2>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-3">
+                        <?php if(staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology())): ?>
+                            <form method="GET" action="<?php echo e(route('oncology.dashboard')); ?>" role="search" class="hidden md:block">
+                                <input type="hidden" name="open" value="1">
+                                <input type="search" name="search" required aria-label="فتح ملف أورام" placeholder="ملف أورام: اسم أو موبايل"
+                                    class="w-56 rounded-xl border border-gray-200 px-3 py-2 text-sm">
+                            </form>
+                        <?php endif; ?>
+
                         
                         <?php if(is_doctor()): ?>
                             <div class="relative" id="notification-bell">
