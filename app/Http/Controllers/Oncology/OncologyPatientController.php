@@ -119,6 +119,8 @@ class OncologyPatientController extends Controller
             'diagnosis_date' => ['nullable', 'date'],
             'staging_date' => ['nullable', 'date'],
             'clinical_history' => ['nullable', 'string', 'max:10000'],
+            'allergies' => ['nullable', 'string', 'max:2000'],
+            'comorbidities' => ['nullable', 'string', 'max:2000'],
             'has_metastasis' => ['nullable', 'boolean'],
             'metastasis_sites_text' => ['nullable', 'string', 'max:1000'],
             'metastasis_notes' => ['nullable', 'string', 'max:3000'],

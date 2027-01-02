@@ -41,6 +41,14 @@
             </div>
         </div>
 
+        <div class="card text-sm">
+            <p class="font-bold text-rose-700">الحساسية: {{ $patient->oncologyProfile?->allergies ?: 'غير مسجلة' }}</p>
+            <p class="text-slate-700">الأمراض المزمنة: {{ $patient->oncologyProfile?->comorbidities ?: 'غير مسجلة' }}</p>
+        </div>
+        @if($errors->any())
+            <div role="alert" class="card border-rose-300 font-bold text-rose-700">{{ $errors->first() }}</div>
+        @endif
+
         {{-- Navigation Tabs --}}
         <div class="flex items-center gap-1.5 p-1.5 bg-white border border-slate-200/90 rounded-2xl overflow-x-auto shadow-xs">
             @php
@@ -58,7 +66,7 @@
             @endphp
             @foreach($tabs as $key => $label)
                 <button type="button" @click="tab = '{{ $key }}'"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer"
+                    class="px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer"
                     :class="tab === '{{ $key }}' ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
                     {{ $label }}
                 </button>

@@ -35,6 +35,17 @@ class OncologyLabEvaluationService
         $threshold = OncologyClinicalThreshold::resolveFor($doctorId, $testCode);
 
         if ($threshold) {
+            if ($threshold->unit && self::normalizeUnit($unit) !== self::normalizeUnit($threshold->unit)) {
+                return [
+                    'flag' => LabFlag::NotEvaluated,
+                    'requires_doctor_review' => true,
+                    'alert_message' => "الوحدة لا تطابق وحدة حد التنبيه ({$threshold->unit}) — لم يتم تقييم النتيجة.",
+                    'threshold_id' => $threshold->id,
+                    'threshold_reference' => $threshold->reference_source,
+                    'unit' => $unit,
+                ];
+            }
+
             return $this->evaluateAgainstThreshold($value, $threshold, $unit);
         }
 
@@ -57,6 +68,18 @@ class OncologyLabEvaluationService
                 'alert_message' => 'القيمة أعلى من النطاق المرجعي المسجل من المختبر — يُرجى مراجعة الطبيب.',
                 'threshold_id' => null,
                 'threshold_reference' => 'Lab-Provided Reference Range',
+                'unit' => $unit,
+            ];
+        }
+
+        // No rule and no lab range: never report this as normal.
+        if ($labRefMin === null && $labRefMax === null) {
+            return [
+                'flag' => LabFlag::NotEvaluated,
+                'requires_doctor_review' => true,
+                'alert_message' => 'لا يوجد حد تنبيه ولا نطاق مرجعي لهذا التحليل — لم يتم تقييم النتيجة.',
+                'threshold_id' => null,
+                'threshold_reference' => null,
                 'unit' => $unit,
             ];
         }
@@ -91,6 +114,14 @@ class OncologyLabEvaluationService
      *     points: array<int, array{id: int, date: string, value: float, flag: string}>
      * }>
      */
+    /** Only spelling variants of the same unit are treated as equal; nothing is converted. */
+    public static function normalizeUnit(?string $unit): string
+    {
+        $u = str_replace([' ', '×', '³', '⁹', 'µ', 'μ'], ['', 'x', '^3', '^9', 'u', 'u'], mb_strtolower(trim((string) $unit)));
+
+        return in_array($u, ['x10^3/ul', '10^3/ul', 'k/ul', 'x10^9/l', '10^9/l'], true) ? '10^3/ul' : $u;
+    }
+
     public function computeTrends(Patient $patient): array
     {
         $results = $patient->oncologyLabResults()

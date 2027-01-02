@@ -212,6 +212,7 @@ it('evaluates oncology labs against configurable clinic thresholds and flags ale
         'test_code' => 'ANC',
         'test_name' => 'عدد الخلايا المتعادلة المطلق (ANC)',
         'value_numeric' => 0.4,
+        'unit' => '×10³/µL',
         'test_date' => '2026-02-12',
     ])->assertRedirect();
 

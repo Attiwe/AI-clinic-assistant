@@ -199,8 +199,8 @@
                                 <span class="badge bg-{{ $cycle->status->color() }}-100 text-{{ $cycle->status->color() }}-800">
                                     {{ $cycle->status->label() }}
                                 </span>
-                                <a href="{{ route('oncology.patients.show', ['patient' => $cycle->patient_id, 'tab' => 'treatments']) }}"
-                                    class="btn btn-secondary btn-sm">فتح</a>
+                                <a href="{{ route('oncology.treatments.cycles.readiness', $cycle) }}"
+                                    class="btn btn-primary btn-sm">جاهزية الدورة</a>
                             </div>
                         </div>
                     @empty

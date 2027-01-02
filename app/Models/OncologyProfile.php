@@ -18,6 +18,8 @@ class OncologyProfile extends Model
         'doctor_id',
         'patient_id',
         'branch_id',
+        'allergies',
+        'comorbidities',
         'cancer_type',
         'primary_site',
         'icd_o_code',

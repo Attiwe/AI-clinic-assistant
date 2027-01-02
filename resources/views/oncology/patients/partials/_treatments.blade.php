@@ -171,7 +171,7 @@
                         <tbody>
                             @forelse($plan->cycles as $cycle)
                                 <tr>
-                                    <td class="font-bold">دورة {{ $cycle->cycle_number }}@if($cycle->session_number > 1) / ج{{ $cycle->session_number }}@endif</td>
+                                    <td class="font-bold"><a class="text-blue-700 underline" href="{{ route('oncology.treatments.cycles.readiness', $cycle) }}">دورة {{ $cycle->cycle_number }}@if($cycle->session_number > 1) / ج{{ $cycle->session_number }}@endif</a></td>
                                     <td class="font-mono text-xs">{{ $cycle->scheduled_date->format('Y-m-d') }}</td>
                                     <td class="font-mono text-xs">{{ $cycle->actual_date?->format('Y-m-d') ?? '—' }}</td>
                                     <td>

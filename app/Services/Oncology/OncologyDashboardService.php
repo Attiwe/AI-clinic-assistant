@@ -56,8 +56,9 @@ class OncologyDashboardService
             ->with('patient')
             ->where('requires_doctor_review', true)
             ->whereNull('reviewed_at')
+            ->orderByRaw("CASE WHEN flag IN ('critical_low','critical_high') THEN 0 WHEN flag IN ('warning_low','warning_high','not_evaluated') THEN 1 ELSE 2 END")
             ->latest('test_date')
-            ->take(8)
+            ->take(50)
             ->get();
 
         $upcomingOrDelayedCycles = (clone $cycleQuery)

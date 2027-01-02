@@ -122,6 +122,15 @@
                 </div>
             </div>
 
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label class="form-label">الحساسية
+                    <textarea name="allergies" rows="2" class="form-input">{{ old('allergies', $profile?->allergies) }}</textarea>
+                </label>
+                <label class="form-label">الأمراض المزمنة
+                    <textarea name="comorbidities" rows="2" class="form-input">{{ old('comorbidities', $profile?->comorbidities) }}</textarea>
+                </label>
+            </div>
+
             <div>
                 <label class="form-label">التاريخ السريري وتفاصيل الحالة</label>
                 <textarea name="clinical_history" rows="4" class="form-input" placeholder="الأعراض عند التشخيص، الجراحات السابقة، الاستجابة للعلاجات السابقة...">{{ old('clinical_history', $profile?->clinical_history) }}</textarea>

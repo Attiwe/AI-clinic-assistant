@@ -358,6 +358,7 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/patients/{patient}/treatment-plans', [OncologyTreatmentController::class, 'storePlan'])->name('treatments.plans.store')->middleware('staff.can:oncology.manage');
             Route::patch('/treatment-plans/{plan}/status', [OncologyTreatmentController::class, 'updatePlanStatus'])->name('treatments.plans.status')->middleware('staff.can:oncology.manage');
             Route::post('/treatment-plans/{plan}/cycles', [OncologyTreatmentController::class, 'storeCycle'])->name('treatments.cycles.store')->middleware('staff.can:oncology.manage');
+        Route::get('/treatment-cycles/{cycle}/readiness', [OncologyTreatmentController::class, 'readinessScreen'])->name('treatments.cycles.readiness')->middleware('staff.can:oncology.view');
             Route::patch('/treatment-cycles/{cycle}', [OncologyTreatmentController::class, 'updateCycle'])->name('treatments.cycles.update')->middleware('staff.can:oncology.manage');
 
             // Lab Monitoring & Review

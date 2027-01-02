@@ -10,7 +10,11 @@ use App\Http\Controllers\Controller;
 use App\Models\OncologyProtocol;
 use App\Models\OncologyTreatmentCycle;
 use App\Models\OncologyTreatmentPlan;
+use App\Actions\Appointments\CreateAppointmentAction;
+use App\DTOs\AppointmentDTO;
 use App\Models\Patient;
+use App\Services\Oncology\OncologyReadinessService;
+use Illuminate\Validation\ValidationException;
 use App\Services\Oncology\OncologyAuditService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +27,22 @@ class OncologyTreatmentController extends Controller
 {
     public function __construct(
         protected OncologyAuditService $auditService,
+        protected OncologyReadinessService $readiness,
     ) {}
+
+    public function readinessScreen(OncologyTreatmentCycle $cycle)
+    {
+        abort_unless($cycle->doctor_id === current_actor_doctor_id(), 403);
+        Gate::authorize('view', $cycle->patient);
+
+        return view('oncology.cycles.readiness', [
+            'cycle' => $cycle->load('treatmentPlan', 'patient.oncologyProfile'),
+            'labs' => $this->readiness->latestLabs($cycle->patient),
+            'concerns' => $this->readiness->concerns($cycle->patient),
+            'events' => $cycle->patient->oncologyAdverseEvents()->whereIn('outcome', ['ongoing', 'resolving'])->get(),
+            'statuses' => CycleStatus::cases(),
+        ]);
+    }
 
     public function storePlan(Request $request, Patient $patient): RedirectResponse
     {
@@ -180,6 +199,8 @@ class OncologyTreatmentController extends Controller
             return back()->withErrors(['delay_reason' => 'يُرجى ذكر سبب التأجيل عند تحديد الحالة كمؤجلة.'])->withInput();
         }
 
+        $this->ensureReadyToComplete($request, $plan->patient, $validated['status']);
+
         $cycle = OncologyTreatmentCycle::create([
             'doctor_id' => $plan->doctor_id,
             'patient_id' => $plan->patient_id,
@@ -209,7 +230,7 @@ class OncologyTreatmentController extends Controller
             ->with('success', 'تم إضافة الدورة/الجلسة العلاجية بنجاح.');
     }
 
-    public function updateCycle(Request $request, OncologyTreatmentCycle $cycle): RedirectResponse
+    public function updateCycle(Request $request, OncologyTreatmentCycle $cycle, CreateAppointmentAction $createAppointment): RedirectResponse
     {
         abort_unless($cycle->doctor_id === current_actor_doctor_id(), 403);
         Gate::authorize('update', $cycle->patient);
@@ -220,13 +241,31 @@ class OncologyTreatmentController extends Controller
             'delay_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'delay_reason' => ['nullable', 'string', 'max:1000'],
             'clinical_notes' => ['nullable', 'string', 'max:3000'],
+            'administered_text' => ['nullable', 'string', 'max:3000'],
+            'override_reason' => ['nullable', 'string', 'max:1000'],
+            'appointment_time' => ['nullable', 'date_format:H:i'],
         ]);
 
         if ($validated['status'] === CycleStatus::Delayed->value && empty(trim((string) ($validated['delay_reason'] ?? '')))) {
             return back()->withErrors(['delay_reason' => 'يُرجى ذكر سبب التأجيل عند تحديد الحالة كمؤجلة.'])->withInput();
         }
 
+        // Gate only the transition, so notes on a completed cycle stay editable.
+        if ($cycle->status !== CycleStatus::Completed) {
+            $this->ensureReadyToComplete($request, $cycle->patient, $validated['status']);
+        }
+
+        if (! empty($validated['appointment_time'])) {
+            $staff = auth('staff')->user();
+            abort_if($staff && ! $staff->hasPermission('appointments.create'), 403);
+        }
+
+        $shift = $validated['status'] === CycleStatus::Delayed->value && isset($validated['delay_days'])
+            ? $validated['delay_days'] - (int) $cycle->delay_days
+            : 0;
+
         $old = $cycle->only(['status', 'actual_date', 'delay_reason']);
+        DB::beginTransaction();
         $cycle->update([
             'status' => $validated['status'],
             'actual_date' => $validated['actual_date'] ?? ($validated['status'] === CycleStatus::Completed->value ? now()->toDateString() : $cycle->actual_date),
@@ -235,6 +274,41 @@ class OncologyTreatmentController extends Controller
             'clinical_notes' => $validated['clinical_notes'] ?? $cycle->clinical_notes,
             'completed_by_name' => $validated['status'] === CycleStatus::Completed->value ? current_user()?->name : $cycle->completed_by_name,
         ]);
+
+        if ($shift !== 0) {
+            OncologyTreatmentCycle::where('treatment_plan_id', $cycle->treatment_plan_id)
+                ->where('status', CycleStatus::Scheduled->value)
+                ->where('scheduled_date', '>', $cycle->scheduled_date)
+                ->get()
+                ->each(fn ($next) => $next->update(['scheduled_date' => $next->scheduled_date->addDays($shift)]));
+        }
+
+        // administered: name | actual dose | unit | reduction % | reason
+        $given = [];
+        foreach (preg_split('/\R/', trim($validated['administered_text'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $line) {
+            $parts = array_pad(array_map('trim', explode('|', $line)), 5, null);
+            $given[] = array_combine(['name', 'dose', 'unit', 'reduction_percent', 'reason'], array_slice($parts, 0, 5));
+        }
+        if ($given) {
+            $cycle->update(['administered_drugs' => $given]);
+        }
+
+        // Booking applies to this cycle on its planned (or delayed) date.
+        if (! empty($validated['appointment_time']) && ! $cycle->appointment_id) {
+            $date = $cycle->scheduled_date->copy()->addDays($cycle->status === CycleStatus::Delayed ? (int) $cycle->delay_days : 0);
+            $appointment = $createAppointment->execute(new AppointmentDTO(
+                doctor_id: $cycle->doctor_id,
+                patient_id: $cycle->patient_id,
+                appointment_date: $date->toDateString(),
+                appointment_time: $validated['appointment_time'],
+                type: 'follow_up',
+                notes: 'دورة علاج أورام رقم '.$cycle->cycle_number,
+                branch_id: $cycle->branch_id,
+            ));
+            $cycle->update(['appointment_id' => $appointment->id]);
+        }
+
+        DB::commit();
 
         $this->auditService->log('status_changed', $cycle, $cycle->patient_id, $old, [
             'status' => $cycle->status->value,
@@ -251,6 +325,28 @@ class OncologyTreatmentController extends Controller
      *
      * @return list<array<string, ?string>>
      */
+    protected function ensureReadyToComplete(Request $request, Patient $patient, string $status): void
+    {
+        if ($status !== CycleStatus::Completed->value) {
+            return;
+        }
+
+        $concerns = $this->readiness->concerns($patient);
+
+        if ($concerns && ! $request->filled('override_reason')) {
+            throw ValidationException::withMessages([
+                'override_reason' => 'لا يمكن تسجيل الدورة مكتملة بدون سبب موثق: '.implode(' ', $concerns),
+            ]);
+        }
+
+        if ($concerns) {
+            $this->auditService->log('readiness_override', $patient, $patient->id, null, [
+                'concerns' => $concerns,
+                'reason' => $request->input('override_reason'),
+            ]);
+        }
+    }
+
     protected function parseDrugLines(string $text): array
     {
         $lines = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $text) ?: []));
