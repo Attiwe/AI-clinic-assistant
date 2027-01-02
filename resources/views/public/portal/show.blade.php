@@ -1928,6 +1928,9 @@
         <main class="portal-main-col">
 
             <!-- ── Hero Banner Card ── -->
+            @if(\App\Models\OncologyProfile::withoutGlobalScopes()->where('patient_id', $patient->id)->exists())
+                <a href="{{ route('patient-portal.symptoms.create', $token) }}" style="display:block;padding:16px;margin-bottom:16px;border-radius:16px;background:#fef2f2;border:2px solid #dc2626;color:#991b1b;font-weight:800;text-align:center">سجّل أعراضك (حرارة، قيء، إسهال)</a>
+            @endif
             <section class="hero-main-card" id="hero-section">
                 <div class="hero-clinic-tag">
                     🏥 {{ $doctor->clinic_name ?? 'عيادة الشفاء الطبية المتكاملة' }} — د. {{ $doctor->name }}

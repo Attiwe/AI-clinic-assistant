@@ -35,6 +35,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('oncology.patients.report', $patient) }}" class="btn btn-primary btn-sm">تقرير Tumor Board</a>
                     <a href="{{ route('oncology.dashboard') }}" class="btn btn-secondary btn-sm">لوحة الأورام</a>
                     <a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary btn-sm">ملف المريض العام</a>
                 </div>

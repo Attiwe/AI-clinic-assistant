@@ -120,6 +120,7 @@ class OncologyPatientController extends Controller
             'staging_date' => ['nullable', 'date'],
             'clinical_history' => ['nullable', 'string', 'max:10000'],
             'allergies' => ['nullable', 'string', 'max:2000'],
+            'prior_doxorubicin_mg_m2' => ['nullable', 'numeric', 'between:0,2000'],
             'comorbidities' => ['nullable', 'string', 'max:2000'],
             'has_metastasis' => ['nullable', 'boolean'],
             'metastasis_sites_text' => ['nullable', 'string', 'max:1000'],

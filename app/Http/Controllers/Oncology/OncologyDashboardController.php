@@ -5,6 +5,11 @@ namespace App\Http\Controllers\Oncology;
 use App\Enums\Oncology\LabPanelCategory;
 use App\Enums\Oncology\TreatmentModality;
 use App\Http\Controllers\Controller;
+use App\Models\OncologyImagingAssessment;
+use App\Models\OncologySymptomReport;
+use App\Services\Oncology\OncologyCumulativeDoseService;
+use App\Services\Oncology\OncologyReadinessService;
+use Illuminate\Support\Facades\Gate;
 use App\Models\OncologyClinicalThreshold;
 use App\Models\OncologyProtocol;
 use App\Models\Patient;
@@ -28,6 +33,10 @@ class OncologyDashboardController extends Controller
         $branchId = current_branch_id();
 
         $data = $this->dashboardService->getDashboardData($doctorId, $branchId);
+
+        $symptomReports = OncologySymptomReport::with('patient')->where('doctor_id', $doctorId)
+            ->whereNull('reviewed_at')->orderByDesc('is_urgent')->latest()->take(50)->get();
+        $data['symptomReports'] = $symptomReports;
 
         $search = trim((string) $request->query('search', ''));
         $patients = Patient::where('doctor_id', $doctorId)
@@ -195,4 +204,29 @@ class OncologyDashboardController extends Controller
 
         return $drugs;
     }
+    public function reviewSymptoms(OncologySymptomReport $report): RedirectResponse
+    {
+        abort_unless($report->doctor_id === current_actor_doctor_id(), 403);
+        $report->update(['reviewed_at' => now(), 'reviewed_by_name' => current_user()?->name]);
+
+        return back()->with('success', 'تم توثيق مراجعة بلاغ الأعراض.');
+    }
+
+    public function report(Patient $patient): View
+    {
+        abort_unless($patient->doctor_id === current_actor_doctor_id(), 403);
+        Gate::authorize('view', $patient);
+
+        return view('oncology.patients.report', [
+            'patient' => $patient,
+            'profile' => $patient->oncologyProfile,
+            'pathology' => $patient->oncologyPathologyReports()->get(),
+            'imaging' => OncologyImagingAssessment::where('patient_id', $patient->id)->where('doctor_id', $patient->doctor_id)->latest('assessed_at')->get(),
+            'plans' => $patient->oncologyTreatmentPlans()->with('cycles')->get(),
+            'labs' => app(OncologyReadinessService::class)->latestLabs($patient),
+            'events' => $patient->oncologyAdverseEvents()->get(),
+            'dose' => app(OncologyCumulativeDoseService::class)->doxorubicin($patient),
+        ]);
+    }
+
 }

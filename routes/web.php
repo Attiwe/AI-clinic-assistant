@@ -5,6 +5,7 @@ use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\PatientAiChatController;
 use App\Http\Controllers\Public\PatientMedicationController;
+use App\Http\Controllers\Public\PatientSymptomController;
 use App\Http\Controllers\Public\PatientPortalController;
 use App\Http\Controllers\Public\PatientUploadController;
 use App\Http\Controllers\WhatsAppWebhookController;
@@ -133,6 +134,12 @@ Route::middleware(['throttle:30,1'])->group(function () {
 Route::prefix('patient-portal')->name('patient-portal.')->group(function () {
     Route::get('/{token}', [PatientPortalController::class, 'show'])
         ->name('show');
+
+    Route::get('/{token}/symptoms', [PatientSymptomController::class, 'create'])
+        ->name('symptoms.create');
+    Route::post('/{token}/symptoms', [PatientSymptomController::class, 'store'])
+        ->middleware('throttle:20,10')
+        ->name('symptoms.store');
 
     Route::get('/{token}/print-pdf', [PatientPortalController::class, 'printPdf'])
         ->name('print-pdf');

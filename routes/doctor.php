@@ -346,7 +346,9 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::delete('/thresholds/{threshold}', [OncologyDashboardController::class, 'destroyThreshold'])->name('thresholds.destroy')->middleware('staff.can:oncology.manage');
 
             // Patient Oncology Chart & Profile/Staging
-            Route::get('/patients/{patient}', [OncologyPatientController::class, 'show'])->name('patients.show')->middleware('staff.can:oncology.view');
+            Route::get('/patients/{patient}/tumor-board', [OncologyDashboardController::class, 'report'])->name('patients.report')->middleware('staff.can:oncology.view');
+        Route::post('/symptom-reports/{report}/review', [OncologyDashboardController::class, 'reviewSymptoms'])->name('symptoms.review')->middleware('staff.can:oncology.manage');
+        Route::get('/patients/{patient}', [OncologyPatientController::class, 'show'])->name('patients.show')->middleware('staff.can:oncology.view');
             Route::put('/patients/{patient}/profile', [OncologyPatientController::class, 'upsertProfile'])->name('patients.profile.upsert')->middleware('staff.can:oncology.manage');
 
             // Biopsies, Histopathology, IHC, Molecular & Genetic Reports

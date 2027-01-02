@@ -27,6 +27,27 @@
             </div>
         </div>
 
+        @if($symptomReports->isNotEmpty())
+            <div class="card border-rose-300">
+                <h3 class="text-lg font-extrabold text-rose-700 mb-2">بلاغات أعراض المرضى ({{ $symptomReports->count() }})</h3>
+                @foreach($symptomReports as $report)
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-2 text-sm">
+                        <div>
+                            @if($report->is_urgent)<span class="badge bg-rose-100 text-rose-800">طارئ</span>@endif
+                            <a class="font-bold underline" href="{{ route('oncology.patients.show', $report->patient_id) }}">{{ $report->patient?->name }}</a>
+                            <span dir="ltr">{{ $report->patient?->phone }}</span> · {{ $report->summary() }} · {{ $report->created_at->diffForHumans() }}
+                        </div>
+                        @if(staff_can('oncology.manage'))
+                            <form method="POST" action="{{ route('oncology.symptoms.review', $report) }}">
+                                @csrf
+                                <button class="btn btn-secondary btn-sm">تمت المراجعة</button>
+                            </form>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         {{-- KPI Cards --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="stat-card-blue">

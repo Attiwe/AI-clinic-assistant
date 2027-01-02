@@ -19,6 +19,7 @@ class OncologyProfile extends Model
         'patient_id',
         'branch_id',
         'allergies',
+        'prior_doxorubicin_mg_m2',
         'comorbidities',
         'cancer_type',
         'primary_site',

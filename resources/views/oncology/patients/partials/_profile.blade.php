@@ -131,6 +131,10 @@
                 </label>
             </div>
 
+            <label class="form-label">تعرض سابق لـ Doxorubicin خارج هذا النظام (mg/m²، اكتب 0 لو لا يوجد)
+                <input type="number" step="0.01" min="0" name="prior_doxorubicin_mg_m2" value="{{ old('prior_doxorubicin_mg_m2', $profile?->prior_doxorubicin_mg_m2) }}" class="form-input">
+            </label>
+
             <div>
                 <label class="form-label">التاريخ السريري وتفاصيل الحالة</label>
                 <textarea name="clinical_history" rows="4" class="form-input" placeholder="الأعراض عند التشخيص، الجراحات السابقة، الاستجابة للعلاجات السابقة...">{{ old('clinical_history', $profile?->clinical_history) }}</textarea>

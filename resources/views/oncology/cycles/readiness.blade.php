@@ -8,6 +8,10 @@
             <p class="text-sm text-slate-600 mt-1">ECOG: {{ $profile?->ecog_score ?? '—' }} · الوزن المرجعي: {{ $plan->reference_weight_kg ?? '—' }} كجم · BSA: {{ $plan->reference_bsa_m2 ?? '—' }} م²</p>
             <p class="mt-2 text-sm font-bold text-rose-700">الحساسية: {{ $profile?->allergies ?: 'غير مسجلة' }}</p>
             <p class="text-sm text-slate-700">الأمراض المزمنة: {{ $profile?->comorbidities ?: 'غير مسجلة' }}</p>
+            @php $dose = app(\App\Services\Oncology\OncologyCumulativeDoseService::class)->doxorubicin($cycle->patient); @endphp
+            @if($dose['relevant'])
+                <p class="text-sm font-bold">Doxorubicin التراكمي: {{ $dose['total'] }} / {{ $dose['limit'] }} mg/m²{{ $dose['uncounted'] || $dose['prior'] === null ? ' (غير مكتمل)' : '' }}</p>
+            @endif
             <a class="btn btn-secondary btn-sm mt-3" href="{{ route('oncology.patients.show', ['patient' => $cycle->patient, 'tab' => 'treatments']) }}">ملف المريض</a>
         </div>
 
