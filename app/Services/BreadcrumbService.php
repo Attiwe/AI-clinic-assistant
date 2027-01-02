@@ -6,7 +6,6 @@ use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\ClinicMedicine;
 use App\Models\ClinicSale;
-use App\Models\Expense;
 use App\Models\FollowUp;
 use App\Models\Patient;
 use App\Models\Radiology;
@@ -18,21 +17,18 @@ class BreadcrumbService
 {
     /**
      * Generate the breadcrumb items for the current request or custom items.
-     *
-     * @param  array|null  $customItems
-     * @return array
      */
     public function generate(?array $customItems = null): array
     {
         // 1. If explicit custom items were provided, format and return them
-        if (!empty($customItems)) {
+        if (! empty($customItems)) {
             return $this->formatItems($customItems);
         }
 
         $routeName = Route::currentRouteName();
 
         // 2. On dashboard or missing route name, return empty (dashboard is root)
-        if (!$routeName || $routeName === 'dashboard') {
+        if (! $routeName || $routeName === 'dashboard') {
             return [];
         }
 
@@ -48,7 +44,7 @@ class BreadcrumbService
         // 4. Resolve module breadcrumbs
         $moduleItems = $this->resolveModuleBreadcrumbs($routeName);
 
-        if (!empty($moduleItems)) {
+        if (! empty($moduleItems)) {
             $items = array_merge($items, $moduleItems);
         } else {
             // Intelligent fallback based on route naming conventions
@@ -60,9 +56,6 @@ class BreadcrumbService
 
     /**
      * Resolve module-specific breadcrumbs for known application routes.
-     *
-     * @param  string  $routeName
-     * @return array
      */
     protected function resolveModuleBreadcrumbs(string $routeName): array
     {
@@ -74,21 +67,25 @@ class BreadcrumbService
 
             if ($routeName === 'patients.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'patients.create') {
                 $items[] = ['label' => 'إضافة مريض جديد', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'patients.import')) {
                 $items[] = ['label' => 'استيراد سجلات المرضى', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'patients.export-csv' || $routeName === 'patients.export-pdf') {
                 $items[] = ['label' => 'تصدير البيانات', 'url' => null];
+
                 return $items;
             }
 
@@ -97,22 +94,26 @@ class BreadcrumbService
 
             if ($routeName === 'patients.show') {
                 $items[] = ['label' => $patientName, 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'patients.edit') {
                 $items[] = ['label' => $patientName, 'url' => $patient ? route('patients.show', $patient) : null];
                 $items[] = ['label' => 'تعديل البيانات', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'patients.predictive-risk.')) {
                 $items[] = ['label' => $patientName, 'url' => $patient ? route('patients.show', $patient) : null];
                 $items[] = ['label' => 'الاستشراف والتحليل الطبي', 'url' => null];
+
                 return $items;
             }
 
             $items[] = ['label' => $patientName, 'url' => null];
+
             return $items;
         }
 
@@ -124,24 +125,28 @@ class BreadcrumbService
 
             if ($routeName === 'appointments.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'appointments.create') {
                 $items[] = ['label' => 'حجز موعد جديد', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'appointments.available-slots') {
                 $items[] = ['label' => 'الأوقات المتاحة', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'appointments.show') {
                 $appointment = $this->resolveModel('appointment', Appointment::class);
                 $patient = $appointment?->patient;
-                $label = $patient ? 'كشف: ' . $patient->name : 'تفاصيل الموعد والروشتة';
+                $label = $patient ? 'كشف: '.$patient->name : 'تفاصيل الموعد والروشتة';
                 $items[] = ['label' => $label, 'url' => null];
+
                 return $items;
             }
 
@@ -151,6 +156,7 @@ class BreadcrumbService
                     $items[] = ['label' => 'تفاصيل الموعد', 'url' => route('appointments.show', $appointment)];
                 }
                 $items[] = ['label' => 'تعديل الموعد', 'url' => null];
+
                 return $items;
             }
 
@@ -165,13 +171,15 @@ class BreadcrumbService
 
             if ($routeName === 'follow-ups.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'follow-ups.show') {
                 $followUp = $this->resolveModel('follow_up', FollowUp::class);
                 $patient = $followUp?->patient;
-                $items[] = ['label' => $patient ? 'متابعة: ' . $patient->name : 'تفاصيل المتابعة', 'url' => null];
+                $items[] = ['label' => $patient ? 'متابعة: '.$patient->name : 'تفاصيل المتابعة', 'url' => null];
+
                 return $items;
             }
 
@@ -190,10 +198,12 @@ class BreadcrumbService
 
                 if ($routeName === 'radiologies.create') {
                     $items[] = ['label' => 'إضافة فحص طبي جديد', 'url' => null];
+
                     return $items;
                 }
 
                 $items[] = ['label' => 'الفحوصات والتقارير الطبية', 'url' => null];
+
                 return $items;
             }
 
@@ -203,12 +213,14 @@ class BreadcrumbService
 
             if ($routeName === 'radiologies.global-index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'radiologies.show') {
                 $rad = $this->resolveModel('radiology', Radiology::class);
                 $items[] = ['label' => $rad?->title ?? 'تفاصيل الفحص', 'url' => null];
+
                 return $items;
             }
 
@@ -218,6 +230,7 @@ class BreadcrumbService
                     $items[] = ['label' => $rad->title, 'url' => route('radiologies.show', $rad)];
                 }
                 $items[] = ['label' => 'تعديل الفحص', 'url' => null];
+
                 return $items;
             }
 
@@ -242,16 +255,19 @@ class BreadcrumbService
 
             if ($routeName === 'physio.sessions.global-index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'physio.sessions.create') {
                 $items[] = ['label' => 'بدء جلسة جديدة', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'physio.sessions.show') {
                 $items[] = ['label' => 'تفاصيل الجلسة', 'url' => null];
+
                 return $items;
             }
 
@@ -271,15 +287,18 @@ class BreadcrumbService
 
             if ($routeName === 'nutrition.sessions.create') {
                 $items[] = ['label' => 'بدء جلسة تغذية جديدة', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'nutrition.sessions.show') {
                 $items[] = ['label' => 'تفاصيل جلسة التغذية', 'url' => null];
+
                 return $items;
             }
 
             $items[] = ['label' => 'جلسات التغذية العلاجية', 'url' => null];
+
             return $items;
         }
 
@@ -293,6 +312,48 @@ class BreadcrumbService
                 $items[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
             }
             $items[] = ['label' => 'خريطة الأسنان التفاعلية', 'url' => null];
+
+            return $items;
+        }
+
+        // ── Oncology (طب الأورام) ──
+        if (str_starts_with($routeName, 'oncology.')) {
+            $items = [
+                ['label' => 'طب الأورام', 'url' => route('oncology.dashboard')],
+            ];
+
+            if ($routeName === 'oncology.dashboard') {
+                $items[0]['url'] = null;
+
+                return $items;
+            }
+
+            if (str_starts_with($routeName, 'oncology.protocols.')) {
+                $items[] = ['label' => 'بروتوكولات العلاج', 'url' => null];
+
+                return $items;
+            }
+
+            if (str_starts_with($routeName, 'oncology.thresholds.')) {
+                $items[] = ['label' => 'عتبات التنبيه المخبرية', 'url' => null];
+
+                return $items;
+            }
+
+            $patient = $this->resolveModel('patient', Patient::class);
+            if ($patient) {
+                $items[] = [
+                    'label' => $patient->name,
+                    'url' => $routeName === 'oncology.patients.show' ? null : route('oncology.patients.show', $patient),
+                ];
+            }
+
+            if ($routeName === 'oncology.patients.report') {
+                $items[] = ['label' => 'تقرير لجنة الأورام', 'url' => null];
+            } elseif ($routeName === 'oncology.treatments.cycles.readiness') {
+                $items[] = ['label' => 'جاهزية الدورة العلاجية', 'url' => null];
+            }
+
             return $items;
         }
 
@@ -304,26 +365,31 @@ class BreadcrumbService
 
             if ($routeName === 'ortho.dashboard') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'ortho.cases.create') {
                 $items[] = ['label' => 'بدء حالة تقويم جديدة', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'ortho.cases.show') {
                 $items[] = ['label' => 'متابعة حالة التقويم', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'ortho.sessions.')) {
                 $items[] = ['label' => 'جلسات التقويم', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'ortho.photos.')) {
                 $items[] = ['label' => 'صور وسجلات الحالة', 'url' => null];
+
                 return $items;
             }
 
@@ -340,6 +406,7 @@ class BreadcrumbService
                 $items[] = ['label' => $patient->name, 'url' => route('patients.show', $patient)];
             }
             $items[] = ['label' => 'جداول الأدوية والتذكيرات', 'url' => null];
+
             return $items;
         }
 
@@ -351,17 +418,20 @@ class BreadcrumbService
 
             if ($routeName === 'clinic-medicines.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'clinic-medicines.create') {
                 $items[] = ['label' => 'إضافة دواء جديد', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'clinic-medicines.edit') {
                 $med = $this->resolveModel('clinic_medicine', ClinicMedicine::class);
-                $items[] = ['label' => $med?->name ? 'تعديل: ' . $med->name : 'تعديل بيانات دواء', 'url' => null];
+                $items[] = ['label' => $med?->name ? 'تعديل: '.$med->name : 'تعديل بيانات دواء', 'url' => null];
+
                 return $items;
             }
 
@@ -376,17 +446,20 @@ class BreadcrumbService
 
             if ($routeName === 'clinic-sales.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'clinic-sales.create') {
                 $items[] = ['label' => 'تسجيل عملية بيع جديدة', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'clinic-sales.show') {
                 $sale = $this->resolveModel('clinic_sale', ClinicSale::class);
-                $items[] = ['label' => $sale ? 'فاتورة رقم #' . $sale->id : 'تفاصيل الفاتورة', 'url' => null];
+                $items[] = ['label' => $sale ? 'فاتورة رقم #'.$sale->id : 'تفاصيل الفاتورة', 'url' => null];
+
                 return $items;
             }
 
@@ -401,17 +474,20 @@ class BreadcrumbService
 
             if ($routeName === 'staff.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'staff.create') {
                 $items[] = ['label' => 'إضافة موظف جديد', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'staff.edit') {
                 $staff = $this->resolveModel('staff', Staff::class);
-                $items[] = ['label' => $staff?->name ? 'تعديل: ' . $staff->name : 'تعديل بيانات الموظف', 'url' => null];
+                $items[] = ['label' => $staff?->name ? 'تعديل: '.$staff->name : 'تعديل بيانات الموظف', 'url' => null];
+
                 return $items;
             }
 
@@ -426,17 +502,20 @@ class BreadcrumbService
 
             if ($routeName === 'branches.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'branches.create') {
                 $items[] = ['label' => 'إضافة فرع جديد', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'branches.edit') {
                 $branch = $this->resolveModel('branch', Branch::class);
-                $items[] = ['label' => $branch?->name ? 'تعديل: ' . $branch->name : 'تعديل بيانات الفرع', 'url' => null];
+                $items[] = ['label' => $branch?->name ? 'تعديل: '.$branch->name : 'تعديل بيانات الفرع', 'url' => null];
+
                 return $items;
             }
 
@@ -451,21 +530,25 @@ class BreadcrumbService
 
             if ($routeName === 'settings.edit') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'settings.password.edit') {
                 $items[] = ['label' => 'تغيير كلمة المرور والأمان', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'settings.pharmacies.')) {
                 $items[] = ['label' => 'الصيدليات المرتبطة', 'url' => null];
+
                 return $items;
             }
 
             if (str_starts_with($routeName, 'settings.service-providers.')) {
                 $items[] = ['label' => 'مراكز التحاليل والخدمات المرتبطة', 'url' => null];
+
                 return $items;
             }
 
@@ -487,16 +570,19 @@ class BreadcrumbService
 
             if ($routeName === 'accounting.dashboard') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'accounting.transactions') {
                 $items[] = ['label' => 'سجل المعاملات والقيود', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'accounting.report-pdf') {
                 $items[] = ['label' => 'التقرير المالي المفصل', 'url' => null];
+
                 return $items;
             }
 
@@ -511,16 +597,19 @@ class BreadcrumbService
 
             if ($routeName === 'expenses.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'expenses.create') {
                 $items[] = ['label' => 'تسجيل مصروف جديد', 'url' => null];
+
                 return $items;
             }
 
             if ($routeName === 'expenses.edit') {
                 $items[] = ['label' => 'تعديل بيانات المصروف', 'url' => null];
+
                 return $items;
             }
 
@@ -535,11 +624,13 @@ class BreadcrumbService
 
             if ($routeName === 'cash-register.index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'cash-register.today') {
                 $items[] = ['label' => 'إقفال وتقرير خزينة اليوم', 'url' => null];
+
                 return $items;
             }
 
@@ -561,11 +652,13 @@ class BreadcrumbService
 
             if ($routeName === 'medical-requests.global-index') {
                 $items[0]['url'] = null;
+
                 return $items;
             }
 
             if ($routeName === 'medical-requests.create-global') {
                 $items[] = ['label' => 'طلب طبي جديد', 'url' => null];
+
                 return $items;
             }
 
@@ -577,9 +670,6 @@ class BreadcrumbService
 
     /**
      * Intelligent fallback for routes not explicitly covered in mapping.
-     *
-     * @param  string  $routeName
-     * @return array
      */
     protected function resolveFallbackBreadcrumbs(string $routeName): array
     {
@@ -612,7 +702,7 @@ class BreadcrumbService
             $label = $dictionary[$part] ?? ucfirst(str_replace(['-', '_'], ' ', $part));
             $url = null;
 
-            if (!$isLast && Route::has("{$currentPrefix}.index")) {
+            if (! $isLast && Route::has("{$currentPrefix}.index")) {
                 $url = route("{$currentPrefix}.index");
             }
 
@@ -629,7 +719,7 @@ class BreadcrumbService
      * Safely resolve an Eloquent model or model ID from the current route parameters.
      *
      * @template T of Model
-     * @param  string  $parameterName
+     *
      * @param  class-string<T>|null  $modelClass
      * @return T|null
      */
@@ -650,9 +740,6 @@ class BreadcrumbService
 
     /**
      * Standardize breadcrumb items into consistent format.
-     *
-     * @param  array  $items
-     * @return array
      */
     protected function formatItems(array $items): array
     {
@@ -667,6 +754,7 @@ class BreadcrumbService
                     'icon' => null,
                     'is_current' => ($index === $total - 1),
                 ];
+
                 continue;
             }
 

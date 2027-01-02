@@ -338,8 +338,8 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             // Configurable Protocol Templates
             Route::get('/protocols', [OncologyDashboardController::class, 'protocolsIndex'])->name('protocols.index')->middleware('staff.can:oncology.view');
             Route::post('/protocols', [OncologyDashboardController::class, 'storeProtocol'])->name('protocols.store')->middleware('staff.can:oncology.manage');
-        Route::put('/protocols/{protocol}', [OncologyDashboardController::class, 'updateProtocol'])->name('protocols.update')->middleware('staff.can:oncology.manage');
-        Route::post('/protocols/{protocol}/copy', [OncologyDashboardController::class, 'copyProtocol'])->name('protocols.copy')->middleware('staff.can:oncology.manage');
+            Route::put('/protocols/{protocol}', [OncologyDashboardController::class, 'updateProtocol'])->name('protocols.update')->middleware('staff.can:oncology.manage');
+            Route::post('/protocols/{protocol}/copy', [OncologyDashboardController::class, 'copyProtocol'])->name('protocols.copy')->middleware('staff.can:oncology.manage');
             Route::delete('/protocols/{protocol}', [OncologyDashboardController::class, 'destroyProtocol'])->name('protocols.destroy')->middleware('staff.can:oncology.manage');
 
             // Configurable Clinical Lab Thresholds
@@ -349,12 +349,13 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
 
             // Patient Oncology Chart & Profile/Staging
             Route::get('/patients/{patient}/tumor-board', [OncologyDashboardController::class, 'report'])->name('patients.report')->middleware('staff.can:oncology.view');
-        Route::post('/symptom-reports/{report}/review', [OncologyDashboardController::class, 'reviewSymptoms'])->name('symptoms.review')->middleware('staff.can:oncology.manage');
-        Route::get('/patients/{patient}', [OncologyPatientController::class, 'show'])->name('patients.show')->middleware('staff.can:oncology.view');
+            Route::post('/symptom-reports/{report}/review', [OncologyDashboardController::class, 'reviewSymptoms'])->name('symptoms.review')->middleware('staff.can:oncology.manage');
+            Route::get('/patients/{patient}', [OncologyPatientController::class, 'show'])->name('patients.show')->middleware('staff.can:oncology.view');
             Route::put('/patients/{patient}/profile', [OncologyPatientController::class, 'upsertProfile'])->name('patients.profile.upsert')->middleware('staff.can:oncology.manage');
 
             // Biopsies, Histopathology, IHC, Molecular & Genetic Reports
             Route::post('/patients/{patient}/pathology-reports', [OncologyPatientController::class, 'storePathologyReport'])->name('pathology.store')->middleware('staff.can:oncology.manage');
+            Route::get('/pathology-reports/{report}/view', [OncologyPatientController::class, 'viewPathologyFile'])->name('pathology.view')->middleware('staff.can:oncology.view');
             Route::get('/pathology-reports/{report}/download', [OncologyPatientController::class, 'downloadPathologyFile'])->name('pathology.download')->middleware('staff.can:oncology.view');
             Route::delete('/pathology-reports/{report}', [OncologyPatientController::class, 'destroyPathologyReport'])->name('pathology.destroy')->middleware('staff.can:oncology.manage');
 
@@ -362,20 +363,29 @@ Route::middleware(['auth:web,staff', 'approved', 'tenant'])->group(function () {
             Route::post('/patients/{patient}/treatment-plans', [OncologyTreatmentController::class, 'storePlan'])->name('treatments.plans.store')->middleware('staff.can:oncology.manage');
             Route::patch('/treatment-plans/{plan}/status', [OncologyTreatmentController::class, 'updatePlanStatus'])->name('treatments.plans.status')->middleware('staff.can:oncology.manage');
             Route::post('/treatment-plans/{plan}/cycles', [OncologyTreatmentController::class, 'storeCycle'])->name('treatments.cycles.store')->middleware('staff.can:oncology.manage');
-        Route::get('/treatment-cycles/{cycle}/readiness', [OncologyTreatmentController::class, 'readinessScreen'])->name('treatments.cycles.readiness')->middleware('staff.can:oncology.view');
+            Route::get('/treatment-cycles/{cycle}/readiness', [OncologyTreatmentController::class, 'readinessScreen'])->name('treatments.cycles.readiness')->middleware('staff.can:oncology.view');
             Route::patch('/treatment-cycles/{cycle}', [OncologyTreatmentController::class, 'updateCycle'])->name('treatments.cycles.update')->middleware('staff.can:oncology.manage');
 
-            // Lab Monitoring & Review
+            // Lab Monitoring & Review (Images + Numeric Results)
+            Route::post('/patients/{patient}/labs/images', [OncologyLabController::class, 'storeImages'])->name('labs.images.store')->middleware('staff.can:oncology.manage');
+            Route::get('/lab-files/{radiologyFile}/view', [OncologyLabController::class, 'viewFile'])->name('labs.files.view')->middleware('staff.can:oncology.view');
+            Route::get('/lab-files/{radiologyFile}/download', [OncologyLabController::class, 'downloadFile'])->name('labs.files.download')->middleware('staff.can:oncology.view');
+            Route::delete('/labs/images/{radiology}', [OncologyLabController::class, 'destroyImages'])->name('labs.images.destroy')->middleware('staff.can:oncology.manage');
             Route::post('/patients/{patient}/labs', [OncologyLabController::class, 'store'])->name('labs.store')->middleware('staff.can:oncology.manage');
             Route::post('/labs/{labResult}/review', [OncologyLabController::class, 'markReviewed'])->name('labs.review')->middleware('staff.can:oncology.manage');
             Route::delete('/labs/{labResult}', [OncologyLabController::class, 'destroy'])->name('labs.destroy')->middleware('staff.can:oncology.manage');
 
             // Imaging & Response Assessment (RECIST 1.1 / Deauville) extending existing Radiology
             Route::post('/patients/{patient}/imaging', [OncologyImagingController::class, 'storeWithAssessment'])->name('imaging.store')->middleware('staff.can:oncology.manage');
+            Route::get('/imaging-files/{radiologyFile}/view', [OncologyImagingController::class, 'viewFile'])->name('imaging.files.view')->middleware('staff.can:oncology.view');
+            Route::get('/imaging-files/{radiologyFile}/download', [OncologyImagingController::class, 'downloadFile'])->name('imaging.files.download')->middleware('staff.can:oncology.view');
+            Route::delete('/imaging/{radiology}', [OncologyImagingController::class, 'destroy'])->name('imaging.destroy')->middleware('staff.can:oncology.manage');
             Route::put('/imaging/{radiology}/assessment', [OncologyImagingController::class, 'upsertAssessment'])->name('imaging.assessment.upsert')->middleware('staff.can:oncology.manage');
 
             // Adverse Events (CTCAE)
             Route::post('/patients/{patient}/adverse-events', [OncologyAdverseEventController::class, 'store'])->name('adverse-events.store')->middleware('staff.can:oncology.manage');
+            Route::get('/adverse-events/{adverseEvent}/file/view', [OncologyAdverseEventController::class, 'viewFile'])->name('adverse-events.file.view')->middleware('staff.can:oncology.view');
+            Route::get('/adverse-events/{adverseEvent}/file/download', [OncologyAdverseEventController::class, 'downloadFile'])->name('adverse-events.file.download')->middleware('staff.can:oncology.view');
             Route::post('/adverse-events/{adverseEvent}/progression', [OncologyAdverseEventController::class, 'recordProgression'])->name('adverse-events.progression')->middleware('staff.can:oncology.manage');
 
             // Oncology AI Assistant

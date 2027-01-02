@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class OncologyAdverseEvent extends Model
 {
@@ -34,6 +35,10 @@ class OncologyAdverseEvent extends Model
         'description',
         'management_notes',
         'progression_history',
+        'file_path',
+        'original_file_name',
+        'file_mime_type',
+        'file_size',
     ];
 
     /**
@@ -49,7 +54,18 @@ class OncologyAdverseEvent extends Model
             'action_taken' => AdverseEventAction::class,
             'is_serious' => 'boolean',
             'progression_history' => 'array',
+            'file_size' => 'integer',
         ];
+    }
+
+    public function hasFile(): bool
+    {
+        return ! empty($this->file_path) && Storage::disk('local')->exists($this->file_path);
+    }
+
+    public function getIsImageAttribute(): bool
+    {
+        return str_starts_with((string) $this->file_mime_type, 'image/');
     }
 
     public function doctor(): BelongsTo

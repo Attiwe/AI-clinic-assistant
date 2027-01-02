@@ -2,6 +2,7 @@
 
 use App\Enums\Oncology\CycleStatus;
 use App\Enums\Oncology\LabFlag;
+use App\Enums\Oncology\RecistResponse;
 use App\Enums\RadiologyStatus;
 use App\Enums\RadiologyType;
 use App\Enums\SpecialtyType;
@@ -396,4 +397,322 @@ it('strictly isolates oncology data between tenants and enforces RBAC permission
     ]);
     $this->actingAs($staffNoAccess, 'staff');
     $this->get(route('oncology.dashboard'))->assertForbidden();
+});
+
+it('provides static tailwind badge classes for every cycle status', function () {
+    foreach (CycleStatus::cases() as $status) {
+        expect($status->badgeClasses())
+            ->toContain('bg-')
+            ->toContain('text-')
+            ->not->toContain('{');
+    }
+});
+
+it('scopes the oncology dashboard patient directory by branch and supports status filtering', function () {
+    $otherBranch = Branch::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'specialty' => SpecialtyType::Oncology,
+        'is_active' => true,
+    ]);
+
+    $otherBranchPatient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $otherBranch->id,
+        'name' => 'مريض فرع آخر',
+    ]);
+
+    $activePatient = Patient::factory()->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+        'name' => 'مريض نشط بالفرع',
+    ]);
+
+    OncologyProfile::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $activePatient->id,
+        'branch_id' => $this->branch->id,
+        'cancer_type' => 'سرطان الرئة',
+        'primary_site' => 'الرئة اليمنى',
+        'disease_status' => 'active',
+    ]);
+
+    $this->get(route('oncology.dashboard'))
+        ->assertOk()
+        ->assertSee('لوحة تحكم طب الأورام')
+        ->assertSee('مريض نشط بالفرع')
+        ->assertSee($this->patient->name)
+        ->assertDontSee('مريض فرع آخر')
+        ->assertSee(route('oncology.patients.report', $activePatient), false)
+        ->assertSee('سرطان الرئة');
+
+    $this->get(route('oncology.dashboard', ['status' => 'active']))
+        ->assertOk()
+        ->assertSee('مريض نشط بالفرع')
+        ->assertDontSee($this->patient->name);
+
+    $this->get(route('oncology.dashboard', ['status' => 'no_profile']))
+        ->assertOk()
+        ->assertSee($this->patient->name)
+        ->assertDontSee('مريض نشط بالفرع');
+
+    // Delayed cycle, lab alert, and adverse event appear directly inside the patient's card
+    $plan = OncologyTreatmentPlan::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $activePatient->id,
+        'branch_id' => $this->branch->id,
+        'plan_name' => 'خطة متابعة',
+        'modality' => 'chemotherapy',
+        'status' => 'active',
+        'total_cycles' => 4,
+    ]);
+
+    $plan->cycles()->create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $activePatient->id,
+        'branch_id' => $this->branch->id,
+        'cycle_number' => 1,
+        'session_number' => 1,
+        'scheduled_date' => today(),
+        'status' => CycleStatus::Delayed->value,
+        'delay_reason' => 'انخفاض الصفائح',
+    ]);
+
+    OncologyLabResult::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $activePatient->id,
+        'branch_id' => $this->branch->id,
+        'panel_category' => 'cbc',
+        'test_code' => 'ANC',
+        'test_name' => 'ANC',
+        'value_numeric' => 0.4,
+        'unit' => '×10³/µL',
+        'test_date' => today(),
+        'flag' => LabFlag::CriticalLow,
+        'requires_doctor_review' => true,
+    ]);
+
+    OncologyAdverseEvent::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $activePatient->id,
+        'branch_id' => $this->branch->id,
+        'event_term' => 'Neuropathy Test',
+        'ctcae_grade' => 3,
+        'onset_date' => today(),
+        'outcome' => 'ongoing',
+        'action_taken' => 'supportive_care',
+    ]);
+
+    $this->get(route('oncology.dashboard', ['status' => 'needs_attention']))
+        ->assertOk()
+        ->assertSee('مريض نشط بالفرع')
+        ->assertDontSee($this->patient->name)
+        ->assertSee('خطة متابعة')
+        ->assertSee('border-r-rose-500', false)
+        ->assertSee('انخفاض الصفائح')
+        ->assertSee('Neuropathy Test')
+        ->assertSee('0.4');
+});
+
+it('paginates oncology dashboard at 15 patients per page and shows Arabic breadcrumbs', function () {
+    // 19 additional patients + 1 from beforeEach = 20 total
+    Patient::factory()->count(19)->create([
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+    ]);
+
+    $page1 = $this->get(route('oncology.dashboard'));
+    $page1->assertOk()
+        ->assertSee('طب الأورام')
+        ->assertDontSee('Oncology')
+        ->assertSee('عرض 1–15 من أصل 20 مريض');
+
+    expect($page1->viewData('patients')->count())->toBe(15);
+    expect($page1->viewData('patients')->total())->toBe(20);
+
+    $page2 = $this->get(route('oncology.dashboard', ['page' => 2]));
+    $page2->assertOk()
+        ->assertSee('عرض 16–20 من أصل 20 مريض');
+
+    expect($page2->viewData('patients')->count())->toBe(5);
+});
+
+it('serves AJAX JSON fragments for dashboard search, filters, pagination, and review actions without reloading', function () {
+    $lab = OncologyLabResult::create([
+        'doctor_id' => $this->doctor->id,
+        'patient_id' => $this->patient->id,
+        'branch_id' => $this->branch->id,
+        'panel_category' => 'cbc',
+        'test_code' => 'ANC',
+        'test_name' => 'ANC',
+        'value_numeric' => 0.4,
+        'unit' => '×10³/µL',
+        'test_date' => today(),
+        'flag' => LabFlag::CriticalLow,
+        'requires_doctor_review' => true,
+    ]);
+
+    $response = $this->getJson(route('oncology.dashboard', ['search' => $this->patient->name, 'status' => 'needs_attention']), [
+        'X-Requested-With' => 'XMLHttpRequest',
+    ]);
+
+    $response->assertOk()
+        ->assertJsonStructure(['kpis_html', 'filters_html', 'table_html', 'search', 'status'])
+        ->assertJsonPath('status', 'needs_attention')
+        ->assertJsonPath('search', $this->patient->name);
+
+    expect($response->json('table_html'))->toContain($this->patient->name);
+
+    $this->postJson(route('oncology.labs.review', $lab))
+        ->assertOk()
+        ->assertJson(['ok' => true]);
+
+    expect($lab->fresh()->requires_doctor_review)->toBeFalse();
+});
+
+it('uploads oncology lab images ordered newest to oldest, keeps manual form in accordion, and enforces tenant security', function () {
+    Storage::fake('local');
+
+    // Upload older lab image
+    $this->post(route('oncology.labs.images.store', $this->patient), [
+        'test_date' => '2026-01-10',
+        'title' => 'تحليل قديم',
+        'files' => [UploadedFile::fake()->image('old-cbc.png')],
+    ])->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'labs']));
+
+    // Upload newer lab image (without optional title)
+    $this->post(route('oncology.labs.images.store', $this->patient), [
+        'test_date' => '2026-03-05',
+        'files' => [
+            UploadedFile::fake()->image('new-cbc.jpg'),
+            UploadedFile::fake()->create('liver.pdf', 80, 'application/pdf'),
+        ],
+    ])->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'labs']));
+
+    $docs = Radiology::where('patient_id', $this->patient->id)
+        ->where('type', RadiologyType::LabTest)
+        ->orderByDesc('radiology_date')
+        ->get();
+
+    expect($docs)->toHaveCount(2);
+    expect($docs[0]->files)->toHaveCount(2);
+    expect($docs[0]->title)->toContain('2026-03-05');
+
+    $newerFile = $docs[0]->files->first();
+    Storage::disk('local')->assertExists($newerFile->file_path);
+
+    // Gallery shows newest before oldest and keeps manual entry inside collapsed accordion
+    $this->get(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'labs']))
+        ->assertOk()
+        ->assertSeeInOrder(['2026-03-05', 'تحليل قديم'])
+        ->assertSee('الأحدث')
+        ->assertSee('manualEntryOpen: false', false);
+
+    // Same doctor can view and download securely
+    $this->get(route('oncology.labs.files.view', $newerFile))->assertOk();
+    $this->get(route('oncology.labs.files.download', $newerFile))->assertOk();
+
+    // Another doctor is blocked from viewing, downloading, or deleting
+    $otherDoctor = Doctor::factory()->create(['specialty' => SpecialtyType::Oncology->value]);
+    $this->actingAs($otherDoctor);
+
+    $this->get(route('oncology.labs.files.view', $newerFile))->assertNotFound();
+    $this->get(route('oncology.labs.files.download', $newerFile))->assertNotFound();
+    $this->delete(route('oncology.labs.images.destroy', $docs[0]))->assertNotFound();
+
+    // Owner doctor can delete and files are removed from private disk
+    $this->actingAs($this->doctor);
+    $deletedPaths = $docs[0]->files->pluck('file_path')->all();
+
+    $this->delete(route('oncology.labs.images.destroy', $docs[0]))
+        ->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'labs']));
+
+    foreach ($deletedPaths as $path) {
+        Storage::disk('local')->assertMissing($path);
+    }
+});
+
+it('supports image-only uploads across pathology, imaging, and adverse events with strict tenant isolation', function () {
+    Storage::fake('local');
+
+    // 1. Pathology image upload WITHOUT manual title
+    $this->post(route('oncology.pathology.store', $this->patient), [
+        'report_type' => 'biopsy',
+        'report_date' => '2026-03-10',
+        'report_file' => UploadedFile::fake()->image('biopsy-scan.jpg'),
+    ])->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'pathology']));
+
+    $pathReport = OncologyPathologyReport::where('patient_id', $this->patient->id)->latest('id')->firstOrFail();
+    expect($pathReport->title)->toContain('2026-03-10');
+    Storage::disk('local')->assertExists($pathReport->file_path);
+    $this->get(route('oncology.pathology.view', $pathReport))->assertOk();
+
+    // 2. Imaging image upload WITHOUT manual title or assessment system
+    $this->post(route('oncology.imaging.store', $this->patient), [
+        'type' => RadiologyType::Mri->value,
+        'radiology_date' => '2026-03-12',
+        'files' => [UploadedFile::fake()->image('mri-brain.png')],
+    ])->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'imaging']));
+
+    $imaging = Radiology::where('patient_id', $this->patient->id)->where('type', RadiologyType::Mri)->firstOrFail();
+    expect($imaging->title)->toContain('2026-03-12');
+    $imagingFile = $imaging->files->first();
+    $this->get(route('oncology.imaging.files.view', $imagingFile))->assertOk();
+    $this->get(route('oncology.imaging.files.download', $imagingFile))->assertOk();
+
+    // 3. Adverse event photo upload
+    $this->post(route('oncology.adverse-events.store', $this->patient), [
+        'event_term' => 'طفح جلدي',
+        'onset_date' => '2026-03-15',
+        'outcome' => 'ongoing',
+        'action_taken' => 'supportive_care',
+        'attachment' => UploadedFile::fake()->image('rash.jpg'),
+    ])->assertRedirect(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'adverse-events']));
+
+    $ae = OncologyAdverseEvent::where('patient_id', $this->patient->id)->latest('id')->firstOrFail();
+    Storage::disk('local')->assertExists($ae->file_path);
+    $this->get(route('oncology.adverse-events.file.view', $ae))->assertOk();
+    $this->get(route('oncology.adverse-events.file.download', $ae))->assertOk();
+
+    // 4. LabTest record MUST NOT leak into imaging gallery
+    $labDoc = Radiology::create([
+        'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
+        'branch_id' => $this->branch->id,
+        'type' => RadiologyType::LabTest,
+        'title' => 'LAB-ONLY-SECRET',
+        'radiology_date' => '2026-03-16',
+        'status' => RadiologyStatus::Pending,
+    ]);
+    $this->get(route('oncology.patients.show', ['patient' => $this->patient, 'tab' => 'imaging']))
+        ->assertOk()
+        ->assertSee($imaging->title)
+        ->assertSee('open-oncology-lightbox', false);
+
+    // 5. Cross-tenant isolation: another doctor receives 404 on every new file route
+    $otherDoctor = Doctor::factory()->create(['specialty' => SpecialtyType::Oncology->value]);
+    $this->actingAs($otherDoctor);
+
+    $this->get(route('oncology.pathology.view', $pathReport))->assertNotFound();
+    $this->get(route('oncology.imaging.files.view', $imagingFile))->assertNotFound();
+    $this->get(route('oncology.imaging.files.download', $imagingFile))->assertNotFound();
+    $this->delete(route('oncology.imaging.destroy', $imaging))->assertNotFound();
+    $this->get(route('oncology.adverse-events.file.view', $ae))->assertNotFound();
+    $this->get(route('oncology.adverse-events.file.download', $ae))->assertNotFound();
+
+    // 6. Owner doctor can delete imaging and clean up private file
+    $this->actingAs($this->doctor);
+    $this->delete(route('oncology.imaging.destroy', $imaging))->assertRedirect();
+    Storage::disk('local')->assertMissing($imagingFile->file_path);
+
+    // LabTest cannot be deleted through imaging endpoint
+    $this->delete(route('oncology.imaging.destroy', $labDoc))->assertNotFound();
+});
+
+it('provides static tailwind badge classes for RECIST response categories', function () {
+    foreach (RecistResponse::cases() as $response) {
+        expect($response->badgeClasses())
+            ->toContain('bg-')
+            ->toContain('text-')
+            ->not->toContain('{');
+    }
 });

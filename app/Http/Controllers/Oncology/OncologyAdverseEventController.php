@@ -13,7 +13,9 @@ use App\Services\Oncology\OncologyAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OncologyAdverseEventController extends Controller
 {
@@ -41,6 +43,7 @@ class OncologyAdverseEventController extends Controller
             'treatment_cycle_id' => ['nullable', 'exists:oncology_treatment_cycles,id'],
             'description' => ['nullable', 'string', 'max:5000'],
             'management_notes' => ['nullable', 'string', 'max:5000'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf', 'max:15360'],
         ]);
 
         $doctorId = current_actor_doctor_id();
@@ -51,6 +54,19 @@ class OncologyAdverseEventController extends Controller
 
         if (! empty($validated['treatment_cycle_id'])) {
             abort_if(! OncologyTreatmentCycle::whereKey($validated['treatment_cycle_id'])->where('doctor_id', $doctorId)->where('patient_id', $patient->id)->exists(), 403);
+        }
+
+        $filePath = null;
+        $originalName = null;
+        $mimeType = null;
+        $fileSize = null;
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $filePath = $file->store("oncology/adverse-events/{$doctorId}/{$patient->id}", 'local');
+            $originalName = $file->getClientOriginalName();
+            $mimeType = $file->getMimeType();
+            $fileSize = $file->getSize();
         }
 
         $grade = isset($validated['ctcae_grade']) ? (int) $validated['ctcae_grade'] : null;
@@ -74,6 +90,10 @@ class OncologyAdverseEventController extends Controller
             'is_serious' => $request->boolean('is_serious') || ($grade !== null && $grade >= 4),
             'description' => $validated['description'] ?? null,
             'management_notes' => $validated['management_notes'] ?? null,
+            'file_path' => $filePath,
+            'original_file_name' => $originalName,
+            'file_mime_type' => $mimeType,
+            'file_size' => $fileSize,
             'progression_history' => [[
                 'date' => $validated['onset_date'],
                 'grade' => $grade,
@@ -133,5 +153,40 @@ class OncologyAdverseEventController extends Controller
         return redirect()
             ->route('oncology.patients.show', ['patient' => $adverseEvent->patient, 'tab' => 'adverse-events'])
             ->with('success', 'تم تحديث تطور الأثر الجانبي وإضافته للسجل التاريخي.');
+    }
+
+    public function viewFile(OncologyAdverseEvent $adverseEvent): StreamedResponse|RedirectResponse
+    {
+        abort_unless($adverseEvent->doctor_id === current_actor_doctor_id(), 404);
+        Gate::authorize('view', $adverseEvent->patient);
+
+        if (! $adverseEvent->hasFile()) {
+            return back()->with('error', 'الملف غير متوفر.');
+        }
+
+        return Storage::disk('local')->response(
+            $adverseEvent->file_path,
+            $adverseEvent->original_file_name,
+            [
+                'Content-Disposition' => 'inline; filename="'.$adverseEvent->original_file_name.'"',
+            ]
+        );
+    }
+
+    public function downloadFile(OncologyAdverseEvent $adverseEvent): StreamedResponse|RedirectResponse
+    {
+        abort_unless($adverseEvent->doctor_id === current_actor_doctor_id(), 404);
+        Gate::authorize('view', $adverseEvent->patient);
+
+        if (! $adverseEvent->hasFile()) {
+            return back()->with('error', 'الملف غير متوفر.');
+        }
+
+        $this->auditService->log('file_downloaded', $adverseEvent, $adverseEvent->patient_id);
+
+        return Storage::disk('local')->download(
+            $adverseEvent->file_path,
+            $adverseEvent->original_file_name
+        );
     }
 }

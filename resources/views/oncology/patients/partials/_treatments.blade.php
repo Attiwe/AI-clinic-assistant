@@ -187,7 +187,7 @@
                                     <td class="font-mono text-xs">{{ $cycle->scheduled_date->format('Y-m-d') }}</td>
                                     <td class="font-mono text-xs">{{ $cycle->actual_date?->format('Y-m-d') ?? '—' }}</td>
                                     <td>
-                                        <span class="badge bg-{{ $cycle->status->color() }}-100 text-{{ $cycle->status->color() }}-800">
+                                        <span class="badge border {{ $cycle->status->badgeClasses() }}">
                                             {{ $cycle->status->label() }}
                                         </span>
                                     </td>

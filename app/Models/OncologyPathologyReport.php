@@ -73,6 +73,11 @@ class OncologyPathologyReport extends Model
         return ! empty($this->file_path) && Storage::disk('local')->exists($this->file_path);
     }
 
+    public function getIsImageAttribute(): bool
+    {
+        return str_starts_with((string) $this->file_mime_type, 'image/');
+    }
+
     public function getFormattedFileSizeAttribute(): ?string
     {
         if (! $this->file_size) {

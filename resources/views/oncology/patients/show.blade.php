@@ -7,16 +7,16 @@
         <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
                         {!! \App\Enums\SpecialtyType::Oncology->icon('w-6 h-6') !!}
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-lg sm:text-xl font-black text-slate-900">{{ $patient->name }}</h2>
                             @if($profile)
-                                <span class="badge bg-rose-50 text-rose-700 border border-rose-200 font-bold">{{ $profile->cancer_type }}</span>
+                                <span class="badge bg-blue-50 text-blue-700 border border-blue-200 font-bold">{{ $profile->cancer_type }}</span>
                                 @if($profile->overall_stage || $profile->tnm_summary)
-                                    <span class="badge bg-purple-50 text-purple-700 border border-purple-200 font-mono">
+                                    <span class="badge bg-slate-100 text-slate-700 border border-slate-200 font-mono">
                                         {{ trim(($profile->overall_stage ?? '').' '.($profile->tnm_summary ?? '')) }}
                                     </span>
                                 @endif
@@ -68,7 +68,7 @@
             @foreach($tabs as $key => $label)
                 <button type="button" @click="tab = '{{ $key }}'"
                     class="px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer"
-                    :class="tab === '{{ $key }}' ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'">
+                    :class="tab === '{{ $key }}' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/25' : 'text-slate-600 hover:text-blue-700 hover:bg-slate-50'">
                     {{ $label }}
                 </button>
             @endforeach
@@ -101,6 +101,51 @@
         </div>
         <div x-show="tab === 'audit'" x-cloak>
             @include('oncology.patients.partials._audit')
+        </div>
+    </div>
+
+    {{-- Shared Fullscreen Image Lightbox for all Oncology Tabs --}}
+    <div
+        x-data="{
+            open: false,
+            src: '',
+            name: '',
+            date: '',
+            download: '',
+            show(detail) {
+                this.src = detail.src;
+                this.name = detail.name || '';
+                this.date = detail.date || '';
+                this.download = detail.download || '';
+                this.open = true;
+                document.body.classList.add('overflow-hidden');
+            },
+            close() {
+                this.open = false;
+                document.body.classList.remove('overflow-hidden');
+            }
+        }"
+        @open-oncology-lightbox.window="show($event.detail)"
+        @keydown.escape.window="if (open) close()"
+        x-show="open"
+        x-cloak
+        @click.self="close()"
+        class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 p-4 backdrop-blur-xs"
+        role="dialog"
+        aria-modal="true"
+    >
+        <div class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 text-white">
+            <div class="min-w-0">
+                <div class="font-bold text-sm truncate" x-text="name"></div>
+                <div class="text-xs text-slate-300 font-mono" x-text="date"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a x-show="download" :href="download" class="btn btn-secondary btn-sm">تحميل</a>
+                <button type="button" @click="close()" class="btn btn-danger btn-sm">إغلاق ✕</button>
+            </div>
+        </div>
+        <div class="max-h-[82vh] max-w-5xl overflow-auto rounded-2xl bg-slate-900 p-2">
+            <img :src="src" :alt="name" class="max-h-[78vh] w-auto rounded-xl object-contain">
         </div>
     </div>
 </x-app-layout>

@@ -194,7 +194,7 @@
                         <div x-data="{ open: @json(request()->routeIs('oncology.*')) ? true : (localStorage.getItem('sidebar_oncology_open') !== 'false') }"
                             class="space-y-1">
                             <button @click="open = !open; localStorage.setItem('sidebar_oncology_open', open)" type="button"
-                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-rose-700 hover:text-rose-900 uppercase tracking-wider cursor-pointer select-none focus:outline-none">
+                                class="w-full flex items-center justify-between px-4 pt-3 pb-1.5 text-[11px] font-black text-gray-600 hover:text-gray-900 uppercase tracking-wider cursor-pointer select-none focus:outline-none">
                                 <span>طب الأورام</span>
                                 <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">

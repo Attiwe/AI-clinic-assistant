@@ -2,276 +2,291 @@
     <x-slot name="title">لوحة تحكم طب الأورام</x-slot>
     <x-slot name="header">
         <span class="inline-flex items-center gap-2">
-            {!! \App\Enums\SpecialtyType::Oncology->icon('w-5 h-5 text-rose-600') !!}
+            {!! \App\Enums\SpecialtyType::Oncology->icon('w-5 h-5 text-blue-600') !!}
             <span>لوحة تحكم طب الأورام</span>
+            @if(current_branch())
+                <span class="text-sm font-normal text-gray-400 mr-1">— {{ current_branch()->name }}</span>
+            @endif
         </span>
     </x-slot>
 
-    <div class="space-y-6 animate-fadeIn">
-        {{-- Top Quick Navigation --}}
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-            <div>
-                <h2 class="text-base font-black text-slate-800">مركز متابعة مرضى الأورام</h2>
-                <p class="text-xs text-slate-500 mt-0.5">متابعة الخطط العلاجية، الدورات المؤجلة، التنبيهات المخبرية، والآثار الجانبية (CTCAE) بشكل معزول وآمن للفرع الحالي.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('oncology.protocols.index') }}" class="btn btn-secondary text-xs font-bold">
-                    بروتوكولات العلاج
-                </a>
-                <a href="{{ route('oncology.thresholds.index') }}" class="btn btn-secondary text-xs font-bold">
-                    عتبات التنبيه المخبرية
-                </a>
-                <a href="{{ route('patients.index') }}" class="btn btn-primary text-xs font-bold">
-                    قائمة المرضى
-                </a>
-            </div>
+    <div
+        id="oncology-dashboard-root"
+        data-base-url="{{ route('oncology.dashboard') }}"
+        data-status="{{ $statusFilter }}"
+        class="relative min-h-[80vh] bg-gradient-to-br from-blue-50/40 via-white to-blue-50/20 p-1 md:p-4 rounded-[2rem] shadow-sm"
+    >
+        {{-- Subtle Live Toast --}}
+        <div id="onc-toast" class="hidden fixed bottom-6 left-6 z-50 rounded-2xl bg-emerald-600 text-white px-4 py-2.5 text-xs font-bold shadow-xl"></div>
+
+        {{-- Top System-Style Stat Cards (AJAX-refreshed) --}}
+        <div id="onc-kpis-region" class="mb-6">
+            @include('oncology.partials._dashboard_kpis')
         </div>
 
-        @if($symptomReports->isNotEmpty())
-            <div class="card border-rose-300">
-                <h3 class="text-lg font-extrabold text-rose-700 mb-2">بلاغات أعراض المرضى ({{ $symptomReports->count() }})</h3>
-                @foreach($symptomReports as $report)
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-2 text-sm">
-                        <div>
-                            @if($report->is_urgent)<span class="badge bg-rose-100 text-rose-800">طارئ</span>@endif
-                            <a class="font-bold underline" href="{{ route('oncology.patients.show', $report->patient_id) }}">{{ $report->patient?->name }}</a>
-                            <span dir="ltr">{{ $report->patient?->phone }}</span> · {{ $report->summary() }} · {{ $report->created_at->diffForHumans() }}
+        {{-- Core Controller Card --}}
+        <div class="relative bg-white rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100 overflow-hidden">
+            {{-- Top Loading Bar --}}
+            <div id="onc-loading-bar" class="loading-bar hidden z-20">
+                <span class="loading-bar-inner"></span>
+            </div>
+
+            {{-- Header, Search & Filter Panel --}}
+            <div class="p-6 md:p-7 border-b border-gray-100/60 bg-gray-50/20 space-y-4">
+                <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+                    {{-- Live Search Form (never replaced so focus/cursor stay intact) --}}
+                    <form id="onc-search-form" method="GET" action="{{ route('oncology.dashboard') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+                        <input type="hidden" id="onc-status-input" name="status" value="{{ $statusFilter }}">
+                        <div class="relative w-full md:w-80">
+                            <input
+                                type="text"
+                                id="onc-search-input"
+                                name="search"
+                                value="{{ $search }}"
+                                placeholder="ابحث بالاسم أو رقم الهاتف..."
+                                aria-label="بحث عن مريض أورام"
+                                class="w-full pl-9 pr-11 py-3 text-sm rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all duration-300 placeholder-gray-400 bg-white"
+                                autocomplete="off"
+                            >
+                            <span class="pointer-events-none absolute right-4 top-3.5 text-gray-400">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                            <button
+                                type="button"
+                                id="onc-clear-search"
+                                title="مسح البحث"
+                                class="{{ $search !== '' ? '' : 'hidden' }} absolute left-3 top-3.5 text-gray-400 hover:text-gray-700 cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
-                        @if(staff_can('oncology.manage'))
-                            <form method="POST" action="{{ route('oncology.symptoms.review', $report) }}">
-                                @csrf
-                                <button class="btn btn-secondary btn-sm">تمت المراجعة</button>
-                            </form>
-                        @endif
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors cursor-pointer">بحث</button>
+                            <button type="submit" name="open" value="1" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">فتح مباشر</button>
+                            <a href="{{ route('oncology.dashboard') }}" id="onc-reset-btn" data-onc-nav
+                                class="{{ ($search !== '' || $statusFilter !== 'all') ? '' : 'hidden' }} px-3.5 py-2.5 rounded-2xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-bold transition-colors">
+                                إعادة ضبط
+                            </a>
+                        </div>
+                    </form>
+
+                    {{-- Quick Settings Links --}}
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="{{ route('oncology.protocols.index') }}" class="px-4 py-2.5 rounded-2xl bg-white border border-gray-200 hover:border-blue-300 hover:text-blue-600 text-gray-700 text-xs font-bold transition-colors">
+                            البروتوكولات
+                        </a>
+                        <a href="{{ route('oncology.thresholds.index') }}" class="px-4 py-2.5 rounded-2xl bg-white border border-gray-200 hover:border-blue-300 hover:text-blue-600 text-gray-700 text-xs font-bold transition-colors">
+                            عتبات التحاليل
+                        </a>
                     </div>
-                @endforeach
-            </div>
-        @endif
-
-        {{-- KPI Cards --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="stat-card-blue">
-                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                    {!! \App\Enums\SpecialtyType::Oncology->icon('w-6 h-6') !!}
                 </div>
-                <div>
-                    <div class="text-2xl font-black text-slate-900">{{ $stats['oncology_patients_count'] }}</div>
-                    <div class="text-xs font-bold text-slate-500">ملفات الأورام</div>
+
+                {{-- Filter Tabs & Counter (AJAX-refreshed) --}}
+                <div id="onc-filters-region">
+                    @include('oncology.partials._dashboard_filters')
                 </div>
             </div>
 
-            <div class="stat-card-green">
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-black text-slate-900">{{ $stats['active_treatment_plans'] }}</div>
-                    <div class="text-xs font-bold text-slate-500">خطط علاجية نشطة</div>
-                </div>
-            </div>
-
-            <div class="stat-card-yellow">
-                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-black text-amber-700">{{ $stats['delayed_cycles_count'] }}</div>
-                    <div class="text-xs font-bold text-slate-500">دورات مؤجلة</div>
-                </div>
-            </div>
-
-            <div class="stat-card-red">
-                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-black text-rose-700">{{ $stats['pending_lab_alerts_count'] }}</div>
-                    <div class="text-xs font-bold text-slate-500">تنبيهات مخبرية</div>
-                </div>
-            </div>
-
-            <div class="stat-card-red">
-                <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-black text-orange-700">{{ $stats['severe_adverse_events_count'] }}</div>
-                    <div class="text-xs font-bold text-slate-500">آثار جانبية (≥ G3)</div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Search Patient to Open Oncology Chart --}}
-        <div class="card">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h3 class="font-black text-slate-800">فتح أو إنشاء ملف أورام لمريض</h3>
-                <form method="GET" action="{{ route('oncology.dashboard') }}" class="flex items-center gap-2 w-full sm:w-auto">
-                    <input type="text" name="search" value="{{ $search }}" placeholder="ابحث باسم المريض أو الهاتف..." class="form-input py-2 text-xs sm:w-64">
-                    <button type="submit" class="btn btn-primary btn-sm">بحث</button>
-                </form>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>المريض</th>
-                            <th>الهاتف</th>
-                            <th>نوع السرطان</th>
-                            <th>المرحلة</th>
-                            <th>الحالة</th>
-                            <th>إجراء</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($patients as $patient)
-                            <tr>
-                                <td class="font-bold text-slate-800">{{ $patient->name }}</td>
-                                <td class="font-mono text-xs text-slate-600" dir="ltr">{{ $patient->phone }}</td>
-                                <td>{{ $patient->oncologyProfile?->cancer_type ?? 'غير مسجل بعد' }}</td>
-                                <td>
-                                    @if($patient->oncologyProfile?->overall_stage || $patient->oncologyProfile?->tnm_summary)
-                                        <span class="badge bg-purple-50 text-purple-700 border border-purple-200">
-                                            {{ trim(($patient->oncologyProfile->overall_stage ?? '').' '.($patient->oncologyProfile->tnm_summary ?? '')) }}
-                                        </span>
-                                    @else
-                                        <span class="text-xs text-slate-400">—</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($patient->oncologyProfile)
-                                        <span class="badge bg-blue-50 text-blue-700">{{ $patient->oncologyProfile->disease_status_label }}</span>
-                                    @else
-                                        <span class="badge bg-slate-100 text-slate-500">بدون ملف أورام</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <a href="{{ route('oncology.patients.show', $patient) }}" class="btn btn-primary btn-sm">
-                                        {{ $patient->oncologyProfile ? 'فتح ملف الأورام' : 'إنشاء ملف أورام' }}
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center text-slate-400 py-8">لا يوجد مرضى مطابقين للبحث.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {{-- Operational Queues --}}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {{-- Pending Lab Alerts --}}
-            <div class="card">
-                <h3 class="font-black text-slate-800 mb-4 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                    <span>تنبيهات مخبرية تنتظر مراجعة الطبيب</span>
-                </h3>
-                <div class="space-y-3">
-                    @forelse($pendingLabAlerts as $alert)
-                        <div class="p-3 rounded-xl border {{ $alert->flag->badgeClasses() }} flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="font-bold text-sm">
-                                    {{ $alert->patient?->name }} — {{ $alert->test_name }}:
-                                    <span dir="ltr" class="font-mono">{{ $alert->value_numeric }} {{ $alert->unit }}</span>
-                                </div>
-                                <div class="text-xs mt-1 opacity-90">{{ $alert->alert_message ?? $alert->flag->label() }}</div>
-                                <div class="text-[11px] mt-1 opacity-75">التاريخ: {{ $alert->test_date->format('Y-m-d') }}</div>
-                            </div>
-                            <a href="{{ route('oncology.patients.show', ['patient' => $alert->patient_id, 'tab' => 'labs']) }}"
-                                class="btn btn-secondary btn-sm shrink-0">مراجعة</a>
-                        </div>
-                    @empty
-                        <p class="text-sm text-slate-400 text-center py-6">لا توجد تنبيهات مخبرية غير مراجعة حالياً.</p>
-                    @endforelse
-                </div>
-            </div>
-
-            {{-- Upcoming & Delayed Cycles --}}
-            <div class="card">
-                <h3 class="font-black text-slate-800 mb-4 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                    <span>الدورات العلاجية القادمة والمؤجلة</span>
-                </h3>
-                <div class="space-y-3">
-                    @forelse($upcomingOrDelayedCycles as $cycle)
-                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="font-bold text-sm text-slate-800 truncate">
-                                    {{ $cycle->patient?->name }} — {{ $cycle->treatmentPlan?->plan_name }}
-                                </div>
-                                <div class="text-xs text-slate-500 mt-0.5">
-                                    دورة {{ $cycle->cycle_number }} • موعد: {{ $cycle->scheduled_date->format('Y-m-d') }}
-                                    @if($cycle->delay_reason)
-                                        <span class="text-amber-700 font-semibold"> • سبب التأجيل: {{ $cycle->delay_reason }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="badge bg-{{ $cycle->status->color() }}-100 text-{{ $cycle->status->color() }}-800">
-                                    {{ $cycle->status->label() }}
-                                </span>
-                                <a href="{{ route('oncology.treatments.cycles.readiness', $cycle) }}"
-                                    class="btn btn-primary btn-sm">جاهزية الدورة</a>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-sm text-slate-400 text-center py-6">لا توجد دورات قادمة أو مؤجلة حالياً.</p>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
-        {{-- Active Adverse Events --}}
-        <div class="card">
-            <h3 class="font-black text-slate-800 mb-4 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
-                <span>أحداث ضائرة نشطة (CTCAE)</span>
-            </h3>
-            <div class="overflow-x-auto">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>المريض</th>
-                            <th>الحدث الضائر</th>
-                            <th>تصنيف CTCAE</th>
-                            <th>تاريخ البدء</th>
-                            <th>الإجراء</th>
-                            <th>عرض</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($activeSevereEvents as $ae)
-                            <tr>
-                                <td class="font-bold">{{ $ae->patient?->name }}</td>
-                                <td>{{ $ae->event_term }}</td>
-                                <td>
-                                    <span class="badge border {{ $ae->grade_badge_classes }}">{{ $ae->ctcae_grade_label }}</span>
-                                </td>
-                                <td class="font-mono text-xs">{{ $ae->onset_date->format('Y-m-d') }}</td>
-                                <td>{{ $ae->action_taken->label() }}</td>
-                                <td>
-                                    <a href="{{ route('oncology.patients.show', ['patient' => $ae->patient_id, 'tab' => 'adverse-events']) }}"
-                                        class="btn btn-secondary btn-sm">تفاصيل</a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center text-slate-400 py-6">لا توجد أحداث ضائرة نشطة مسجلة.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            {{-- Table & Pagination (AJAX-refreshed) --}}
+            <div id="onc-table-region" class="transition-opacity duration-200">
+                @include('oncology.partials._dashboard_table')
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const root = document.getElementById('oncology-dashboard-root');
+            if (!root) { return; }
+
+            const baseUrl = root.dataset.baseUrl;
+            const searchForm = document.getElementById('onc-search-form');
+            const searchInput = document.getElementById('onc-search-input');
+            const statusInput = document.getElementById('onc-status-input');
+            const clearSearchBtn = document.getElementById('onc-clear-search');
+            const resetBtn = document.getElementById('onc-reset-btn');
+            const kpisRegion = document.getElementById('onc-kpis-region');
+            const filtersRegion = document.getElementById('onc-filters-region');
+            const tableRegion = document.getElementById('onc-table-region');
+            const loadingBar = document.getElementById('onc-loading-bar');
+            const toast = document.getElementById('onc-toast');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+            let activeController = null;
+            let debounceTimer = null;
+            let toastTimer = null;
+
+            const showToast = (message, isError = false) => {
+                if (!toast) { return; }
+                toast.textContent = message;
+                toast.className = `fixed bottom-6 left-6 z-50 rounded-2xl px-4 py-2.5 text-xs font-bold shadow-xl text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+            };
+
+            const syncControls = (search, status) => {
+                if (searchInput && document.activeElement !== searchInput) {
+                    searchInput.value = search || '';
+                }
+                if (statusInput) {
+                    statusInput.value = status || 'all';
+                }
+                if (clearSearchBtn) {
+                    clearSearchBtn.classList.toggle('hidden', !search);
+                }
+                if (resetBtn) {
+                    resetBtn.classList.toggle('hidden', !search && (!status || status === 'all'));
+                }
+            };
+
+            const buildUrl = ({ search, status, page } = {}) => {
+                const url = new URL(baseUrl, window.location.origin);
+                const s = (search ?? searchInput.value ?? '').trim();
+                const st = status ?? statusInput.value ?? 'all';
+                if (s !== '') { url.searchParams.set('search', s); }
+                if (st && st !== 'all') { url.searchParams.set('status', st); }
+                if (page && Number(page) > 1) { url.searchParams.set('page', String(page)); }
+                return url.toString();
+            };
+
+            const setLoading = (busy) => {
+                if (loadingBar) { loadingBar.classList.toggle('hidden', !busy); }
+                if (tableRegion) { tableRegion.classList.toggle('table-fade-out', busy); }
+            };
+
+            const fetchDashboard = async (targetUrl, { pushHistory = true } = {}) => {
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+                setLoading(true);
+
+                try {
+                    const reqUrl = new URL(targetUrl, window.location.origin);
+                    const response = await fetch(reqUrl.toString(), {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                        signal: activeController.signal,
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Request failed');
+                    }
+
+                    const data = await response.json();
+
+                    if (kpisRegion && data.kpis_html !== undefined) {
+                        kpisRegion.innerHTML = data.kpis_html;
+                    }
+                    if (filtersRegion && data.filters_html !== undefined) {
+                        filtersRegion.innerHTML = data.filters_html;
+                    }
+                    if (tableRegion && data.table_html !== undefined) {
+                        tableRegion.innerHTML = data.table_html;
+                    }
+
+                    syncControls(data.search ?? '', data.status ?? 'all');
+
+                    if (pushHistory) {
+                        window.history.pushState({ url: reqUrl.toString() }, '', reqUrl.toString());
+                    }
+                } catch (err) {
+                    if (err.name === 'AbortError') { return; }
+                    showToast('تعذر تحديث البيانات، يرجى المحاولة مرة أخرى.', true);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // Live debounced search without losing focus
+            searchInput?.addEventListener('input', () => {
+                const value = searchInput.value.trim();
+                clearSearchBtn?.classList.toggle('hidden', value === '');
+                resetBtn?.classList.toggle('hidden', value === '' && statusInput.value === 'all');
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    fetchDashboard(buildUrl({ search: value, page: 1 }));
+                }, 280);
+            });
+
+            clearSearchBtn?.addEventListener('click', () => {
+                searchInput.value = '';
+                searchInput.focus();
+                clearSearchBtn.classList.add('hidden');
+                fetchDashboard(buildUrl({ search: '', page: 1 }));
+            });
+
+            // Form submit: allow "فتح مباشر" (open=1) to navigate normally, otherwise AJAX
+            searchForm?.addEventListener('submit', (event) => {
+                const submitter = event.submitter;
+                if (submitter && submitter.name === 'open') {
+                    return;
+                }
+                event.preventDefault();
+                clearTimeout(debounceTimer);
+                fetchDashboard(buildUrl({ page: 1 }));
+            });
+
+            // Intercept KPI cards, filter tabs, reset, and pagination links
+            root.addEventListener('click', (event) => {
+                const link = event.target.closest('a[data-onc-nav]');
+                if (!link) { return; }
+                event.preventDefault();
+                clearTimeout(debounceTimer);
+
+                const url = new URL(link.href, window.location.origin);
+                const nextStatus = url.searchParams.get('status') || 'all';
+                if (link.id === 'onc-reset-btn') {
+                    searchInput.value = '';
+                }
+                statusInput.value = nextStatus;
+
+                fetchDashboard(url.toString());
+            });
+
+            // Intercept quick-review actions (lab review / symptom review) via AJAX
+            root.addEventListener('submit', async (event) => {
+                const form = event.target.closest('form[data-onc-action]');
+                if (!form) { return; }
+                event.preventDefault();
+                setLoading(true);
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                        body: new FormData(form),
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Action failed');
+                    }
+
+                    showToast(data.message || 'تم تحديث السجل بنجاح.');
+                    await fetchDashboard(window.location.href, { pushHistory: false });
+                } catch (err) {
+                    setLoading(false);
+                    showToast('تعذر تنفيذ الإجراء، يرجى المحاولة مرة أخرى.', true);
+                }
+            });
+
+            // Browser back/forward button support
+            window.addEventListener('popstate', () => {
+                fetchDashboard(window.location.href, { pushHistory: false });
+            });
+        });
+    </script>
 </x-app-layout>

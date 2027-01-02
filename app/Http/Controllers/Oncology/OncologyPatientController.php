@@ -47,12 +47,32 @@ class OncologyPatientController extends Controller
         $doctorId = current_actor_doctor_id();
 
         $profile = $patient->oncologyProfile;
-        $pathologyReports = $patient->oncologyPathologyReports()->get();
+        $pathologyReports = $patient->oncologyPathologyReports()
+            ->reorder('report_date', 'desc')
+            ->orderByDesc('id')
+            ->get();
         $treatmentPlans = $patient->oncologyTreatmentPlans()->with(['cycles', 'protocol'])->get();
-        $labResults = $patient->oncologyLabResults()->with('treatmentCycle')->take(100)->get();
+        $labResults = $patient->oncologyLabResults()
+            ->with('treatmentCycle')
+            ->reorder('test_date', 'desc')
+            ->orderByDesc('id')
+            ->take(100)
+            ->get();
         $labTrends = $this->labEvaluationService->computeTrendsFromCollection($labResults);
-        $radiologies = $patient->radiologies()->with(['files', 'oncologyAssessment.previousRadiology'])->latest('radiology_date')->get();
-        $adverseEvents = $patient->oncologyAdverseEvents()->with(['treatmentPlan', 'treatmentCycle'])->get();
+        $radiologies = $patient->radiologies()->with(['files', 'oncologyAssessment.previousRadiology'])->latest('radiology_date')->orderByDesc('id')->get();
+        $labDocuments = $radiologies
+            ->where('type', RadiologyType::LabTest)
+            ->sortByDesc(fn ($r) => $r->radiology_date->format('Y-m-d').'-'.str_pad((string) $r->id, 10, '0', STR_PAD_LEFT))
+            ->values();
+        $imagingRadiologies = $radiologies
+            ->where('type', '!=', RadiologyType::LabTest)
+            ->sortByDesc(fn ($r) => $r->radiology_date->format('Y-m-d').'-'.str_pad((string) $r->id, 10, '0', STR_PAD_LEFT))
+            ->values();
+        $adverseEvents = $patient->oncologyAdverseEvents()
+            ->with(['treatmentPlan', 'treatmentCycle'])
+            ->reorder('onset_date', 'desc')
+            ->orderByDesc('id')
+            ->get();
         $aiInsights = $patient->oncologyAiInsights()->take(15)->get();
         $timeline = $this->timelineService->build($patient);
         $auditLogs = OncologyAuditLog::where('patient_id', $patient->id)->latest('created_at')->take(25)->get();
@@ -76,6 +96,8 @@ class OncologyPatientController extends Controller
             'treatmentPlans' => $treatmentPlans,
             'labResults' => $labResults,
             'labTrends' => $labTrends,
+            'labDocuments' => $labDocuments,
+            'imagingRadiologies' => $imagingRadiologies,
             'radiologies' => $radiologies,
             'adverseEvents' => $adverseEvents,
             'aiInsights' => $aiInsights,
@@ -204,7 +226,7 @@ class OncologyPatientController extends Controller
 
         $validated = $request->validate([
             'report_type' => ['required', Rule::enum(PathologyReportType::class)],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:255', 'required_without:report_file'],
             'specimen_site' => ['nullable', 'string', 'max:255'],
             'lab_name' => ['nullable', 'string', 'max:255'],
             'pathologist_name' => ['nullable', 'string', 'max:255'],
@@ -216,8 +238,15 @@ class OncologyPatientController extends Controller
             'ihc_markers_text' => ['nullable', 'string', 'max:5000'],
             'molecular_markers_text' => ['nullable', 'string', 'max:5000'],
             'doctor_interpretation' => ['nullable', 'string', 'max:5000'],
-            'report_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:15360'],
+            'report_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,gif', 'max:15360'],
         ]);
+
+        $title = trim((string) ($validated['title'] ?? ''));
+        if ($title === '') {
+            $typeLabel = PathologyReportType::from($validated['report_type'])->label();
+            $title = $typeLabel.' — '.$validated['report_date'];
+        }
+        $validated['title'] = $title;
 
         $filePath = null;
         $originalName = null;
@@ -270,6 +299,24 @@ class OncologyPatientController extends Controller
         return redirect()
             ->route('oncology.patients.show', ['patient' => $patient, 'tab' => 'pathology'])
             ->with('success', "تم حفظ التقرير ({$report->title}) بنجاح.");
+    }
+
+    public function viewPathologyFile(OncologyPathologyReport $report): StreamedResponse|RedirectResponse
+    {
+        abort_unless($report->doctor_id === current_actor_doctor_id(), 404);
+        Gate::authorize('view', $report->patient);
+
+        if (! $report->hasFile()) {
+            return back()->with('error', 'الملف غير متوفر.');
+        }
+
+        return Storage::disk('local')->response(
+            $report->file_path,
+            $report->original_file_name,
+            [
+                'Content-Disposition' => 'inline; filename="'.$report->original_file_name.'"',
+            ]
+        );
     }
 
     public function downloadPathologyFile(OncologyPathologyReport $report): StreamedResponse|RedirectResponse

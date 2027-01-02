@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers\Oncology;
 
+use App\Enums\Oncology\CycleStatus;
 use App\Enums\Oncology\LabPanelCategory;
 use App\Enums\Oncology\TreatmentModality;
 use App\Http\Controllers\Controller;
-use App\Models\OncologyImagingAssessment;
-use App\Models\OncologySymptomReport;
-use App\Services\Oncology\OncologyCumulativeDoseService;
-use App\Services\Oncology\OncologyReadinessService;
-use Illuminate\Support\Facades\Gate;
 use App\Models\OncologyClinicalThreshold;
+use App\Models\OncologyImagingAssessment;
 use App\Models\OncologyProtocol;
+use App\Models\OncologySymptomReport;
 use App\Models\Patient;
 use App\Services\Oncology\OncologyAuditService;
+use App\Services\Oncology\OncologyCumulativeDoseService;
 use App\Services\Oncology\OncologyDashboardService;
+use App\Services\Oncology\OncologyReadinessService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -27,34 +29,132 @@ class OncologyDashboardController extends Controller
         protected OncologyAuditService $auditService,
     ) {}
 
-    public function dashboard(Request $request): View|RedirectResponse
+    public function dashboard(Request $request): View|RedirectResponse|JsonResponse
     {
         $doctorId = current_actor_doctor_id();
         $branchId = current_branch_id();
 
         $data = $this->dashboardService->getDashboardData($doctorId, $branchId);
 
-        $symptomReports = OncologySymptomReport::with('patient')->where('doctor_id', $doctorId)
-            ->whereNull('reviewed_at')->orderByDesc('is_urgent')->latest()->take(50)->get();
-        $data['symptomReports'] = $symptomReports;
-
         $search = trim((string) $request->query('search', ''));
-        $patients = Patient::where('doctor_id', $doctorId)
-            ->when($search !== '', fn ($q) => $q->where(fn ($sq) => $sq->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")))
-            ->with('oncologyProfile')
-            ->latest('updated_at')
-            ->take(20)
-            ->get();
+        $statusFilter = trim((string) $request->query('status', 'all'));
 
-        // Quick search: a single match goes straight to the oncology file.
-        if ($request->boolean('open') && $search !== '' && $patients->count() === 1) {
-            return redirect()->route('oncology.patients.show', $patients->first());
+        $allowedStatuses = ['all', 'needs_attention', 'with_profile', 'no_profile', 'active', 'remission', 'progression', 'recurrence', 'surveillance', 'palliative'];
+        if (! in_array($statusFilter, $allowedStatuses, true)) {
+            $statusFilter = 'all';
         }
 
-        return view('oncology.dashboard', array_merge($data, [
+        $basePatientQuery = Patient::withoutGlobalScope('branch')
+            ->where('doctor_id', $doctorId)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId));
+
+        $searchQuery = (clone $basePatientQuery)
+            ->when($search !== '', fn ($q) => $q->where(fn ($sq) => $sq->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")));
+
+        // Quick search: a single match goes straight to the oncology file.
+        if ($request->boolean('open') && $search !== '') {
+            $matches = (clone $searchQuery)->limit(2)->get(['id']);
+            if ($matches->count() === 1) {
+                return redirect()->route('oncology.patients.show', $matches->first());
+            }
+        }
+
+        $needsAttentionScope = function ($q) use ($doctorId) {
+            $q->whereHas('oncologyLabResults', fn ($lq) => $lq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('requires_doctor_review', true)->whereNull('reviewed_at'))
+                ->orWhereHas('oncologyTreatmentCycles', fn ($cq) => $cq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('status', CycleStatus::Delayed->value))
+                ->orWhereHas('oncologyAdverseEvents', fn ($aq) => $aq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('ctcae_grade', '>=', 3)->whereIn('outcome', ['ongoing', 'resolving']))
+                ->orWhereIn('id', OncologySymptomReport::where('doctor_id', $doctorId)->whereNull('reviewed_at')->pluck('patient_id'));
+        };
+
+        $patients = (clone $searchQuery)
+            ->with([
+                'oncologyProfile' => fn ($q) => $q->withoutGlobalScope('branch')->where('doctor_id', $doctorId),
+                'oncologyTreatmentPlans' => fn ($q) => $q->withoutGlobalScope('branch')
+                    ->where('doctor_id', $doctorId)
+                    ->whereIn('status', ['active', 'planned', 'on_hold'])
+                    ->with(['cycles' => fn ($cq) => $cq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->orderBy('scheduled_date')]),
+                'oncologyLabResults' => fn ($q) => $q->withoutGlobalScope('branch')
+                    ->where('doctor_id', $doctorId)
+                    ->where('requires_doctor_review', true)
+                    ->whereNull('reviewed_at')
+                    ->orderByRaw("CASE WHEN flag IN ('critical_low','critical_high') THEN 0 WHEN flag IN ('warning_low','warning_high','not_evaluated') THEN 1 ELSE 2 END")
+                    ->latest('test_date'),
+                'oncologyAdverseEvents' => fn ($q) => $q->withoutGlobalScope('branch')
+                    ->where('doctor_id', $doctorId)
+                    ->whereIn('outcome', ['ongoing', 'resolving'])
+                    ->orderByDesc('ctcae_grade')
+                    ->latest('onset_date'),
+                'oncologyImagingAssessments' => fn ($q) => $q->withoutGlobalScope('branch')
+                    ->where('doctor_id', $doctorId)
+                    ->latest('assessed_at'),
+            ])
+            ->when($statusFilter === 'needs_attention', $needsAttentionScope)
+            ->when($statusFilter === 'with_profile', fn ($q) => $q->whereHas('oncologyProfile', fn ($pq) => $pq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)))
+            ->when($statusFilter === 'no_profile', fn ($q) => $q->whereDoesntHave('oncologyProfile', fn ($pq) => $pq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)))
+            ->when(in_array($statusFilter, ['active', 'remission', 'progression', 'recurrence', 'surveillance', 'palliative'], true), function ($q) use ($doctorId, $statusFilter) {
+                $q->whereHas('oncologyProfile', fn ($pq) => $pq->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('disease_status', $statusFilter));
+            })
+            ->withCount([
+                'oncologyLabResults as pending_labs_count' => fn ($q) => $q->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('requires_doctor_review', true)->whereNull('reviewed_at'),
+                'oncologyTreatmentCycles as delayed_cycles_count' => fn ($q) => $q->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('status', CycleStatus::Delayed->value),
+                'oncologyAdverseEvents as severe_aes_count' => fn ($q) => $q->withoutGlobalScope('branch')->where('doctor_id', $doctorId)->where('ctcae_grade', '>=', 3)->whereIn('outcome', ['ongoing', 'resolving']),
+            ])
+            ->orderByRaw(
+                "CASE
+                    WHEN EXISTS (SELECT 1 FROM oncology_symptom_reports WHERE oncology_symptom_reports.patient_id = patients.id AND oncology_symptom_reports.doctor_id = ? AND oncology_symptom_reports.reviewed_at IS NULL AND oncology_symptom_reports.is_urgent = 1) THEN 0
+                    WHEN EXISTS (SELECT 1 FROM oncology_lab_results WHERE oncology_lab_results.patient_id = patients.id AND oncology_lab_results.doctor_id = ? AND oncology_lab_results.requires_doctor_review = 1 AND oncology_lab_results.reviewed_at IS NULL)
+                      OR EXISTS (SELECT 1 FROM oncology_treatment_cycles WHERE oncology_treatment_cycles.patient_id = patients.id AND oncology_treatment_cycles.doctor_id = ? AND oncology_treatment_cycles.status = 'delayed')
+                      OR EXISTS (SELECT 1 FROM oncology_adverse_events WHERE oncology_adverse_events.patient_id = patients.id AND oncology_adverse_events.doctor_id = ? AND oncology_adverse_events.ctcae_grade >= 3 AND oncology_adverse_events.outcome IN ('ongoing','resolving') AND oncology_adverse_events.deleted_at IS NULL)
+                      OR EXISTS (SELECT 1 FROM oncology_symptom_reports WHERE oncology_symptom_reports.patient_id = patients.id AND oncology_symptom_reports.doctor_id = ? AND oncology_symptom_reports.reviewed_at IS NULL) THEN 1
+                    WHEN EXISTS (SELECT 1 FROM oncology_profiles WHERE oncology_profiles.patient_id = patients.id AND oncology_profiles.doctor_id = ? AND oncology_profiles.deleted_at IS NULL) THEN 2
+                    ELSE 3
+                END ASC",
+                [$doctorId, $doctorId, $doctorId, $doctorId, $doctorId, $doctorId]
+            )
+            ->latest('updated_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        $symptomsByPatient = $data['symptomReports']->groupBy('patient_id');
+
+        $totalBranchPatients = (clone $basePatientQuery)->count();
+        $patientsWithProfileCount = (clone $basePatientQuery)
+            ->whereHas('oncologyProfile', fn ($pq) => $pq->withoutGlobalScope('branch')->where('doctor_id', $doctorId))
+            ->count();
+        $needsAttentionCount = (clone $basePatientQuery)
+            ->where($needsAttentionScope)
+            ->count();
+
+        $directoryCounts = [
+            'all' => $totalBranchPatients,
+            'needs_attention' => $needsAttentionCount,
+            'with_profile' => $patientsWithProfileCount,
+            'no_profile' => max(0, $totalBranchPatients - $patientsWithProfileCount),
+            'active' => (int) ($data['diseaseStatusCounts']['active'] ?? 0),
+            'progression' => (int) ($data['diseaseStatusCounts']['progression'] ?? 0),
+            'remission' => (int) ($data['diseaseStatusCounts']['remission'] ?? 0),
+            'surveillance' => (int) ($data['diseaseStatusCounts']['surveillance'] ?? 0),
+        ];
+
+        $viewData = array_merge($data, [
             'patients' => $patients,
+            'symptomsByPatient' => $symptomsByPatient,
             'search' => $search,
-        ]));
+            'statusFilter' => $statusFilter,
+            'directoryCounts' => $directoryCounts,
+        ]);
+
+        if ($request->ajax() || $request->boolean('partial')) {
+            return response()->json([
+                'kpis_html' => view('oncology.partials._dashboard_kpis', $viewData)->render(),
+                'filters_html' => view('oncology.partials._dashboard_filters', $viewData)->render(),
+                'table_html' => view('oncology.partials._dashboard_table', $viewData)->render(),
+                'search' => $search,
+                'status' => $statusFilter,
+            ]);
+        }
+
+        return view('oncology.dashboard', $viewData);
     }
 
     // ── Configurable Protocols Library ──
@@ -245,10 +345,15 @@ class OncologyDashboardController extends Controller
 
         return $drugs;
     }
-    public function reviewSymptoms(OncologySymptomReport $report): RedirectResponse
+
+    public function reviewSymptoms(Request $request, OncologySymptomReport $report): RedirectResponse|JsonResponse
     {
         abort_unless($report->doctor_id === current_actor_doctor_id(), 403);
         $report->update(['reviewed_at' => now(), 'reviewed_by_name' => current_user()?->name]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => 'تم توثيق مراجعة بلاغ الأعراض.']);
+        }
 
         return back()->with('success', 'تم توثيق مراجعة بلاغ الأعراض.');
     }
@@ -260,14 +365,19 @@ class OncologyDashboardController extends Controller
 
         return view('oncology.patients.report', [
             'patient' => $patient,
+            'doctor' => current_doctor(),
+            'branch' => current_branch(),
             'profile' => $patient->oncologyProfile,
-            'pathology' => $patient->oncologyPathologyReports()->get(),
-            'imaging' => OncologyImagingAssessment::where('patient_id', $patient->id)->where('doctor_id', $patient->doctor_id)->latest('assessed_at')->get(),
+            'pathology' => $patient->oncologyPathologyReports()->reorder('report_date', 'desc')->get(),
+            'imaging' => OncologyImagingAssessment::with('radiology')
+                ->where('patient_id', $patient->id)
+                ->where('doctor_id', $patient->doctor_id)
+                ->latest('assessed_at')
+                ->get(),
             'plans' => $patient->oncologyTreatmentPlans()->with('cycles')->get(),
             'labs' => app(OncologyReadinessService::class)->latestLabs($patient),
-            'events' => $patient->oncologyAdverseEvents()->get(),
+            'events' => $patient->oncologyAdverseEvents()->reorder('onset_date', 'desc')->get(),
             'dose' => app(OncologyCumulativeDoseService::class)->doxorubicin($patient),
         ]);
     }
-
 }
