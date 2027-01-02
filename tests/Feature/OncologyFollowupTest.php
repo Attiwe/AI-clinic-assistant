@@ -71,3 +71,10 @@ it('opens the oncology file directly from quick search and does not call an aler
     $this->get(route('patients.show', $this->patient))->assertSee('تنبيهات أورام تحتاج مراجعة')->assertDontSee('الحالة مستقرة');
     $this->get(route('patients.index'))->assertSee(route('oncology.patients.show', $this->patient), false);
 });
+
+it('offers protocol data for autofill with doses left empty', function () {
+    $this->seed(Database\Seeders\OncologyProtocolSeeder::class);
+
+    $this->actingAs($this->doctor)->get(route('oncology.patients.show', $this->patient))
+        ->assertOk()->assertSee('data-fill=', false)->assertSee('Doxorubicin |  |  | IV', false);
+});

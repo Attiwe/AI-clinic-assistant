@@ -10,10 +10,22 @@
                 </div>
                 <div>
                     <label class="form-label">قالب بروتوكول مرجعي (اختياري)</label>
-                    <select name="protocol_id" class="form-input">
+                    <select name="protocol_id" class="form-input" onchange="fillFromProtocol(this)">
                         <option value="">— بدون قالب —</option>
                         @foreach($protocols as $protocol)
-                            <option value="{{ $protocol->id }}">{{ $protocol->name }}</option>
+                            @php
+                                $fill = [
+                                    'plan_name' => $protocol->name,
+                                    'modality' => $protocol->modality?->value,
+                                    'total_cycles' => $protocol->default_total_cycles,
+                                    'cycle_length_days' => $protocol->cycle_length_days,
+                                    // name | dose (left empty for the doctor) | unit | route | schedule
+                                    'prescribed_drugs_text' => collect($protocol->regimen_drugs)
+                                        ->map(fn ($d) => implode(' | ', [$d['name'] ?? '', '', '', $d['route'] ?? '', $d['schedule_days'] ?? '']))
+                                        ->implode("\n"),
+                                ];
+                            @endphp
+                            <option value="{{ $protocol->id }}" data-fill="{{ json_encode($fill) }}">{{ $protocol->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -231,3 +243,19 @@
         @endforelse
     </div>
 </div>
+
+<script>
+    function fillFromProtocol(select) {
+        const data = select.selectedOptions[0]?.dataset.fill;
+        if (!data) return;
+        const fields = select.form.elements;
+        const drugs = fields.prescribed_drugs_text;
+        // Never silently overwrite what the doctor has typed.
+        if (drugs.value.trim() && drugs.value !== drugs.dataset.filled && !confirm('استبدال الأدوية المكتوبة بأدوية القالب؟')) return;
+        for (const [name, value] of Object.entries(JSON.parse(data))) {
+            fields[name].value = value ?? '';
+        }
+        drugs.dataset.filled = drugs.value;
+        drugs.rows = Math.max(3, drugs.value.split('\n').length);
+    }
+</script>
