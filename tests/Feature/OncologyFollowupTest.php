@@ -49,3 +49,12 @@ it('sums doxorubicin, marks unknown units, and renders the board report', functi
     expect($result['total'])->toBe(420.0)->and($result['uncounted'])->toBe(1);
     $this->actingAs($this->doctor)->get(route('oncology.patients.report', $this->patient))->assertOk()->assertSee('420');
 });
+
+it('links the general patient file to the oncology file for oncology clinics only', function () {
+    $branch = App\Models\Branch::factory()->create(['doctor_id' => $this->doctor->id, 'specialty' => 'oncology']);
+    app(App\Support\CurrentBranch::class)->set($branch->id);
+    $this->patient->update(['branch_id' => $branch->id]);
+
+    $this->actingAs($this->doctor)->get(route('patients.show', $this->patient))
+        ->assertOk()->assertSee(route('oncology.patients.show', $this->patient), false);
+});

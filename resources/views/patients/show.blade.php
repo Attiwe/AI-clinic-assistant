@@ -221,6 +221,10 @@
                         </svg>
                         <span>حجز موعد</span>
                     </button>
+                    @if(staff_can('oncology.view') && (current_branch()?->specialty?->isOncology() || current_doctor()?->specialtyType()?->isOncology()))
+                        <a href="{{ route('oncology.patients.show', $patient) }}"
+                            class="btn btn-primary text-xs font-bold py-2.5 px-3 rounded-xl">ملف الأورام</a>
+                    @endif
                     <a href="{{ route('patients.edit', $patient) }}"
                         class="btn btn-secondary text-xs font-bold py-2.5 px-3 rounded-xl flex items-center gap-1 shadow-2xs">
                         <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
